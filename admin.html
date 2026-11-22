@@ -104,6 +104,7 @@ textarea:focus{ outline:2px solid var(--pink2); }
 .osm-item .bt{ display:flex; flex-direction:column; gap:6px; }
 
 </style>
+<style id="lbAcCss">.grecaptcha-badge{visibility:hidden!important}</style>
 </head>
 <body>
 <div class="wrap">
@@ -213,7 +214,9 @@ textarea:focus{ outline:2px solid var(--pink2); }
 const FB_CONFIG={ apiKey:'AIzaSyAIRsa8yqxJAQymZYMShzFxGCjOhidhMTs', authDomain:'lifebook-dcae9.firebaseapp.com', projectId:'lifebook-dcae9', storageBucket:'lifebook-dcae9.firebasestorage.app', messagingSenderId:'707474989249', appId:'1:707474989249:web:d44ee7d10b4a658fd73440' };
 const base='https://www.gstatic.com/firebasejs/10.14.1/';
 const [A,U,D]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
-const app=A.initializeApp(FB_CONFIG,'admin'); const auth=U.getAuth(app); const db=D.getFirestore(app);
+const app=A.initializeApp(FB_CONFIG,'admin');
+const LB_APPCHECK_KEY='6LeVYCwuAAAAAAAjpk41W58JkN2YdwKCsOS6svIs'; try{ if(!window.FB_EMU){ const AC=await import(base+'firebase-app-check.js'); AC.initializeAppCheck(app,{ provider:new AC.ReCaptchaEnterpriseProvider(LB_APPCHECK_KEY), isTokenAutoRefreshEnabled:false }); } }catch(_){}
+ const auth=U.getAuth(app); const db=D.getFirestore(app);
 if(window.FB_EMU){ U.connectAuthEmulator(auth,'http://127.0.0.1:'+FB_EMU.auth,{ disableWarnings:true }); D.connectFirestoreEmulator(db,'127.0.0.1',FB_EMU.fs); window.__adm={ U, auth }; }
 
 const $=s=>document.querySelector(s);

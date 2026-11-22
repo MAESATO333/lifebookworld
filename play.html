@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.138">
+<meta name="lifebook-version" content="v178.139">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -176,6 +176,7 @@ html.hk-open,html.hk-open body{ overflow:hidden; }
 .born-btn.hsr-lock .born-txt{ font-size:1em; }
 @media (max-width:640px){ .hsr-h{ font-size:1.05rem; } }
 </style>
+<style id="lbAcCss">.grecaptcha-badge{visibility:hidden!important}</style>
 </head><body>
 <div id="lb-boot" aria-hidden="true" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(180deg,#cfe8ff,#fde6ee);transition:opacity .35s ease"><img src="icon-512.png" width="200" height="200" alt="" style="width:200px;height:200px;border-radius:45px;box-shadow:0 10px 30px rgba(200,110,140,.25);animation:lbBootFloat 2.4s ease-in-out infinite"><img src="alien/trio.svg" width="120" height="103" alt="" style="width:120px;height:auto;margin-top:-6px;animation:lbBootFloat 2.8s ease-in-out infinite;animation-delay:-1.2s"><div style="font:600 14px/1 sans-serif;letter-spacing:.2em;color:#b06a82">よみこみ中…</div></div><style>@keyframes lbBootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@media (prefers-reduced-motion:reduce){#lb-boot img{animation:none!important}}</style><script>(function(){var d=0;function h(){if(d)return;d=1;var e=document.getElementById('lb-boot');if(!e)return;e.style.opacity='0';e.style.pointerEvents='none';setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},400)}if(document.readyState!=='loading')h();else document.addEventListener('DOMContentLoaded',h);setTimeout(h,10000)})();</script>
 <title>LIFE BOOK — 人生のヒントが、ここにある</title>
@@ -856,7 +857,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.138';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.139';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -21532,11 +21533,14 @@ async function fbStart(){
   try{
     const base='https://www.gstatic.com/firebasejs/'+FB_VER+'/';
     const TO=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj({ code:'timeout' }),ms))]); // v177.3：どこかで止まったままにならないように
-    const [A,U,D]=await TO(Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]),25000);
+    const [A,U,D,AC]=await TO(Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js'),import(base+'firebase-app-check.js').catch(()=>null)]),25000);
+    // v178.139 App Check（本物の LIFE BOOK からの通信かを reCAPTCHA で確かめる。今は見張るだけ。失敗してもゲームは止めない）
+    const LB_APPCHECK_KEY='6LeVYCwuAAAAAAAjpk41W58JkN2YdwKCsOS6svIs';
+    const acOn=app=>{ try{ if(AC&&LB_APPCHECK_KEY&&!window.FB_EMU&&!app.__lbac){ app.__lbac=1; AC.initializeAppCheck(app,{ provider:new AC.ReCaptchaEnterpriseProvider(LB_APPCHECK_KEY), isTokenAutoRefreshEnabled:false }); } }catch(_){} return app; };
     // v177.5：Safari などで、ふつうのログイン（端末の保存場所 IndexedDB ＋ ログイン用の小窓）が止まったままになることがある。
     //  その時は、保存場所を localStorage にした「予備のログイン」に切りかえる。一度切りかえた端末は、次から最初から予備を使う。
     const LSK='lb.fbAuthLS'; let useLS=false; try{ useLS=localStorage.getItem(LSK)==='1'; }catch(_){}
-    const getApp=n=>(A.getApps&&A.getApps().find(a=>a.name===n))||A.initializeApp(FB_CONFIG,n);
+    const getApp=n=>(A.getApps&&A.getApps().find(a=>a.name===n))||acOn(A.initializeApp(FB_CONFIG,n));
     const lsAuth=()=>{ const a2=getApp('lifebook-ls'); let au; try{ au=U.initializeAuth(a2,{ persistence:[U.browserLocalPersistence,U.inMemoryPersistence] }); }catch(_){ au=U.getAuth(a2); } return { au, db2:D.getFirestore(a2) }; };
     const signIn=async(au,ms)=>{ try{ if(au.authStateReady) await TO(au.authStateReady(),ms); }catch(_){}
       return au.currentUser?{ user:au.currentUser }:await TO(U.signInAnonymously(au),ms); };
