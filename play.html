@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.137">
+<meta name="lifebook-version" content="v178.138">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -856,7 +856,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.137';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.138';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -11267,7 +11267,7 @@ function receiveFriend(o){ if(o.id===myId()) return 'self'; const L=store.get(KE
   // 出会いの日の起点（ふたりで同じになるように）：リンクを押した側は押した時、届いた側は相手が押した時
   const a0=old&&old.a0?old.a0:(old&&old.got?old.got:(o.lk||(!o.re&&!o.g&&typeof o.t!=='number')?now:Math.min(now,typeof o.g==='number'?o.g:(typeof o.t==='number'?o.t:now))));
   const rec=Object.assign({},o,{ got:(old?old.got:now), a0, g:(typeof o.g==='number'?o.g:(old&&old.g)||undefined) }); delete rec.lk;
-  if(i>=0){ L[i]=rec; store.set(KEY_FRIEND,L); return 'update'; } L.unshift(rec); store.set(KEY_FRIEND,L.slice(0,80)); return 'ok'; }
+  if(i>=0){ L[i]=rec; store.set(KEY_FRIEND,L); return 'update'; } L.unshift(rec); store.set(KEY_FRIEND,L.slice(0,300)); return 'ok'; }
 // 紹介を受けた人から、紹介した人へ「つながったよ」を知らせる（サーバーを使わないので、返事のリンクを送ってもらう）
 function frReplies(){ return store.get(KEY_FRREPLY,[]); }
 function frReplyDone(id){ store.set(KEY_FRREPLY,frReplies().filter(x=>x.id!==id)); }
@@ -21601,20 +21601,27 @@ let _fbLi={ id:'', u:null }; function fbListen(){ const { collection, onSnapshot
       const o={ id:String(d.from), by:d.by||'', s:d.s, c:d.c||null, f:d.f||null, ch:d.ch||null, t:d.t||Date.now(), g:(typeof d.t==='number'?d.t:undefined) };
       if(Array.isArray(d.fr)){ const pt=d.fr.find(x=>x&&x.i==='~pet'), rd=d.fr.find(x=>x&&x.i==='~ride'); fof[o.id]={ by:o.by, fr:d.fr.filter(x=>x&&x.i&&String(x.i)[0]!=='~').slice(0,20).map(x=>({ i:String(x.i), b:String(x.b||'').slice(0,20) })) };
         if(pt&&pt.p) fof[o.id].pet={ b:String(pt.b||'').slice(0,20), p:String(pt.p).slice(0,40), k:String(pt.k||''), a:+pt.a||0, g:pt.g?1:0, l:Math.max(0,Math.min(99999,+pt.l||0)), f:Math.max(0,Math.min(99999,+pt.f||0)), o:Math.max(0,Math.min(99999,+pt.o||0)), bd:Math.max(0,+pt.bd||0), w:String(pt.w||'').slice(0,120), cl:String(pt.cl||'').slice(0,12) }; if(rd&&rd.p) fof[o.id].ride={ n:String(rd.b||'').slice(0,20), p:String(rd.p).slice(0,40), c:Math.max(0,Math.min(9,+rd.a||0)) }; fofCh=true; }
-      const old=store.get(KEY_FRIEND,[]).find(x=>x.id===o.id);
+      const old=store.get(KEY_FRIEND,[]).find(x=>x.id===o.id); const _dupN=!old&&frSameName(o); /* v178.138 同じ人の2つ目の番号 */
       if(old&&old.s===o.s&&(old.c||null)===o.c&&(old.by||'')===o.by&&(o.g==null||old.g===o.g)) return; // 変わりなし
       const r=receiveFriend(o); if(r==='self') return; changed=true;
       if(typeof frReplyDone==='function') try{ frReplyDone(o.id); }catch(_){}
-      if(r==='ok'){ if(asked.includes(o.id)){ accepted.push(o); asked=asked.filter(x=>x!==o.id); store.set(KEY_FOFASK,asked); } else fresh.push(Object.assign({},o,{ re:1, sv:1 })); }
+      if(r==='ok'){ if(asked.includes(o.id)){ accepted.push(o); asked=asked.filter(x=>x!==o.id); store.set(KEY_FOFASK,asked); } else if(!_dupN&&!frAnnounced(o.id)) fresh.push(Object.assign({},o,{ re:1, sv:1 })); }
     });
     if(fofCh){ store.set(KEY_FOF,fof); fbDlgRefresh(); }
     if(!changed) return;
     try{ _fhCache=null; }catch(_){}
     fbPush(); // 新しい相手に、こちらのChannelも届ける
+    accepted.concat(fresh).forEach(x=>frAnnounce(x.id));
     if(accepted.length){ const o=accepted[accepted.length-1]; alertFriend(`${o.by||'友だち'}さんが受けてくれました。${o.by||'友だち'}さんと、つながりました！ ふたりの Channel は、人生のどこかで出会います。`); }
     else if(fresh.length){ const o=fresh[fresh.length-1]; afterFriend(o,'ok'); }
     else { try{ if(typeof load==='function'&&typeof st!=='undefined'&&st) load(); if(typeof render==='function') render(); }catch(_){} }
   },e=>{ _fbLi.u=null; try{ console.warn('[fbsync] 受け箱を読めませんでした',e&&e.code||e); }catch(_){} }); }
+// v178.138（MITSUさん 2026-11-22「同じ人が、友だちにつながりました、って出ます」）：
+// 同じ人が別の端末・ログインで番号が変わると、新しい番号から届いて「つながりました」がもう一度出ていた → 同じ名前の友だちがいれば出さない。1つの番号につき知らせは1回だけ。
+function frNm(x){ return String(x||'').replace(/\s+/g,'').replace(/さん$/,'').toLowerCase(); }
+function frSameName(o){ const n=frNm(o&&o.by); if(!n) return false; return store.get(KEY_FRIEND,[]).some(f=>f&&f.id!==o.id&&frNm(f.by)===n); }
+function frAnnounced(id){ return (store.get('hitotsu.frAnn',[])||[]).includes(id); }
+function frAnnounce(id){ const a=store.get('hitotsu.frAnn',[])||[]; if(!a.includes(id)) store.set('hitotsu.frAnn',a.concat([id]).slice(-500)); }
 // ===== 友だちの友だち =====
 // 届いている申請を見張る
 let _fbLr={ id:'', u:null }; function fbListenReq(){ const { collection, onSnapshot }=FB.D; const _me=myId(); if(_fbLr.u&&_fbLr.id===_me) return; try{ if(_fbLr.u) _fbLr.u(); }catch(_){} _fbLr.id=_me;
@@ -21632,7 +21639,7 @@ let _fbLr={ id:'', u:null }; function fbListenReq(){ const { collection, onSnaps
 let _fbMu=false;
 async function fbMutual(L){ if(_fbMu) return; _fbMu=true; const done=[]; try{ for(const x of L){ let ok=false; const keep=FB_REQS; FB_REQS=FB_REQS.concat([x]); try{ ok=await fbAccept(x.from); }catch(e){} if(!ok) FB_REQS=keep;
       if(ok){ done.push(x); store.set(KEY_FOFASK,store.get(KEY_FOFASK,[]).filter(i=>i!==x.from)); store.set('fof.askq',store.get('fof.askq',[]).filter(i=>i!==x.from)); } } }finally{ _fbMu=false; }
-  if(done.length){ const x=done[done.length-1]; try{ alertFriend(`${x.by||'友だち'}さんも「つながる」を押していました。${x.by||'友だち'}さんと、つながりました！`); }catch(_){ try{ fbDlgRefresh(); }catch(__){} } } }
+  done.forEach(x=>frAnnounce(x.from)); if(done.length){ const x=done[done.length-1]; try{ alertFriend(`${x.by||'友だち'}さんも「つながる」を押していました。${x.by||'友だち'}さんと、つながりました！`); }catch(_){ try{ fbDlgRefresh(); }catch(__){} } } }
 function fbViaName(id){ const f=fbFriends().find(x=>x.id===id); return (f&&f.by)||'友だち'; }
 async function fbDelReq(from){ try{ await FB.D.deleteDoc(FB.D.doc(FB.db,'ids',myId(),'req',from)); }catch(e){} }
 // 申請の数（ホームのバッジ用）
