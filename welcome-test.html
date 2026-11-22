@@ -33,6 +33,7 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--sky2);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;font-weight:500;line-height:1.75;font-size:16px}
 img{max-width:100%;height:auto;display:block}
+video.mv{display:block;width:100%;height:auto}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px}
 .inapp{background:#fff4c2;border-bottom:2px solid #f2d36b;padding:10px 16px;font-size:14px;line-height:1.6}
 /* 空 */
@@ -201,7 +202,7 @@ footer a{color:var(--sub);margin:0 6px}
   <article class="card">
     <h3><span class="no">7</span><span><em class="nw">NEW</em>友だちと暮らす街</span></h3>
     <p>バスや電車、船や飛行機に、友だちの Higher Self の名前が乗っています。</p>
-    <div class="pic"><img src="welcome/parade2.webp" width="1000" height="339" alt="友だちと暮らす街" loading="lazy"></div>
+    <div class="pic"><video class="mv" src="welcome/mv-parade.mp4" poster="welcome/mv-parade.jpg" width="780" height="270" muted loop playsinline preload="none" aria-label="友だちと暮らす街（動いている様子）"></video></div>
   </article>
 
   <article class="card">
@@ -217,7 +218,7 @@ footer a{color:var(--sub);margin:0 6px}
     <p><b class="pk">🐾 19種類の動物・519品種</b>から選べます。名前をつけて、子供から大人へ成長します。</p>
     <h4><span class="nw">NEW</span>公園を走るペット</h4>
     <p>Life Home の公園を、1匹ずつちがう走り方で。</p>
-    <div class="pic"><img src="welcome/pets.webp" width="800" height="218" alt="公園を走るペット" loading="lazy"></div>
+    <div class="pic"><video class="mv" src="welcome/mv-pets.mp4" poster="welcome/mv-pets.jpg" width="780" height="150" muted loop playsinline preload="none" aria-label="公園を走るペット（動いている様子）"></video></div>
     <h4>🏠 ペットの家とお世話</h4>
     <div class="pic"><img src="welcome/care.webp" width="590" height="283" alt="ペットの家とお世話" loading="lazy"></div>
     <h4>🐾 ペットのつながりの木</h4>
@@ -310,6 +311,10 @@ footer a{color:var(--sub);margin:0 6px}
   // 帯は見えていない時は止める（固まらないように）
   var row=document.getElementById('lives');
   if('IntersectionObserver' in window){ new IntersectionObserver(function(es){ row.style.animationPlayState=es[0].isIntersecting?'running':'paused'; }).observe(row); }
+  // 動く絵（動画）は、見えている時だけ再生（固まらないように）
+  document.querySelectorAll('video.mv').forEach(function(v){ v.muted=true;
+    if(!('IntersectionObserver' in window)){ v.play&&v.play().catch(function(){}); return; }
+    new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var r=v.play(); if(r&&r.catch) r.catch(function(){}); } else v.pause(); }); },{rootMargin:'100px'}).observe(v); });
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script><!-- End Cloudflare Web Analytics -->
