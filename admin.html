@@ -85,6 +85,23 @@ textarea:focus{ outline:2px solid var(--pink2); }
 .news-card input[type=text]{ width:100%; font-family:var(--sans); font-size:16px; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin-bottom:8px; }
 .news-card input[type=text]:focus{ outline:2px solid var(--pink2); }
 .osm-item .tx b{ display:block; }
+/* Over Soul Message の見え方（ゲームと同じ形） */
+.osmpv-wrap{ max-width:390px; margin:6px auto 0; padding:10px; background:#EEF0F5; border-radius:16px; }
+.pv-osm{ display:flex; gap:10px; align-items:center; padding:10px 14px; border-radius:18px; background:linear-gradient(135deg,#F1EAFF,#FFE9F0); border:2px solid #CDB8F5; color:#3A2D55; box-shadow:0 0 0 3px rgba(205,184,245,.45),0 0 22px rgba(167,127,234,.5); }
+.pv-osm .ic{ flex:none; font-size:18px; line-height:1; letter-spacing:-4px; }
+.pv-osm .in{ flex:1; min-width:0; }
+.pv-osm small{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:11px; font-weight:700; color:#8A5CD6; letter-spacing:.08em; }
+.pv-osm .nw{ font-size:10px; color:#fff; background:#E8667E; border-radius:999px; padding:0 7px; }
+.pv-osm .d{ margin-left:auto; font-weight:500; color:#9A8DB8; letter-spacing:0; }
+.pv-osm .h{ display:block; text-align:center; font-family:serif; font-size:16px; font-weight:700; line-height:1.5; margin:4px 0; overflow-wrap:anywhere; }
+.pv-osm .more{ display:table; margin:4px auto; font-size:12px; font-weight:700; color:#fff; background:#A77FEA; border-radius:999px; padding:4px 12px; }
+.pv-osm .t{ margin:6px 0 0; text-align:center; font-family:serif; font-size:15px; line-height:1.8; overflow-wrap:anywhere; }
+.pv-osm .sig{ margin:10px 0 0; text-align:right; font-family:serif; font-size:15px; font-weight:700; }
+.pv-lab{ font-size:12px; color:var(--muted); margin:8px 0 4px; }
+.osm-when input{ font-size:16px; margin-left:6px; padding:6px 8px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink); }
+.osm-item .st{ display:inline-block; font-size:11px; font-weight:700; border-radius:999px; padding:1px 8px; margin-left:6px; }
+.osm-item .st.now{ background:#E8F7EE; color:#2F8A55; } .osm-item .st.yo{ background:#FFF1D6; color:#B7791F; }
+.osm-item .bt{ display:flex; flex-direction:column; gap:6px; }
 
 </style>
 </head>
@@ -112,11 +129,17 @@ textarea:focus{ outline:2px solid var(--pink2); }
 
     <section class="card osm-card" id="osmCard">
       <h2>Over Soul Message</h2>
-      <p class="sub">ここに書いて「送る」を押すと、ゲームのホームの「人生のヒント」のすぐ上に、参加者みんなに表示されます。いちばん新しいメッセージが大きく出て、前のものは「これまでのメッセージ」にたまります。</p>
-      <textarea id="osmText" rows="4" maxlength="400" placeholder="魂に響くメッセージを書いてください（400字まで・改行できます）"></textarea>
-      <div class="row" style="margin:8px 0 0"><span class="note" id="osmCount" style="margin:0">0 / 400字</span><button class="btn" id="osmSend" type="button">送る</button></div>
+      <p class="sub">ここに書いて「送る」を押すと、ゲームの Life Home の「LIFE BOOK ニュース」のすぐ上に、参加者みんなに表示されます。1行目が見出し（真ん中）、2行目からが本文（真ん中）、さいごの「〜より」の1行は右はしに出ます。</p>
+      <p class="note" id="osmEditing" hidden></p>
+      <textarea id="osmText" rows="6" maxlength="400" placeholder="1行目：見出し&#10;2行目から：本文&#10;さいごの行：○○より（400字まで）"></textarea>
+      <div class="row osm-when" style="margin:8px 0 0"><label class="note" style="margin:0">⏰ 予約（空なら今すぐ）<input type="datetime-local" id="osmAt"></label><button class="btn ghost small" type="button" id="osmAtClear">予約をやめる</button></div>
+      <div class="row" style="margin:8px 0 0"><span class="note" id="osmCount" style="margin:0">0 / 400字</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" id="osmDraftSave" type="button">📝 下書きに保存</button><button class="btn" id="osmSend" type="button">送る</button></span></div>
       <p class="note" id="osmMsg"></p>
-      <h2 style="font-size:15px;margin-top:14px">送ったメッセージ</h2>
+      <h2 style="font-size:15px;margin-top:14px">👀 ゲームでの見え方（スマホの幅）</h2>
+      <div class="osmpv-wrap"><div id="osmPv"><p class="empty">書くと、ここに見え方が出ます</p></div></div>
+      <h2 style="font-size:15px;margin-top:14px">📝 下書き</h2>
+      <div id="osmDrafts"><p class="empty">読みこみ中…</p></div>
+      <h2 style="font-size:15px;margin-top:14px">送ったメッセージ（予約もふくむ）</h2>
       <div id="osmList"><p class="empty">読みこみ中…</p></div>
     </section>
 
@@ -232,26 +255,71 @@ async function ctLoad(){ const { collection, getDocs, query, orderBy, limit }=D;
 async function ctDel(b){ if(b.dataset.arm!=='1'){ b.dataset.arm='1'; b.textContent='本当に消す'; setTimeout(()=>{ b.dataset.arm=''; b.textContent='消す'; },5000); return; }
   const { doc, deleteDoc }=D; try{ await deleteDoc(doc(db,'contact',b.dataset.ct)); ctLoad(); }catch(e){ b.textContent='消せませんでした'; } }
 
-// ---- Over Soul Message（os/board = { m:[{i,t,d}] } 新しい順・最大30件） ----
-let OSM=[], osmArm=0;
+// ---- Over Soul Message（os/board = { m:[{i,t,d}] } 新しい順・最大30件。d が未来＝予約：ゲームはその時刻から出す（v178.132〜）） ----
+// 下書き：osd/drafts = { m:[{i,t,d}] }（管理者だけ。ルール v190）。読めない時は、この端末に保存する。
+let OSM=[], osmArm=0, osmEdit=null, DRAFTS=[], draftLocal=false;
+const osmDt=ms=>{ const d=new Date(ms); return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+const osmClean=t=>String(t||'').replace(/\r/g,'').split('\n').map(x=>x.replace(/^[\s　]+|[\s　]+$/g,'')).join('\n').trim();
+const osmSort=m=>m.slice().sort((a,b)=>(b.d||0)-(a.d||0));
 async function osmLoad(){ const { doc, getDoc }=D;
-  try{ const s=await getDoc(doc(db,'os','board')); OSM=s.exists()?(s.data().m||[]):[]; osmDraw(); }
-  catch(e){ $('#osmList').innerHTML=e&&e.code==='permission-denied'?'<p class="empty">まだ使えません。Firebase のルールを新しいものに貼り替えると使えるようになります。</p>':'<p class="empty">読みこめませんでした（'+esc(e.code||e.message)+'）</p>'; } }
-function osmDraw(){ const dt=ms=>{ const d=new Date(ms); return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
-  $('#osmList').innerHTML=OSM.length?OSM.map((x,k)=>`<div class="osm-item"><div class="tx"><span class="dt">${dt(x.d)}${k===0?'　（いま表示中）':''}</span>${esc(x.t)}</div><button class="btn ghost small" type="button" data-del="${esc(x.i)}">消す</button></div>`).join(''):'<p class="empty">まだ送ったメッセージはありません</p>';
-  $('#osmList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>osmDel(b)); }
-async function osmSave(m){ const { doc, setDoc }=D; await setDoc(doc(db,'os','board'),{ m:m.slice(0,30) }); OSM=m.slice(0,30); osmDraw(); }
-$('#osmText').oninput=()=>{ $('#osmCount').textContent=$('#osmText').value.length+' / 400字'; };
-$('#osmSend').onclick=async()=>{ const t=$('#osmText').value.trim(); if(!t){ $('#osmMsg').innerHTML='<span class="err">メッセージを書いてください</span>'; return; }
-  if(Date.now()-osmArm>6000){ osmArm=Date.now(); $('#osmSend').textContent='みんなに送る（もう一度押す）'; $('#osmMsg').textContent='送ると、すぐに参加者みんなのゲームに表示されます。'; setTimeout(()=>{ if(Date.now()-osmArm>=6000) $('#osmSend').textContent='送る'; },6100); return; }
+  try{ const s=await getDoc(doc(db,'os','board')); OSM=osmSort(s.exists()?(s.data().m||[]):[]); osmDraw(); }
+  catch(e){ $('#osmList').innerHTML=e&&e.code==='permission-denied'?'<p class="empty">まだ使えません。Firebase のルールを新しいものに貼り替えると使えるようになります。</p>':'<p class="empty">読みこめませんでした（'+esc(e.code||e.message)+'）</p>'; }
+  draftLoad(); osmPreview(); }
+function osmDraw(){ const now=Date.now(), shown=OSM.find(x=>!(x.d>now));
+  $('#osmList').innerHTML=OSM.length?OSM.map(x=>{ const st=x.d>now?'<span class="st yo">⏰ 予約</span>':(x===shown?'<span class="st now">いま表示中</span>':'');
+    return `<div class="osm-item"><div class="tx"><span class="dt">${osmDt(x.d)}${st}</span>${esc(x.t)}</div><div class="bt"><button class="btn ghost small" type="button" data-ed="${esc(x.i)}">直す</button><button class="btn ghost small" type="button" data-del="${esc(x.i)}">消す</button></div></div>`; }).join(''):'<p class="empty">まだ送ったメッセージはありません</p>';
+  $('#osmList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>osmDel(b));
+  $('#osmList').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>osmStartEdit(b.dataset.ed)); }
+async function osmSave(m){ const { doc, setDoc }=D; m=osmSort(m).slice(0,30); await setDoc(doc(db,'os','board'),{ m }); OSM=m; osmDraw(); }
+// 見え方（ゲームの osmHTML と同じ決まり）
+function osmPvHTML(raw,ms,open){ const t=osmClean(raw); if(!t) return ''; const k=t.indexOf('\n'), h=k<0?t:t.slice(0,k).trim(), bd=k<0?'':t.slice(k+1).trim();
+  const body=b=>{ const L=b.split('\n'); let sig=''; const last=L[L.length-1]||''; if(L.length>1&&last.length<=30&&/より$/.test(last)){ sig=last; L.pop(); while(L.length&&!L[L.length-1]) L.pop(); }
+    return `<p class="t">${esc(L.join('\n')).replace(/\n/g,'<br>')}</p>${sig?`<p class="sig">${esc(sig)}</p>`:''}`; };
+  const d=new Date(ms), ds=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+  const main=bd?(open?`<span class="h">${esc(h)}</span>${body(bd)}`:`<span class="h">${esc(h)}</span><span class="more">読む</span>`):body(t);
+  return `<div class="pv-osm"><span class="ic" aria-hidden="true">👽👽👽</span><div class="in"><small>Over Soul Message<span class="nw">NEW</span><span class="d">${ds}</span></small>${main}</div></div>`; }
+function osmWhen(){ const v=$('#osmAt').value; if(!v) return 0; const ms=new Date(v).getTime(); return isNaN(ms)?0:ms; }
+function osmPreview(){ const raw=$('#osmText').value, ms=osmWhen()||Date.now(), c=osmPvHTML(raw,ms,false), o=osmPvHTML(raw,ms,true);
+  $('#osmPv').innerHTML=c?`<p class="pv-lab">はじめ（閉じた時）</p>${c}<p class="pv-lab">「読む」を押した時</p>${o}<p class="pv-lab">※ゲームでは 👽 のところに、3人の宇宙人（ミント・青・白っぽいグレー）のブロック絵が出ます</p>`:'<p class="empty">書くと、ここに見え方が出ます</p>';
+  $('#osmCount').textContent=raw.length+' / 400字'; osmBtn(); }
+function osmBtn(){ $('#osmSend').textContent=osmEdit?'直して上書き':(osmWhen()>Date.now()?'予約する':'送る'); }
+$('#osmText').oninput=osmPreview; $('#osmAt').oninput=osmPreview; $('#osmAt').onchange=osmPreview;
+$('#osmAtClear').onclick=()=>{ $('#osmAt').value=''; osmPreview(); };
+const toLocal=ms=>{ const d=new Date(ms-new Date(ms).getTimezoneOffset()*60000); return d.toISOString().slice(0,16); };
+function osmStartEdit(id){ const x=OSM.find(x=>x.i===id); if(!x) return; osmEdit=id; $('#osmText').value=x.t; $('#osmAt').value=x.d>Date.now()?toLocal(x.d):'';
+  $('#osmEditing').hidden=false; $('#osmEditing').innerHTML=`✏️ ${esc(osmDt(x.d))} のメッセージを直しています。<button class="btn ghost small" type="button" id="osmEditStop">やめる</button>`;
+  $('#osmEditStop').onclick=osmStopEdit; osmPreview(); $('#osmCard').scrollIntoView({ behavior:'smooth', block:'start' }); }
+function osmStopEdit(){ osmEdit=null; $('#osmEditing').hidden=true; $('#osmText').value=''; $('#osmAt').value=''; osmPreview(); }
+$('#osmSend').onclick=async()=>{ const t=osmClean($('#osmText').value); if(!t){ $('#osmMsg').innerHTML='<span class="err">メッセージを書いてください</span>'; return; }
+  const at=osmWhen(); if(at&&at<=Date.now()&&!osmEdit){ $('#osmMsg').innerHTML='<span class="err">予約の日時が過ぎています。空にすると今すぐ送れます。</span>'; return; }
+  if(Date.now()-osmArm>6000){ osmArm=Date.now(); $('#osmSend').textContent=(osmEdit?'上書きする':at?'予約する':'みんなに送る')+'（もう一度押す）';
+    $('#osmMsg').textContent=osmEdit?'上書きすると、ゲームの文も変わります（NEW は光りなおしません）。':at?`${osmDt(at)} から、参加者みんなのゲームに表示されます。`:'送ると、すぐに参加者みんなのゲームに表示されます。';
+    setTimeout(()=>{ if(Date.now()-osmArm>=6000) osmBtn(); },6100); return; }
   osmArm=0; $('#osmSend').disabled=true;
   try{ const { doc, getDoc }=D; const s=await getDoc(doc(db,'os','board')); const now=s.exists()?(s.data().m||[]):[];
-    await osmSave([{ i:'m'+Date.now().toString(36), t:t.slice(0,400), d:Date.now() }].concat(now));
-    $('#osmText').value=''; $('#osmCount').textContent='0 / 400字'; $('#osmMsg').textContent='送りました。ゲームをひらくと表示されます。'; }
+    if(osmEdit){ const id=osmEdit; if(!now.some(x=>x.i===id)) throw { message:'その記事は、もう消えています' };
+      await osmSave(now.map(x=>x.i===id?{ i:x.i, t:t.slice(0,400), d:at||(x.d>Date.now()?Date.now():x.d) }:x)); osmStopEdit(); $('#osmMsg').textContent='直しました。ゲームをひらくと新しい文が出ます。'; }
+    else{ await osmSave([{ i:'m'+Date.now().toString(36), t:t.slice(0,400), d:at||Date.now() }].concat(now));
+      $('#osmText').value=''; $('#osmAt').value=''; osmPreview(); $('#osmMsg').textContent=at?`予約しました（${osmDt(at)} から表示）。`:'送りました。ゲームをひらくと表示されます。'; } }
   catch(e){ $('#osmMsg').innerHTML='<span class="err">送れませんでした</span>（'+esc(e.code||e.message)+'）'; }
-  finally{ $('#osmSend').disabled=false; $('#osmSend').textContent='送る'; } };
+  finally{ $('#osmSend').disabled=false; osmBtn(); } };
 async function osmDel(b){ if(b.dataset.arm!=='1'){ b.dataset.arm='1'; b.textContent='本当に消す'; setTimeout(()=>{ b.dataset.arm=''; b.textContent='消す'; },5000); return; }
-  b.disabled=true; try{ await osmSave(OSM.filter(x=>x.i!==b.dataset.del)); $('#osmMsg').textContent='消しました。'; }catch(e){ b.disabled=false; $('#osmMsg').innerHTML='<span class="err">消せませんでした</span>（'+esc(e.code||e.message)+'）'; } }
+  b.disabled=true; try{ const { doc, getDoc }=D; const s=await getDoc(doc(db,'os','board')); const now=s.exists()?(s.data().m||[]):[]; await osmSave(now.filter(x=>x.i!==b.dataset.del)); if(osmEdit===b.dataset.del) osmStopEdit(); $('#osmMsg').textContent='消しました。'; }catch(e){ b.disabled=false; $('#osmMsg').innerHTML='<span class="err">消せませんでした</span>（'+esc(e.code||e.message)+'）'; } }
+// 下書き
+const DKEY='lbAdmin.osmDrafts';
+async function draftLoad(){ const { doc, getDoc }=D;
+  try{ const s=await getDoc(doc(db,'osd','drafts')); DRAFTS=s.exists()?(s.data().m||[]):[]; draftLocal=false; }
+  catch(e){ draftLocal=true; try{ DRAFTS=JSON.parse(localStorage.getItem(DKEY)||'[]')||[]; }catch(_){ DRAFTS=[]; } }
+  draftDraw(); }
+async function draftPut(m){ m=m.slice(0,50); if(!draftLocal){ try{ const { doc, setDoc }=D; await setDoc(doc(db,'osd','drafts'),{ m }); DRAFTS=m; draftDraw(); return; }catch(e){ draftLocal=true; } }
+  localStorage.setItem(DKEY,JSON.stringify(m)); DRAFTS=m; draftDraw(); }
+function draftDraw(){ const note=draftLocal?'<p class="note">※ 下書きは、この端末（このブラウザ）だけに保存されます。</p>':'';
+  $('#osmDrafts').innerHTML=note+(DRAFTS.length?DRAFTS.map(x=>`<div class="osm-item"><div class="tx"><span class="dt">保存 ${osmDt(x.d)}</span>${esc(x.t)}</div><div class="bt"><button class="btn ghost small" type="button" data-use="${esc(x.i)}">呼び出す</button><button class="btn ghost small" type="button" data-ddel="${esc(x.i)}">消す</button></div></div>`).join(''):'<p class="empty">下書きはありません</p>');
+  $('#osmDrafts').querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{ const x=DRAFTS.find(x=>x.i===b.dataset.use); if(!x) return; if(osmEdit) osmStopEdit(); $('#osmText').value=x.t; osmPreview(); $('#osmMsg').textContent='下書きを呼び出しました。送ると、下書きは残ったままです（いらなければ消してください）。'; $('#osmCard').scrollIntoView({ behavior:'smooth', block:'start' }); });
+  $('#osmDrafts').querySelectorAll('[data-ddel]').forEach(b=>b.onclick=async()=>{ if(b.dataset.arm!=='1'){ b.dataset.arm='1'; b.textContent='本当に消す'; setTimeout(()=>{ b.dataset.arm=''; b.textContent='消す'; },5000); return; } await draftPut(DRAFTS.filter(x=>x.i!==b.dataset.ddel)); }); }
+$('#osmDraftSave').onclick=async()=>{ const t=$('#osmText').value.trim(); if(!t){ $('#osmMsg').innerHTML='<span class="err">下書きにする文を書いてください</span>'; return; }
+  try{ await draftPut([{ i:'d'+Date.now().toString(36), t:t.slice(0,400), d:Date.now() }].concat(DRAFTS)); $('#osmMsg').textContent='下書きに保存しました。'+(draftLocal?'（この端末だけ）':''); }
+  catch(e){ $('#osmMsg').innerHTML='<span class="err">保存できませんでした</span>（'+esc(e.code||e.message)+'）'; } };
 
 // ---- LIFE BOOKのニュース（os/news = { n:[{i,d,t,b}] } 新しい順・最大50件） ----
 let NEWS=[], newsArm=0;

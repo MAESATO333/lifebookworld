@@ -48,7 +48,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.131">
+<meta name="lifebook-version" content="v178.132">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -855,7 +855,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.131';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.132';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -21139,7 +21139,8 @@ function stDeathCheck(){ try{ if(!cur||!st||viewing||isLegacy()) return; const c
 // サーバーにつながらないときは、前に読んだもの（端末に保存）を出す。何も無ければ欄は出さない。
 const KEY_OSM='hitotsu.osm', KEY_OSMSEEN='hitotsu.osmSeen';
 let _osmAt=0, _osmOpen=false;
-function osmList(){ const m=store.get(KEY_OSM,[]); return Array.isArray(m)?m.filter(x=>x&&x.t):[]; }
+/* v178.132（MITSUさん 2026-11-22 予約）：d が未来のものは、その時刻まで出さない */
+function osmList(){ const m=store.get(KEY_OSM,[]), now=Date.now(); return Array.isArray(m)?m.filter(x=>x&&x.t&&!(Number(x.d)>now)).sort((a,b)=>(Number(b.d)||0)-(Number(a.d)||0)):[]; }
 function osmDate(ms){ const d=new Date(ms); return isNaN(d)?'':`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`; }
 function osmBody(t){ return esc(t).replace(/\n/g,'<br>'); }
 function osmBodyC(b){ const L=b.split('\n'); let sig=''; const last=L[L.length-1]||'';
@@ -21151,7 +21152,7 @@ function osmHTML(){ const m=osmList(); if(!m.length) return ''; const top=m[0], 
      v178.131（MITSUさん 2026-11-22）：見出しと文章は真ん中、さいごの「〇〇より」の1行は右はし。行の前後の空白は取る */
   const t=String(top.t).replace(/\r/g,'').split('\n').map(x=>x.replace(/^[\s　]+|[\s　]+$/g,'')).join('\n').trim(), k=t.indexOf('\n'), h=k<0?t:t.slice(0,k).trim(), bd=k<0?'':t.slice(k+1).trim();
   const main=bd?`<details class="osm-x"><summary><span class="osm-h">${esc(h)}</span><span class="osm-more">読む</span></summary>${osmBodyC(bd)}</details>`:osmBodyC(t);
-  return `<section class="osm osm-c${isNew?' is-new':''}" aria-label="Over Soul Message"><span class="osm-ic" aria-hidden="true">${osmFig('sage')}</span><div class="osm-in">
+  return `<section class="osm osm-c${isNew?' is-new':''}" aria-label="Over Soul Message"><span class="osm-ic osm-3" aria-hidden="true"><i class="a2">${osmFig('alien-b')}</i><i class="a3">${osmFig('alien-g')}</i><i class="a1">${osmFig('alien')}</i></span><div class="osm-in">
     <small>Over Soul Message${isNew?'<span class="osm-new">NEW</span>':''}<span class="osm-d">${osmDate(top.d)}</span></small>
     ${main}
     ${past.length?`<details class="osm-past"${_osmOpen?' open':''}><summary>これまでのメッセージ（${past.length}）</summary>${past.map(x=>`<div class="osm-p"><span class="osm-d">${osmDate(x.d)}</span><p>${osmBody(x.t)}</p></div>`).join('')}</details>`:''}
@@ -21161,7 +21162,23 @@ function osmFig(kind){ if(kind in _osmFigC) return _osmFigC[kind]; let v=''; try
 // ===== Over Soul（ひげの賢者）と 人生のヒント（女神）の小さなブロック絵 =====
 function osmFigSVG(kind){ const S=bkScene(); const skin='#F3CFAE';
   const gold='#F4C75A';
-  if(kind==='sage'){ const robe='#EFE7D6', hair='#F4F2EE';
+  if(/^alien/.test(kind)){ /* v178.132（MITSUさん 2026-11-22「宇宙人の姿がいいな」「3体、色違いで。今の色と、青と、白っぽいグレー」） */
+    const AC={ alien:['#A8E6C9','#7FCBA8','#5E8F78'], 'alien-b':['#9CC8F2','#6FA6DE','#4E7CB0'], 'alien-g':['#E4E6EC','#BFC3CF','#8A8F9C'] }[kind]||['#A8E6C9','#7FCBA8','#5E8F78'];
+    const sk=AC[0], suit='#D9DEF0', eye='#2A2340';
+    S.begin(1);
+    S.box(-.1,.15,0,1.4,1.0,.25,bkShade(suit,.9)); // 足もと
+    S.box(.05,.25,.2,1.1,.8,1.45,suit); // からだ（銀の服）
+    S.box(-.25,.45,.8,.3,.4,.55,sk); S.box(1.15,.45,.8,.3,.4,.55,sk); // うで
+    S.box(.3,.2,1.1,.6,.9,.2,'#B9A6F0'); // むねの光
+    const h=1.75, hx=-.25, hy=-.2, hz=1.65;
+    S.box(hx,hy,hz,h,h,h*.95,sk); // 大きな頭
+    S.box(hx+.18,hy+h,hz+.55,.5,.06,.62,eye); S.box(hx+h-.68,hy+h,hz+.55,.5,.06,.62,eye); // 大きな目
+    S.box(hx+.3,hy+h+.02,hz+.95,.14,.06,.14,'#FFFFFF'); S.box(hx+h-.56,hy+h+.02,hz+.95,.14,.06,.14,'#FFFFFF'); // 目の光
+    S.box(hx+h*.5-.18,hy+h,hz+.25,.36,.06,.08,AC[2]); // 口
+    S.box(hx+.35,hy+.75,hz+h*.95,.1,.1,.7,AC[1]); S.box(hx+h-.45,hy+.75,hz+h*.95,.1,.1,.7,AC[1]); // しょっかく
+    S.box(hx+.27,hy+.67,hz+h*.95+.7,.26,.26,.26,'#FFE27A'); S.box(hx+h-.53,hy+.67,hz+h*.95+.7,.26,.26,.26,'#FFE27A');
+    S.end();
+  } else if(kind==='sage'){ const robe='#EFE7D6', hair='#F4F2EE';
     S.begin(1);
     S.box(-.2,.1,0,1.6,1.1,.25,bkShade(robe,.92)); // すそ
     S.box(0,.2,.2,1.2,.9,1.7,robe);
@@ -21192,7 +21209,7 @@ function osmFigSVG(kind){ const S=bkScene(); const skin='#F3CFAE';
     S.box(hx+.05,hy+h,hz+h*.82,h-.1,.1,h*.16,hair); // 前髪
     S.end();
   }
-  const c=S.p(.6,.5,3.85), halo=`<ellipse cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" rx="15" ry="5" fill="none" stroke="${gold}" stroke-width="3" opacity=".95"/>`;
+  const c=S.p(.6,.5,3.85), halo=/^alien/.test(kind)?'':`<ellipse cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" rx="15" ry="5" fill="none" stroke="${gold}" stroke-width="3" opacity=".95"/>`;
   const g=S.p(.6,.5,1.9);
   return `<svg class="osm-fig" viewBox="${(g[0]-40).toFixed(0)} ${(c[1]-12).toFixed(0)} 80 92" shape-rendering="crispEdges" aria-hidden="true"><circle cx="${g[0].toFixed(1)}" cy="${(g[1]-6).toFixed(1)}" r="28" fill="url(#osmGl-${kind})"/><defs><radialGradient id="osmGl-${kind}"><stop offset="0" stop-color="#FFF8D6" stop-opacity=".95"/><stop offset="1" stop-color="#FFF8D6" stop-opacity="0"/></radialGradient></defs>${S.render()}${halo}</svg>`; }
 // ホームの「人生のヒント」のすぐ上に差しこむ（ホームだけ）
@@ -21238,6 +21255,7 @@ async function osmFetch(){ if(!FB||!FB.db) return; if(Date.now()-_osmAt<20*60000
 .osm-p .osm-d{ display:block; margin:0; font-size:11px; }
 .osm-p p{ margin:2px 0 0; font-family:var(--serif); font-size:15px; line-height:1.75; overflow-wrap:anywhere; }
 .osm-c{ padding:10px 14px; } .osm-c .osm-ic{ width:44px; height:50px; }
+.osm-c .osm-ic.osm-3{ position:relative; width:64px; height:58px; margin:-4px -2px -4px -8px; } .osm-3 i{ position:absolute; display:block; } .osm-3 .a1{ left:12px; top:8px; width:42px; height:50px; z-index:2; } .osm-3 .a2{ left:-2px; top:0; width:34px; height:40px; } .osm-3 .a3{ left:32px; top:0; width:34px; height:40px; } .osm-3 .a2 .osm-fig{ animation-delay:-1.2s; } .osm-3 .a3 .osm-fig{ animation-delay:-2.4s; }
 .osm-x summary{ list-style:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; padding:4px 0; min-height:40px; text-align:center; } .osm-x summary::-webkit-details-marker{ display:none; }
 .osm-h{ min-width:0; font-family:var(--serif); font-size:16px; font-weight:700; line-height:1.5; overflow-wrap:anywhere; }
 .osm-more{ flex:none; font-size:12px; font-weight:700; color:#fff; background:#A77FEA; border-radius:999px; padding:4px 12px; } .osm-x[open] .osm-more{ display:none; }
@@ -27063,5 +27081,9 @@ if(typeof fbPush==='function'){ const _fp=fbPush; fbPush=async function(){ const
   if(typeof lbnPlace==='function') lbnPlace=wrap(lbnPlace);
   setTimeout(osmAbove,0);
 }catch(e){} })();
+</script>
+<script>
+/* v178.132：予約の時刻になったら、開いたままの画面にも出す（1分ごとに数だけ見る。表示が変わる時だけ描き直す） */
+(function(){ try{ let last=''; setInterval(()=>{ try{ if(document.hidden||typeof osmList!=='function') return; const L=osmList(), k=L.length+':'+(L[0]?L[0].i:''); if(last&&k!==last&&typeof osmPlace==='function') osmPlace(); last=k; }catch(e){} },60000); }catch(e){} })();
 </script>
 </body></html>
