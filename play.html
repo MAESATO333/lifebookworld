@@ -48,7 +48,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.130">
+<meta name="lifebook-version" content="v178.131">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -855,7 +855,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.130';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.131';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -21142,11 +21142,15 @@ let _osmAt=0, _osmOpen=false;
 function osmList(){ const m=store.get(KEY_OSM,[]); return Array.isArray(m)?m.filter(x=>x&&x.t):[]; }
 function osmDate(ms){ const d=new Date(ms); return isNaN(d)?'':`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`; }
 function osmBody(t){ return esc(t).replace(/\n/g,'<br>'); }
+function osmBodyC(b){ const L=b.split('\n'); let sig=''; const last=L[L.length-1]||'';
+  if(L.length>1&&last.length<=30&&/より$/.test(last)){ sig=last; L.pop(); while(L.length&&!L[L.length-1]) L.pop(); }
+  return `<p class="osm-t">${osmBody(L.join('\n'))}</p>${sig?`<p class="osm-sig">${esc(sig)}</p>`:''}`; }
 function osmHTML(){ const m=osmList(); if(!m.length) return ''; const top=m[0], seen=store.get(KEY_OSMSEEN,{}), isNew=!seen[top.i]||Date.now()-seen[top.i]<20*3600000;
   const past=m.slice(1);
-  /* v178.130（MITSUさん 2026-11-22「ニュースみたいにスッキリ」）：1行目を見出し、2行目からは「読む」で開く */
-  const t=String(top.t).trim(), k=t.indexOf('\n'), h=k<0?t:t.slice(0,k).trim(), bd=k<0?'':t.slice(k+1).trim();
-  const main=bd?`<details class="osm-x"><summary><span class="osm-h">${esc(h)}</span><span class="osm-more">読む</span></summary><p class="osm-t">${osmBody(bd)}</p></details>`:`<p class="osm-t">${osmBody(t)}</p>`;
+  /* v178.130（MITSUさん 2026-11-22「ニュースみたいにスッキリ」）：1行目を見出し、2行目からは「読む」で開く
+     v178.131（MITSUさん 2026-11-22）：見出しと文章は真ん中、さいごの「〇〇より」の1行は右はし。行の前後の空白は取る */
+  const t=String(top.t).replace(/\r/g,'').split('\n').map(x=>x.replace(/^[\s　]+|[\s　]+$/g,'')).join('\n').trim(), k=t.indexOf('\n'), h=k<0?t:t.slice(0,k).trim(), bd=k<0?'':t.slice(k+1).trim();
+  const main=bd?`<details class="osm-x"><summary><span class="osm-h">${esc(h)}</span><span class="osm-more">読む</span></summary>${osmBodyC(bd)}</details>`:osmBodyC(t);
   return `<section class="osm osm-c${isNew?' is-new':''}" aria-label="Over Soul Message"><span class="osm-ic" aria-hidden="true">${osmFig('sage')}</span><div class="osm-in">
     <small>Over Soul Message${isNew?'<span class="osm-new">NEW</span>':''}<span class="osm-d">${osmDate(top.d)}</span></small>
     ${main}
@@ -21234,10 +21238,11 @@ async function osmFetch(){ if(!FB||!FB.db) return; if(Date.now()-_osmAt<20*60000
 .osm-p .osm-d{ display:block; margin:0; font-size:11px; }
 .osm-p p{ margin:2px 0 0; font-family:var(--serif); font-size:15px; line-height:1.75; overflow-wrap:anywhere; }
 .osm-c{ padding:10px 14px; } .osm-c .osm-ic{ width:44px; height:50px; }
-.osm-x summary{ list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; padding:4px 0; min-height:40px; } .osm-x summary::-webkit-details-marker{ display:none; }
-.osm-h{ flex:1; min-width:0; font-family:var(--serif); font-size:16px; font-weight:700; line-height:1.5; overflow-wrap:anywhere; }
+.osm-x summary{ list-style:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; padding:4px 0; min-height:40px; text-align:center; } .osm-x summary::-webkit-details-marker{ display:none; }
+.osm-h{ min-width:0; font-family:var(--serif); font-size:16px; font-weight:700; line-height:1.5; overflow-wrap:anywhere; }
 .osm-more{ flex:none; font-size:12px; font-weight:700; color:#fff; background:#A77FEA; border-radius:999px; padding:4px 12px; } .osm-x[open] .osm-more{ display:none; }
-.osm-x .osm-t{ font-size:15px; line-height:1.8; margin-top:6px; }
+.osm-c .osm-t{ text-align:center; } .osm-x .osm-t{ font-size:15px; line-height:1.8; margin-top:6px; }
+.osm-sig{ margin:10px 0 0; text-align:right; font-family:var(--serif); font-size:15px; font-weight:700; }
 `; document.head.appendChild(s); })();
 // ===== ホーム画面に置く（アプリのように使う / PWA） =====
 // 公開版（play.html）だけに入る。いつも同じ入口から入れるように、ホーム画面への追加を案内する。
@@ -27048,5 +27053,15 @@ setInterval(()=>{ try{ acAliasScan(); }catch(_){} },7000);
 // つながったら前の番号も始める。ペットの数が変わったら、前の番号の友だちにも知らせる
 setInterval(()=>{ try{ if(fbAliases().length) fbAliasStart(false); }catch(_){} },5000);
 if(typeof fbPush==='function'){ const _fp=fbPush; fbPush=async function(){ const r=await _fp.apply(this,arguments); try{ for(const a of fbAliases()) if(_fbAlFr[a.i]) await fbAliasPush(a); }catch(_){} return r; }; }
+</script>
+<script>
+/* v178.131（MITSUさん 2026-11-22「オーバーソウルメッセージは、ニュースの上に置いて」）：Over Soul Message を LIFE BOOK ニュースのすぐ上へ（スマホ・パソコンとも） */
+(function(){ try{
+  function osmAbove(){ try{ const app=document.getElementById('app'); if(!app) return; const o=app.querySelector('.osm'), n=app.querySelector('.lbn'); if(o&&n&&o.nextElementSibling!==n) n.before(o); }catch(e){} }
+  function wrap(f){ return function(){ const r=f.apply(this,arguments); osmAbove(); setTimeout(osmAbove,0); return r; }; }
+  if(typeof osmPlace==='function') osmPlace=wrap(osmPlace);
+  if(typeof lbnPlace==='function') lbnPlace=wrap(lbnPlace);
+  setTimeout(osmAbove,0);
+}catch(e){} })();
 </script>
 </body></html>
