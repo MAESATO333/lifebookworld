@@ -124,7 +124,7 @@ textarea:focus{ outline:2px solid var(--pink2); }
       <div class="seg" id="range" role="group" aria-label="期間">
         <button type="button" data-r="7">7日</button><button type="button" data-r="30" aria-pressed="true">30日</button><button type="button" data-r="90">90日</button><button type="button" data-r="0">ぜんぶ</button>
       </div>
-      <span class="note" id="updated"></span>
+      <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="note" id="updated"></span><button class="btn small" id="reloadNum" type="button">🔄 数を読みなおす</button></span>
     </div>
 
     <section class="card osm-card" id="osmCard">
@@ -229,6 +229,17 @@ const CHOICE={ bully:'いじめを見かけた', lesson:'習いごとをやめ�
   care:'夢の仕事か親の介護か', lovefamily:'反対された結婚', friendtruth:'親友に本当のことを言うか', whistle:'職場の不正', donor:'きょうだいへの腎臓提供', dream:'やりたいことへの挑戦', reconcile:'自分を傷つけた親の世話', lend:'親友にお金を貸すか' };
 
 let DAYS={}, FR={ pairs:[], names:{} }, RANGE=30, METRIC='o', loadedAt=0;
+// v178.13x A（MITSUさん 2026-11-22）：数は、一度読んだらこのパソコンに覚えておく。開くたびには読まない（Firebase の無料の読みこみ回数を大切に）。
+// 新しくするのは「🔄 数を読みなおす」を押したときと、日にちが変わって初めて開いたときだけ。
+const ADC='lbAdmin.numCache';
+const jday=ms=>new Date(ms+9*3600000).toISOString().slice(0,10);
+function adCacheLoad(uid){ try{ const c=JSON.parse(localStorage.getItem(ADC)||'null'); if(!c||c.uid!==uid||!c.days||!c.at||jday(c.at)!==jday(Date.now())) return false; DAYS=c.days; FR=c.fr||FR; loadedAt=c.at; return true; }catch(e){ return false; } }
+async function loadAllSave(uid){ await loadAll(); try{ localStorage.setItem(ADC,JSON.stringify({ uid, days:DAYS, fr:FR, at:loadedAt })); }catch(e){} }
+document.addEventListener('click',async e=>{ const b=e.target.closest&&e.target.closest('#reloadNum'); if(!b||b.disabled) return; const u=auth.currentUser; if(!u) return;
+  b.disabled=true; const t=b.textContent; b.textContent='読みこみ中…';
+  try{ await loadAllSave(u.uid); draw(); b.textContent='✅ 新しくしました'; setTimeout(()=>{ b.textContent=t; },2500); }
+  catch(err){ b.textContent=t; $('#updated').innerHTML='<span class="err">読みこめませんでした</span>（'+esc(err.code||err.message)+'）'; }
+  finally{ b.disabled=false; } });
 
 // ---- ログイン ----
 $('#login').onclick=async()=>{ $('#gateMsg').textContent=''; try{ await U.signInWithPopup(auth,new U.GoogleAuthProvider()); }catch(e){ $('#gateMsg').innerHTML='<span class="err">ログインできませんでした</span>（'+esc(e.code||e.message)+'）'; } };
@@ -237,7 +248,7 @@ U.onAuthStateChanged(auth,async user=>{
   if(!user||user.isAnonymous){ $('#gate').hidden=false; $('#main').hidden=true; $('#who').hidden=true; return; }
   $('#whoName').textContent=user.displayName||user.email||''; $('#who').hidden=false;
   $('#gate').querySelector('h2').textContent='読みこみ中…'; $('#login').hidden=true;
-  try{ await loadAll(); $('#gate').hidden=true; $('#main').hidden=false; draw(); osmLoad(); newsLoad(); ctLoad(); }
+  try{ if(!adCacheLoad(user.uid)) await loadAllSave(user.uid); $('#gate').hidden=true; $('#main').hidden=false; draw(); osmLoad(); newsLoad(); ctLoad(); }
   catch(e){ $('#gate').querySelector('h2').textContent='このアカウントでは見られません'; $('#login').hidden=false;
     $('#gateMsg').innerHTML=e&&e.code==='permission-denied'?'運営者として登録したGoogleアカウントでログインしてください。':'<span class="err">読みこめませんでした</span>（'+esc(e.code||e.message)+'）'; console.warn(e); }
 });
@@ -400,7 +411,7 @@ function draw(){
     ['紹介でつながった組',tot.f,'組',`ぜんぶで ${fmt(FR.pairs.length)}組`],
     ['🔑 レンタルのお店に来た人（のべ）',tot.sv,'人',`今日 ${fmt(td.sv||0)}人・お店に入った ${fmt(tot.se)}人・借りた ${fmt(tot.sr)}台`],
   ].map(([k,n,u,s])=>`<div class="tile"><div class="k">${k}</div><div class="v">${fmt(n)}<small>${u}</small></div><div class="s">${rl}　${s}</div></div>`).join('');
-  $('#updated').textContent='読みこみ '+new Date(loadedAt).toLocaleString('ja-JP',{ month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
+  $('#updated').textContent=new Date(loadedAt).toLocaleString('ja-JP',{ month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' })+' の数';
 
   // 日ごと
   const lab={ o:'遊んだ人', b:'生まれた人生', d:'一生を終えた人生', f:'紹介でつながった組' }, unit={ o:'人', b:'人', d:'人', f:'組' };

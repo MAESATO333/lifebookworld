@@ -1,4 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* v178.13x 読みすぎ対策B：見張りが失敗したら、すぐやり直さず 1分→2分→4分→5分 と間をあける */window.LBBK=window.LBBK||{ n:{}, t:{}, ok(k){ delete this.n[k]; delete this.t[k]; }, ng(k){ const n=(this.n[k]||0)+1; this.n[k]=n; this.t[k]=Date.now()+Math.min(300000,60000*Math.pow(2,n-1)); }, wait(k){ return Date.now()<(this.t[k]||0); } };</script>
 <script>// LIFE BOOK：住所の引っ越し（受け取る側）。新しい住所の play.html / index.html の <head> の一番上に入れる。
 // 古い住所（maesato333.github.io/life-book/）の案内ページが、その端末の記録を「#lbmove=…」に入れて運んでくる。
 // ・ゲームの本体より先に、同期で記録を入れる（あとから入れると、ゲームが閉じるときの保存で上書きされるため）
@@ -48,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.134">
+<meta name="lifebook-version" content="v178.135">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -855,7 +856,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.134';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.135';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -20943,8 +20944,8 @@ function fbOnline(){ return !!(FB&&FB.uid); }
 // v177.7：つながるまで少し待つ（つながったら true）
 async function fbWaitOn(ms){ if(fbOnline()) return true; try{ fbStart(); }catch(_){} const t0=Date.now(); while(Date.now()-t0<(ms||10000)){ await new Promise(r=>setTimeout(r,400)); if(fbOnline()) return true; } return false; }
 // 自分の受け箱を見張る
-function fbListen(){ const { collection, onSnapshot }=FB.D;
-  onSnapshot(collection(FB.db,'ids',myId(),'inbox'),snap=>{
+let _fbLi={ id:'', u:null }; function fbListen(){ const { collection, onSnapshot }=FB.D; const _me=myId(); if(_fbLi.u&&_fbLi.id===_me) return; /* v178.13x C：もう見張っていたら、2つ目は作らない */ try{ if(_fbLi.u) _fbLi.u(); }catch(_){} _fbLi.id=_me;
+  _fbLi.u=onSnapshot(collection(FB.db,'ids',_me,'inbox'),snap=>{
     const fresh=[]; let changed=false;
     const fof=store.get(KEY_FOF,{}); let fofCh=false, asked=store.get(KEY_FOFASK,[]); const accepted=[];
     snap.docChanges().forEach(ch=>{ if(ch.type==='removed') return; const d=ch.doc.data();
@@ -20965,11 +20966,11 @@ function fbListen(){ const { collection, onSnapshot }=FB.D;
     if(accepted.length){ const o=accepted[accepted.length-1]; alertFriend(`${o.by||'友だち'}さんが受けてくれました。${o.by||'友だち'}さんと、つながりました！ ふたりの Channel は、人生のどこかで出会います。`); }
     else if(fresh.length){ const o=fresh[fresh.length-1]; afterFriend(o,'ok'); }
     else { try{ if(typeof load==='function'&&typeof st!=='undefined'&&st) load(); if(typeof render==='function') render(); }catch(_){} }
-  },e=>{ try{ console.warn('[fbsync] 受け箱を読めませんでした',e&&e.code||e); }catch(_){} }); }
+  },e=>{ _fbLi.u=null; try{ console.warn('[fbsync] 受け箱を読めませんでした',e&&e.code||e); }catch(_){} }); }
 // ===== 友だちの友だち =====
 // 届いている申請を見張る
-function fbListenReq(){ const { collection, onSnapshot }=FB.D;
-  onSnapshot(collection(FB.db,'ids',myId(),'req'),snap=>{
+let _fbLr={ id:'', u:null }; function fbListenReq(){ const { collection, onSnapshot }=FB.D; const _me=myId(); if(_fbLr.u&&_fbLr.id===_me) return; try{ if(_fbLr.u) _fbLr.u(); }catch(_){} _fbLr.id=_me;
+  _fbLr.u=onSnapshot(collection(FB.db,'ids',_me,'req'),snap=>{
     const fr=new Set(fbFriends().map(f=>f.id)); FB_REQS=[];
     snap.forEach(d=>{ const x=d.data(); if(!x||!x.from||typeof x.s!=='number') return; if(fr.has(String(x.from))){ fbDelReq(String(x.from)); return; } FB_REQS.push(Object.assign({},x,{ from:String(x.from) })); });
     // v178.26（MITSUさん）：こちらも「つながる」を押していた人から申請が来た＝ふたりとも押した → そのまま、つながる（「申しこみました」も消える）
@@ -20979,7 +20980,7 @@ function fbListenReq(){ const { collection, onSnapshot }=FB.D;
     if(nu.length){ store.set(KEY_REQSEEN,seen.concat(nu.map(x=>x.from+'|'+x.t)).slice(-100)); const x=nu[nu.length-1];
       alertFriend(`${x.by||'だれか'}さん（${fbViaName(x.via)}さんの友だち）から、「つながりたい」と届きました。下で「つながる」を押すと、つながります。`); }
     else fbDlgRefresh();
-  },e=>{ try{ console.warn('[fbsync] 申請を読めませんでした',e&&e.code||e); }catch(_){} }); }
+  },e=>{ _fbLr.u=null; try{ console.warn('[fbsync] 申請を読めませんでした',e&&e.code||e); }catch(_){} }); }
 let _fbMu=false;
 async function fbMutual(L){ if(_fbMu) return; _fbMu=true; const done=[]; try{ for(const x of L){ let ok=false; const keep=FB_REQS; FB_REQS=FB_REQS.concat([x]); try{ ok=await fbAccept(x.from); }catch(e){} if(!ok) FB_REQS=keep;
       if(ok){ done.push(x); store.set(KEY_FOFASK,store.get(KEY_FOFASK,[]).filter(i=>i!==x.from)); store.set('fof.askq',store.get('fof.askq',[]).filter(i=>i!==x.from)); } } }finally{ _fbMu=false; }
@@ -21612,8 +21613,8 @@ function pgToast(t){ let d=document.getElementById('pgToast'); if(!d){ d=documen
 // 届いたものを受けとる
 let _pgL=false; const _pgLs={};
 // v178.120：番号ごとに見張る（id なし＝自分の番号。前の番号 alias も見張れる）
-function pgListen(lid){ const me0=myId(), id=lid||me0, al=id!==me0; if(!al&&_pgL) return; if(_pgLs[id]||!pgOn()) return; _pgLs[id]=1; if(!al) _pgL=true; const { collection, onSnapshot, deleteDoc }=FB.D;
-  onSnapshot(collection(FB.db,'ids',id,'gift'),snap=>{ const got=[];
+function pgListen(lid){ const me0=myId(), id=lid||me0, al=id!==me0; if(!al&&_pgL) return; if(_pgLs[id]||!pgOn()) return; if(LBBK.wait('pg'+id)) return; _pgLs[id]=1; if(!al) _pgL=true; const { collection, onSnapshot, deleteDoc }=FB.D;
+  onSnapshot(collection(FB.db,'ids',id,'gift'),snap=>{ LBBK.ok('pg'+id); const got=[];
     snap.forEach(d=>{ const x=d.data()||{}; if(!PG_KSET.includes(x.k)) return; got.push({ id:(al?id+'/':'')+d.id, did:d.id, by:String(x.by||'友だち').slice(0,20), k:x.k, f:String(x.f||'').slice(0,20), t:+x.t||Date.now(), rt:Date.now() }); });
     if(!got.length) return; const p=typeof mpGet==='function'&&mpGet(); if(!p) return; /* v178.12：ペットがまだいない時は、受けとらずに置いておく */ const seen=store.get('pg.seen',[]);
     const nu=got.filter(g=>!seen.includes(g.id)); if(nu.length){ store.set('pg.seen',seen.concat(nu.map(g=>g.id)).slice(-300));
@@ -21623,7 +21624,7 @@ function pgListen(lid){ const me0=myId(), id=lid||me0, al=id!==me0; if(!al&&_pgL
       try{ const dl=document.getElementById('mpDlg'); if(dl&&!dl.hidden&&typeof mpOpen==='function') mpOpen(); else if(typeof render==='function'&&typeof page!=='undefined'&&page==='home') render(); }catch(_){} }
       try{ if(p&&typeof fbPush==='function') setTimeout(()=>fbPush(),300); }catch(_){} /* v178.12：ふえた数を、すぐ友だちに知らせる */
     got.forEach(g=>{ try{ deleteDoc(FB.D.doc(FB.db,'ids',id,'gift',g.did||g.id)); }catch(_){} });
-  },e=>{ delete _pgLs[id]; if(!al) _pgL=false; /* v178.12：読めなかった時は、あとでもう一度 */ try{ console.warn('[petgift] 届いたプレゼントを読めませんでした',e&&e.code||e); }catch(_){} }); }
+  },e=>{ delete _pgLs[id]; if(!al) _pgL=false; LBBK.ng('pg'+id); /* v178.12：読めなかった時は、あとでもう一度 */ try{ console.warn('[petgift] 届いたプレゼントを読めませんでした',e&&e.code||e); }catch(_){} }); }
 // v178.12：サーバーにつながるのがおそい時（4分より後）でも、届いたものを受けとれるように。ずっと見張る（つながったら1回だけ始める）
 setInterval(()=>{ try{ pgListen(); }catch(_){} },3000); setTimeout(()=>{ try{ pgListen(); }catch(_){} },1500);
 // ペットのつながりの木：贈るボタン
@@ -22273,13 +22274,13 @@ let _flQF=false;
 setInterval(async()=>{ if(_flQF||!flOn()) return; const q=store.get('fl.queue',[]); if(!q.length) return; _flQF=true;
   try{ const x=q[0]; const r=await flSend(x.to,x.pk,x.occ,x.h,true); if(r==='done'||Date.now()-(x.at||0)>3*864e5){ store.set('fl.queue',store.get('fl.queue',[]).slice(1)); } }catch(_){ } finally{ _flQF=false; } },8000);
 let _flL=false;
-function flListen(){ if(_flL||!flOn()) return; _flL=true; const { collection, onSnapshot, deleteDoc }=FB.D;
-  onSnapshot(collection(FB.db,'ids',myId(),'flower'),snap=>{ const got=[]; snap.forEach(d=>{ const x=d.data()||{}; if(typeof x.b!=='string') return; got.push({ id:d.id, by:String(x.by||'友だち').slice(0,20), b:String(x.b).slice(0,80), o:String(x.o||'').slice(0,20), h:String(x.h||'').slice(0,60), t:+x.t||Date.now() }); });
+function flListen(){ if(_flL||!flOn()||LBBK.wait('fl')) return; _flL=true; const { collection, onSnapshot, deleteDoc }=FB.D;
+  onSnapshot(collection(FB.db,'ids',myId(),'flower'),snap=>{ LBBK.ok('fl'); const got=[]; snap.forEach(d=>{ const x=d.data()||{}; if(typeof x.b!=='string') return; got.push({ id:d.id, by:String(x.by||'友だち').slice(0,20), b:String(x.b).slice(0,80), o:String(x.o||'').slice(0,20), h:String(x.h||'').slice(0,60), t:+x.t||Date.now() }); });
     if(!got.length) return; const seen=store.get('fl.seenIds',[]); const nu=got.filter(g=>!seen.includes(g.id));
     if(nu.length){ store.set('fl.seenIds',seen.concat(nu.map(g=>g.id)).slice(-300)); const c=flGotCount(); nu.forEach(x=>{ if(flIsOne(x)) c.o++; else c.b++; }); store.set('fl.gotN',c); const L=store.get(KEY_FLGOT,[]).concat(nu).slice(-60); store.set(KEY_FLGOT,L);
       try{ if(typeof pgToast==='function') pgToast(nu.length>1?`お花が${nu.length}つ届きました💐`:`${nu[0].by}さんから、お花と俳句が届きました💐`); }catch(_){}
       try{ const dl=document.getElementById('flDlg'); if(dl&&!dl.hidden) flOpen(); else flRefreshTile(); }catch(_){} try{ if(typeof lbnRefresh==='function') lbnRefresh(); }catch(_){} }
-    got.forEach(g=>{ try{ deleteDoc(FB.D.doc(FB.db,'ids',myId(),'flower',g.id)); }catch(_){} }); },()=>{ _flL=false; }); }
+    got.forEach(g=>{ try{ deleteDoc(FB.D.doc(FB.db,'ids',myId(),'flower',g.id)); }catch(_){} }); },()=>{ _flL=false; LBBK.ng('fl'); }); }
 setInterval(flListen,4000); setTimeout(flListen,1500);
 // v171.6: 部屋に飾ったお花の写真を、友だちに送る（Firebase：ids/{相手}/photo/{自分_日付_1〜3}）
 function flPhBigCode(ph){ if(!ph.bg||!ph.bg.length) return ''; const seen=new Set(), a=[]; ph.bg.forEach(v=>v.items.forEach(x=>{ const k=x.f+'.'+x.c; if(!seen.has(k)){ seen.add(k); a.push(k); } })); return a.slice(0,40).join(',')+'|big'+Math.min(40,ph.bg.length); }
@@ -22301,13 +22302,13 @@ async function flPhSend(to,ph,msg,many){ const fr=flFriends().find(f=>f.id===to)
   catch(err){ _flMsg=String(err&&err.code||'').includes('permission')?'まだ写真は送れません（サーバーの準備中です）。':'うまく送れませんでした。少しあとで、もう一度ためしてね。'; }
   flOpen(); }
 let _flPL=false;
-function flPhListen(){ if(_flPL||!flOn()) return; _flPL=true; const { collection, onSnapshot, deleteDoc }=FB.D;
-  onSnapshot(collection(FB.db,'ids',myId(),'photo'),snap=>{ const got=[]; snap.forEach(d=>{ const x=d.data()||{}; if(typeof x.p!=='string') return; if(x.p.startsWith('RT1:')){ if(typeof rtRecv==='function') rtRecv(d.id,x); return; } if(x.p.startsWith('PK1:')){ if(typeof pkRecv==='function') pkRecv(d.id,x); return; } if(x.p.startsWith('PT1:')){ if(typeof ptRecv==='function') ptRecv(d.id,x); return; } if(x.p.startsWith('GW1:')){ if(typeof gwRecv==='function') gwRecv(d.id,x); return; } got.push(Object.assign(flPhDecode(x.p),{ id:d.id, fromBy:String(x.by||'友だち').slice(0,20), m:String(x.m||'').slice(0,30), t:+x.t||Date.now(), rt:Date.now() })); });
+function flPhListen(){ if(_flPL||!flOn()||LBBK.wait('flp')) return; _flPL=true; const { collection, onSnapshot, deleteDoc }=FB.D;
+  onSnapshot(collection(FB.db,'ids',myId(),'photo'),snap=>{ LBBK.ok('flp'); const got=[]; snap.forEach(d=>{ const x=d.data()||{}; if(typeof x.p!=='string') return; if(x.p.startsWith('RT1:')){ if(typeof rtRecv==='function') rtRecv(d.id,x); return; } if(x.p.startsWith('PK1:')){ if(typeof pkRecv==='function') pkRecv(d.id,x); return; } if(x.p.startsWith('PT1:')){ if(typeof ptRecv==='function') ptRecv(d.id,x); return; } if(x.p.startsWith('GW1:')){ if(typeof gwRecv==='function') gwRecv(d.id,x); return; } got.push(Object.assign(flPhDecode(x.p),{ id:d.id, fromBy:String(x.by||'友だち').slice(0,20), m:String(x.m||'').slice(0,30), t:+x.t||Date.now(), rt:Date.now() })); });
     if(!got.length) return; const seen=store.get('fl.phSeen',[]); const nu=got.filter(g=>!seen.includes(g.id)&&(g.items.length||g.sh.length||g.bg.length));
     if(nu.length){ store.set('fl.phSeen',seen.concat(nu.map(g=>g.id)).slice(-300)); store.set(KEY_FLPHGOT,store.get(KEY_FLPHGOT,[]).concat(nu).slice(-60));
       try{ if(typeof pgToast==='function') pgToast(`${nu[0].fromBy}さんから、お花の写真が届きました💌（📒 アルバムで見られます）`); }catch(_){}
       try{ const dl=document.getElementById('flDlg'); if(dl&&!dl.hidden) flOpen(); else flRefreshTile(); }catch(_){} try{ if(typeof lbnRefresh==='function') lbnRefresh(); }catch(_){} }
-    got.forEach(g=>{ try{ deleteDoc(FB.D.doc(FB.db,'ids',myId(),'photo',g.id)); }catch(_){} }); },()=>{ _flPL=false; }); }
+    got.forEach(g=>{ try{ deleteDoc(FB.D.doc(FB.db,'ids',myId(),'photo',g.id)); }catch(_){} }); },()=>{ _flPL=false; LBBK.ng('flp'); }); }
 setInterval(flPhListen,4000); setTimeout(flPhListen,1800);
 // ===== マイページ：ログインすると、どの端末でも同じ1つの人生（2026-11-18 MITSUさんOK） =====
 // しくみ：
@@ -26790,13 +26791,13 @@ async function hkSend(){ if(hkBusy) return; const s=hkState(), a=hkAmt|0, m=HK_M
   hkBusy=false; hkBarSync(true); hkRender(); }
 function hkGotHTML(s){ const g=(s.got||[]).slice(-5).reverse(); if(!g.length) return ''; return `<div class="hk-card"><h3>💌 とどいた光</h3>${g.map(x=>`<p>${hkEsc(x.by)}さんから <b>${x.a}光</b>「${hkEsc(x.m)}」</p>`).join('')}</div>`; }
 let hkL=false;
-function hkListen(){ if(hkL||!hkOn()) return; hkL=true; const { collection, onSnapshot, deleteDoc }=FB.D;
-  onSnapshot(collection(FB.db,'ids',String(myId()),'hk'),snap=>{ const got=[]; snap.forEach(d=>{ const x=d.data()||{}; const a=x.a|0; if(a>=1&&a<=HK_AMTMAX) got.push({ id:d.id, by:String(x.by||'友だち').slice(0,20), a, m:String(x.m||'').slice(0,20) }); });
+function hkListen(){ if(hkL||!hkOn()||LBBK.wait('hk')) return; hkL=true; const { collection, onSnapshot, deleteDoc }=FB.D;
+  onSnapshot(collection(FB.db,'ids',String(myId()),'hk'),snap=>{ LBBK.ok('hk'); const got=[]; snap.forEach(d=>{ const x=d.data()||{}; const a=x.a|0; if(a>=1&&a<=HK_AMTMAX) got.push({ id:d.id, by:String(x.by||'友だち').slice(0,20), a, m:String(x.m||'').slice(0,20) }); });
     if(!got.length) return; const s=hkState(); s.seen=Array.isArray(s.seen)?s.seen:[]; const nu=got.filter(g=>!s.seen.includes(g.id));
     if(nu.length){ nu.forEach(g=>{ s.lots.push([hkDay(),g.a]); hkLog(s,g.a,'got',`${g.by}さんから「${g.m}」`); }); s.seen=s.seen.concat(nu.map(g=>g.id)).slice(-200); s.got=(Array.isArray(s.got)?s.got:[]).concat(nu.map(g=>({ by:g.by, a:g.a, m:g.m }))).slice(-20); hkPut(s);
       const g=nu[nu.length-1]; hkToast(nu.length>1?`💌 ${nu.length}人から 光が届きました`:`💌 ${g.by}さんから ${g.a}光が届きました「${g.m}」`); hkBarSync(true); const M=document.getElementById('hkM'); if(M&&!M.hidden) hkRender(); }
     got.forEach(g=>{ try{ deleteDoc(FB.D.doc(FB.db,'ids',String(myId()),'hk',g.id)); }catch(_){} });
-  },e=>{ hkL=false; try{ console.warn('[hikari] 届いた光を読めませんでした',e&&e.code||e); }catch(_){} }); }
+  },e=>{ hkL=false; LBBK.ng('hk'); try{ console.warn('[hikari] 届いた光を読めませんでした',e&&e.code||e); }catch(_){} }); }
 setInterval(()=>{ try{ hkListen(); }catch(_){} },4000);
 (()=>{ try{ const q=new URLSearchParams(location.search); if(q.get('hkfix')!=='a799739a') return; const T=Date.UTC(2026,10,21,12,45), A=910; const s=hkState();
   try{ q.delete('hkfix'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); }catch(_){}
@@ -26945,8 +26946,8 @@ async function hkUBuy(c){ if(hkUBusy) return; const x=hkTgtPet(); if(!x) return;
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-hktg]'); if(!t) return; hkTgt=t.dataset.hktg||''; hkRender(); });
 // とどいたプレゼントを、うちのペットに
 let hkUL=false;
-function hkUListen(){ if(hkUL||!hkOn()) return; hkUL=true; const { collection, onSnapshot, deleteDoc }=FB.D;
-  onSnapshot(collection(FB.db,'ids',String(myId()),'hku'),snap=>{ const L=[]; snap.forEach(d=>{ const x=d.data()||{}; L.push({ id:d.id, k:String(x.k||''), v:String(x.v||''), by:String(x.by||'友だち').slice(0,20), t:+x.t||Date.now() }); });
+function hkUListen(){ if(hkUL||!hkOn()||LBBK.wait('hku')) return; hkUL=true; const { collection, onSnapshot, deleteDoc }=FB.D;
+  onSnapshot(collection(FB.db,'ids',String(myId()),'hku'),snap=>{ LBBK.ok('hku'); const L=[]; snap.forEach(d=>{ const x=d.data()||{}; L.push({ id:d.id, k:String(x.k||''), v:String(x.v||''), by:String(x.by||'友だち').slice(0,20), t:+x.t||Date.now() }); });
     if(!L.length) return; const p=hkPet(); if(!p) return; const s=hkState(); s.useen=Array.isArray(s.useen)?s.useen:[]; let msg='', cnt=0, sch=false;
     L.forEach(g=>{ if(s.useen.includes(g.id)) return; s.useen.push(g.id); cnt++;
       if(g.k==='d'){ const D=HK_DREAMS.find(y=>y[0]===g.v); if(!D) return; p.hkd=Array.isArray(p.hkd)?p.hkd:[]; if(!p.hkd.some(y=>y.k===D[0])) p.hkd.push({ k:D[0], t:Date.now(), cl:p.cl?hkClKey(p.cl):'', by:g.by }); try{ mpLog(p,`🌙 ${g.by}さんから 夢のプレゼント：${D[2]}。${D[4]}`,'dream'); }catch(e){} msg=`🌙 ${g.by}さんから ${p.name}に 夢「${D[2]}」が とどきました`; }
@@ -26954,7 +26955,7 @@ function hkUListen(){ if(hkUL||!hkOn()) return; hkUL=true; const { collection, o
       else if(g.k==='f'){ const n=+g.v; if(![30,60,100].includes(n)) return; p.hkf=(Array.isArray(p.hkf)?p.hkf:[]).concat([{ n, t:Date.now(), by:g.by }]).slice(-30); try{ mpLog(p,`💐 ${g.by}さんから 花束${n}本が とどいた。`,'flower'); }catch(e){} msg=`💐 ${g.by}さんから 花束${n}本が とどきました`; } });
     s.useen=s.useen.slice(-300); hkPut(s); if(cnt){ mpSet(p); hkToast(cnt>1?`💌 ${cnt}つの プレゼントが とどきました`:msg); try{ if(typeof fbPush==='function') setTimeout(()=>fbPush(),300); }catch(e){} const M=document.getElementById('hkM'); if(M&&!M.hidden) hkRender(); }
     L.forEach(g=>{ try{ deleteDoc(FB.D.doc(FB.db,'ids',String(myId()),'hku',g.id)); }catch(_){} });
-  },e=>{ hkUL=false; try{ console.warn('[hikari] とどいたプレゼントを読めませんでした',e&&e.code||e); }catch(_){} }); }
+  },e=>{ hkUL=false; LBBK.ng('hku'); try{ console.warn('[hikari] とどいたプレゼントを読めませんでした',e&&e.code||e); }catch(_){} }); }
 setInterval(()=>{ try{ hkUListen(); }catch(_){} },4000);
 
 let hkRV='';
@@ -27146,11 +27147,11 @@ function acKeepAlias(R,L){ const oi=L&&L['hitotsu.myid'], ni=R&&R['hitotsu.myid'
 function fbAliases(){ const me=myId(); return (store.get('hitotsu.alias',[])||[]).filter(a=>a&&a.i&&a.k&&a.i!==me).slice(-5); }
 const _fbAl={}, _fbAlIn={}, _fbAlFr={};
 async function fbAliasStart(again){ if(typeof FB==='undefined'||!FB||!FB.uid||FB_ST!=='ok') return; const { doc, setDoc, arrayUnion, collection, onSnapshot }=FB.D;
-  for(const a of fbAliases()){ const tag=a.i+'|'+FB.uid; if(_fbAl[a.i]===tag&&!again) continue;
-    try{ await setDoc(doc(FB.db,'ids',a.i),{ k:a.k, uids:arrayUnion(FB.uid) },{ merge:true }); }catch(e){ try{ console.warn('[giftfix] 前の番号に結びつけられませんでした',e&&e.code||e); }catch(_){} continue; }
+  for(const a of fbAliases()){ const tag=a.i+'|'+FB.uid; if(_fbAl[a.i]===tag&&!again) continue; if(LBBK.wait('al'+a.i)) continue;
+    try{ await setDoc(doc(FB.db,'ids',a.i),{ k:a.k, uids:arrayUnion(FB.uid) },{ merge:true }); }catch(e){ LBBK.ng('al'+a.i); try{ console.warn('[giftfix] 前の番号に結びつけられませんでした',e&&e.code||e); }catch(_){} continue; }
     _fbAl[a.i]=tag; try{ pgListen(a.i); }catch(_){}
     // 前の番号の友だち（その受け箱に書いてくれている人）にも、いまの Channel とペットを知らせる
-    if(!_fbAlIn[a.i]){ _fbAlIn[a.i]=1; try{ onSnapshot(collection(FB.db,'ids',a.i,'inbox'),snap=>{ const fr=[]; snap.forEach(d=>{ const x=d.data()||{}; if(x.from) fr.push({ id:String(x.from), by:String(x.by||''), t:+x.t||0 }); }); _fbAlFr[a.i]=fr; fbAliasPush(a); },e=>{ delete _fbAl[a.i]; delete _fbAlIn[a.i]; }); }catch(_){ delete _fbAlIn[a.i]; } } } }
+    if(!_fbAlIn[a.i]){ _fbAlIn[a.i]=1; try{ onSnapshot(collection(FB.db,'ids',a.i,'inbox'),snap=>{ const fr=[]; snap.forEach(d=>{ const x=d.data()||{}; if(x.from) fr.push({ id:String(x.from), by:String(x.by||''), t:+x.t||0 }); }); _fbAlFr[a.i]=fr; LBBK.ok('al'+a.i); fbAliasPush(a); },e=>{ delete _fbAl[a.i]; delete _fbAlIn[a.i]; LBBK.ng('al'+a.i); }); }catch(_){ delete _fbAlIn[a.i]; } } } }
 async function fbAliasPush(a){ const h=myHero(); const FR=a&&_fbAlFr[a.i]; if(!FB||!h||!Array.isArray(FR)) return; const by=store.get(KEY_ME,'')||'', mine=new Set(fbFriends().map(f=>f.id)), done=store.get('hitotsu.fbpushA',{});
   for(const f of FR){ if(!f.id||f.id===a.i||f.id===myId()||mine.has(f.id)) continue; // 今の番号でもつながっている人には、二重に出さない
     const fr=fbFrList(f.id).slice(0,20), sig=a.i+'>'+fbHeroSig(h,by)+'#'+JSON.stringify(fr);
@@ -27159,11 +27160,11 @@ async function fbAliasPush(a){ const h=myHero(); const FR=a&&_fbAlFr[a.i]; if(!F
       const d2=store.get('hitotsu.fbpushA',{}); d2[a.i+'>'+f.id]=sig; store.set('hitotsu.fbpushA',d2); }catch(e){} } }
 // すでに揃えてしまった人（この直しの前）：マイページの「保管してある人生」から前の番号を1回だけ拾う
 let _acAlScan=false;
-async function acAliasScan(){ if(_acAlScan||typeof acIn!=='function'||!acIn()||typeof FB_ST==='undefined'||FB_ST!=='ok') return; _acAlScan=true;
+async function acAliasScan(){ if(LBBK.wait('acal')) return; if(_acAlScan||typeof acIn!=='function'||!acIn()||typeof FB_ST==='undefined'||FB_ST!=='ok') return; _acAlScan=true;
   const uid=acUser().uid; if(store.get('hitotsu.aliasScan','')===uid) return;
   try{ const L=await acKeepList(); let R={ 'hitotsu.myid':JSON.stringify(myId()), 'hitotsu.alias':JSON.stringify(store.get('hitotsu.alias',[])) };
     for(const h of L.slice(0,5)){ try{ const K=await acReadBlob([...acPath(),'keep',h.id],h); R=acKeepAlias(R,K); }catch(e){} }
-    const A=JSON.parse(R['hitotsu.alias']||'[]'); if(A.length) store.set('hitotsu.alias',A); store.set('hitotsu.aliasScan',uid); }catch(e){ _acAlScan=false; } }
+    const A=JSON.parse(R['hitotsu.alias']||'[]'); if(A.length) store.set('hitotsu.alias',A); store.set('hitotsu.aliasScan',uid); }catch(e){ _acAlScan=false; LBBK.ng('acal'); } }
 setInterval(()=>{ try{ acAliasScan(); }catch(_){} },7000);
 // つながったら前の番号も始める。ペットの数が変わったら、前の番号の友だちにも知らせる
 setInterval(()=>{ try{ if(fbAliases().length) fbAliasStart(false); }catch(_){} },5000);
