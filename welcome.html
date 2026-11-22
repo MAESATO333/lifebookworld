@@ -69,6 +69,29 @@ h2+.h2sub{text-align:center;color:var(--sub);font-size:14px;margin:0 0 14px}
 .num div{background:var(--pinkbg);border-radius:14px;padding:8px 4px;text-align:center;font-size:12px;line-height:1.4;color:var(--sub)}
 .num b{display:block;font-size:22px;color:var(--pink);font-weight:900;line-height:1.3}
 .tag{display:inline-block;background:var(--sky2);border-radius:999px;font-size:12px;padding:0 10px;margin:6px 4px 0 0;color:#3d6d93}
+.hint{font-size:13px;letter-spacing:.3em;color:var(--sub);margin:4px 0 0}
+.hs{color:#3d8fd6}
+.pts{list-style:none;padding:0;margin:0 0 10px}
+.pts li{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:10px 14px;margin:0 0 8px;box-shadow:0 2px 0 #dbe9f5}
+.pts i{font-style:normal;font-size:24px;width:44px;height:44px;flex:none;border-radius:50%;background:var(--sky2);display:grid;place-items:center}
+.pts b{display:block;font-size:16px;font-weight:900;line-height:1.45}
+.pts span{display:block;font-size:13px;color:var(--sub);line-height:1.55}
+.pts li.new i{background:#2d2a5c}
+.pts em,.nw{font-style:normal;display:inline-block;background:var(--pink);color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:0 8px;margin-right:6px;vertical-align:2px;line-height:1.8}
+.stat{background:linear-gradient(90deg,#4a8fd8,#79b6ee);color:#fff;border-radius:999px;text-align:center;font-size:13px;padding:8px 12px;margin:0 0 22px;font-weight:700}
+.stat b{color:#ffe36b}
+.card h4{font-size:16px;font-weight:900;margin:16px 0 0}
+.card h3 span:not(.no){flex:1}
+.pics2.tall img{aspect-ratio:auto}
+.scx{overflow-x:auto;-webkit-overflow-scrolling:touch;background:transparent}
+.scx img{height:96px!important;width:auto;max-width:none}
+.cap{font-size:12px!important;color:var(--sub)}
+.mini{margin:10px 0 0;padding:0 0 0 2px;list-style:none;font-size:14px}
+.mini li{margin:2px 0}
+.mini b,.pk{color:var(--pink)}
+.hl-sun{background:#fff6d8;box-shadow:0 3px 0 #f4dc8e,0 6px 18px rgba(200,160,40,.12)}
+.bank{background:#2d2a5c;color:#fff;box-shadow:0 3px 0 #1d1a40}
+.bank p{color:#e8e6ff}
 /* 登録 */
 .start{background:#fff;border-radius:26px;padding:22px 16px 20px;margin:30px 0 16px;box-shadow:0 4px 0 #f3cddb,0 8px 24px rgba(255,111,159,.15);text-align:center;border:3px solid #ffd3e2}
 .start h2{margin:0 0 4px}
@@ -93,79 +116,136 @@ footer a{color:var(--sub);margin:0 6px}
 <section class="sky">
   <div class="wrap">
     <img class="logo" src="welcome/logo.webp" width="480" height="480" alt="LIFE BOOK">
-    <p class="catch">世界のどこかに、<br><em>ひとりの人間</em>として生まれる。<br>その一生を、そばで見守る。</p>
-    <p class="lead">スマホで、毎日すこしずつ読む<br>もうひとつの人生の物語です。</p>
+    <p class="hint">人生のヒントが、ここにある</p>
+    <p class="catch">世界のどこかに、<br><em>ひとりの人間</em>として生まれる。</p>
+    <p class="lead">あなたは <b class="hs">Higher Self</b>。<br>その一生を、そばで見守ろう。</p>
     <span class="free">基本無料</span>
     <a class="btn" href="#start">はじめる<small>（かんたん登録）</small></a>
   </div>
   <div class="band" aria-hidden="true">
     <div class="row" id="lives"></div>
   </div>
-  <p class="bandcap">開くたびに、いろんな国の人生が流れてきます</p>
+  <p class="bandcap">🌏 いろんな国の人生が、空に浮かんでいます<br>ページを開くと、世界のだれかの「人生の島」がゆっくり流れてきます</p>
 </section>
 
 <main class="wrap">
-  <h2>LIFE BOOK の見どころ</h2>
+  <h2>LIFE BOOK でできること</h2>
   <p class="h2sub">ぜんぶ、スマホひとつで</p>
+  <ul class="pts">
+    <li><i>🌏</i><div><b>世界189ヵ国のどこかに生まれる</b><span>国も家族も名前も、世界の統計に沿って決まります</span></div></li>
+    <li><i>⏳</i><div><b>6ヶ月で、人生80年を経験</b><span>現実の時間といっしょに、Channel が育っていきます</span></div></li>
+    <li><i>🤝</i><div><b>友だちと、人生が交差する</b><span>友だちの Channel とは、一生のうちどこかで出会います</span></div></li>
+    <li><i>📖</i><div><b>一生が、一冊のレポートに</b><span>人生を終えると、観念・思考・感情がまとまります</span></div></li>
+    <li><i>🐶</i><div><b>好きなペットを、飼える</b><span>犬・猫から、ライオンや恐竜まで。名前も自分で</span></div></li>
+    <li><i>🚗</i><div><b>好きな乗り物を、持てる</b><span>車・バイク・飛行機・ヘリコプターなど</span></div></li>
+    <li class="new"><i>🪐</i><div><b><em>NEW</em>光（ヒカリ）と LIFEBOOK 宇宙銀行</b><span>毎日とどく光を、友だちやペットに贈れます</span></div></li>
+  </ul>
+  <p class="stat">📊 国・家族・暮らし・名前… すべてが<b>世界の統計</b>から作られています</p>
 
   <article class="card">
-    <h3><span class="no">1</span>世界189ヵ国のどこかに、生まれる</h3>
-    <p>国も、家族も、名前も、生まれた日時も。世界の統計に沿って、偶然に決まります。生まれた人（Channel）は、自分で考え、自分で選び、人と出会いながら生きていきます。</p>
-    <div class="num"><div><b>189</b>ヵ国の<br>どこかに</div><div><b>2.5日</b>で<br>1歳ずつ</div><div><b>6.5か月</b>で<br>80歳まで</div></div>
-  </article>
-
-  <article class="card">
-    <h3><span class="no">2</span>毎日とどく「チャネリング日記」</h3>
+    <h3><span class="no">1</span>Channel の毎日</h3>
+    <p>あなたが見守る Channel の、学校、家族、友だち、ペット。「いま何してる？」が、いつでも見られます。</p>
+    <div class="pics2 tall">
+      <img src="welcome/prof.webp" width="800" height="530" alt="Channel のプロフィール" loading="lazy">
+      <img src="welcome/now.webp" width="800" height="538" alt="いま、何してる？" loading="lazy">
+    </div>
+    <h4>今日のチャネリング日記</h4>
     <p>人生は、現実の時間といっしょに進みます。ひらくたびに、前に見た時からの出来事と、その時の心の声が読めます。</p>
-    <div class="pic"><img src="welcome/letter.webp" width="800" height="546" alt="今日のチャネリング日記の画面" loading="lazy"></div>
+    <div class="pic"><img src="welcome/letter.webp" width="800" height="546" alt="今日のチャネリング日記" loading="lazy"></div>
+    <div class="pic"><img src="welcome/recent.webp" width="800" height="390" alt="最近の出来事" loading="lazy"></div>
   </article>
 
   <article class="card">
-    <h3><span class="no">3</span>占いで、性格と人生がかわる</h3>
+    <h3><span class="no">2</span>思い出のアルバムと動画</h3>
+    <p>大事な場面が、島の写真になってアルバムにたまっていきます。</p>
+    <div class="pic"><img src="welcome/album.webp" width="800" height="222" alt="思い出のアルバム" loading="lazy"></div>
+  </article>
+
+  <article class="card">
+    <h3><span class="no">3</span>インスピレーションを贈る</h3>
+    <p>Higher Self として、迷っている Channel に、ひらめきを届けよう。届くかどうかは、その人の心しだい。</p>
+    <div class="pic"><img src="welcome/insp.webp" width="800" height="531" alt="インスピレーション" loading="lazy"></div>
+  </article>
+
+  <article class="card">
+    <h3><span class="no">4</span>占いで、性格と人生がかわる</h3>
     <p>星座・西洋占星術・四柱推命・音霊、そして家族から受けつぐ気質。それでも占い通りにいかないのは、経験から生まれた思いこみや感情が、影響し合うからです。</p>
     <span class="tag">⭐ 星座</span><span class="tag">🪐 西洋占星術</span><span class="tag">📜 四柱推命</span><span class="tag">🎵 音霊</span>
   </article>
 
-  <article class="card">
-    <h3><span class="no">4</span>好きなペットを、飼える</h3>
-    <p>19種類の動物・519品種から選べます。名前をつけて、子供から大人へ成長します。家やプレゼント、着せかえも。</p>
-    <div class="pic"><img src="welcome/pets.webp" width="800" height="218" alt="公園を歩くペットたち" loading="lazy"></div>
-    <div class="pics2" style="grid-template-columns:2fr 3fr;align-items:center">
-      <img src="welcome/house.webp" width="497" height="800" alt="ペットの家" loading="lazy" style="aspect-ratio:auto;object-fit:contain">
-      <p style="margin:0;font-size:14px;color:var(--sub)">友だちのペットが遊びに来ると、家が大きくなっていきます。</p>
+  <article class="card hl-sun">
+    <h3><span class="no">5</span><span><em class="nw">NEW</em>いろんな街が、空に浮かんでいます</span></h3>
+    <p>「🏙 街ブラ」もできるよ！世界128の街を、ブラブラお散歩。街は本当の時間に合わせて、朝・昼・夕方・夜で見え方が変わります。</p>
+    <div class="pic scx"><img src="welcome/cities.webp" width="1000" height="91" alt="東京・パリ・サントリーニ・ニューヨーク・京都などの街" loading="lazy"></div>
+    <div class="pics2">
+      <img src="mb-photo/kyoto-1.webp" width="900" height="529" alt="京都の街" loading="lazy">
+      <img src="mb-photo/paris-1.webp" width="900" height="529" alt="パリの街" loading="lazy">
     </div>
+    <p class="cap">← 横にスクロールできます ・ 街は、その街の住所の地理情報をもとに、正確に作られています。</p>
   </article>
 
   <article class="card">
-    <h3><span class="no">5</span>友だちと、人生のどこかで出会う</h3>
-    <p>友だちを紹介すると、あなたのChannelと友だちのChannelが、それぞれの人生のどこかで出会います。出会った日、お互いに知らせが届きます。</p>
-    <div class="pic"><img src="welcome/parade.webp" width="800" height="210" alt="友だちと暮らす街" loading="lazy"></div>
+    <h3><span class="no">6</span>地球の名所</h3>
+    <p>世界の名所を、本物の地図から描いた絵はがきに。毎日、入れかわります。</p>
+    <div class="pic"><img src="ea-photo/eg.webp" width="900" height="529" alt="地球の名所の絵はがき" loading="lazy"></div>
+  </article>
+
+  <article class="card">
+    <h3><span class="no">7</span><span><em class="nw">NEW</em>友だちと暮らす街</span></h3>
+    <p>バスや電車、船や飛行機に、友だちの Higher Self の名前が乗っています。</p>
+    <div class="pic"><img src="welcome/parade2.webp" width="1000" height="339" alt="友だちと暮らす街" loading="lazy"></div>
+  </article>
+
+  <article class="card">
+    <h3><span class="no">8</span>友だちと、人生のどこかで出会う</h3>
+    <p>友だちを紹介すると、あなたの Channel と友だちの Channel が、それぞれの人生のどこかで出会います。出会った日、お互いに知らせが届きます。</p>
+    <h4>🌳 友だちの木</h4>
+    <p>紹介でつながった人が、枝の先に。</p>
+    <div class="pic pad"><img src="welcome/ftree.webp" width="800" height="517" alt="友だちの木" loading="lazy"></div>
+  </article>
+
+  <article class="card">
+    <h3><span class="no">9</span>好きなペットを、飼える</h3>
+    <p><b class="pk">🐾 19種類の動物・519品種</b>から選べます。名前をつけて、子供から大人へ成長します。</p>
+    <h4><span class="nw">NEW</span>公園を走るペット</h4>
+    <p>Life Home の公園を、1匹ずつちがう走り方で。</p>
+    <div class="pic"><img src="welcome/pets.webp" width="800" height="218" alt="公園を走るペット" loading="lazy"></div>
+    <h4>🏠 ペットの家とお世話</h4>
+    <div class="pic"><img src="welcome/care.webp" width="590" height="283" alt="ペットの家とお世話" loading="lazy"></div>
+    <h4>🐾 ペットのつながりの木</h4>
+    <p>うちのペットを幹に、友だちのペットが枝の先に。</p>
     <div class="pic pad"><img src="welcome/tree.webp" width="800" height="475" alt="ペットのつながりの木" loading="lazy"></div>
   </article>
 
   <article class="card">
-    <h3><span class="no">6</span>世界の街を、ブラブラ</h3>
-    <p>「街ブラ」では、実際の地図の情報をもとに作った世界の街を歩けます。地球の名所の絵はがきも集まります。</p>
-    <div class="pics2">
-      <img src="mb-photo/kyoto-1.webp" width="900" height="529" alt="京都の街" loading="lazy">
-      <img src="mb-photo/paris-1.webp" width="900" height="529" alt="パリの街" loading="lazy">
-      <img src="mb-photo/ny-1.webp" width="900" height="529" alt="ニューヨークの街" loading="lazy">
-      <img src="ea-photo/eg.webp" width="900" height="529" alt="地球の名所の絵はがき" loading="lazy">
-    </div>
+    <h3><span class="no">10</span>お花を飾る・贈る</h3>
+    <p>花びんに生けて部屋に。棚にも並べられます。花束は<b class="pk">俳句</b>をそえて、友だちへ。</p>
+    <div class="pic" style="max-width:420px;margin-left:auto;margin-right:auto"><img src="welcome/flowers.webp" width="448" height="197" alt="お花を飾る・贈る" loading="lazy"></div>
+  </article>
+
+  <article class="card bank">
+    <h3><span class="no">11</span><span><em class="nw">NEW</em>光（ヒカリ）と LIFEBOOK 宇宙銀行</span></h3>
+    <p>毎日とどく光を、友だちに贈ったり、ペットの夢・キラキラの服・花束に使えます。</p>
+    <div class="pic" style="background:transparent"><img src="welcome/kira.webp" width="691" height="107" alt="キラキラの服" loading="lazy"></div>
   </article>
 
   <article class="card">
-    <h3><span class="no">7</span>一冊の本になって、本棚へ</h3>
-    <p>生き終えた人生は、章のある一冊の「思い出のLIFE BOOK」に。本棚に並べて、友だちに貸すこともできます。</p>
-    <div class="pic" style="max-width:260px;margin-left:auto;margin-right:auto"><img src="welcome/shelf.webp" width="582" height="358" alt="本棚" loading="lazy"></div>
+    <h3><span class="no">12</span>一生が、一冊の本に</h3>
+    <p>人生を終えると、観念・思考・感情がまとまります。一生をつらぬいた「ものの見方の癖」をふり返り、あなたの人生のヒントにも。</p>
+    <div class="pics2">
+      <img src="welcome/kannen.webp" width="800" height="531" alt="観念のふり返り" loading="lazy" style="aspect-ratio:auto">
+      <img src="welcome/shelf.webp" width="582" height="358" alt="一冊の本と本棚" loading="lazy" style="aspect-ratio:auto">
+    </div>
+    <p>生き終えた人生は、一冊の「思い出のLIFE BOOK」に。本棚に並べて、友だちに貸せます。</p>
   </article>
 
   <section class="start" id="start">
-    <h2>さあ、はじめよう</h2>
+    <h2>あなたも、いっしょに<br>はじめてみませんか？</h2>
     <div class="steps"><span>① 登録</span><span>② あなたの名前</span><span>③ 生まれる</span></div>
     <a class="btn" href="play.html#start=google" data-go><svg class="gico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fff"/><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Googleで はじめる</a>
     <a class="btn g" href="play.html#start=email" data-go>✉️ メールアドレスで はじめる</a>
     <ul class="safe">
+      <li>試作版は無料です。一部有料のオプションがあります。</li>
       <li>登録すると、スマホでもパソコンでも、同じ1つの人生を見守れます。</li>
       <li>預かるのは、ゲームの記録とログイン用のメールアドレスだけです。</li>
       <li>パスワードは Google の安全な仕組み（Firebase）で守られ、運営者にも見えません。</li>
