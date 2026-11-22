@@ -48,7 +48,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.129">
+<meta name="lifebook-version" content="v178.130">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -855,7 +855,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.129';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.130';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -21144,9 +21144,12 @@ function osmDate(ms){ const d=new Date(ms); return isNaN(d)?'':`${d.getFullYear(
 function osmBody(t){ return esc(t).replace(/\n/g,'<br>'); }
 function osmHTML(){ const m=osmList(); if(!m.length) return ''; const top=m[0], seen=store.get(KEY_OSMSEEN,{}), isNew=!seen[top.i]||Date.now()-seen[top.i]<20*3600000;
   const past=m.slice(1);
-  return `<section class="osm${isNew?' is-new':''}" aria-label="Over Soul Message"><span class="osm-ic" aria-hidden="true">${osmFig('sage')}</span><div class="osm-in">
+  /* v178.130（MITSUさん 2026-11-22「ニュースみたいにスッキリ」）：1行目を見出し、2行目からは「読む」で開く */
+  const t=String(top.t).trim(), k=t.indexOf('\n'), h=k<0?t:t.slice(0,k).trim(), bd=k<0?'':t.slice(k+1).trim();
+  const main=bd?`<details class="osm-x"><summary><span class="osm-h">${esc(h)}</span><span class="osm-more">読む</span></summary><p class="osm-t">${osmBody(bd)}</p></details>`:`<p class="osm-t">${osmBody(t)}</p>`;
+  return `<section class="osm osm-c${isNew?' is-new':''}" aria-label="Over Soul Message"><span class="osm-ic" aria-hidden="true">${osmFig('sage')}</span><div class="osm-in">
     <small>Over Soul Message${isNew?'<span class="osm-new">NEW</span>':''}<span class="osm-d">${osmDate(top.d)}</span></small>
-    <p class="osm-t">${osmBody(top.t)}</p>
+    ${main}
     ${past.length?`<details class="osm-past"${_osmOpen?' open':''}><summary>これまでのメッセージ（${past.length}）</summary>${past.map(x=>`<div class="osm-p"><span class="osm-d">${osmDate(x.d)}</span><p>${osmBody(x.t)}</p></div>`).join('')}</details>`:''}
   </div></section>`; }
 const _osmFigC={};
@@ -21195,7 +21198,7 @@ function osmPlace(){ try{ const app=document.getElementById('app'); if(!app) ret
   const html=osmHTML(); if(!html) return;
   const box=document.createElement('div'); box.innerHTML=html; const el=box.firstElementChild;
   const hint=app.querySelector('.hm-hint'), home=app.querySelector('.home'); if(hint) hint.before(el); else if(home) home.prepend(el); else return;
-  const d=el.querySelector('details'); if(d) d.addEventListener('toggle',()=>{ _osmOpen=d.open; });
+  const d=el.querySelector('.osm-past'); if(d) d.addEventListener('toggle',()=>{ _osmOpen=d.open; }); const x=el.querySelector('.osm-x'); if(x){ if(window._osmXOpen) x.open=true; x.addEventListener('toggle',()=>{ window._osmXOpen=x.open; }); }
   const top=osmList()[0], seen=store.get(KEY_OSMSEEN,{}); if(top&&!seen[top.i]){ seen[top.i]=Date.now(); const ks=Object.keys(seen); if(ks.length>40) delete seen[ks[0]]; store.set(KEY_OSMSEEN,seen); }
 }catch(e){ console.warn('[osm]',e); } }
 (function(){ if(typeof render1!=='function') return; const _r=render1; render1=function(){ const r=_r.apply(this,arguments); osmPlace(); return r; }; })();
@@ -21230,6 +21233,11 @@ async function osmFetch(){ if(!FB||!FB.db) return; if(Date.now()-_osmAt<20*60000
 .osm-p:last-child{ border-bottom:0; }
 .osm-p .osm-d{ display:block; margin:0; font-size:11px; }
 .osm-p p{ margin:2px 0 0; font-family:var(--serif); font-size:15px; line-height:1.75; overflow-wrap:anywhere; }
+.osm-c{ padding:10px 14px; } .osm-c .osm-ic{ width:44px; height:50px; }
+.osm-x summary{ list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; padding:4px 0; min-height:40px; } .osm-x summary::-webkit-details-marker{ display:none; }
+.osm-h{ flex:1; min-width:0; font-family:var(--serif); font-size:16px; font-weight:700; line-height:1.5; overflow-wrap:anywhere; }
+.osm-more{ flex:none; font-size:12px; font-weight:700; color:#fff; background:#A77FEA; border-radius:999px; padding:4px 12px; } .osm-x[open] .osm-more{ display:none; }
+.osm-x .osm-t{ font-size:15px; line-height:1.8; margin-top:6px; }
 `; document.head.appendChild(s); })();
 // ===== ホーム画面に置く（アプリのように使う / PWA） =====
 // 公開版（play.html）だけに入る。いつも同じ入口から入れるように、ホーム画面への追加を案内する。
