@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>LIFE BOOK</title>
+<script>
+// 見つからないページ → 近いページへ自動で移動（前の試し用ページ・古いリンクなど）
+(function(){ var p=location.pathname.toLowerCase(), h=location.hash||'', q=location.search||'';
+  var to=/play/.test(p)?'/play.html':/welcome/.test(p)?'/welcome.html':'/';
+  location.replace(to+q+h); })();
+</script>
+<style>body{margin:0;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;background:#e9f6ff;color:#3b3550;text-align:center;padding:60px 16px}a{display:inline-block;margin-top:16px;background:#ff6f9f;color:#fff;border-radius:999px;padding:12px 26px;text-decoration:none;font-weight:700}</style>
+</head><body><p>ページを移動しています…</p><a href="/">LIFE BOOK を開く</a></body></html>
