@@ -363,14 +363,14 @@ async function loadAll(){
   const from=last?dayStart(addDay(last,1)):0;
   const evs=await getDocs(query(collection(db,'ev'),where('ts','>=',Timestamp.fromMillis(from)),orderBy('ts')));
   const fresh={};
-  evs.forEach(s=>{ const e=s.data(); if(!e.ts) return; const k=dk(e.ts.toMillis()); const x=fresh[k]||(fresh[k]={ ou:{}, b:0, d:0, ages:{}, cty:{}, v:{}, sv:0, se:0, sr:0 });
+  evs.forEach(s=>{ const e=s.data(); if(!e.ts) return; const k=dk(e.ts.toMillis()); const x=fresh[k]||(fresh[k]={ ou:{}, b:0, d:0, ages:{}, cty:{}, v:{}, sv:0, se:0, sr:0, pv:0, pe:0, pa:0 });
     if(e.t==='o') x.ou[e.u]=1;
     else if(e.t==='b'){ x.b++; const n=e.n||e.c||'不明'; x.cty[n]=(x.cty[n]||0)+1; x.ou[e.u]=1; }
     else if(e.t==='d'){ x.d++; const a=e.a|0; x.ages[a]=(x.ages[a]||0)+1; }
-    else if(e.t==='s'){ if(e.q==='visit') x.sv++; else if(e.q==='enter') x.se++; else if(e.q==='rent') x.sr++; } /* 🔑 LIFE BOOK レンタル（v192） */
+    else if(e.t==='s'){ if(e.q==='visit') x.sv++; else if(e.q==='enter') x.se++; else if(e.q==='rent') x.sr++; else if(e.q==='pet_visit') x.pv++; else if(e.q==='pet_enter') x.pe++; else if(e.q==='pet_adopt') x.pa++; } /* 🔑 LIFE BOOK レンタル（v192） */
     else if(e.t==='v'&&e.q){ const v=x.v[e.q]||(x.v[e.q]={ I:0, W:0, H:0 }); if(e.p==='I'){ v.I++; if(e.h) v.H++; } else v.W++; } });
   const today=dk(Date.now());
-  for(const [k,x] of Object.entries(fresh)){ const o={ o:Object.keys(x.ou).length, b:x.b, d:x.d, ages:x.ages, cty:x.cty, v:x.v, sv:x.sv, se:x.se, sr:x.sr }; delete x.ou; Object.assign(x,o);
+  for(const [k,x] of Object.entries(fresh)){ const o={ o:Object.keys(x.ou).length, b:x.b, d:x.d, ages:x.ages, cty:x.cty, v:x.v, sv:x.sv, se:x.se, sr:x.sr, pv:x.pv, pe:x.pe, pa:x.pa }; delete x.ou; Object.assign(x,o);
     if(k<today) try{ await setDoc(doc(db,'sum',k),o); }catch(e){ console.warn('まとめを保存できませんでした',k,e); } }
   DAYS=Object.assign({},sums,fresh);
   // 紹介：受け箱 ids/{受け取る人}/inbox/{届け主}
@@ -395,9 +395,9 @@ function rangeKeys(){ const today=dk(Date.now()); let first;
 
 function draw(){
   const ks=rangeKeys(), inR=new Set(ks);
-  const tot={ o:0, b:0, d:0, f:0, sv:0, se:0, sr:0 }, ages={}, cty={}, v={}; const per={};
+  const tot={ o:0, b:0, d:0, f:0, sv:0, se:0, sr:0, pv:0, pe:0, pa:0 }, ages={}, cty={}, v={}; const per={};
   for(const k of ks){ const x=DAYS[k]||{}; per[k]={ o:x.o||0, b:x.b||0, d:x.d||0, f:0 };
-    tot.o+=x.o||0; tot.b+=x.b||0; tot.d+=x.d||0; tot.sv+=x.sv||0; tot.se+=x.se||0; tot.sr+=x.sr||0; per[k].sv=x.sv||0;
+    tot.o+=x.o||0; tot.b+=x.b||0; tot.d+=x.d||0; tot.sv+=x.sv||0; tot.se+=x.se||0; tot.sr+=x.sr||0; tot.pv+=x.pv||0; tot.pe+=x.pe||0; tot.pa+=x.pa||0; per[k].sv=x.sv||0; per[k].pv=x.pv||0;
     for(const [a,n] of Object.entries(x.ages||{})) ages[a]=(ages[a]||0)+n;
     for(const [c,n] of Object.entries(x.cty||{})) cty[c]=(cty[c]||0)+n;
     for(const [q,o] of Object.entries(x.v||{})){ const t=v[q]||(v[q]={ I:0, W:0, H:0 }); t.I+=o.I||0; t.W+=o.W||0; t.H+=o.H||0; } }
@@ -410,6 +410,7 @@ function draw(){
     ['一生を終えた人生',tot.d,'人',`今日 ${fmt(td.d)}人`],
     ['紹介でつながった組',tot.f,'組',`ぜんぶで ${fmt(FR.pairs.length)}組`],
     ['🔑 レンタルのお店に来た人（のべ）',tot.sv,'人',`今日 ${fmt(td.sv||0)}人・お店に入った ${fmt(tot.se)}人・借りた ${fmt(tot.sr)}台`],
+    ['🐾 LIFE BOOK PETS に来た人（のべ）',tot.pv,'人',`今日 ${fmt(td.pv||0)}人・お店に入った ${fmt(tot.pe)}人・迎えた ${fmt(tot.pa)}匹`],
   ].map(([k,n,u,s])=>`<div class="tile"><div class="k">${k}</div><div class="v">${fmt(n)}<small>${u}</small></div><div class="s">${rl}　${s}</div></div>`).join('');
   $('#updated').textContent=new Date(loadedAt).toLocaleString('ja-JP',{ month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' })+' の数';
 
