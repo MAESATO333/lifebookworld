@@ -95,7 +95,7 @@ textarea:focus{ outline:2px solid var(--pink2); }
 .pv-osm .d{ margin-left:auto; font-weight:500; color:#9A8DB8; letter-spacing:0; }
 .pv-osm .h{ display:block; text-align:center; font-family:serif; font-size:16px; font-weight:700; line-height:1.5; margin:4px 0; overflow-wrap:anywhere; }
 .pv-osm .more{ display:table; margin:4px auto; font-size:12px; font-weight:700; color:#fff; background:#A77FEA; border-radius:999px; padding:4px 12px; }
-.pv-osm .t{ margin:6px 0 0; text-align:center; font-family:serif; font-size:15px; line-height:1.8; overflow-wrap:anywhere; }
+.pv-osm .t{ margin:6px 0 0; text-align:left; font-family:serif; font-size:15px; line-height:1.8; overflow-wrap:anywhere; }
 .pv-osm .sig{ margin:10px 0 0; text-align:right; font-family:serif; font-size:15px; font-weight:700; }
 .pv-lab{ font-size:12px; color:var(--muted); margin:8px 0 4px; }
 .osm-when input{ font-size:16px; margin-left:6px; padding:6px 8px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink); }
@@ -129,7 +129,7 @@ textarea:focus{ outline:2px solid var(--pink2); }
 
     <section class="card osm-card" id="osmCard">
       <h2>Over Soul Message</h2>
-      <p class="sub">ここに書いて「送る」を押すと、ゲームの Life Home の「LIFE BOOK ニュース」のすぐ上に、参加者みんなに表示されます。1行目が見出し（真ん中）、2行目からが本文（真ん中）、さいごの「〜より」の1行は右はしに出ます。</p>
+      <p class="sub">ここに書いて「送る」を押すと、ゲームの Life Home の「LIFE BOOK ニュース」のすぐ上に、参加者みんなに表示されます。1行目が見出し（真ん中）、2行目からが本文（左よせ）、さいごの「〜より」の1行は右はしに出ます。</p>
       <p class="note" id="osmEditing" hidden></p>
       <textarea id="osmText" rows="6" maxlength="400" placeholder="1行目：見出し&#10;2行目から：本文&#10;さいごの行：○○より（400字まで）"></textarea>
       <div class="row osm-when" style="margin:8px 0 0"><label class="note" style="margin:0">⏰ 予約（空なら今すぐ）<input type="datetime-local" id="osmAt"></label><button class="btn ghost small" type="button" id="osmAtClear">予約をやめる</button></div>

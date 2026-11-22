@@ -48,7 +48,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.133">
+<meta name="lifebook-version" content="v178.134">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -176,7 +176,7 @@ html.hk-open,html.hk-open body{ overflow:hidden; }
 @media (max-width:640px){ .hsr-h{ font-size:1.05rem; } }
 </style>
 </head><body>
-<div id="lb-boot" aria-hidden="true" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(180deg,#cfe8ff,#fde6ee);transition:opacity .35s ease"><img src="icon-512.png" width="200" height="200" alt="" style="width:200px;height:200px;border-radius:45px;box-shadow:0 10px 30px rgba(200,110,140,.25);animation:lbBootFloat 2.4s ease-in-out infinite"><div style="font:600 14px/1 sans-serif;letter-spacing:.2em;color:#b06a82">よみこみ中…</div></div><style>@keyframes lbBootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@media (prefers-reduced-motion:reduce){#lb-boot img{animation:none!important}}</style><script>(function(){var d=0;function h(){if(d)return;d=1;var e=document.getElementById('lb-boot');if(!e)return;e.style.opacity='0';e.style.pointerEvents='none';setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},400)}if(document.readyState!=='loading')h();else document.addEventListener('DOMContentLoaded',h);setTimeout(h,10000)})();</script>
+<div id="lb-boot" aria-hidden="true" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(180deg,#cfe8ff,#fde6ee);transition:opacity .35s ease"><img src="icon-512.png" width="200" height="200" alt="" style="width:200px;height:200px;border-radius:45px;box-shadow:0 10px 30px rgba(200,110,140,.25);animation:lbBootFloat 2.4s ease-in-out infinite"><img src="alien/trio.svg" width="120" height="103" alt="" style="width:120px;height:auto;margin-top:-6px;animation:lbBootFloat 2.8s ease-in-out infinite;animation-delay:-1.2s"><div style="font:600 14px/1 sans-serif;letter-spacing:.2em;color:#b06a82">よみこみ中…</div></div><style>@keyframes lbBootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@media (prefers-reduced-motion:reduce){#lb-boot img{animation:none!important}}</style><script>(function(){var d=0;function h(){if(d)return;d=1;var e=document.getElementById('lb-boot');if(!e)return;e.style.opacity='0';e.style.pointerEvents='none';setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},400)}if(document.readyState!=='loading')h();else document.addEventListener('DOMContentLoaded',h);setTimeout(h,10000)})();</script>
 <title>LIFE BOOK — 人生のヒントが、ここにある</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -855,7 +855,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.133';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.134';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -21262,7 +21262,7 @@ async function osmFetch(){ if(!FB||!FB.db) return; if(Date.now()-_osmAt<20*60000
 .osm-x summary{ list-style:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; padding:4px 0; min-height:40px; text-align:center; } .osm-x summary::-webkit-details-marker{ display:none; }
 .osm-h{ min-width:0; font-family:var(--serif); font-size:16px; font-weight:700; line-height:1.5; overflow-wrap:anywhere; }
 .osm-more{ flex:none; font-size:12px; font-weight:700; color:#fff; background:#A77FEA; border-radius:999px; padding:4px 12px; } .osm-x[open] .osm-more{ display:none; }
-.osm-c .osm-t{ text-align:center; } .osm-x .osm-t{ font-size:15px; line-height:1.8; margin-top:6px; }
+.osm-c .osm-t{ text-align:left; } /* v178.134（MITSUさん 2026-11-22「文章は左寄せ、タイトルは真ん中」） */ .osm-x .osm-t{ font-size:15px; line-height:1.8; margin-top:6px; }
 .osm-sig{ margin:10px 0 0; text-align:right; font-family:var(--serif); font-size:15px; font-weight:700; }
 `; document.head.appendChild(s); })();
 // ===== ホーム画面に置く（アプリのように使う / PWA） =====
@@ -27182,5 +27182,19 @@ if(typeof fbPush==='function'){ const _fp=fbPush; fbPush=async function(){ const
 <script>
 /* v178.132：予約の時刻になったら、開いたままの画面にも出す（1分ごとに数だけ見る。表示が変わる時だけ描き直す） */
 (function(){ try{ let last=''; setInterval(()=>{ try{ if(document.hidden||typeof osmList!=='function') return; const L=osmList(), k=L.length+':'+(L[0]?L[0].i:''); if(last&&k!==last&&typeof osmPlace==='function') osmPlace(); last=k; }catch(e){} },60000); }catch(e){} })();
+</script>
+<script src="alien/alien.js" defer></script>
+<script>
+/* v178.134（MITSUさん 2026-11-22「この宇宙人が、あちこちに出てくるように」）：ロゴの横・いろんな国の人生の空・NEW の横・街ブラ・前世レポートのさいご。絵と動きは alien/alien.js（別ファイル） */
+(function(){ function go(){ try{ var A=window.lbAlien; if(!A) return;
+  document.querySelectorAll('.lb-logo').forEach(function(l){ if(!l.querySelector('.al-mini')) l.appendChild(A.mini('alien-ng.svg')); });
+  var sk=document.querySelector('#app .hmi-title'); if(sk&&sk.parentElement) A.ufo(sk.parentElement,{ top:'2px', w:66, d:44, dl:-6 });
+  document.querySelectorAll('#app .osm-new').forEach(function(n){ var x=n.nextElementSibling; if(!(x&&x.classList.contains('al-wave'))) n.after(A.wave('alien-ng.svg')); });
+  var h=document.querySelector('#app .lbn-h'), nb=h&&h.querySelector('.lbn-n'); if(nb&&!h.querySelector('.al-wave')) nb.after(A.wave('alien-b-ng.svg'));
+  document.querySelectorAll('.mbx-stage').forEach(function(st){ A.hover(st,{ top:'20%', right:'4%', w:'20%' }); A.walk(st,{ b:'2%', w:26, d:40, dl:-8 }); });
+  var mv=document.querySelector('.mbx-view'); if(mv) A.ufo(mv,{ top:'2%', w:70, d:52, dl:-22 });
+  document.querySelectorAll('.book-end').forEach(function(b){ if(!b.querySelector('.al-sign')){ var d=document.createElement('div'); d.className='al-sign'; d.innerHTML=A.trioHTML()+'<p>Over Soulより</p>'; b.appendChild(d); } });
+}catch(e){} }
+  setInterval(function(){ if(!document.hidden) go(); },1500); setTimeout(go,400); })();
 </script>
 </body></html>
