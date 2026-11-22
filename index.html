@@ -689,7 +689,8 @@ var fn=function(str,seed){ var R0=R; if(seed!=null) R=rng(seed); try{ return str
 var HS=(function(){
 var R=Math.random, pk=function(a){ return a[Math.floor(R()*a.length)]; };
 var N=[], F=[], ME=-1, ON={}; // ON＝いま画面のどこかに乗っている人（同じ人が2か所に出ないように）
-function free(i){ return !ON[i]; }
+var RES={}; try{ (JSON.parse(localStorage.getItem('hitotsu.gwRides')||'[]')||[]).forEach(function(r){ if(r&&r.o) RES[String(r.o).slice(0,20)]=1; }); }catch(e){} /* 2026-11-22：乗り物を借りている人は、なるべく自分の乗り物に乗る */
+function free(i){ return !ON[i]&&!(RES[N[i]]&&R()<.8); }
 function link(a,b){ if(a!==b&&F[a]&&F[b]){ F[a][b]=1; F[b][a]=1; } }
 function fr(i){ return Object.keys(F[i]).map(Number); }
 function fof(i){ var s={}; fr(i).forEach(function(b){ fr(b).forEach(function(c){ if(c!==i&&!F[i][c]&&free(c)) s[c]=1; }); }); return Object.keys(s).map(Number); }
@@ -741,7 +742,7 @@ tag.on=ON; tag.nm=function(i){ return N[i]; };
 var PETS=[], PON={};
 (function(){ var L=ls('hitotsu.gwPets'); if(Array.isArray(L)) L.forEach(function(p){ if(p&&p.n&&p.s&&!/fish|whale|gold/.test(p.s)) PETS.push({n:String(p.n).slice(0,12),s:String(p.s),o:String(p.o||'').slice(0,20)}); }); })();
 tag.pets=function(){ return PETS.filter(function(p){ return !PON[p.n+'|'+p.o]; }); };
-tag.find=function(nm){ var i=N.indexOf(nm); return i>=0&&free(i)?i:-1; };
+tag.find=function(nm){ var i=N.indexOf(nm); return i>=0&&!ON[i]?i:-1; };
 tag.petFree=function(e){ if(e&&e._pk) delete PON[e._pk]; };
 function hsh(t){ var h=0; for(var i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))>>>0; return h; }
 function petSVG(sp,nm,body){ var h=hsh(nm), q=function(a){ return a[h%a.length]; }, o='', E='<circle cx="3.6" cy="-2.6" r="1.4" fill="#1E1A1C"/><circle cx="4" cy="-3" r=".45" fill="#fff"/>';
@@ -793,7 +794,7 @@ tag.pair=function(){ var c=[]; for(var i=0;i<N.length;i++) if(free(i)&&Object.ke
   if(f.length&&(R()<.65||!o.length)) return [a,pk(f),1]; if(o.length) return [a,pk(o),2]; return null; };
 return tag;
 })();
-function hsFree(e){ try{ (e._hs||[]).forEach(function(i){ delete HS.on[i]; }); HS.petFree(e); }catch(er){} }
+function hsFree(e){ try{ if(e&&e._rk) delete RON[e._rk]; }catch(er){} try{ (e._hs||[]).forEach(function(i){ delete HS.on[i]; }); HS.petFree(e); }catch(er){} }
 // 人や乗り物の絵の入れもの（向きを変えたり、すわったりできるように）
 function bodyWrap(g,w,dir){ return '<g class="pd-bd"'+(dir<0?' transform="translate('+w+' 0) scale(-1 1)"':'')+'><g class="pd-up">'+g+'</g></g>'; }
 function pdPose(e,w,face,sit){ var bd=e.querySelector('.pd-bd'), up=e.querySelector('.pd-up'); if(!bd||!up) return; if(face<0) bd.setAttribute('transform','translate('+w+' 0) scale(-1 1)'); else bd.removeAttribute('transform');
@@ -831,14 +832,26 @@ function build(){ var wide=(window.innerWidth||1000)>=600; if(wide===wideNow) re
     if(o.lane==='rail'){ var v='<rect x="'+X0+'" y="118" width="'+W+'" height="4" fill="#9AA3AE"/>'; for(var px=X0+14;px<X0+W;px+=46) v+='<rect x="'+px+'" y="122" width="5" height="48" fill="#B4BCC6" opacity=".85"/>'; g.innerHTML=v; var tg=document.createElementNS(NS,'g'); S.appendChild(tg); g=tg; } return {o:o,g:g,list:D.spr.filter(function(s){ return s.lane===o.lane; }),cars:[],wait:rnd(0,2)}; }); BUSY={}; ACT=[]; }
 function mk(l,s,dir,y,sp,x,want,k){ var e=document.createElementNS(NS,'g'); var sd=Math.floor(Math.random()*1e6); var sg=PP(s.g,sd); e.innerHTML=bodyWrap(sg,s.w,dir);
   l.g.appendChild(e); try{ HS(e,wideNow?4.4:6.6,null,want); }catch(er){} var c={e:e,x:x,y:y,w:s.w*(k||1),sw:s.w,dir:dir,sp:sp,si:s._i,seed:sd,k:k||0,st:0}; l.cars.push(c); place(c); return c; }
-function spawn(l){ var wk=l.o.lane==='walk', s=pick(l.list); if(!s) return; var dir=l.o.dir||(Math.random()<.5?1:-1); var y=rnd(l.o.y[0],l.o.y[1]); var sp=rnd(l.o.sp[0],l.o.sp[1])*SLOW;
+
+/* 2026-11-22 LIFE BOOK レンタル：自分と友だちが借りている乗り物が、ときどき持ち主の名前（🔑）を乗せて走る・飛ぶ・浮かぶ。
+   ゲームが 'hitotsu.gwRides' に [{o:持ち主のHigher Self名, n:乗り物の名前, l:'road'|'lane2'|'sea'|'sky'}] だけを入れる（最大10）。絵は parade.json の同じ名前の乗り物。ふつうの乗り物と入れかわるだけなので、数はふえない */
+var RIDES=null, RON={};
+function gwRides(){ if(RIDES) return RIDES; RIDES=[]; try{ var L=JSON.parse(localStorage.getItem('hitotsu.gwRides')||'[]'); if(Array.isArray(L)) L.slice(0,10).forEach(function(r){ if(r&&r.o&&r.n&&r.l) RIDES.push({o:String(r.o).slice(0,20),n:String(r.n),l:String(r.l)}); }); }catch(e){} return RIDES; }
+function gwRide(l){ var A=gwRides(); if(!A.length||l.o.lane==='walk'||l.o.lane==='rail') return null; if(Math.random()>.18) return null;
+  var c=A.filter(function(r){ return r.l===l.o.lane&&!RON[r.o+'|'+r.n]; }); if(!c.length) return null; var r=c[Math.floor(Math.random()*c.length)];
+  var sl=l.list.filter(function(s){ return s.name===r.n; }); if(!sl.length) return null; var i=HS.find?HS.find(r.o):-1; if(i<0) return null;
+  return {s:sl[Math.floor(Math.random()*sl.length)], o:r.o, n:r.n, i:i, k:r.o+'|'+r.n, pet:l.o.lane==='road'&&Math.random()<.5}; }
+function gwKey(e,R){ RON[R.k]=1; e._rk=R.k; var t=e.querySelector('.hs-tag'); if(!t) return; var tx=t.querySelector('text'), rc=t.querySelector('rect'); if(!tx||!rc) return;
+  tx.textContent='🔑 '+tx.textContent; var w=+rc.getAttribute('width'), fs=+tx.getAttribute('font-size'), add=fs*1.15; rc.setAttribute('width',(w+add).toFixed(1)); rc.setAttribute('x',(+rc.getAttribute('x')-add/2).toFixed(1)); rc.setAttribute('fill','#FFF4C2'); rc.setAttribute('stroke','#E0A21A'); }
+function spawn(l){ var wk=l.o.lane==='walk', s=pick(l.list); if(!s) return; var RR=gwRide(l); if(RR){ s=RR.s; } var dir=l.o.dir||(Math.random()<.5?1:-1); var y=rnd(l.o.y[0],l.o.y[1]); var sp=rnd(l.o.sp[0],l.o.sp[1])*SLOW;
   var p=null, ex=0, run=false, wp=null; if(wk){ var r0=Math.random(); if(r0<.65&&HS.pair) try{ p=HS.pair(); }catch(er){} if(!p&&r0>.86) run=true; var an=!p&&!run&&r0<.6&&Math.random()<.5; if(p||run||an) s=pick(SANPO)||s; if(!p&&!run&&!an&&HS.pets&&Math.random()<.4){ var WL=HS.pets(); if(WL.length){ wp=WL[Math.floor(Math.random()*WL.length)]; s=pick(SANPO)||s; } } }
   var x=dir>0?X0-s.w-40:X0+W+40;
   var K=function(){ return wk?+(Math.random()<.1&&!p&&!run&&!wp?rnd(.6,.72):rnd(.84,1.12)).toFixed(2):0; }, k1=K(); /* 背の高さもいろいろ（たまに子ども） */
   var pp=null, oi=-1; if((l.o.lane==='road'||l.o.lane==='lane2')&&HS.pets&&Math.random()<.28){ var PL=HS.pets(); if(PL.length){ pp=PL[Math.floor(Math.random()*PL.length)]; oi=HS.find(pp.o); } } /* 友だちのペットが、ときどき（飼い主と）乗っている */
   if(wp) oi=HS.find(wp.o);
   if(run) sp*=3.2; /* ランニングの人 */
-  var c=mk(l,s,dir,y,sp,x,p?[p[0]]:oi>=0?[oi]:null,k1); if(pp) try{ HS.pet(c.e,wideNow?4.4:6.6,pp,null,l.o.lane==='lane2'); }catch(er){} if(wp) try{ HS.walkPet(c.e,wideNow?4.4:6.6,wp,null,s.w); }catch(er){}
+  if(RR){ pp=null; oi=RR.i; var pt=HS.pets?HS.pets().filter(function(q){ return q.o===RR.o; }):[]; if(pt.length&&RR.pet) pp=pt[0]; }
+  var c=mk(l,s,dir,y,sp,x,p?[p[0]]:oi>=0?[oi]:null,k1); if(RR) try{ gwKey(c.e,RR); }catch(er){} if(pp) try{ HS.pet(c.e,wideNow?4.4:6.6,pp,null,l.o.lane==='lane2'); }catch(er){} if(wp) try{ HS.walkPet(c.e,wideNow?4.4:6.6,wp,null,s.w); }catch(er){}
   if(run) c.e.setAttribute('class','pd-run');
   if(p&&c.e._hs){ var s2=pick(SANPO)||pick(l.list), k2=K(), w2=s2.w*(k2||1), c2=mk(l,s2,dir,y,sp,dir>0?x-w2-9:x+c.w+9,[p[1]],k2); ex=w2+9; try{ [].slice.call(c2.e.querySelectorAll('text')).forEach(function(t){ if(t.textContent==='♡ 友だち') t.remove(); }); if(c2.e._tag) c2.e._tag[2]=0; var t1=c.e.querySelector('.hs-tag'), t2=c2.e.querySelector('.hs-tag'); if(t1&&t2){ var b1=t1.getBoundingClientRect(), b2=t2.getBoundingClientRect(); if(b1.right>b2.left-2&&b2.right>b1.left-2){ var up=(wideNow?4.4:6.6)*1.75; t2.setAttribute('transform','translate(0 '+(-up)+')'); [].slice.call(c.e.querySelectorAll('text')).forEach(function(t){ if(t.textContent==='♡ 友だち') t.setAttribute('transform','translate(0 '+(-up)+')'); }); } } }catch(er){} /* ふたり連れは「♡ 友だち」を1つだけ。名札が重なる時は、うしろの人の名札を1段上に */ if(c2.e._hs) talk(c,c2,p); } else if(an){ var s3=pick(SANPO)||pick(l.list), k3=K(), w3=s3.w*(k3||1), c3=mk(l,s3,dir,y,sp,dir>0?x-w3-9:x+c.w+9,null,k3); ex=w3+9; talk(c,c3,null); } /* 名前のない街の人どうしも、ときどき話す */
   l.wait=(c.w+ex+rnd(l.o.gap[0],l.o.gap[1]))/(run?sp/3.2:sp)*(wk?1.35:/^(road|lane2|sea)$/.test(l.o.lane)?1.6:2); } /* 2026-11-19 MITSUさん：歩く人・ペットは少し多め（×1.35）、道・自転車・海は少しだけ多め（×1.6）、空・電車は半分のまま（×2） */

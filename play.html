@@ -48,7 +48,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.132">
+<meta name="lifebook-version" content="v178.133">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -855,7 +855,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.132';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.133';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -20239,6 +20239,7 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 // v166: Life Home の上のほうに「✨ LIFE BOOKのニュース」。新しい機能・更新のお知らせ。
 // ゲームに入っているお知らせ（LBN_BUILTIN）＋ 管理者が Firebase の os/news に書いたお知らせ（{ n:[{ i, d:ミリ秒, t:題, b:説明 }] }）。新しい順に3つ、のこりは「これまでのお知らせ」。
 const LBN_BUILTIN=[
+  { i:'v178-rentalshop', d:Date.UTC(2026,10,22,14,0), t:'🔑 LIFE BOOK レンタルが開店しました', b:'Higher Self 専用の乗り物のレンタル屋さんです。上の「🔑 乗り物」から、お店に行けます。お店に入ると、車・バイク・自転車・飛行機・ヘリ・船・ヨット・潜水艦を、好きな形と色で借りられます。借りられるのは1人1台・1週間で、借りたら1週間は変更できません。借りた乗り物は、お店の裏の車庫・格納庫・桟橋にあずけます。Gateway の「友だちと暮らす街」では、借りた乗り物に、あなたの名前が乗って走ります。' },
   { i:'v178-bouquetkeep', d:Date.UTC(2026,10,21,11,20), t:'📒 贈った花束を保管して、何回でも贈れます', b:'お花を贈ると、その花束が「📒 保管した花束」に自動で入ります。「📌 この花束を保管する」で、自分で残すこともできます。押すとすぐ同じ花束がえらばれるので、ほかの友だちにも何回でも贈れます。いらない花束は🗑で消せます。' },
   { i:'v178-flowerreal', d:Date.UTC(2026,10,21,10,40), t:'💐 お花の絵が、本物に近くなりました', b:'お花と枝・葉の絵を、細かく描き直しました。花びらを何枚も重ねて、光と影のぼかしで立体的に。バラのうずまき、ユリのすじやおしべ、葉の葉脈まで見えます。花束・花びん・生け花・大きな花瓶、友だちから届いたお花も、ぜんぶ新しい絵になります。' },
   { i:'v178-flower12', d:Date.UTC(2026,10,21,10,10), t:'💐 お花は12本まで、枝・葉は5本まで えらべます', b:'「💐 お花」で えらべる数が ふえました。お花は12本まで、そこに 🌿 枝・葉を5本まで そえられます。大きな花束を作って、部屋に飾ったり、友だちに贈ったりしてね。' },
@@ -20870,6 +20871,8 @@ function fbFriends(){ return store.get(KEY_FRIEND,[]).filter(f=>f&&f.id); }
 function fbFrList(except){ const out=fbFriends().filter(f=>f.id!==except).slice(0,19).map(f=>({ i:String(f.id), b:String(f.by||'').slice(0,20) }));
   // うちのペットも、友だちに知らせる（ペットのつながりの木に出る）。i が「~pet」の行は、人ではない
   try{ const p=typeof mpGet==='function'&&mpGet(); if(p&&p.breed&&p.name) out.push({ i:'~pet', b:String(p.name).slice(0,20), p:String(p.breed).slice(0,40), k:String(p.kind||''), a:Math.floor(Math.min(mpAge(p),p.life||99)), g:mpGone(p)?1:0, l:typeof pmCounts==='function'?pmCounts(p).l:0, f:typeof pmCounts==='function'?pmCounts(p).f:0, o:typeof pmCounts==='function'?(pmCounts(p).o||0):0, bd:+p.at||0, w:typeof pgFxStr==='function'?pgFxStr(p):'', cl:typeof pgClStr==='function'?pgClStr(p.cl):'' }); }catch(e){}
+  try{ const R=window.lbVehicles&&lbVehicles.rented(); const r=R&&R[0]; if(r&&r.cat!=='ufo') out.push({ i:'~ride', b:String(r.name||'').slice(0,20), p:String(r.cat+'|'+r.type).slice(0,40), a:+r.col||0 }); }catch(e){}
+  while(out.length>20){ let k=-1; for(let j=out.length-1;j>=0;j--) if(String(out[j].i)[0]!=='~'){ k=j; break; } if(k<0) break; out.splice(k,1); } // ルールは20行まで（2026-11-22 乗り物の行を足した）
   return out; }
 // つながり具合：FB_ST = 'off'（まだ）/'try'（つなぎ中）/'ok'/'ng'。FB_ERR = うまくいかなかった理由。失敗したら、時間をおいて自動でやり直す
 let FB_ST='off', FB_ERR='', _fbTry=0, _fbBusyStart=false, _fbHooks=false;
@@ -20947,8 +20950,8 @@ function fbListen(){ const { collection, onSnapshot }=FB.D;
     snap.docChanges().forEach(ch=>{ if(ch.type==='removed') return; const d=ch.doc.data();
       if(typeof d.s!=='number'||!d.from) return;
       const o={ id:String(d.from), by:d.by||'', s:d.s, c:d.c||null, f:d.f||null, ch:d.ch||null, t:d.t||Date.now(), g:(typeof d.t==='number'?d.t:undefined) };
-      if(Array.isArray(d.fr)){ const pt=d.fr.find(x=>x&&x.i==='~pet'); fof[o.id]={ by:o.by, fr:d.fr.filter(x=>x&&x.i&&String(x.i)[0]!=='~').slice(0,20).map(x=>({ i:String(x.i), b:String(x.b||'').slice(0,20) })) };
-        if(pt&&pt.p) fof[o.id].pet={ b:String(pt.b||'').slice(0,20), p:String(pt.p).slice(0,40), k:String(pt.k||''), a:+pt.a||0, g:pt.g?1:0, l:Math.max(0,Math.min(99999,+pt.l||0)), f:Math.max(0,Math.min(99999,+pt.f||0)), o:Math.max(0,Math.min(99999,+pt.o||0)), bd:Math.max(0,+pt.bd||0), w:String(pt.w||'').slice(0,120), cl:String(pt.cl||'').slice(0,12) }; fofCh=true; }
+      if(Array.isArray(d.fr)){ const pt=d.fr.find(x=>x&&x.i==='~pet'), rd=d.fr.find(x=>x&&x.i==='~ride'); fof[o.id]={ by:o.by, fr:d.fr.filter(x=>x&&x.i&&String(x.i)[0]!=='~').slice(0,20).map(x=>({ i:String(x.i), b:String(x.b||'').slice(0,20) })) };
+        if(pt&&pt.p) fof[o.id].pet={ b:String(pt.b||'').slice(0,20), p:String(pt.p).slice(0,40), k:String(pt.k||''), a:+pt.a||0, g:pt.g?1:0, l:Math.max(0,Math.min(99999,+pt.l||0)), f:Math.max(0,Math.min(99999,+pt.f||0)), o:Math.max(0,Math.min(99999,+pt.o||0)), bd:Math.max(0,+pt.bd||0), w:String(pt.w||'').slice(0,120), cl:String(pt.cl||'').slice(0,12) }; if(rd&&rd.p) fof[o.id].ride={ n:String(rd.b||'').slice(0,20), p:String(rd.p).slice(0,40), c:Math.max(0,Math.min(9,+rd.a||0)) }; fofCh=true; }
       const old=store.get(KEY_FRIEND,[]).find(x=>x.id===o.id);
       if(old&&old.s===o.s&&(old.c||null)===o.c&&(old.by||'')===o.by&&(o.g==null||old.g===o.g)) return; // 変わりなし
       const r=receiveFriend(o); if(r==='self') return; changed=true;
@@ -26029,7 +26032,7 @@ function rvVehicle(cid,tid,ci,R){ const C=rvCat(cid), T=rvType(cid,tid); if(!C||
 
 // ===== 保存（このブラウザだけ。サーバーには送らない） =====
 const K_RIDES='hitotsu.rides', K_ALB='hitotsu.rideAlbum', K_TRIP='hitotsu.rideTrips', K_LOC='hitotsu.rideLoc';
-const RV_MAX=2, RV_WEEK=7*86400000;
+const RV_MAX=1, RV_WEEK=7*86400000; // 1人1台（2026-11-22 MITSUさん）
 function rvGet(k,d){ try{ if(typeof store!=='undefined'&&store.get){ const v=store.get(k,d); return v==null?d:v; } const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
 function rvSet(k,v){ try{ if(typeof store!=='undefined'&&store.set) store.set(k,v); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 function rvRides(){ const a=rvGet(K_RIDES,[]); return Array.isArray(a)?a.filter(r=>r&&rvType(r.cat,r.type)):[]; }
@@ -26348,13 +26351,13 @@ function rvModal(html,onClick){ const m=document.createElement('div'); m.classNa
   m.addEventListener('click',e=>{ if(e.target===m||e.target.closest('.rvx-x')){ m.remove(); return; } if(onClick) onClick(e,m); }); try{ m.querySelector('.rvx-x').focus(); }catch(e){} return m; }
 const esc2=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const RV_RENT_ON=false; // 乗り物のレンタルは、まだ準備中（2026-11-19 MITSUさん）。始めるときは true に
+const RV_RENT_ON=true; // 2026-11-22 MITSUさん：LIFE BOOK レンタル開始。1人1台・借りたら1週間は変更できない・UFO はレンタル準備中
 let rvEl=null, rvTab='car';
 const rvQ=s=>rvEl&&rvEl.querySelector(s);
 function rvColName(r){ const C=rvCat(r.cat); return (C.cols[r.col]||C.cols[0])[0]; }
 function rvOwnHTML(){ const a=rvRides(); let h=a.map((r,i)=>{ const T=rvType(r.cat,r.type), C=rvCat(r.cat);
-  return `<div class="rvx-o">${rvCardSVG(r.cat,r.type,r.col)}<h3>${C.e} ${esc2(T.n)}</h3><p>${rvColName(r)}・${rvLeft(r)}（${new Date(r.end).getMonth()+1}月${new Date(r.end).getDate()}日まで）</p><div class="rvx-ob"><button class="rv-btn rv-sm" type="button" data-a="photo" data-i="${i}">📸 乗っている写真</button>${C.fly?`<button class="rv-btn rv-sm" type="button" data-a="fly" data-i="${i}">${C.id==='ufo'?'🛸 好きな街へ飛ぶ':'✈️ 空港から飛ぶ'}</button>`:''}<button class="rv-btn rv-sm" type="button" data-a="trav" data-i="${i}">🧳 旅を楽しむ</button><button class="rv-btn rv-sub rv-sm" type="button" data-a="ret" data-i="${i}">返す</button></div></div>`; }).join('');
-  for(let i=a.length;i<RV_MAX;i++) h+=`<div class="rvx-emp">あいています<br>下からえらんでね</div>`; return h; }
+  return `<div class="rvx-o">${rvCardSVG(r.cat,r.type,r.col)}<h3>${C.e} ${esc2(T.n)}</h3><p>${rvColName(r)}・${rvLeft(r)}（${new Date(r.end).getMonth()+1}月${new Date(r.end).getDate()}日まで）</p><div class="rvx-ob"><button class="rv-btn rv-sm" type="button" data-a="photo" data-i="${i}">📸 乗っている写真</button>${C.fly?`<button class="rv-btn rv-sm" type="button" data-a="fly" data-i="${i}">${C.id==='ufo'?'🛸 好きな街へ飛ぶ':'✈️ 空港から飛ぶ'}</button>`:''}<button class="rv-btn rv-sm" type="button" data-a="trav" data-i="${i}">🧳 旅を楽しむ</button></div></div>`; }).join('');
+  for(let i=a.length;i<RV_MAX;i++) h+=`<div class="rvx-emp">あいています<br>下からえらんでね（1人1台）</div>`; return h; }
 function rvTypesHTML(){ const C=rvCat(rvTab); let g0=''; return C.types.map((T,i)=>{ let h=''; if(T.g&&T.g!==g0){ g0=T.g; h=`<p class="rvx-g">${esc2(T.g)}</p>`; } return h+`<button class="rvx-tc" type="button" data-t="${T.id}">${rvCardSVG(C.id,T.id,(i*3+3)%10)}<b>${esc2(T.n)}</b></button>`; }).join(''); }
 function rvAlbumHTML(){ const al=rvGet(K_ALB,[]).filter(x=>x&&rvType(x.cat,x.type)); if(!al.length) return '<p class="rvx-p">まだ写真がありません。借りた乗り物の「📸 乗っている写真」から撮ってみてね。</p>';
   return al.slice(0,24).map((x,i)=>{ const T=rvType(x.cat,x.type); return `<button class="rvx-ap" type="button" data-al="${i}">${rvPhotoSVG(Object.assign({ still:1 },x))}<b>${x.scene==='hotel'?esc2(x.e+' '+x.name):x.scene==='meal'?esc2(x.e+' '+x.name):x.scene==='takeoff'?'🛫 '+esc2(T.n):x.scene==='landing'?'🛬 '+esc2(T.n):esc2(T.n)}</b>${esc2(x.place?('📍'+x.place+'　'):'')}${x.d}</button>`; }).join(''); }
@@ -26365,9 +26368,10 @@ function rvTabs(){ rvQ('.rvx-tabs').innerHTML=RV_CATS.map(C=>`<button class="rvx
 function rvDetail(cid,tid){ const C=rvCat(cid), T=rvType(cid,tid); let ci=0; const me=rvMe(); const age=me?me.age:30;
   const rule=()=>{ let r=[]; if(T.mode==='pass') r.push('運転する人がいて、Channel は乗せてもらいます。'); else if(T.age) r.push(`${T.mode==='drive'?'運転できる':'ひとりで乗れる'}のは${T.age}歳から。${age<T.age?`いまの Channel（${age}歳）は、大人の人といっしょに乗ります。`:''}`); if(T.range) r.push(`${C.id==='ufo'?'このUFO':'この飛行機'}で飛べる距離は、約${T.range.toLocaleString()}kmまで。`); return r.join('<br>'); };
   const full=()=>rvRides().length>=RV_MAX;
-  const html=()=>`<h2>${C.e} ${esc2(T.n)}</h2><div class="rvx-big">${rvCardSVG(cid,tid,ci)}</div><p class="rvx-p">${esc2(T.d)}</p><div class="rvx-cn">色：${C.cols[ci][0]}</div><div class="rvx-cols">${C.cols.map((c,i)=>`<button class="rvx-sw" type="button" style="background:${c[1]}" aria-label="${c[0]}" aria-pressed="${i===ci}" data-ci="${i}"></button>`).join('')}</div><p class="rvx-rule">${rule()}<br>試作版のレンタルは1週間。Higher Self が Channel のかわりに借りて、あずかります。</p>${C.paid&&!window.LB_UFO_FREE?`<div class="rvh-btns"><button class="rv-btn" type="button" disabled>🛸 有料版で持てるようになります</button></div><p class="rvx-p" style="text-align:center">いまは見るだけです。</p>`:!RV_RENT_ON?`<div class="rvh-btns"><button class="rv-btn" type="button" disabled>💎 準備中</button></div><p class="rvx-p" style="text-align:center">レンタルは、まだ準備中です。いまは見るだけです。</p>`:`<div class="rvh-btns"><button class="rv-btn" type="button" data-a="rent" ${full()?'disabled':''}>${full()?'いっぱいです（2台まで）':'🔑 1週間かりる'}</button></div>`}${RV_RENT_ON&&full()?'<p class="rvx-p" style="text-align:center">あずかっている乗り物を返すと、借りられます。</p>':''}`;
+  const html=()=>`<h2>${C.e} ${esc2(T.n)}</h2><div class="rvx-big">${rvCardSVG(cid,tid,ci)}</div><p class="rvx-p">${esc2(T.d)}</p><div class="rvx-cn">色：${C.cols[ci][0]}</div><div class="rvx-cols">${C.cols.map((c,i)=>`<button class="rvx-sw" type="button" style="background:${c[1]}" aria-label="${c[0]}" aria-pressed="${i===ci}" data-ci="${i}"></button>`).join('')}</div><p class="rvx-rule">${rule()}<br>レンタルは1人1台・1週間。借りたら1週間は、返すことも、ほかの乗り物にかえることもできません。</p>${C.paid&&!window.LB_UFO_FREE?`<div class="rvh-btns"><button class="rv-btn" type="button" disabled>🛸 レンタル準備中</button></div><p class="rvx-p" style="text-align:center">UFO のレンタルは、まだ準備中です。いまは見るだけです。</p>`:!RV_RENT_ON?`<div class="rvh-btns"><button class="rv-btn" type="button" disabled>💎 準備中</button></div><p class="rvx-p" style="text-align:center">レンタルは、まだ準備中です。いまは見るだけです。</p>`:`<div class="rvh-btns"><button class="rv-btn" type="button" data-a="rent" ${full()?'disabled':''}>${full()?'もう1台借りています（1人1台）':'🔑 1週間かりる'}</button></div>`}${RV_RENT_ON&&full()?'<p class="rvx-p" style="text-align:center">借りている乗り物は、1週間たつとお店に返ります。そのあと、また借りられます。</p>':''}`;
   const m=rvModal(html(),(e,m)=>{ const sw=e.target.closest('[data-ci]'); if(sw){ ci=+sw.dataset.ci; m.querySelector('.rvx-mbox').innerHTML=`<button class="rvx-x" type="button" aria-label="戻る">← 戻る</button>`+html(); return; }
-    const b=e.target.closest('[data-a="rent"]'); if(b&&!b.disabled&&RV_RENT_ON){ const a=rvRides(); if(a.length>=RV_MAX) return; const now=Date.now(); a.push({ cat:cid, type:tid, col:ci, start:now, end:now+RV_WEEK }); rvSet(K_RIDES,a); m.remove(); rvRender(); rvToast(`🔑 ${T.n}を借りました（1週間）`); try{ rvQ('.rvx-own').scrollIntoView({ behavior:'smooth', block:'center' }); }catch(_){} } }); }
+    const b=e.target.closest('[data-a="rent"]'); if(b&&!b.disabled&&RV_RENT_ON){ if(rvRides().length>=RV_MAX) return; const C0=rvCat(cid);
+      rvModal(`<h2>${esc2(T.n)}を1週間借りますか？</h2>${rvCardSVG(cid,tid,ci)}<p class="rvx-p">色：${esc2((C0.cols[ci]||C0.cols[0])[0])}</p><p class="rvx-p"><b>借りたら1週間は、返すことも、ほかの乗り物にかえることもできません。</b>1週間たつと、自動でお店に返ります。</p><div class="rvh-btns"><button class="rv-btn rv-sub" type="button" data-n="1">やめる</button><button class="rv-btn" type="button" data-y="1">🔑 借りる</button></div>`,(e2,m2)=>{ if(e2.target.closest('[data-n]')) m2.remove(); if(e2.target.closest('[data-y]')){ const a=rvRides(); if(a.length>=RV_MAX){ m2.remove(); return; } const now=Date.now(); a.push({ cat:cid, type:tid, col:ci, start:now, end:now+RV_WEEK }); rvSet(K_RIDES,a); m2.remove(); m.remove(); rvRender(); rvToast(`🔑 ${T.n}を借りました（1週間）`); try{ if(window.lbrStat) window.lbrStat('rent',cid); if(window.lbrRidesSave) window.lbrRidesSave(); if(typeof fbPush==='function') setTimeout(fbPush,1500); }catch(_){} try{ rvQ('.rvx-own').scrollIntoView({ behavior:'smooth', block:'center' }); }catch(_){} } }); } }); }
 // 乗っている写真
 function rvShoot(r,saved,opt){ const me=rvMe(); const T=rvType(r.cat,r.type); let bg=saved?saved.bg||0:0; let hsOn=saved?saved.hs!==0:1;
   const base=saved?saved:Object.assign({ cat:r.cat, type:r.type, col:r.col, tod:rvTod(rvPlaceTz()), look:me?me.look:RV_GUEST, age:me?me.age:30, place:rvPlaceName(me), name:me?me.name:'' },opt||{});
@@ -26416,12 +26420,12 @@ const RV_TZI={"tokyo":"Asia/Tokyo","miyako":"Asia/Tokyo","ny":"America/New_York"
 function rvClose(){ if(!rvEl) return; rvEl.remove(); rvEl=null; document.documentElement.style.overflow=''; document.querySelectorAll('.rvx-modal').forEach(m=>m.remove()); }
 function ridesOpen(tab){ try{ rvCss(); const gone=rvSweep(); if(rvEl) return; if(tab&&rvCat(tab)) rvTab=tab;
   const el=document.createElement('div'); el.className='rvx'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','乗り物レンタル');
-  el.innerHTML=`<div class="rvx-wrap"><div class="rvx-top"><b>🔑 乗り物レンタル</b><button class="rv-btn rv-sub rv-sm rvx-close" type="button">← 戻る</button></div>
-  <section class="rvx-panel"><div><h1>🅿️ あずかっている乗り物<span class="rvx-cnt"></span></h1><p class="rvx-p">Higher Self が Channel のかわりに借りて、あずかっています。<b>レンタルは、まだ準備中です。</b>いまは見るだけです。</p></div><div class="rvx-own"></div></section>
+  el.innerHTML=`<div class="rvx-wrap"><div class="rvx-top"><b>🔑 LIFE BOOK レンタル</b><button class="rv-btn rv-sub rv-sm rvx-close" type="button">← 戻る</button></div>
+  <section class="rvx-panel"><div><h1>🅿️ お店の裏にあずけている乗り物<span class="rvx-cnt"></span></h1><p class="rvx-p">Higher Self が Channel のかわりに借りて、お店の裏の車庫・格納庫・桟橋にあずけています。1人1台・1週間。借りたら1週間は変更できません。</p></div><div class="rvx-own"></div></section>
   <section class="rvx-panel"><div><h1>🔑 乗り物をえらぶ</h1><p class="rvx-p">本物にある種類から、好きな形と色をえらんでね。</p></div><div class="rvx-tabs" role="tablist"></div><div class="rvx-grid"></div></section>
   <section class="rvx-panel"><div><h1>📒 アルバム</h1><p class="rvx-p">📸でとった写真は、ぜんぶ 📒 アルバム に入ります。</p><button type="button" class="mp-btn hsa-go" data-hsago="ride">📒 アルバムを開く</button></div><div class="rvx-alb" hidden></div></section>
   <div class="rvx-trips"></div>
-  <p class="rvx-p" style="text-align:center">有料版では、借りるだけでなく、ずっと持っていられるようになる予定です。</p>
+  
   <button class="rv-btn rv-sub rvx-close" type="button" style="align-self:center">← Life Home にもどる</button></div>`;
   document.body.appendChild(el); rvEl=el; document.documentElement.style.overflow='hidden';
   el.querySelectorAll('.rvx-close').forEach(b=>b.addEventListener('click',rvClose));
@@ -26547,6 +26551,99 @@ window.lbRvAlb=function(){ const a=rvGet(K_ALB,[]); return Array.isArray(a)?a.fi
 window.lbRvPhoto=function(x){ rvCss(); const T=rvType(x.cat,x.type); return { svg:rvPhotoSVG(Object.assign({ still:1 },x)), n:T?T.n:'' }; };
 
 })();
+</script>
+<script>
+/* v178.133（MITSUさん 2026-11-22 OK）：LIFE BOOK レンタル（Higher Self 専用のレンタル屋さん）。🔑 乗り物 → まずお店の前 → 「お店に入る」でカタログ。借りた乗り物はお店の裏（車庫・格納庫・桟橋）にあずける */
+(function(){
+if(!window.lbVehicles||typeof ridesOpen!=='function') return;
+const V=window.lbVehicles;
+function rides(){ try{ const a=V.rented(); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function place(r){ return r.where==='sky'||r.cat==='plane'||r.cat==='heli'||r.cat==='ufo'?'sky':r.where==='water'?'sea':'land'; }
+const BOT={}; function bottom(r,g){ const key=r.cat+'|'+r.type; if(key in BOT) return BOT[key]; let b=null; try{ const sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('width','240'); sv.setAttribute('height','140'); sv.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden'; sv.innerHTML='<g>'+g+'</g>'; document.body.appendChild(sv); const bb=sv.firstChild.getBBox(); b=bb.y+bb.height; if(r.cat==='plane'){ let w=0; sv.querySelectorAll('circle').forEach(c=>{ if(/rv-blink/.test(c.getAttribute('class')||'')) return; const q=c.getBBox(); if(q.y+q.height>w) w=q.y+q.height; }); if(w>60) b=w; } /* 飛行機は車輪の下を地面に */ sv.remove(); }catch(e){} return BOT[key]=b; }
+function veh(r,x,base,k,kind){ const g=V.g(r.cat,r.type,r.col,{ people:false, gear:true }); let y0=kind==='sea'?100:120; if(kind==='sky'){ const b=bottom(r,g); if(b&&b>40) y0=b; } /* 飛行機・ヘリは、車輪（いちばん下）を地面にぴったり */ return `<g class="rv-still" transform="translate(${x} ${(base-y0*k).toFixed(1)}) scale(${k})">${g}</g>`; }
+function pill(x,y,t,on){ const w=t.length*13+20; return `<g><rect x="${x-w/2}" y="${y-15}" width="${w}" height="22" rx="11" fill="${on?'#FFF4C2':'#FFFFFF'}" stroke="${on?'#E0A21A':'#F06C9B'}" stroke-width="1.6"/><text x="${x}" y="${y+1}" font-size="13" font-weight="800" text-anchor="middle" fill="#4A3B47">${t}</text></g>`; }
+window.lbrShopSVG=function(list){ const A=list||rides(); const sky=A.find(r=>place(r)==='sky'), sea=A.find(r=>place(r)==='sea'), land=A.find(r=>place(r)==='land');
+  let s=`<svg viewBox="0 0 480 360" width="100%" style="display:block" role="img" aria-label="LIFE BOOK レンタルのお店">
+<defs><linearGradient id="lbrSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD5F2"/><stop offset="1" stop-color="#E6F5FC"/></linearGradient>
+<linearGradient id="lbrSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FA3D3"/><stop offset="1" stop-color="#2E7FB8"/></linearGradient>
+<linearGradient id="lbrGl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9F6FF"/><stop offset="1" stop-color="#B9DDF2"/></linearGradient></defs>
+<rect width="480" height="360" fill="url(#lbrSky)"/>
+<g fill="#fff" opacity=".9"><rect x="40" y="30" width="70" height="18" rx="9"/><rect x="58" y="20" width="36" height="18" rx="9"/><rect x="360" y="44" width="80" height="18" rx="9"/></g>
+<rect x="0" y="228" width="480" height="70" fill="#D9D4CB"/><rect x="0" y="228" width="480" height="5" fill="#BFB8AC"/>
+<g stroke="#fff" stroke-width="3" stroke-dasharray="14 12" opacity=".8"><line x1="0" y1="268" x2="480" y2="268"/></g>
+<rect x="0" y="298" width="480" height="62" fill="url(#lbrSea)"/>
+<g stroke="#fff" stroke-opacity=".5" stroke-width="2"><path d="M20 318 h24 M120 336 h30 M260 322 h22 M380 342 h28 M430 316 h20"/></g>`;
+  // 格納庫（左の奥）
+  s+=`<path d="M6 228 V150 Q90 88 174 150 V228 Z" fill="#C9D3DC"/><path d="M6 150 Q90 88 174 150" fill="none" stroke="#9FB0BF" stroke-width="5"/>
+<path d="M22 228 V160 Q90 112 158 160 V228 Z" fill="#5B6B7A"/>`;
+  for(let i=0;i<6;i++) s+=`<line x1="${30+i*22}" y1="${150-(i>1&&i<4?14:6)}" x2="${30+i*22}" y2="228" stroke="#6C7C8B" stroke-width="1"/>`;
+  if(sky) s+=veh(sky,20,226,.58,'sky'); 
+  s+=pill(90,248,sky?'✈️ 格納庫 🔑':'✈️ 格納庫',!!sky);
+  // お店（まん中）
+  s+=`<rect x="170" y="112" width="160" height="116" fill="#FFF7F9"/><rect x="170" y="112" width="160" height="116" fill="none" stroke="#F3C3D3" stroke-width="2"/>
+<rect x="160" y="96" width="180" height="26" rx="6" fill="#FF6F9C"/><text x="250" y="115" font-size="17" font-weight="900" text-anchor="middle" fill="#fff" letter-spacing="1">LIFE BOOK レンタル</text>
+<text x="250" y="90" font-size="11.5" font-weight="800" text-anchor="middle" fill="#C2476B">Higher Self 専用</text>`;
+  for(let i=0;i<8;i++) s+=`<path d="M${170+i*20} 126 h20 v12 q-10 8 -20 0 Z" fill="${i%2?'#fff':'#FF8FB0'}"/>`;
+  s+=`<rect x="180" y="148" width="58" height="54" rx="3" fill="url(#lbrGl)" stroke="#E7B7C6" stroke-width="2"/><rect x="262" y="148" width="58" height="54" rx="3" fill="url(#lbrGl)" stroke="#E7B7C6" stroke-width="2"/>
+<rect x="238" y="160" width="24" height="68" fill="#FFD9E5" stroke="#E7B7C6" stroke-width="2"/><circle cx="257" cy="196" r="2" fill="#C2476B"/>
+<g transform="translate(183 172) scale(.22)">${V.g('car','compact',3,{gear:true})}</g><g transform="translate(266 176) scale(.22)">${V.g('heli','r2',5,{gear:true})}</g>
+<text x="250" y="222" font-size="9" text-anchor="middle" fill="#C2476B" font-weight="700">OPEN</text>`;
+  // 車庫（右）
+  s+=`<rect x="330" y="146" width="146" height="82" fill="#E9E2D6"/><path d="M324 146 h158 l-8 -16 h-142 Z" fill="#A9876A"/>
+<rect x="340" y="160" width="126" height="68" fill="#4E5660"/>`;
+  for(let i=0;i<4;i++) s+=`<rect x="340" y="${160+i*3}" width="126" height="2" fill="#B9C0C8"/>`;
+  if(land) s+=veh(land,344,226,.5,'land');
+  s+=pill(403,248,land?'🚗 車庫 🔑':'🚗 車庫',!!land);
+  // 桟橋（手前の海）
+  s+=`<rect x="300" y="292" width="180" height="10" fill="#A9876A"/>`; for(let i=0;i<6;i++) s+=`<rect x="${306+i*30}" y="300" width="6" height="22" fill="#8C6C52"/>`;
+  if(sea) s+=veh(sea,170,322,.62,'sea');
+  s+=pill(395,284,sea?'⚓ 桟橋 🔑':'⚓ 桟橋',!!sea);
+  return s+`</svg>`; };
+const css=`.lbr{position:fixed;inset:0;z-index:2147483000;background:rgba(40,30,50,.45);overflow:auto;-webkit-overflow-scrolling:touch}
+.lbr-in{max-width:560px;margin:0 auto;min-height:100%;background:#FFF9FB;padding:12px 14px 28px;box-sizing:border-box}
+.lbr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.lbr-top b{font-size:18px;color:#C2476B}
+.lbr-btn{border:0;background:#FF6F9C;color:#fff;font:inherit;font-weight:800;border-radius:999px;padding:12px 18px;min-height:46px;box-shadow:0 3px 0 #D85878;cursor:pointer;font-size:16px}
+.lbr-sub{background:#fff;color:#C2476B;border:2px solid #FFB3C8;box-shadow:none;padding:8px 14px;min-height:40px;font-size:14px}
+.lbr-scene{border-radius:16px;overflow:hidden;border:2px solid #FFD0DE}.lbr p{font-size:14.5px;line-height:1.6;color:#5A3A48;margin:10px 2px}
+.lbr-go{display:flex;flex-direction:column;gap:10px;margin-top:12px}`;
+let st=null; function addCss(){ if(st) return; st=document.createElement('style'); st.textContent=css; document.head.appendChild(st); }
+const _open=ridesOpen;
+window.lbrOpen=function(){ addCss(); const n=rides().length; const el=document.createElement('div'); el.className='lbr'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','LIFE BOOK レンタル');
+  el.innerHTML=`<div class="lbr-in"><div class="lbr-top"><b>🔑 LIFE BOOK レンタル</b><button class="lbr-btn lbr-sub" data-x="1" type="button">← 戻る</button></div>
+<div class="lbr-scene">${lbrShopSVG()}</div>
+<p>Higher Self だけが来られる、乗り物のレンタル屋さんです。車・バイク・自転車・飛行機・ヘリ・船・ヨット・潜水艦を、本物にある形と色から借りられます（UFO はレンタル準備中）。</p>
+<p>借りた乗り物は、お店の裏の<b>車庫・格納庫・桟橋</b>にあずかります。いまあずけている乗り物：<b>${n}台</b>（1人1台・1週間）</p>
+<div class="lbr-go"><button class="lbr-btn" data-in="1" type="button">🚪 お店に入って、乗り物を見る</button><button class="lbr-btn lbr-sub" data-x="1" type="button">← Life Home にもどる</button></div></div>`;
+  document.body.appendChild(el); document.documentElement.style.overflow='hidden';
+  const close=()=>{ el.remove(); document.documentElement.style.overflow=''; };
+  el.addEventListener('click',e=>{ if(e.target.closest('[data-x]')) close(); if(e.target.closest('[data-in]')){ close(); lbrStat('enter'); _open(); } }); lbrStat('visit'); };
+window.ridesOpen=function(){ try{ lbrOpen(); }catch(e){ _open(); } }; // 🔑乗り物のボタンは、まずお店の前へ
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; const m=document.querySelector('.lbr'); if(m&&!document.querySelector('.rvx-modal')){ m.remove(); document.documentElement.style.overflow=''; } });
+// ---- お店に来た数（管理者ページ用）。名前は送らない。visit・enter は1人1日1回、rent は借りるたび。ev に t:'s'（ルール v192）。送れない時は端末にためておく ----
+const SQ='hitotsu.statqS';
+function sqGet(){ try{ const a=JSON.parse(localStorage.getItem(SQ)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function sqSet(a){ try{ localStorage.setItem(SQ,JSON.stringify(a.slice(-40))); }catch(e){} }
+function day(){ return new Date(Date.now()+9*3600000).toISOString().slice(0,10); }
+window.lbrStat=function(q,c){ try{ if(q!=='rent'){ const k='hitotsu.lbrDay.'+q; if(localStorage.getItem(k)===day()) return; localStorage.setItem(k,day()); }
+  const a=sqGet(); const o={ q }; if(c) o.c=String(c).slice(0,8); a.push(o); sqSet(a); setTimeout(sqFlush,400); }catch(e){} };
+let busy=false;
+async function sqFlush(){ if(busy||typeof FB==='undefined'||!FB||!FB.uid||!FB.D) return; busy=true;
+  try{ for(let g=0;g<40;g++){ const a=sqGet(); if(!a.length) break; const o=Object.assign({ t:'s' },a[0],{ u:FB.uid, ts:FB.D.serverTimestamp() });
+      try{ await FB.D.addDoc(FB.D.collection(FB.db,'ev'),o); }catch(e){ break; } // ルールがまだの時は、ためたまま
+      const b=sqGet(); b.shift(); sqSet(b); } }finally{ busy=false; } }
+setTimeout(sqFlush,6000); setInterval(()=>{ if(sqGet().length) sqFlush(); },120000);
+// ---- Gateway の「友だちと暮らす街」に、自分と友だちが借りている乗り物を知らせる（'hitotsu.gwRides' = [{o:持ち主の Higher Self 名, n:乗り物の名前, l:走る場所}]、最大10） ----
+const LANE={ car:'road', moto:'lane2', bike:'lane2', tri:'lane2', plane:'sky', heli:'sky', boat:'sea', ship:'sea', yacht:'sea' };
+function nameOf(p){ try{ const [c,t]=String(p).split('|'); const v=V.list().find(x=>x.cat===c&&x.type===t); return v?v.name:''; }catch(e){ return ''; } }
+window.lbrRidesSave=function(){ try{ const out=[]; const me=String((typeof store!=='undefined'&&store.get(typeof KEY_ME!=='undefined'?KEY_ME:'hitotsu.myname',''))||'').slice(0,20);
+  rides().forEach(r=>{ if(me&&LANE[r.cat]) out.push({ o:me, n:r.name, l:LANE[r.cat] }); });
+  const fof=(typeof store!=='undefined'&&store.get('hitotsu.fof',{}))||{}; const fr=(typeof store!=='undefined'&&typeof KEY_FRIEND!=='undefined'&&store.get(KEY_FRIEND,[]))||[];
+  fr.forEach(f=>{ const e=f&&fof[f.id]; if(!e||!e.ride||!e.ride.p) return; const c=String(e.ride.p).split('|')[0], n=nameOf(e.ride.p); if(LANE[c]&&n) out.push({ o:String(f.by||'友だち').slice(0,20), n, l:LANE[c] }); });
+  const v=JSON.stringify(out.slice(0,10)); if(localStorage.getItem('hitotsu.gwRides')!==v) localStorage.setItem('hitotsu.gwRides',v); }catch(e){} };
+setTimeout(lbrRidesSave,3000); setInterval(lbrRidesSave,30000);
+})();
+
+
 ;try{ if(typeof render==="function") render(); }catch(e){}
 </script>
 <script>
