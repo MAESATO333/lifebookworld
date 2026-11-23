@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.154">
+<meta name="lifebook-version" content="v178.155">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -897,7 +897,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.154';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.155';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -12740,14 +12740,18 @@ function nowDoing(P,age){ const t=(typeof localNow==='function'&&localNow(P))||{
 function nowDoingHTML(P,L,age){ const d=nowDoing(P,age); let art=''; try{ const o=sceneState(P,L,age); o.setting=d.setting; o.tod=d.tod; o.text=''; o.sleep=/眠|寝|布団/.test(d.text); o.v=dHash(P.seed,dayKey(),d.setting)%99999; art=blockSceneSVG(P,o,`${P.given}がいま、${d.text}ところ`); }catch(e){}
   return `<div class="nd-art">${art}</div><p class="nd-t">${d.time?`<span class="nd-time">${esc(tzCityLabel?tzCityLabel(P):'')} ${esc(d.time)}</span>`:''}${esc(P.given)}は いま、<b>${esc(d.text)}</b>。</p>`; }
 // --- 3. 明日の予告（物語の時間で、次の数か月に起きる大きな出来事を、少しだけ） ---
-const TEASE=[[/出会|恋|告白|好きな人|付き合/,'大事な出会いがあるかも…'],[/引っ越|移り住|新しい町/,'住む場所が変わる予感がする…'],[/入学|学校|卒業|進学/,'新しい日々が始まりそう…'],[/結婚|式/,'人生の大きな節目が近づいている…'],[/生まれ|赤ちゃん|妊娠/,'家族がふえる予感…'],[/仕事|就職|会社|働/,'仕事のことで、何か動きがありそう…'],[/病|入院|けが/,'からだを大切にしてほしい日が来るかも…'],[/亡くな|別れ|お葬式/,'少しつらい知らせが届くかもしれない…'],[/旅|海外|飛行機/,'遠くへ出かけることになりそう…']];
+// v178.155：予告は、何が起きるかを言わない（MITSUさん 2026-11-23）。前の言い方で保存された予告も、ぼかした言い方に
+const TZ_SOFT={'大事な出会いがあるかも…':'ワクワクな予感…','住む場所が変わる予感がする…':'なにかが変わる予感…','新しい日々が始まりそう…':'ワクワクな予感…','人生の大きな節目が近づいている…':'うれしい予感…','家族がふえる予感…':'うれしい予感…','仕事のことで、何か動きがありそう…':'なにかが動きだす予感…','からだを大切にしてほしい日が来るかも…':null,'少しつらい知らせが届くかもしれない…':null,'遠くへ出かけることになりそう…':'ワクワクな予感…','ふしぎな夢を見る夜が、近づいている…':'ふしぎな予感…','心に残る出来事が、近づいている…':'心に残る予感…'};
+// 病気・つらい知らせは、予告カードにもニュースにも出さない（MITSUさん 2026-11-23）
+function tzSoft(t){ if(t&&Object.prototype.hasOwnProperty.call(TZ_SOFT,t)) return TZ_SOFT[t]; return t; }
+const TEASE=[[/出会|恋|告白|好きな人|付き合/,'ワクワクな予感…'],[/引っ越|移り住|新しい町/,'なにかが変わる予感…'],[/入学|学校|卒業|進学/,'ワクワクな予感…'],[/結婚|式/,'うれしい予感…'],[/生まれ|赤ちゃん|妊娠/,'うれしい予感…'],[/仕事|就職|会社|働/,'なにかが動きだす予感…'],[/病|入院|けが/,null],[/亡くな|別れ|お葬式/,null],[/旅|海外|飛行機/,'ワクワクな予感…']];
 function teaser(P,L,c){ const T0=d2Get('hitotsu.tease',null); const k=dayKey();
-  if(T0&&T0.seed===P.seed&&T0.day===k) return T0.text;
+  if(T0&&T0.seed===P.seed&&T0.day===k) return tzSoft(T0.text);
   if(T0&&T0.seed===P.seed&&(Date.now()-T0.t)<5*864e5) return null; // 予告は、多くても5日に1回
   const t=teaser0(P,L,c); if(t){ d2Set('hitotsu.tease',{ seed:P.seed, day:k, t:Date.now(), text:t }); } return t; }
 function teaser0(P,L,c){ if(c.dead) return null; const a=c.ageF||c.age; const span=0.35; // 現実の1日 ≒ 物語の約0.3年
   for(const y of L.years){ if(y.age<Math.floor(a)||y.age>a+span+1) continue; try{ timeOrder(y,P); }catch(e){} for(const e of y.events){ const t=y.age+(e._t||0); if(t<=a||t>a+span) continue; if(!(e.kind==='meet'||e.kind==='dream'||(e.big&&/出会|結婚|生まれ|引っ越|入学|卒業|就職/.test(e.text||'')))) continue;
-    if(e.kind==='dream') return 'ふしぎな夢を見る夜が、近づいている…'; if(e.kind==='meet') return '大事な出会いがあるかも…'; for(const [re,s] of TEASE) if(re.test(e.text||'')) return s; return '心に残る出来事が、近づいている…'; } }
+    if(e.kind==='dream') return 'ふしぎな予感…'; if(e.kind==='meet') return 'ワクワクな予感…'; let hit=0; for(const [re,s] of TEASE) if(re.test(e.text||'')){ hit=1; if(s) return s; break; } if(hit) continue; return '心に残る予感…'; } }
   return null; }
 // --- 4. ふたつの選択に一票（決めるのは本人。届くかは心しだい） ---
 const VOTE_Q={ child:[['きょうの放課後','友だちと公園へ行く','家で絵をかく'],['お手伝い','お皿洗いをする','洗たく物をたたむ'],['お小づかい','おかしを買う','ためておく'],['夏休みの宿題','先にやってしまう','あとでまとめてやる']],
@@ -21454,17 +21458,20 @@ function lbnDate(ms){ const d=new Date(ms); return isNaN(d)?'':`${d.getMonth()+1
 function lbnMine(){ const out=[]; try{ if(typeof KEY_FLGOT==='undefined') return out; const g=(store.get(KEY_FLGOT,[])||[]).filter(x=>!x.seen); if(g.length){ const bq=g.some(x=>!(typeof flIsOne==='function'&&flIsOne(x))); const who=[...new Set(g.map(x=>x.by).filter(Boolean))].slice(0,2).map(n=>esc(n)+'さん').join('、');
     out.push(`<button type="button" class="lbn-me" data-lbn-me="got"><span class="lbn-new">NEW</span><span class="lbn-t">${bq?'あなたに、花束💐が届いています':'あなたに、お花🌷が届いています'}</span><span class="lbn-who">${who?who+'から':''}</span></button>`); }
   const ph=(store.get('fl.phGot',[])||[]).filter(x=>!x.seen); if(ph.length){ const who=[...new Set(ph.map(x=>x.fromBy).filter(Boolean))].slice(0,2).map(n=>esc(n)+'さん').join('、'); out.push(`<button type="button" class="lbn-me" data-lbn-me="album"><span class="lbn-new">NEW</span><span class="lbn-t">あなたに、お花の写真📷が届いています</span><span class="lbn-who">${who?who+'から':''}</span></button>`); } }catch(e){} return out; }
-function lbnRefresh(){ try{ const o=document.querySelector('#app .lbn'); if(o) o.remove(); lbnPlace(); }catch(e){} }
+// v178.155（MITSUさん 2026-11-23「家族がふえる予感は、その人にはニュースとして出して」）：きょうの「明日の予告」を、その人だけのニュースに。サーバーは使わない（端末の中だけ）。未読○件には数えない
+  function lbnTease(){ try{ const T=store.get('hitotsu.tease',null); if(!T||!T.text||T.day!==dayKey()) return null; const tx=typeof tzSoft==='function'?tzSoft(T.text):T.text; if(!tx) return null; if(typeof st!=='undefined'&&st&&st.seed!=null&&T.seed!==st.seed) return null;
+    return { i:'tz-'+T.seed+'-'+T.day, t:'🔮 明日の予告：'+tx, b:'あなたの Channel に、もうすぐ大きな出来事がありそうです。あしたまた、ひらいてみてください。', d:T.t||Date.now(), me:1 }; }catch(e){ return null; } }
+  function lbnRefresh(){ try{ const o=document.querySelector('#app .lbn'); if(o) o.remove(); lbnPlace(); }catch(e){} }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-lbn-me]'); if(!b) return; e.preventDefault(); const k=b.dataset.lbnMe; try{ if(k==='album'){ const L=store.get('fl.phGot',[]); L.forEach(x=>x.seen=1); store.set('fl.phGot',L); } if(typeof flOpen==='function'){ _flMsg=''; flOpen(k); } }catch(_){} b.remove(); });
 // v178.未読：開いていないニュースのうち、出てから1日以上たったもの（14日以内）を「未読○件」に
 function lbnSince(){ let t=0; try{ t=+store.get('hitotsu.newsSince',0)||0; if(!t){ t=(typeof st!=='undefined'&&st&&st.birthTime)||Date.now(); store.set('hitotsu.newsSince',t); } }catch(e){} return t; }
 function lbnUnreadOk(x,seen,now,since){ return !seen[x.i]&&x.d&&x.d>=since&&now-x.d>=864e5&&now-x.d<14*864e5; }
 function lbnUnread(L,seen){ const now=Date.now(), since=lbnSince(); return L.filter(x=>lbnUnreadOk(x,seen,now,since)).length; }
 function lbnUnreadSet(el){ const c=el&&el.querySelector('.lbn-n'), n=lbnUnread(lbnList(),store.get(KEY_LBNSEEN,{})); if(!c) return; if(n){ c.textContent='未読'+n+'件'; } else c.remove(); }
-function lbnHTML(){ const L=lbnList(), me=lbnMine(); if(!L.length&&!me.length) return ''; const seen=store.get(KEY_LBNSEEN,{}); const nNew=lbnUnread(L,seen);
+function lbnHTML(){ const L=lbnList(), me=lbnMine(), tz=lbnTease(); if(!L.length&&!me.length&&!tz) return ''; const seen=store.get(KEY_LBNSEEN,{}); const nNew=lbnUnread(L,seen);
   const item=x=>`<details class="lbn-i" data-lbn="${esc(x.i)}"><summary>${!seen[x.i]?'<span class="lbn-new">NEW</span>':''}<span class="lbn-t">${esc(x.t)}</span><span class="lbn-d">${lbnDate(x.d)}</span></summary>${x.b?`<p>${esc(x.b).replace(/\n/g,'<br>')}</p>`:''}</details>`;
   const top=L.slice(0,3), past=L.slice(3);
-  return `<section class="lbn" aria-label="LIFE BOOK ニュース"><h3 class="lbn-h">✨ LIFE BOOK ニュース${nNew?`<button type="button" class="lbn-n" aria-label="まだ読んでいないニュース">未読${nNew}件</button>`:''}</h3>${me.join('')}${top.map(item).join('')}${past.length?`<details class="lbn-past"${_lbnOpen?' open':''}><summary>これまでのお知らせ（${past.length}）</summary>${past.map(item).join('')}</details>`:''}</section>`; }
+  return `<section class="lbn" aria-label="LIFE BOOK ニュース"><h3 class="lbn-h">✨ LIFE BOOK ニュース${nNew?`<button type="button" class="lbn-n" aria-label="まだ読んでいないニュース">未読${nNew}件</button>`:''}</h3>${me.join('')}${tz?item(tz):''}${top.map(item).join('')}${past.length?`<details class="lbn-past"${_lbnOpen?' open':''}><summary>これまでのお知らせ（${past.length}）</summary>${past.map(item).join('')}</details>`:''}</section>`; }
 function lbnPlace(){ try{ const app=document.getElementById('app'); if(!app||typeof page==='undefined'||page!=='home'||app.querySelector('.lbn')) return; const html=lbnHTML(); if(!html) return;
   const box=document.createElement('div'); box.innerHTML=html; const el=box.firstElementChild;
   const cid=app.querySelector('.hm-cid'), osm=app.querySelector('.osm'), hint=app.querySelector('.hm-hint'), home=app.querySelector('.home');
