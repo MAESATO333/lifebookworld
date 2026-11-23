@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.157">
+<meta name="lifebook-version" content="v178.158">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -238,6 +238,31 @@ html.hk-open,html.hk-open body{ overflow:hidden; }
 .rj-yen{ display:block; font-size:14px; color:#6F626B; font-weight:700; } .rj-cu{ font-size:13px; }
 .rj-tags{ display:flex; flex-wrap:wrap; gap:6px; } .rj-tags span{ background:#fff; border:1px solid #F2D3DE; border-radius:999px; padding:3px 10px; font-size:14px; }
 .rj-tr{ text-align:left; } .rj-tr>b{ display:block; margin-top:8px; font-size:15px; }</style>
+<style id="mdcss">/* はじめての記念メダル（スマホ優先） */
+.md-coin{ position:relative; flex:none; width:58px; height:58px; border-radius:50%; display:grid; place-items:center; background:radial-gradient(circle at 34% 28%,#FFF7D1 0,#FBD964 38%,#E9B72F 70%,#C9921A 100%); box-shadow:inset 0 0 0 3px #FFE7A0,inset 0 0 0 6px #D9A126,0 3px 0 #F3C9D6; }
+.md-coin::before{ content:''; position:absolute; left:50%; top:-9px; width:26px; height:14px; transform:translateX(-50%); border-radius:4px 4px 0 0; background:linear-gradient(90deg,#FF8FB1 0 33%,#FFFFFF 33% 66%,#FF8FB1 66%); z-index:-1; }
+.md-coin .md-ic{ font-size:28px; line-height:1; filter:drop-shadow(0 1px 0 rgba(255,255,255,.7)); }
+.md-coin.sm{ width:42px; height:42px; box-shadow:inset 0 0 0 2px #FFE7A0,inset 0 0 0 4px #D9A126,0 2px 0 #F3C9D6; }
+.md-coin.sm::before{ top:-7px; width:20px; height:11px; }
+.md-coin.sm .md-ic{ font-size:20px; }
+.md-row{ display:flex; gap:10px; overflow-x:auto; padding:10px 2px 6px; -webkit-overflow-scrolling:touch; }
+.md-mini{ position:relative; flex:none; width:64px; display:flex; flex-direction:column; align-items:center; gap:4px; isolation:isolate; }
+.md-mini small{ font-size:11px; line-height:1.3; text-align:center; color:#6F4B5A; }
+.md-nw{ display:inline-block; font-style:normal; font-size:10px; font-weight:700; color:#fff; background:#FF6F9C; border-radius:999px; padding:1px 6px; margin-left:4px; vertical-align:middle; }
+.md-mini .md-nw{ position:absolute; top:30px; right:2px; margin:0; font-size:9px; padding:0 5px; }
+.md-banner{ display:flex; align-items:center; gap:12px; width:100%; min-height:60px; margin:10px 0; padding:12px 14px; border:2px solid #FFB3C8; border-radius:18px; background:linear-gradient(90deg,#FFF3F7,#FFFBEA); color:#2B2230; font:inherit; text-align:left; cursor:pointer; box-shadow:0 3px 0 #FFD6E1; isolation:isolate; }
+.md-bt{ flex:1; display:flex; flex-direction:column; } .md-bt small{ font-size:12px; color:#B23A62; font-weight:700; } .md-bt b{ font-size:16px; }
+.md-go{ flex:none; background:#FF8FB1; color:#fff; font-weight:700; font-size:14px; border-radius:999px; padding:8px 14px; }
+.md-dlg h2{ font-size:22px; text-align:center; }
+.md-lead{ font-size:15px; line-height:1.7; margin:4px 0 10px; text-align:center; }
+.md-h{ font-size:16px; color:#B23A62; margin:16px 0 6px; text-align:left; }
+.md-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.md-card{ display:flex; gap:10px; align-items:flex-start; padding:14px 10px 10px; border-radius:16px; background:#FFF8FB; border:1px solid #F6D9E3; text-align:left; isolation:isolate; }
+.md-card.new{ background:#FFFBEA; border-color:#F5D77A; }
+.md-tx{ flex:1; min-width:0; } .md-tx b{ font-size:16px; }
+.md-when{ display:block; font-size:12px; color:#8A6A78; margin-top:2px; }
+.md-tx p{ font-size:14px; line-height:1.6; margin:6px 0 0; }
+.md-foot{ text-align:center; margin-top:12px; }</style>
 </head><body>
 <div id="lb-boot" aria-hidden="true" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(180deg,#cfe8ff,#fde6ee);transition:opacity .35s ease"><img src="icon-512.png" width="200" height="200" alt="" style="width:200px;height:200px;border-radius:45px;box-shadow:0 10px 30px rgba(200,110,140,.25);animation:lbBootFloat 2.4s ease-in-out infinite"><img src="alien/trio.svg" width="120" height="103" alt="" style="width:120px;height:auto;margin-top:-6px;animation:lbBootFloat 2.8s ease-in-out infinite;animation-delay:-1.2s"><div style="font:600 14px/1 sans-serif;letter-spacing:.2em;color:#b06a82">よみこみ中…</div></div><style>@keyframes lbBootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@media (prefers-reduced-motion:reduce){#lb-boot img{animation:none!important}}</style><script>(function(){var d=0;function h(){if(d)return;d=1;var e=document.getElementById('lb-boot');if(!e)return;e.style.opacity='0';e.style.pointerEvents='none';setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},400)}if(document.readyState!=='loading')h();else document.addEventListener('DOMContentLoaded',h);setTimeout(h,10000)})();</script>
 <title>LIFE BOOK — 人生のヒントが、ここにある</title>
@@ -918,7 +943,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.157';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.158';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -16680,6 +16705,89 @@ function homeMoodSVG(L,age){ const ys=L.years.filter(y=>y.age<=age&&y.h!=null); 
   const last=ys[ys.length-1];
   return `<svg class="hm-mood" viewBox="0 0 ${W} ${H}" role="img" aria-label="0歳から${age}歳までの、幸せの度合いのうつりかわり"><line x1="8" x2="${W-8}" y1="${Y(50)}" y2="${Y(50)}" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="3 4"/><polygon points="${X(ys[0].age)},${H-8} ${pts} ${X(last.age)},${H-8}" fill="#FFB3C4" fill-opacity=".35"/><polyline points="${pts}" fill="none" stroke="#E86A88" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="${X(last.age)-4}" y="${Y(last.h)-4}" width="8" height="8" rx="2" fill="#E86A88"/></svg>
   <div class="hm-axis tiny muted"><span>0歳</span><span>${age}歳</span></div>`; }
+// ===== はじめての記念メダル（MITSUさん 2026-11-23）：Channel の人生の「はじめて」が、思い出のメダルになって残る。サーバーは使わない（端末の中だけ・費用0円） =====
+// 物語の出来事（もう見えているものだけ）から、はじめての日を見つけてメダルにする。作り話はしない（出来事の文をそのまま使う）。
+const MD_SKIP=['pattern','branch','death','moment','origin'];
+const MD_LIST=[
+ ['born','🌟','この世界に うまれた',e=>e.kind==='birth'],
+ ['smile','😊','はじめての笑顔',/初めてにっこり|「今、笑った」/],
+ ['neck','🍼','首が すわった',/首がしっかり|首がすわ/],
+ ['roll','🌀','はじめての寝返り',/寝返りを打|寝返りは、/],
+ ['sit','🧸','はじめての おすわり',/座れるようになった/],
+ ['tooth','🦷','はじめての歯',/前歯が一本|歯が生え始め/],
+ ['crawl','🐣','はじめての はいはい',/はいはいを始め|ずりばいで前に/],
+ ['stand','🌱','はじめての つかまり立ち',/つかまって立ち上がった|つかまり立ち/],
+ ['walk','👣','はじめての一歩',/ひとりで歩いた|最初の数歩|すたすたと歩き出した|歩き始めた/],
+ ['word','💬','はじめての言葉',/初めての言葉|はじめての言葉/],
+ ['bday','🎂','はじめての お誕生日',null],
+ ['sib','👶','はじめての 弟・妹',e=>e.kind==='life'&&/^(弟|妹)の.{1,24}が生まれた/.test(e.text)],
+ ['friend','🤝','はじめての友だち',e=>e.kind==='life'&&/親友と呼べる友だち|仲良くなった/.test(e.text)],
+ ['pet','🐾','はじめてのペット',e=>e.kind==='pet'&&/やって来た|やってきた/.test(e.text)],
+ ['school','🎒','はじめての学校',/小学校に入学|小学校に籍/],
+ ['plane','✈️','はじめての飛行機',/初めて飛行機|はじめて飛行機|初めての飛行機/],
+ ['jhs','📚','中学生に なった',/中学校に進/],
+ ['hs','🏫','高校生に なった',/高校に進/],
+ ['univ','🎓','大学生に なった',/大学.{0,24}(に進んだ|に入学|留学することが決まった)/],
+ ['crush','💓','はじめての恋',e=>e.kind==='heart'&&/気になり始めた|「好きです」|初恋/.test(e.text)],
+ ['meet','💞','たいせつな出会い',e=>e.kind==='love'&&/出会った/.test(e.text)],
+ ['job','💼','はじめての仕事',/働き始めた|勤め始めた|アルバイトを始めた|仕事を自分で始めた|仕事に就いた/],
+ ['wed','💒','結婚した',e=>['love','life','rite','family'].includes(e.kind)&&/と結婚した|結婚式を挙げ/.test(e.text)],
+ ['child','👪','はじめての子ども',/最初の子|初めての子どもが生まれた/],
+ ['grand','🌸','はじめての孫',/初めての孫|はじめての孫/],
+ ['insp','✨','はじめての インスピレーション',e=>e.kind==='insp']
+];
+const MD_HS=[
+ ['hs_friend','🤝','はじめての友だち（Group Soul）',()=>{ try{ return typeof flFriends==='function'&&flFriends().length>0; }catch(e){ return false; } }],
+ ['hs_flower','💐','はじめて お花を贈った',()=>{ try{ return Object.keys(store.get('fl.sent',{})||{}).length>0; }catch(e){ return false; } }],
+ ['hs_pgift','🎁','はじめて ペットにプレゼント',()=>{ try{ return Object.keys(store.get('pg.sent',{})||{}).length>0; }catch(e){ return false; } }],
+ ['hs_book','📖','はじめての 思い出のLIFE BOOK',()=>{ try{ return store.get(KEY_ARC,[]).length>0; }catch(e){ return false; } }]
+];
+let _mdC={k:'',v:null};
+function mdClean(t){ return String(t||'').replace(/\{[^}]*\}/g,'').replace(/^\d+歳。/,'').trim(); }
+function mdChannel(P,L,c){ if(!P||!L||!c) return [];
+  let ys; try{ ys=L.years.filter(y=>y.age<=c.age).map(y=>({ age:y.age, events:revealEv(y,c) })); }catch(e){ return []; }
+  const k=P.seed+'|'+c.age+'|'+ys.reduce((n,y)=>n+y.events.length,0); if(_mdC.k===k) return _mdC.v;
+  const got={}, out=[];
+  for(const y of ys){ for(const e of y.events){ if(!e||!e.text||MD_SKIP.includes(e.kind)) continue;
+    for(const [id,ic,nm,m] of MD_LIST){ if(got[id]||!m) continue; let ok=false; try{ ok=typeof m==='function'?m(e):m.test(e.text); }catch(_){ ok=false; }
+      if(!ok) continue; got[id]=1; let mo=e._mo||P.month; const gm=/(?:生後|一歳)(\d+)か月/.exec(e.text); if(gm&&y.age<=1) mo=((P.month-1+(+gm[1]))%12)+1; const yr=P.year+y.age+(mo<P.month?1:0);
+      out.push({ id, ic, nm, age:y.age, mo, yr, text:e.kind==='birth'?`${P.country.name}の${P.city}で、この世界に生まれてきた。`:mdClean(e.text) }); } }
+    if(y.age>=1&&!got.bday){ got.bday=1; const d=MD_LIST.find(x=>x[0]==='bday'); out.push({ id:'bday', ic:d[1], nm:d[2], age:1, mo:P.month, yr:P.year+1, text:`${P.given}は、1歳の誕生日をむかえた。` }); } }
+  const ord=MD_LIST.map(x=>x[0]); out.sort((a,b)=>a.age-b.age||(((a.mo-P.month+12)%12)-((b.mo-P.month+12)%12))||ord.indexOf(a.id)-ord.indexOf(b.id));
+  _mdC={k,v:out}; return out; }
+function mdHigher(){ let H={}; try{ H=store.get('md.hs',{})||{}; }catch(e){} let ch=false;
+  for(const [id,,,f] of MD_HS){ if(!H[id]&&f()){ H[id]=Date.now(); ch=true; } }
+  if(ch){ try{ store.set('md.hs',H); }catch(e){} }
+  return MD_HS.filter(x=>H[x[0]]).map(([id,ic,nm])=>({ id, ic, nm, t:H[id] })).sort((a,b)=>a.t-b.t); }
+function mdSeen(){ try{ return store.get('md.seen',{})||{}; }catch(e){ return {}; } }
+function mdNew(P,ch,hs){ const S=mdSeen(); const a=S[P.seed]||[], h=S.hs||[]; return ch.filter(m=>!a.includes(m.id)).concat(hs.filter(m=>!h.includes(m.id))); }
+function mdMarkSeen(P,ch,hs){ const S=mdSeen(); S[P.seed]=ch.map(m=>m.id); S.hs=hs.map(m=>m.id); const keep={hs:S.hs}; keep[P.seed]=S[P.seed]; Object.keys(S).slice(-6).forEach(k=>keep[k]=S[k]); try{ store.set('md.seen',keep); }catch(e){} }
+function mdAge(m){ if(m.age===0){ const r=/生後(\d+)か月/.exec(m.text); return r?`0歳（生後${r[1]}か月）`:'0歳'; } return m.age+'歳'; }
+function mdCoin(m,sm){ return `<span class="md-coin${sm?' sm':''}" aria-hidden="true"><span class="md-ic">${m.ic}</span></span>`; }
+// Life Home の上の小さなお知らせ（新しいメダルがある時だけ）
+function mdBannerHTML(P,L,c){ try{ if(!P||!L||!c) return ''; const ch=mdChannel(P,L,c), hs=mdHigher(); const nw=mdNew(P,ch,hs); if(!nw.length) return '';
+  const m=nw[nw.length-1];
+  return `<button type="button" class="md-banner md-open">${mdCoin(m,1)}<span class="md-bt"><small>🎉 新しい記念メダル！${nw.length>1?`（${nw.length}個）`:''}</small><b>${esc(m.nm)}</b></span><span class="md-go">見る</span></button>`; }catch(e){ return ''; } }
+// Life Home のカード
+function mdTileHTML(P,L,c){ try{ const ch=mdChannel(P,L,c), hs=mdHigher(); const all=ch.length+hs.length; if(!all) return '';
+  const nw=mdNew(P,ch,hs).map(m=>m.id); const last=ch.slice(-6).reverse();
+  return homeTile('hm-medal',`🏅 はじめての記念メダル<span class="hm-n">${all}個</span>`,
+    `<div class="md-row">${last.map(m=>`<span class="md-mini">${mdCoin(m,1)}<small>${esc(m.nm)}</small>${nw.includes(m.id)?'<i class="md-nw">NEW</i>':''}</span>`).join('')}</div><p class="tiny muted">${esc(P.given)}の「はじめて」が、メダルになって残ります。</p>`,
+    `<button class="linkish md-open" type="button">メダルを ぜんぶ見る</button>`); }catch(e){ return ''; } }
+function mdOpen(){ if(document.getElementById('mdOv')) return; const c=clock(); const P=cur&&cur.P, L=cur&&cur.L; if(!P||!L) return;
+  const ch=mdChannel(P,L,c), hs=mdHigher(); const nw=mdNew(P,ch,hs).map(m=>m.id);
+  const card=m=>`<li class="md-card${nw.includes(m.id)?' new':''}">${mdCoin(m)}<div class="md-tx"><b>${esc(m.nm)}</b>${nw.includes(m.id)?'<i class="md-nw">NEW</i>':''}<span class="md-when">${m.t?(()=>{ const d=new Date(m.t); return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`; })():`${esc(mdAge(m))}・${m.yr}年${m.mo}月`}</span>${m.text?`<p>${esc(m.text)}</p>`:''}</div></li>`;
+  const d=document.createElement('div'); d.id='mdOv'; d.className='mt-ov'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','はじめての記念メダル');
+  d.innerHTML=`<div class="mt-card ft-dlg md-dlg"><button type="button" class="mt-close md-x ft-top">← 戻る</button><h2>🏅 はじめての記念メダル</h2>
+    <p class="md-lead">${esc(P.given)}の人生の「はじめて」は、メダルになって、ずっと残ります。</p>
+    <h3 class="md-h">${esc(P.given)}の はじめて</h3><ul class="md-list">${ch.map(card).join('')}</ul>
+    ${hs.length?`<h3 class="md-h">Higher Self の はじめて</h3><ul class="md-list">${hs.map(card).join('')}</ul>`:''}
+    <p class="tiny muted md-foot">これからも、はじめての日が来るたびに、メダルがふえていきます。</p>
+    <div class="mt-btns"><button type="button" class="mt-close md-x">← 戻る</button></div></div>`;
+  document.body.appendChild(d); mdMarkSeen(P,ch,hs);
+  const close=()=>{ d.remove(); document.querySelectorAll('.md-banner,.hm-medal .md-nw').forEach(x=>x.remove()); };
+  d.addEventListener('click',e=>{ if(e.target===d||(e.target.closest&&e.target.closest('.md-x'))) close(); }); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.md-open'); if(b) mdOpen(); });
 function homeTile(cls,title,body,foot){ return `<section class="hm-tile ${cls}"><h3>${title}</h3>${body}${foot?`<div class="hm-foot">${foot}</div>`:''}</section>`; }
 function homeHTML(){ if(!cur) return introHTML(); const c=clock(); const {P,L}=cur; const age=c.age; egsLife(L);
   const ys=L.years.filter(y=>y.age<=age).map(y=>({ ...y, events:revealEv(y,c) }));
@@ -16719,6 +16827,7 @@ function homeHTML(){ if(!cur) return introHTML(); const c=clock(); const {P,L}=c
       <div class="hm-go"><button class="hm-btn" type="button" id="hmRead">${esc(go)}</button>${newYears?`<span class="hm-new">あたらしい出来事 ${newYears}年分</span>`:''}</div>
     </div>
   </section>
+  ${typeof mdBannerHTML==='function'?mdBannerHTML(P,L,c):''}
   ${typeof dailyTopHTML==='function'?dailyTopHTML(P,L,age,c):''}
   <div class="hm-pair">${homeTile('hm-friends',`Group Soul /紹介でつながった人たち<span class="hm-n">${fr.length}人</span>${typeof fbFofCount==='function'&&fbFofCount()?`<span class="mt-badge" aria-label="つながりたいと届いている数 ${fbFofCount()}件">${fbFofCount()}</span>`:''}`, (typeof gsTreeHTML==='function'?gsTreeHTML(fr):'')+`<div class="mt-appeal"><svg class="lb-heart lb-heart-ap" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path fill="#E0566B" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/><path fill="#fff" opacity=".7" d="M1 1h1v1H1z"/></svg><b>紹介した人との出会いは、お互いに通知されます！</b><span>ふたりの Channel が人生のどこかで出会うと、あなたにも友だちにも「出会った！」とお知らせが届きます。</span></div>`+(typeof frReplyHTML==='function'?frReplyHTML():'')+(!fr.length&&store.get('hitotsu.frSent',0)?`<p class="tiny">紹介を送りました。相手が LIFE BOOK を始めて、「つながったことを知らせる」リンクを送ってくれると、ここに名前が出ます。</p>`:'')+(fr.length?`<details class="hm-frl"><summary>友だちの一覧（${fr.length}人）</summary><ul class="hm-list">${fr.map(f=>{ const m=meets.find(x=>x.fr===(f.by||'友だち')); return `<li><b>${esc(f.by||'友だち')}さん</b>　${m&&m.age<=age?`${m.age}歳のときに、${esc(m.name)}と出会いました。`:'まだ出会っていません。いつ、どんな形で出会うのかは、お楽しみに。'}</li>`; }).join('')}</ul></details>`:''), `<button class="fr-big small fr-open" type="button"><i class="ic ic-heart" aria-hidden="true"></i>友だちに紹介する</button>`)}
   ${typeof mpTileHTML==='function'?homeTile('hm-mypet','うちのペット',mpTileHTML()+(typeof gsPetTreeHTML==='function'?gsPetTreeHTML(fr):'')):''}</div>
@@ -16731,6 +16840,7 @@ function homeHTML(){ if(!cur) return introHTML(); const c=clock(); const {P,L}=c
     ${homeTile('hm-recent','最近の出来事', recent.length?`<ul class="hm-list">${recent.map(r=>`<li class="${r.big?'big':''}"><span class="hm-a">${r.age}歳</span>${esc(r.t)}</li>`).join('')}</ul>`:'<p class="tiny muted">まだ出来事はありません。</p>', `<button class="linkish" type="button" data-go="life">続きを読む</button>`)}
     ${homeTile('hm-heart','心のうつりかわり', homeMoodSVG(L,age)+(egsNow?`<p class="hm-egs">いまの感情　<b>${esc(egsName(egsNow))}</b></p>`:''), '')}
     ${homeTile('hm-people',`出会った人たち<span class="hm-n">${pplAll.length}人</span>`, ppl.length?`<p class="tiny muted">家族 ${pplAll.filter(p=>['father','mother','sibling','partner','child','grandma','grandpa'].includes(p.role)).length}人・家族のほか ${pplAll.filter(p=>!['father','mother','sibling','partner','child','grandma','grandpa'].includes(p.role)).length}人</p><div class="hm-chips">${ppl.map(p=>`<span class="hm-chip"><small>${esc(p.label||'')}</small>${esc(p.name)}</span>`).join('')}</div>`:'<p class="tiny muted">まだ、家族のほかに出会った人はいません。</p>')}
+    ${typeof mdTileHTML==='function'?mdTileHTML(P,L,c):''}
     ${homeTile('hm-album',`思い出のアルバム<span class="hm-n">${photos.length}枚</span>`, photos.length?`<div class="hm-photos">${photos.slice(-3).map(ph=>photoHTML(P,L,ph,true)).join('')}</div>`:'<p class="tiny muted">まだ写真はありません。</p>', photos.length?`<button class="linkish" type="button" id="hmAlbum">アルバムをひらく</button>`:'')}
     ${homeTile('hm-belief','心に生まれた観念', bel.length?`<ul class="hm-list">${bel.map(b=>`<li><span class="hm-a">${b.age}歳</span>「${esc(b.core||b.text||'')}」</li>`).join('')}</ul>`:'<p class="tiny muted">まだ、心に残る思い込みは生まれていません。</p>', arc.length?`<button class="linkish" type="button" id="hmKmap">本棚の人生とくらべる（観念の地図）</button>`:'')}
     ${homeTile('hm-insp','インスピレーション', `<div class="hm-dots" aria-label="一生で贈れる${L.inspMax}回のうち、${insp}回贈りました">${Array.from({length:L.inspMax},(_,i)=>`<i class="${i<insp?(i<heard?'on':'used'):''}"></i>`).join('')}</div><p class="tiny">一生で贈れるのは${L.inspMax}回。これまでに${insp}回贈り、${heard}回が心に届きました。</p>`)}
