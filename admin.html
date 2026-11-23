@@ -272,7 +272,7 @@ async function idleCount(){ const { collection, getDocs, query, where, Timestamp
     const evs=await getDocs(query(collection(db,'ev'),where('ts','>=',Timestamp.fromMillis(from))));
     const U={};
     evs.forEach(s=>{ const e=s.data(); if(!e.ts||!e.u) return; const k=dk(e.ts.toMillis()); const x=U[e.u]||(U[e.u]={ b:[], days:{}, other:0 });
-      if(e.t==='b') x.b.push({ k, n:e.n||e.c||'不明' }); else if(e.t==='o') x.days[k]=1; else if(!(e.t==='s'&&/^ac_/.test(String(e.q||'')))) x.other++; }); /* ac_try/ac_reg/ac_zz（v178.148 のおためし・登録・おやすみ）は活動に数えない */
+      if(e.t==='b') x.b.push({ k, n:e.n||e.c||'不明' }); else if(e.t==='o') x.days[k]=1; else if(!(e.t==='s'&&/^ac_(try|zz)$/.test(String(e.q||'')))) x.other++; }); /* ac_try/ac_zz（v178.148 のおためし開始・おやすみ）は活動に数えない。ac_reg（登録）は活動 */
     const born=[], idle=[], fresh2=[];
     for(const [u,x] of Object.entries(U)){ if(!x.b.length) continue; born.push(u);
       const bd=new Set(x.b.map(b=>b.k)); const later=Object.keys(x.days).filter(k=>!bd.has(k));
