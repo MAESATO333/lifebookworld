@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.149">
+<meta name="lifebook-version" content="v178.150">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -896,7 +896,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.149';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.150';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -16903,7 +16903,7 @@ function deathYearOf(P,L){ const D=L.deathAge; if(D===0){ const mo=(L.death&&L.d
 
 // --- 誕生 ---
 // 生まれる国の割合を、期間だけ変える（MITSUさん 2026-11-23）。期間が過ぎると、統計どおりに戻る。選ばれた国は st.country に保存されるので、あとで変わらない。
-const LB_BIRTH_TILT={ until:Date.UTC(2026,10,23,15,0), down:['in','cn','br'], dk:.2, up:['us','ca','gb','fr','de','it','es','nl','se','ch','at','be','pt','gr','dk','no','fi','ie'], uk:5 };
+const LB_BIRTH_TILT={ until:Date.UTC(2026,10,23,15,0), down:['in','cn','br'], dk:.2, up:['us','ca','gb','fr','de','it','es','nl','se','ch','at','be','pt','gr','dk','no','fi','ie','jp','kr','tw','th','vn','ph','my','sg','id','mn','kh','la','mm'], uk:5 };
 function tiltCountry(){ const T=LB_BIRTH_TILT; if(!T||Date.now()>=T.until) return null; try{ const w=c=>c.w*(T.down.includes(c.id)?T.dk:T.up.includes(c.id)?T.uk:1);
   const tot=COUNTRIES.reduce((a,c)=>a+w(c),0); let x=Math.random()*tot; for(const c of COUNTRIES){ x-=w(c); if(x<0) return c.id; } }catch(e){} return null; }
 function born(country,force){
