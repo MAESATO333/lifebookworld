@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.150">
+<meta name="lifebook-version" content="v178.151">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -896,7 +896,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.150';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.151';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -28272,9 +28272,10 @@ function flPhSendOnlyHTML(){ const L=store.get(KEY_FLALB,[])||[], ph=L[_flPhSend
 (function(){
 if(typeof acGoogle!=='function'||!/^https?:$/.test(location.protocol)) return;
 const LK='lb.acIn';
-let mode='new', box=null, t0=Date.now(), poll=null;
+let mode='new', box=null, t0=Date.now(), poll=null; /* v178.151 wall：自分で「登録・ログイン」を選んだ時だけ出す */
+let want=false, inGame=false; try{ want=sessionStorage.getItem('lg.want')==='1'; }catch(e){}
 const has0=()=>{ try{ return acHasLife(acLocal()); }catch(e){ return false; } };
-try{ const m=(location.hash||'').match(/^#start=(google|email|login|continue)$/); if(m){ mode=m[1]==='login'?'in':m[1]==='continue'?(has0()?'new':'in'):'new'; history.replaceState(null,'',location.pathname+location.search); try{ sessionStorage.setItem('lg.mode',mode); }catch(_){} } else { const v=sessionStorage.getItem('lg.mode'); if(v==='in'||v==='new') mode=v; } }catch(e){}
+try{ const m=(location.hash||'').match(/^#start=(google|email|login|continue)$/); if(m){ want=true; try{ sessionStorage.setItem('lg.want','1'); }catch(_){} mode=m[1]==='login'?'in':m[1]==='continue'?(has0()?'new':'in'):'new'; history.replaceState(null,'',location.pathname+location.search); try{ sessionStorage.setItem('lg.mode',mode); }catch(_){} } else { const v=sessionStorage.getItem('lg.mode'); if(v==='in'||v==='new') mode=v; } }catch(e){}
 const inApp=/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|KAKAOTALK/i.test(navigator.userAgent||'');
 const css=`#lgWall{ position:fixed; inset:0; z-index:2147483000; background:linear-gradient(#a9dcff,#e9f6ff 45%,#fff0f5); overflow-y:auto; -webkit-overflow-scrolling:touch; font-family:inherit; color:#3b3550; }
 #lgWall .lg-in{ max-width:440px; margin:0 auto; padding:18px 16px 40px; }
@@ -28301,6 +28302,7 @@ const css=`#lgWall{ position:fixed; inset:0; z-index:2147483000; background:line
 #lgWall .lg-wait{ text-align:center; color:#6d6585; font-size:14px; margin:8px 0 0; }
 #lgWall .lg-big{ min-height:62px; font-size:19px; }
 #lgWall .lg-gi{ display:grid; place-items:center; width:32px; height:32px; background:#fff; border-radius:50%; }
+#lgWall .lg-later{ text-align:center; margin:16px 0 0; font-size:13px; color:#6d6585; line-height:1.7; }
 #lgWall .lg-gl{ text-align:center; font-size:13px; font-weight:700; color:#ff6f9f; margin:0 0 6px; }
 body.lg-on{ overflow:hidden; }`;
 const G='<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
@@ -28324,8 +28326,12 @@ function html(){ const ready=!!(typeof FB!=='undefined'&&FB&&FB.auth);
   <p class="lg-must">登録のあと、必ず、あなたのお名前を入力して下さい。</p>
   <p class="lg-small">預かるのは、ゲームの記録とログイン用のメールアドレスだけです。パスワードは Google の安全な仕組み（Firebase）で守られ、運営者にも見えません。</p>
   </div>
-  <p style="text-align:center"><a class="lg-back" href="welcome.html">← 戻る</a></p></div>`; }
-function bind(){ const q=id=>box.querySelector('#'+id);
+  <p class="lg-later"><button class="lg-link" id="lgLater" type="button">${has()?'あとで登録する（このまま見守る）':'登録しないで、先に見てみる'}</button><br><small>登録しないと、見守れるのは はじめの7日間です。</small></p>
+  <p style="text-align:center">${inGame?'<button class="lg-back" id="lgBack" type="button" style="border:0;font:inherit;font-weight:700;cursor:pointer">← 戻る</button>':'<a class="lg-back" href="welcome.html">← 戻る</a>'}</p></div>`; }
+function later(){ want=false; inGame=false; try{ sessionStorage.removeItem('lg.want'); }catch(e){} hide(); try{ if(typeof render==='function') render(); }catch(e){} }
+window.lbLgOpen=function(m){ want=true; inGame=true; try{ sessionStorage.setItem('lg.want','1'); }catch(e){} if(m==='in'||m==='new') mode=m; if(!box) show(); else draw(); };
+window.lbLgClose=later;
+function bind(){ const q=id=>box.querySelector('#'+id); if(q('lgLater')) q('lgLater').onclick=later; if(q('lgBack')) q('lgBack').onclick=later;
   box.querySelectorAll('[data-lgm]').forEach(b=>b.onclick=()=>{ const em=(q('acEm')||{}).value||''; mode=b.dataset.lgm; draw(); if(em) q('acEm').value=em; });
   if(q('lgG')) q('lgG').onclick=()=>{ if(!FB) return; acGoogle(); };
   if(q('lgForgot')) q('lgForgot').onclick=()=>acReset();
@@ -28340,13 +28346,13 @@ function show(){ if(box) return; try{ const d=document.getElementById('acDlg'); 
   document.body.appendChild(box); document.body.classList.add('lg-on'); draw(); }
 function hide(){ if(!box) return; box.remove(); box=null; document.body.classList.remove('lg-on'); }
 function tick(){ const ready=!!(typeof FB!=='undefined'&&FB&&FB.auth);
-  if(ready){ if(acIn()){ try{ localStorage.setItem(LK,'1'); }catch(e){} hide(); return; }
+  if(ready){ if(acIn()){ try{ localStorage.setItem(LK,'1'); sessionStorage.removeItem('lg.want'); }catch(e){} want=false; hide(); return; }
     try{ localStorage.removeItem(LK); }catch(e){}
-    if(!box) show(); else if(box.querySelector('#lgWait')){ const em=(box.querySelector('#acEm')||{}).value||''; draw(); if(em) box.querySelector('#acEm').value=em; }
+    if(want&&!box) show(); else if(box&&box.querySelector('#lgWait')){ const em=(box.querySelector('#acEm')||{}).value||''; draw(); if(em) box.querySelector('#acEm').value=em; }
     return; }
   // まだつながっていない：ログイン済みの印がない人だけ、先に画面を出す
   let wasIn=false; try{ wasIn=localStorage.getItem(LK)==='1'; }catch(e){}
-  if(!wasIn&&!box&&document.body) show();
+  if(want&&!wasIn&&!box&&document.body) show();
   // つながらない時（サーバーが止まっている等）は、閉じこめない
   if(Date.now()-t0>25000&&typeof FB_ST!=='undefined'&&FB_ST==='ng') hide(); }
 function start(){ tick(); poll=setInterval(tick,800); }
@@ -28561,6 +28567,162 @@ function tick(){ if(nm()){ hide(); return; } if(!document.body) return;
   const wait=sawWall?5000:60000, since=sawWall?freeAt:Math.max(t0(),0);
   if(Date.now()-since>=wait&&Date.now()-freeAt>=1500) show(); }
 setInterval(tick,800);
+})();
+</script>
+<script id="v178151">
+// ===== v178.151 先に生まれて、あとで登録（MITSUさん 2026-11-23「先の登録は無しにしていこう」） =====
+// ・登録していない人も、すぐ生まれて見守れる。見守れるのは はじめの7日間（人生があると気づいた時から数える）
+// ・7日たつと人生は「ねむる」（時計が止まる）。登録すると、止まったところから続く（消えない）
+// ・友だちに届くもの（プレゼント・お花・写真・光を贈る・友だちの友だちにつながる）は、登録した人だけ
+// ・はじめの7日間は、毎日 200光（宇宙銀行から。1つの端末で1回の7日間だけ）
+// ・「📖 LIFE BOOK でできること」をいつでも開ける
+// 数の記録（管理者ページ用・ルール変更なし）：ev t:'s' q='ac_try'（おためし開始）/'ac_reg'（おためしの人生が登録）/'ac_zz'（ねむった）、生まれた t:'b' に h（登録していたか）
+(function(){
+if(!/^https?:$/.test(location.protocol)) return;
+const TK='lb.try0', RK='lb.acIn', ZK='lb.zz', GK='lb.try200', DAY_MS=864e5, DAYS=7, GIFT=200;
+const L={ g:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, s:(k,v)=>{ try{ localStorage.setItem(k,String(v)); }catch(e){} }, r:k=>{ try{ localStorage.removeItem(k); }catch(e){} } };
+const fbOk=()=>{ try{ return !!(typeof FB!=='undefined'&&FB&&FB.auth&&FB.uid); }catch(e){ return false; } };
+function isReg(){ try{ if(typeof acIn==='function'&&acIn()) return true; }catch(e){} return L.g(RK)==='1'; }
+function hasLife(){ try{ return !!(typeof st!=='undefined'&&st&&typeof cur!=='undefined'&&cur&&cur.P); }catch(e){ return false; } }
+function t0(){ return +L.g(TK)||0; }
+function sleepAt(){ const a=t0(); return a?a+DAYS*DAY_MS:0; }
+function sleeping(){ const S=sleepAt(); return !!(S&&Date.now()>=S&&!isReg()&&!(typeof st!=='undefined'&&st&&st.birthTime>S)); }
+function daysLeft(){ const S=sleepAt(); return S?Math.max(0,Math.ceil((S-Date.now())/DAY_MS)):DAYS; }
+function name(){ try{ return String(cur.P.givenKana||cur.P.given||'Channel'); }catch(e){ return 'Channel'; } }
+function esc(x){ return String(x).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function q(o){ try{ if(typeof stQ==='function') stQ(o); }catch(e){} }
+
+// ---- 時計：ねむっている間は止める ----
+if(typeof nowT==='function'){ const _n=nowT; nowT=function(){ const S=sleepAt(); if(S&&!isReg()&&Date.now()>=S&&!(typeof st!=='undefined'&&st&&st.birthTime>S)) return S+((typeof st!=='undefined'&&st&&st.shift)||0); return _n.apply(this,arguments); }; }
+
+// ---- 生まれた記録に「登録していたか」を足す（h） ----
+try{ if(typeof born==='function'){ const _b=born; born=function(){ const r=_b.apply(this,arguments); try{ const Q=store.get(KEY_STATQ,[]); for(let i=Q.length-1;i>=0;i--){ if(Q[i]&&Q[i].t==='b'&&!('h' in Q[i])){ Q[i].h=isReg(); break; } } store.set(KEY_STATQ,Q); }catch(_){} return r; }; } }catch(e){}
+
+// ---- 毎回のようす見 ----
+let lastReg=null;
+function tick(){
+  const reg=isReg();
+  if(!reg&&hasLife()&&fbOk()&&!t0()){ L.s(TK,Date.now()); q({ t:'s', q:'ac_try' }); if(!L.g(GK)) L.s(GK,JSON.stringify({ s:Date.now(), d:[] })); }
+  if(!reg&&t0()&&Date.now()>=sleepAt()&&!L.g(ZK)){ L.s(ZK,JSON.stringify({ at:sleepAt(), seed:(st&&st.seed!=null)?String(st.seed):'' })); q({ t:'s', q:'ac_zz' }); }
+  if(reg&&t0()){ wake(); }
+  if(reg!==lastReg){ lastReg=reg; redraw(); }
+  sleepView(); homeCard(); }
+// 登録した：止まっていた時間を「止まっていた分」として足して、続きから
+function wake(){ try{ const z=JSON.parse(L.g(ZK)||'null');
+    if(z&&st&&String(st.seed)===z.seed&&st.birthTime&&st.birthTime<z.at){ const gap=Date.now()-z.at; if(gap>0){ st.pause=(st.pause||0)+gap; if(typeof save==='function') save(); if(typeof load==='function') load(); } } }catch(e){}
+  q({ t:'s', q:'ac_reg' }); L.r(TK); L.r(ZK); try{ if(typeof acSync==='function') setTimeout(()=>acSync('tick'),1500); }catch(e){}
+  setTimeout(()=>{ try{ if(typeof render==='function') render(); }catch(e){} toast('🌱 登録できました。'+name()+'の人生は、このまま続きます'); },300); }
+function redraw(){ try{ document.querySelectorAll('#tryCard').forEach(e=>e.remove()); }catch(e){} }
+
+// ---- CSS ----
+const css=`#tryCard{ margin:0 0 14px; background:#fff; border-radius:20px; padding:14px 14px 12px; box-shadow:0 3px 0 #f3cddb,0 6px 18px rgba(255,111,159,.12); color:#3b3550; }
+#tryCard.hot{ background:linear-gradient(135deg,#fff0f5,#fff7e0); border:2px solid #ffb3cb; }
+#tryCard h3{ margin:0 0 6px; font-size:16px; line-height:1.5; }
+#tryCard p{ margin:0 0 10px; font-size:14px; line-height:1.7; }
+#tryCard .tr-row{ display:flex; gap:8px; flex-wrap:wrap; }
+.tr-b{ flex:1 1 140px; min-height:48px; border:0; border-radius:999px; background:#ff6f9f; color:#fff; font:inherit; font-weight:700; font-size:15px; box-shadow:0 3px 0 #e2507f; cursor:pointer; padding:6px 14px; }
+.tr-w{ background:#fff; color:#d0457a; border:2px solid #f6c9d8; box-shadow:0 3px 0 #ecd6df; }
+.tr-gift{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:linear-gradient(135deg,#1d2350,#3a3f7a); color:#fff; border-radius:16px; padding:10px 12px; margin:0 0 10px; }
+.tr-gift b{ font-size:20px; } .tr-gift small{ display:block; font-size:11.5px; opacity:.85; } .tr-gift .tr-b{ flex:0 0 auto; min-height:42px; font-size:14px; }
+#trSheet,#trZz{ position:fixed; inset:0; z-index:2147482800; overflow-y:auto; -webkit-overflow-scrolling:touch; color:#3b3550; font-family:inherit; }
+#trSheet{ background:rgba(40,30,60,.45); } #trZz{ background:linear-gradient(#141a3c,#2b2f66 55%,#5b4f8f); }
+.tr-in{ max-width:460px; margin:0 auto; padding:18px 14px 40px; }
+.tr-card{ background:#fff; border-radius:22px; padding:16px 14px; box-shadow:0 6px 18px rgba(0,0,0,.15); }
+.tr-card h2{ font-size:19px; margin:0 0 6px; text-align:center; line-height:1.5; }
+.tr-lead{ font-size:14px; line-height:1.7; text-align:center; margin:0 0 12px; }
+.tr-list{ list-style:none; margin:0; padding:0; }
+.tr-list li{ display:flex; gap:10px; align-items:flex-start; padding:10px 4px; border-bottom:1px dashed #f3d6e0; }
+.tr-list li:last-child{ border-bottom:0; }
+.tr-ic{ font-size:26px; line-height:1; flex:0 0 34px; text-align:center; }
+.tr-t{ font-weight:700; font-size:15px; } .tr-d{ font-size:13.5px; line-height:1.65; color:#5a5370; }
+.tr-lock{ display:inline-block; font-size:11px; font-weight:700; color:#fff; background:#b48ad8; border-radius:999px; padding:1px 8px; margin-left:4px; vertical-align:2px; }
+.tr-foot{ display:flex; flex-direction:column; gap:10px; margin-top:14px; } .tr-foot .tr-b{ flex:none; min-height:52px; }
+.tr-back{ align-self:center; background:#ff9cbd; color:#fff; border:0; border-radius:999px; padding:10px 22px; font:inherit; font-weight:700; font-size:15px; cursor:pointer; }
+.tr-zz{ text-align:center; color:#fff; padding-top:30px; }
+.tr-moon{ font-size:64px; line-height:1; animation:trF 4s ease-in-out infinite; } @keyframes trF{ 50%{ transform:translateY(-6px); } }
+.tr-zz h2{ font-size:21px; margin:12px 0 8px; line-height:1.5; } .tr-zz p{ font-size:14.5px; line-height:1.8; margin:0 0 16px; opacity:.95; }
+.tr-toast{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:2147483100; background:#3b3550; color:#fff; padding:10px 16px; border-radius:999px; font-size:14px; font-weight:700; max-width:90vw; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+@media (prefers-reduced-motion:reduce){ .tr-moon{ animation:none; } }`;
+function addCss(){ if(document.getElementById('trCss')) return; const c=document.createElement('style'); c.id='trCss'; c.textContent=css; document.head.appendChild(c); }
+function toast(m){ try{ addCss(); const t=document.createElement('div'); t.className='tr-toast'; t.setAttribute('role','status'); t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),3800); }catch(e){} }
+
+// ---- はじめの7日間：毎日 200光 ----
+function gift(){ try{ return JSON.parse(L.g(GK)||'null'); }catch(e){ return null; } }
+function hkDayN(){ const d=new Date(); return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5); }
+function giftCan(){ const g=gift(); if(!g||!g.s) return false; if(Date.now()-g.s>=DAYS*DAY_MS) return false; const d=hkDayN(); return !(g.d||[]).includes(d)&&(g.d||[]).length<DAYS; }
+function giftTake(){ const g=gift(); if(!giftCan()) return; const d=hkDayN(); g.d=(g.d||[]).concat(d); L.s(GK,JSON.stringify(g));
+  try{ let s=null; try{ s=JSON.parse(L.g('hitotsu.hikari')||'null'); }catch(_){} if(!s||typeof s!=='object') s={}; if(!Array.isArray(s.lots)) s.lots=[];
+    s.lots.push([d,GIFT]); const bal=s.lots.reduce((a,l)=>a+(l[1]|0),0); if(Array.isArray(s.log)){ s.log.push([Date.now(),GIFT,'day','宇宙銀行から はじめての7日間の おくりもの',bal]); if(s.log.length>300) s.log=s.log.slice(-300); }
+    L.s('hitotsu.hikari',JSON.stringify(s)); }catch(e){}
+  toast('🪐 ✨'+GIFT+'光（ヒカリ）を受けとりました'); redraw(); homeCard(); }
+
+// ---- Life Home の上のカード ----
+function homeCard(){ try{
+  if(typeof page==='undefined'||page!=='home'||(typeof viewing!=='undefined'&&viewing)||!hasLife()) return;
+  const reg=isReg(), gc=giftCan(); if(reg&&!gc) return;
+  const app=document.getElementById('app'); if(!app||document.getElementById('tryCard')) return;
+  const anchor=app.querySelector('section.lbn')||app.querySelector('section.hmi'); if(!anchor) return;
+  addCss(); const left=daysLeft(), hot=!reg&&left<=3, R='<ruby>光<rt>ヒカリ</rt></ruby>';
+  const g=gift(), n=g&&g.d?g.d.length:0;
+  const gh=gc?`<div class="tr-gift"><div><small>🪐 LIFEBOOK 宇宙銀行より（はじめての7日間 ${n+1}日目）</small><b>+${GIFT} ${R}</b></div><button type="button" class="tr-b" data-tr="gift">受けとる</button></div>`:'';
+  const h=reg?`<h3>🎁 はじめての7日間の おくりもの</h3>${gh}`
+   :`<h3>${hot?`🌙 あと${left}日で、${esc(name())}の人生は ねむりにつきます`:`🌱 ようこそ！ 登録しなくても、あと${left}日 見守れます`}</h3>
+    <p>${hot?'登録すると、そのまま続きます。人生は消えません。':'登録すると、ずっと見守れて、スマホでもパソコンでも 同じ人生になります。'}</p>${gh}
+    <div class="tr-row"><button type="button" class="tr-b tr-w" data-tr="what">📖 LIFE BOOK でできること</button><button type="button" class="tr-b" data-tr="reg">登録して ずっと見守る</button></div>`;
+  const d=document.createElement('section'); d.id='tryCard'; if(hot) d.className='hot'; d.innerHTML=h; anchor.before(d); }catch(e){} }
+
+// ---- 「LIFE BOOK でできること」 ----
+const WHAT=[
+ ['👶','Channel の人生','世界のどこかに生まれた ひとりの人生を、Higher Self（あなた）が見守ります。人生は、実際の時間で進みます（約2日半で1歳）。',0],
+ ['📔','今日のチャネリング日記','Channel から、毎日 日記が届きます。「愛だね！」のスタンプも押せます。',0],
+ ['✨','インスピレーションを贈る','10歳をすぎると、ときどき 迷う場面があります。あなたは インスピレーションを贈ることができます。',0],
+ ['🐶','うちのペット','ペットを1匹 迎えて、ごはんやプレゼント、おうちや服で かわいがれます。',0],
+ ['🏙','街ブラ・地球の名所','実際の地図から作った街を歩いたり、世界の名所の絵はがきを見たりできます。',0],
+ ['🪐','光（ヒカリ）と宇宙銀行','毎日、宇宙銀行から光が届きます。ペットの夢のプレゼントや服、お花に使えます。',0],
+ ['📒','アルバム・Life Record','写真や、人生の記録をあとから見返せます。',0],
+ ['🤝','友だちとつながる','友だちを紹介すると、人生のどこかで 出会うことがあります。友だちの友だちとも つながれます。',1],
+ ['🎁','友だちのペットに プレゼント・お花・写真・光を贈る','友だちに届くものは、登録した人だけが送れます。',1],
+ ['📱','どの端末でも 同じ人生','スマホでもパソコンでも、同じ1つの人生を見守れます。',1],
+];
+function whatOpen(){ addCss(); if(document.getElementById('trSheet')) return; const reg=isReg();
+  const s=document.createElement('div'); s.id='trSheet'; s.setAttribute('role','dialog'); s.setAttribute('aria-modal','true'); s.setAttribute('aria-label','LIFE BOOK でできること');
+  s.innerHTML=`<div class="tr-in"><div class="tr-card"><h2>📖 LIFE BOOK でできること</h2><p class="tr-lead">もうひとつの人生を見守る、世界です。</p>
+  <ul class="tr-list">${WHAT.map(w=>`<li><span class="tr-ic" aria-hidden="true">${w[0]}</span><div><div class="tr-t">${esc(w[1])}${w[3]&&!reg?'<span class="tr-lock">🔒 登録すると使えます</span>':''}</div><div class="tr-d">${esc(w[2])}</div></div></li>`).join('')}</ul>
+  <div class="tr-foot">${reg?'':'<button type="button" class="tr-b" data-tr="reg">登録して ずっと見守る</button><p class="tr-d" style="text-align:center;margin:0">登録しないと、見守れるのは はじめの7日間です。</p>'}<button type="button" class="tr-back" data-tr="close">← 戻る</button></div></div></div>`;
+  document.body.appendChild(s); }
+function sheetClose(){ const s=document.getElementById('trSheet'); if(s) s.remove(); }
+
+// ---- 登録が必要なとき ----
+function needOpen(){ addCss(); if(document.getElementById('trSheet')) return;
+  const s=document.createElement('div'); s.id='trSheet'; s.setAttribute('role','dialog'); s.setAttribute('aria-modal','true'); s.setAttribute('aria-label','登録すると使えます');
+  s.innerHTML=`<div class="tr-in" style="padding-top:60px"><div class="tr-card"><h2>🔒 登録すると使えます</h2>
+  <p class="tr-lead">友だちに届くもの（プレゼント・お花・写真・光・つながる）は、<br>登録した人だけが送れます。<br>みんなが安心して遊べるように するためです。</p>
+  <p class="tr-lead">登録しても、今の人生は <b>そのまま続きます</b>。</p>
+  <div class="tr-foot"><button type="button" class="tr-b" data-tr="reg">登録する</button><button type="button" class="tr-back" data-tr="close">← 戻る</button></div></div></div>`;
+  document.body.appendChild(s); }
+function gate(){ if(isReg()) return false; needOpen(); return true; }
+['gwSend','pgSend','pkSend','ptSend','rtSend','rtAsk','flSend','flPhSendMany','flPhSend','fbAsk'].forEach(n=>{ try{ const f=window[n]; if(typeof f!=='function') return;
+  window[n]=function(){ if(gate()) return; return f.apply(this,arguments); }; }catch(e){} });
+// 光を贈る（宇宙銀行の中のボタン）
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-hk="send"]'); if(!b) return; if(gate()){ e.preventDefault(); e.stopPropagation(); } },true);
+
+// ---- ねむっている画面 ----
+function sleepView(){ const on=sleeping()&&hasLife(); let z=document.getElementById('trZz');
+  if(!on){ if(z){ z.remove(); document.body.classList.remove('tr-on'); } return; }
+  if(z) return; addCss(); sheetClose();
+  z=document.createElement('div'); z.id='trZz'; z.setAttribute('role','dialog'); z.setAttribute('aria-modal','true'); z.setAttribute('aria-label','人生がねむっています');
+  z.innerHTML=`<div class="tr-in"><div class="tr-zz"><div class="tr-moon" aria-hidden="true">🌙</div>
+  <h2>${esc(name())}の人生は、<br>いま ねむっています</h2>
+  <p>はじめの7日間が すぎました。<br>登録すると、<b>止まったところから</b> 続きを見守れます。<br>人生は消えていません。</p></div>
+  <div class="tr-card"><div class="tr-foot"><button type="button" class="tr-b" data-tr="reg">登録して、続きを見守る</button><button type="button" class="tr-b tr-w" data-tr="login">もう登録した人は ログイン</button><button type="button" class="tr-b tr-w" data-tr="what">📖 LIFE BOOK でできること</button></div></div></div>`;
+  document.body.appendChild(z); }
+
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-tr]'); if(!b) return; const a=b.dataset.tr;
+  if(a==='what'){ whatOpen(); } else if(a==='close'){ sheetClose(); } else if(a==='gift'){ giftTake(); }
+  else if(a==='reg'||a==='login'){ sheetClose(); if(typeof window.lbLgOpen==='function') window.lbLgOpen(a==='login'?'in':'new'); } });
+
+setInterval(()=>{ if(!document.hidden) tick(); },1500); setTimeout(tick,700);
+window.lbTry={ isReg, sleeping, daysLeft, t0, what:whatOpen };
 })();
 </script>
 </body></html>

@@ -392,14 +392,14 @@ async function loadAll(){
   const from=last?dayStart(addDay(last,1)):0;
   const evs=await getDocs(query(collection(db,'ev'),where('ts','>=',Timestamp.fromMillis(from)),orderBy('ts')));
   const fresh={};
-  evs.forEach(s=>{ const e=s.data(); if(!e.ts) return; const k=dk(e.ts.toMillis()); const x=fresh[k]||(fresh[k]={ ou:{}, b:0, d:0, ages:{}, cty:{}, v:{}, sv:0, se:0, sr:0, pv:0, pe:0, pa:0 });
+  evs.forEach(s=>{ const e=s.data(); if(!e.ts) return; const k=dk(e.ts.toMillis()); const x=fresh[k]||(fresh[k]={ ou:{}, b:0, d:0, ages:{}, cty:{}, v:{}, sv:0, se:0, sr:0, pv:0, pe:0, pa:0, ty:0, tr:0, tz:0, bh:0 });
     if(e.t==='o') x.ou[e.u]=1;
-    else if(e.t==='b'){ x.b++; const n=e.n||e.c||'不明'; x.cty[n]=(x.cty[n]||0)+1; x.ou[e.u]=1; }
+    else if(e.t==='b'){ x.b++; if(e.h===true) x.bh++; const n=e.n||e.c||'不明'; x.cty[n]=(x.cty[n]||0)+1; x.ou[e.u]=1; }
     else if(e.t==='d'){ x.d++; const a=e.a|0; x.ages[a]=(x.ages[a]||0)+1; }
-    else if(e.t==='s'){ if(e.q==='visit') x.sv++; else if(e.q==='enter') x.se++; else if(e.q==='rent') x.sr++; else if(e.q==='pet_visit') x.pv++; else if(e.q==='pet_enter') x.pe++; else if(e.q==='pet_adopt') x.pa++; } /* 🔑 LIFE BOOK レンタル（v192） */
+    else if(e.t==='s'){ if(e.q==='visit') x.sv++; else if(e.q==='enter') x.se++; else if(e.q==='rent') x.sr++; else if(e.q==='pet_visit') x.pv++; else if(e.q==='pet_enter') x.pe++; else if(e.q==='pet_adopt') x.pa++; else if(e.q==='ac_try') x.ty++; else if(e.q==='ac_reg') x.tr++; else if(e.q==='ac_zz') x.tz++; } /* 🔑 LIFE BOOK レンタル（v192） */
     else if(e.t==='v'&&e.q){ const v=x.v[e.q]||(x.v[e.q]={ I:0, W:0, H:0 }); if(e.p==='I'){ v.I++; if(e.h) v.H++; } else v.W++; } });
   const today=dk(Date.now());
-  for(const [k,x] of Object.entries(fresh)){ const o={ o:Object.keys(x.ou).length, b:x.b, d:x.d, ages:x.ages, cty:x.cty, v:x.v, sv:x.sv, se:x.se, sr:x.sr, pv:x.pv, pe:x.pe, pa:x.pa }; delete x.ou; Object.assign(x,o);
+  for(const [k,x] of Object.entries(fresh)){ const o={ o:Object.keys(x.ou).length, b:x.b, d:x.d, ages:x.ages, cty:x.cty, v:x.v, sv:x.sv, se:x.se, sr:x.sr, pv:x.pv, pe:x.pe, pa:x.pa, ty:x.ty, tr:x.tr, tz:x.tz, bh:x.bh }; delete x.ou; Object.assign(x,o);
     if(k<today) try{ await setDoc(doc(db,'sum',k),o); }catch(e){ console.warn('まとめを保存できませんでした',k,e); } }
   DAYS=Object.assign({},sums,fresh);
   // 紹介：受け箱 ids/{受け取る人}/inbox/{届け主}
@@ -424,9 +424,9 @@ function rangeKeys(){ const today=dk(Date.now()); let first;
 
 function draw(){
   const ks=rangeKeys(), inR=new Set(ks);
-  const tot={ o:0, b:0, d:0, f:0, sv:0, se:0, sr:0, pv:0, pe:0, pa:0 }, ages={}, cty={}, v={}; const per={};
+  const tot={ o:0, b:0, d:0, f:0, sv:0, se:0, sr:0, pv:0, pe:0, pa:0, ty:0, tr:0, tz:0, bh:0 }, ages={}, cty={}, v={}; const per={};
   for(const k of ks){ const x=DAYS[k]||{}; per[k]={ o:x.o||0, b:x.b||0, d:x.d||0, f:0 };
-    tot.o+=x.o||0; tot.b+=x.b||0; tot.d+=x.d||0; tot.sv+=x.sv||0; tot.se+=x.se||0; tot.sr+=x.sr||0; tot.pv+=x.pv||0; tot.pe+=x.pe||0; tot.pa+=x.pa||0; per[k].sv=x.sv||0; per[k].pv=x.pv||0;
+    tot.o+=x.o||0; tot.b+=x.b||0; tot.d+=x.d||0; tot.sv+=x.sv||0; tot.se+=x.se||0; tot.sr+=x.sr||0; tot.pv+=x.pv||0; tot.pe+=x.pe||0; tot.pa+=x.pa||0; tot.ty+=x.ty||0; tot.tr+=x.tr||0; tot.tz+=x.tz||0; tot.bh+=x.bh||0; per[k].ty=x.ty||0; per[k].sv=x.sv||0; per[k].pv=x.pv||0;
     for(const [a,n] of Object.entries(x.ages||{})) ages[a]=(ages[a]||0)+n;
     for(const [c,n] of Object.entries(x.cty||{})) cty[c]=(cty[c]||0)+n;
     for(const [q,o] of Object.entries(x.v||{})){ const t=v[q]||(v[q]={ I:0, W:0, H:0 }); t.I+=o.I||0; t.W+=o.W||0; t.H+=o.H||0; } }
@@ -436,6 +436,8 @@ function draw(){
   $('#tiles').innerHTML=[
     ['遊んだ人（のべ）',tot.o,'人',`今日 ${fmt(td.o)}人`],
     ['生まれた人生',tot.b,'人',`今日 ${fmt(td.b)}人`],
+    ['🌱 登録しないで生まれた（おためし）',tot.ty,'人',`今日 ${fmt(td.ty||0)}人・💤 7日たってねむった ${fmt(tot.tz)}人`],
+    ['📝 おためしから登録して続けた',tot.tr,'人',`割合 ${tot.ty?Math.round(tot.tr/tot.ty*100)+'%':'—'}（続けた÷おためし）・生まれた時に登録ずみ ${fmt(tot.bh)}人`],
     ['一生を終えた人生',tot.d,'人',`今日 ${fmt(td.d)}人`],
     ['紹介でつながった組',tot.f,'組',`ぜんぶで ${fmt(FR.pairs.length)}組`],
     ['🔑 レンタルのお店に来た人（のべ）',tot.sv,'人',`今日 ${fmt(td.sv||0)}人・お店に入った ${fmt(tot.se)}人・借りた ${fmt(tot.sr)}台`],
