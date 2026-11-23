@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.159">
+<meta name="lifebook-version" content="v178.160">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -943,7 +943,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.159';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.160';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -1028,6 +1028,38 @@ const COUNTRIES = [
 ];
 
 const ECON_LABEL = ['経済的に苦しい家庭','中間層の家庭','裕福な家庭'];
+// ===== 家の豊かさ10段階 ／ 18歳からの暮らし30段階（v178.158 案）=====
+// P.econ（苦しい0・中間1・裕福2）はそのまま。出来事の計算（88か所）は今までどおり。
+// 10段階は、その区分の中を seed から細かく分けるだけ（乱数を使わないので、人生の出来事は変わらない）。
+const ECON10_LABEL=['その日の食べ物にも困る家庭','とても苦しい家庭','経済的に苦しい家庭','つつましく暮らす家庭','ふつうの暮らしの家庭','中間層の家庭','少しゆとりのある家庭','裕福な家庭','とても裕福な家庭','指折りの資産家の家庭'];
+function econHash(seed,salt){ let h=(seed>>>0)^0x9E3779B9^salt; h=Math.imul(h^(h>>>16),0x85EBCA6B); h=Math.imul(h^(h>>>13),0xC2B2AE35); h^=h>>>16; return (h>>>0)/4294967296; }
+function econ10(P){ if(P._e10) return P._e10; const u=econHash(P.seed,10);
+  const inc=((typeof WSTAT!=='undefined'&&WSTAT[P.countryId])||{}).inc||'';
+  const rich=inc==='high_income', poor=/low_income/.test(inc)&&!/upper/.test(inc);
+  // 区分の中の割合（国の豊かさで少し傾ける）
+  const W=[ poor?[.3,.4,.3]:rich?[.1,.3,.6]:[.2,.35,.45], rich?[.2,.3,.3,.2]:poor?[.35,.35,.2,.1]:[.25,.3,.3,.15], [.7,.25,.05] ][P.econ];
+  const base=[1,4,8][P.econ]; let a=0, k=0; for(;k<W.length-1;k++){ a+=W[k]; if(u<a) break; }
+  return (P._e10=base+k); }
+function econLabel(P){ return ECON10_LABEL[econ10(P)-1]; }
+// 18歳からの暮らしの段階（1〜30）。1年に動くのはふつう2段まで、大きなお金の出来事の年だけ大きく動く。
+const LVL_BIG=[[/宝くじ.*当た|遺産|相続/,6],[/起業.*(成功|上場)|会社を売|上場/,6],[/破産|倒産|連帯保証|借金がすべて/,-6],[/借金を返し終え/,3]];
+const LVL_TMP=[[/昇進|部長|課長|役員|社長に/,1],[/仕事を失|失業|解雇|勤め先がなくな/,-3],[/離婚|家を出ていった。テーブル/,-2],[/入院|手術|寝たきり/,-1]];
+function lifeLevels(P,L){ if(L._lv30) return L._lv30; const e=econ10(P); const out={};
+  const base=Math.min(27,Math.max(1,Math.round(e*3-1.5))); let lv=base, off=0, tmp=0, inc0=null;
+  const college=L.years.some(y=>y.events.some(ev=>/大学に(入学|進)|大学へ進/.test(ev.text||'')));
+  L.years.forEach(y=>{ if(y.age<18){ out[y.age]=null; return; }
+    let big=false; tmp=tmp>0?Math.max(0,tmp-1):Math.min(0,tmp+1);
+    y.events.forEach(ev=>{ const t=ev.text||''; if(!t||ev.kind==='moment') return;
+      for(const [re,d] of LVL_BIG) if(re.test(t)){ off+=d; big=true; break; }
+      for(const [re,d] of LVL_TMP) if(re.test(t)){ tmp+=d; break; } });
+    // 年収の伸び（自分の最初の年収とくらべる。上下4段まで）
+    let g=0; if(y.inc){ if(inc0==null) inc0=y.inc; g=Math.max(-4,Math.min(4,Math.round(Math.log2(Math.max(.2,y.inc/inc0))*2.5))); }
+    const cap=e>=9&&big?30:e>=8?28:27;
+    const target=Math.max(1,Math.min(cap,base+(college?1:0)+g+off+tmp));
+    const lim=big?6:2; lv+=Math.max(-lim,Math.min(lim,target-lv)); lv=Math.max(1,Math.min(cap,lv)); out[y.age]=lv; });
+  return (L._lv30=out); }
+function lifeLevelAt(P,L,age){ const m=lifeLevels(P,L); if(age<18||m[age]==null) return Math.round(econ10(P)*3-1.5); return m[age]; }
+
 
 const PET_SPECIES = [
   { id:'dog', name:'犬', life:[10,15], w:.42, names:['ポチ','モモ','コタロウ','ハナ','マロン','チョコ','レオ','リキ','マックス','ベラ','ラッキー','チャーリー'] },
@@ -11014,7 +11046,7 @@ function simulate(P, choice, FORCE){
     if(age===0){
       const fam = P.structure==='両親'||P.structure==='ひとり親'&&P.single.cause!=='unknown' ? '父と母' : (P.structure==='ひとり親' ? (P.single.who==='father'?'母':'父') : '父と母');
       const sibT = P.siblings? `${P.siblings}人のきょうだいがいる家だった。` : '一人っ子だった。';
-      add({ kind:'birth', big:true, d:0, text:`${P.year}年${P.month}月${P.day}日、${P.hour}時${P.minute}分。${C.name}・${P.city}${natureInit(P,S).rural?'の近くの、'+S.nat.place+'の':'の'}${ECON_LABEL[P.econ]}に、${P.full}は生まれた。`,
+      add({ kind:'birth', big:true, d:0, text:`${P.year}年${P.month}月${P.day}日、${P.hour}時${P.minute}分。${C.name}・${P.city}${natureInit(P,S).rural?'の近くの、'+S.nat.place+'の':'の'}${econLabel(P)}に、${P.full}は生まれた。`,
         feel:infantPlan(P,S).birth , memo:'', inf:(()=>{ const I=infantPlan(P,S); return { home:!!I.home, cs:!!I.cs, lbw:!!I.lbw, rural:!!I.rural, fatherAway:!!I.fatherAway, bw:I.bw||null }; })() });
     }
     if(sib&&sibGap&&age===sibGap){ sib.metAge=age; add({ kind:'life', big:true, d:3, text:`${sib.label}の${sib.name}が生まれた。小さな手が、${P.given}の指をぎゅっとにぎった。`, feel:age<=3?'不思議そうに、何度も顔をのぞきこんだ。':'「お兄ちゃん」「お姉ちゃん」と呼ばれる日が、急に来た。'.replace('「お兄ちゃん」「お姉ちゃん」',P.gender==='男性'?'「お兄ちゃん」':'「お姉ちゃん」'), memo:'' }).inner=age<=3?'ちっちゃいなあ':(P.gender==='男性'?'ぼくが、まもってあげる':'わたしが、まもってあげる'); }
@@ -17225,7 +17257,7 @@ function profileFacts(P,age){
   const sibNow=Ly&&age!=null?(Ly.persons||[]).filter(p=>p.role==='sibling'&&p.metAge!=null&&p.metAge<=age).length:null;
   const sibTxt=sibNow==null?(P.siblings?`きょうだい${P.siblings}人`:'一人っ子'):(sibNow?`きょうだい${sibNow}人`:(P.siblings?'いまは、きょうだいなし':'一人っ子'));
   const incTxt=yy&&yy.inc?`年収 ${fmtMoney(yy.inc,Ly.incUnit,yy.year)}`:null;
-  return [`${P.year}年${P.month}月${P.day}日 ${P.hour}時${String(P.minute).padStart(2,'0')}分生まれ`, `${P.country.name}・${P.city}`, ECON_LABEL[P.econ], famTxt, sibTxt, P.gender, incTxt].filter(Boolean);
+  return [`${P.year}年${P.month}月${P.day}日 ${P.hour}時${String(P.minute).padStart(2,'0')}分生まれ`, `${P.country.name}・${P.city}`, econLabel(P), famTxt, sibTxt, P.gender, incTxt].filter(Boolean);
 }
 
 function seasonLabel(i,cid){ const cl=climateOf(cid); return cl==='n'?SEASON_NAME[i]:cl==='s'?['秋','冬','春','夏'][i]:['1〜3月ごろ','4〜6月ごろ','7〜9月ごろ','10〜12月ごろ'][i]; }
@@ -17676,7 +17708,7 @@ function bindReport(P,L){ try{ if(typeof worldsBind==='function') worldsBind(P,L
 let devOpen=false, devRec=false;
 function recordJSON(P,L){
   return { 形式:'LIFE BOOK・人生の全記録 v1', seed:P.seed, 指定国:st&&st.country||null, 選択:L.choice?L.choice.chosen:null,
-    人物:{ 名前:P.full, 読み:P.fullKana, 国:P.country.name, 生年月日:`${P.year}-${P.month}-${P.day} ${P.hour}:${P.minute}`, 性別:P.gender, 家庭:ECON_LABEL[P.econ], 育ち:P.structure, 宗教:P.religion, きょうだい:P.siblings, 性格:P.big5, 愛着:P.attachment, 家庭環境:P.env, 寿命:L.deathAge, 音霊:P.oto.sounds.map(s=>s.ch+'('+s.rowName+')') },
+    人物:{ 名前:P.full, 読み:P.fullKana, 国:P.country.name, 生年月日:`${P.year}-${P.month}-${P.day} ${P.hour}:${P.minute}`, 性別:P.gender, 家庭:econLabel(P), 育ち:P.structure, 宗教:P.religion, きょうだい:P.siblings, 性格:P.big5, 愛着:P.attachment, 家庭環境:P.env, 寿命:L.deathAge, 音霊:P.oto.sounds.map(s=>s.ch+'('+s.rowName+')') },
     観念:Object.values(L.beliefs).map(b=>({ 観念:b.text||BELIEFS[b.id].text, 強さ:Math.round(b.s*100)/100, 生まれた年齢:b.age, きっかけ:b.origin.text })),
     年表:L.years.map(y=>({ 年齢:y.age, 西暦:ageSpanLong(P,y.age), 幸福度:y.h, 出来事:y.events.map(e=>({ 種類:e.kind, 出来事:e.text, 気持ち:e.feel||'', 結果:e.result||'', 観念:e.belief?(L.beliefs[e.belief]||BELIEFS[e.belief]).text:'' })) })),
     パターン:L.patterns, 分かれ道:L.branches, 人物たち:L.persons.map(p=>({ 役割:p.label, 名前:p.name, 関係:Math.round(p.rel*100)/100, 相手の事情:p.secrets })),
