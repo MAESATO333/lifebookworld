@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.143">
+<meta name="lifebook-version" content="v178.144">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -858,7 +858,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.143';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.144';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -20897,6 +20897,7 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 // v166: Life Home の上のほうに「✨ LIFE BOOKのニュース」。新しい機能・更新のお知らせ。
 // ゲームに入っているお知らせ（LBN_BUILTIN）＋ 管理者が Firebase の os/news に書いたお知らせ（{ n:[{ i, d:ミリ秒, t:題, b:説明 }] }）。新しい順に3つ、のこりは「これまでのお知らせ」。
 const LBN_BUILTIN=[
+  { i:'v178-petcloset', d:Date.UTC(2026,10,23,3,45), t:'👗 ペットの服がふえました（季節の服・クローゼット10着）', b:'ペットの服に、ゆかた・はれ着・サンタ服・かぼちゃ服・マフラー・ダウンコート・じんべい・タキシード・ドレス・水着が加わりました。色や模様（雪・さくら・もみじ・かぼちゃ・ツリーなど）もふえて、組み合わせは約1万通りです。\n\n気に入った服は「👗 クローゼット」に10着までしまっておけて、いつでも着せかえられます。「🍡 季節のおすすめ」から、その季節の服も選べます。着せない日は「着ない（ぬぐ）」を押してください。\n\nペットの画面の「👕 着せかえ」からどうぞ。写真もぜひ！' },
   { i:'v178-petshop', d:Date.UTC(2026,10,22,5,40), t:'🐾 ペットショップ「LIFE BOOK PETS」が開店しました', b:'Higher Self 専用のペットショップです。ペットを迎える時は、お店に入って、31種類の動物の中から家族をさがします。\n\n今ペットがいる人も、ペットの画面の下の「🐾 LIFE BOOK PETS を見に行く」から、お店の動物たちを見に行けます（迎えられるのは1匹だけなので、見るだけです）。' },
   { i:'v178-pets31', d:Date.UTC(2026,10,22,5,30), t:'🐾 ペットの動物が31種類になりました', b:'カメ・ハリネズミ・フェレット・モルモット・チンチラ・フクロウ・ペンギン・カピバラ・アルパカ・レッサーパンダ・コアラ・ラッコの12種類が仲間入り。全部で31種類・565品種から選べます。\n\nペットの目も新しくなりました。1匹ずつ瞳の表情がちがっていて、うれしい時・びっくりした時・眠い時など、気分で目が変わります。' },
   { i:'v178-rentalshop', d:Date.UTC(2026,10,22,14,0), t:'🔑 LIFE BOOK レンタルが開店しました', b:'Higher Self 専用の乗り物のレンタル屋さんです。上の「🔑 乗り物」から、お店に行けます。お店に入ると、車・バイク・自転車・飛行機・ヘリ・船・ヨット・潜水艦を、好きな形と色で借りられます。借りられるのは1人1台・1週間で、借りたら1週間は変更できません。借りた乗り物は、お店の裏の車庫・格納庫・桟橋にあずけます。Gateway の「友だちと暮らす街」では、借りた乗り物に、あなたの名前が乗って走ります。' },
@@ -27920,6 +27921,77 @@ if(typeof fbPush==='function'){ const _fp=fbPush; fbPush=async function(){ const
 <script>
 /* v178.132：予約の時刻になったら、開いたままの画面にも出す（1分ごとに数だけ見る。表示が変わる時だけ描き直す） */
 (function(){ try{ let last=''; setInterval(()=>{ try{ if(document.hidden||typeof osmList!=='function') return; const L=osmList(), k=L.length+':'+(L[0]?L[0].i:''); if(last&&k!==last&&typeof osmPlace==='function') osmPlace(); last=k; }catch(e){} },60000); }catch(e){} })();
+</script>
+<script>
+/* v178.144（MITSUさん 2026-11-23「季節の服を持たせたい！ ハイヤーセルフが選んで、ペットに10着は着せられるように。柄・色・デザインを増やして。写真を撮りたくなるように。着ない選択も可」）
+   形 +10（ゆかた・はれ着・サンタ服 など）、色 +12、模様 +12。クローゼットに10着まで。季節のおすすめ。
+   ※ 番号は友だちへ「形.色.模様」で送るので、ふやす時はいつも後ろに足す（キラキラ色 HK_CC の後ろ＝色29〜、模様11〜、形10〜）。 */
+(function(){ try{ if(typeof PG_CLS==='undefined'||typeof PG_CLC==='undefined') return;
+const SC_S=[['yukata','ゆかた'],['kimono','はれ着'],['santa','サンタ服'],['pumpkin','かぼちゃ服'],['muffler','マフラー'],['down','ダウンコート'],['jinbei','じんべい'],['tux','タキシード'],['dress','ドレス'],['swim','水着']];
+const SC_C=[['桜色','#FFC4D6'],['紺','#2B3A67'],['ワインレッド','#8E2846'],['山吹色','#F4B400'],['ミント','#A8E6CF'],['藤色','#B9A3D9'],['こげ茶','#6B4A35'],['グレー','#A7A9AC'],['クリーム','#FFF3C4'],['若草色','#C3D825'],['朱色','#EB6238'],['空色','#A0D8EF']];
+const SC_M=[['雪','❄'],['さくら','🌸'],['もみじ','🍁'],['かぼちゃ','🎃'],['ツリー','🎄'],['金魚','🐠'],['音符','♪'],['お月さま','☾'],['クローバー','🍀'],['リボン','🎀'],['ひまわり','🌻'],['いちご','🍓']];
+const S0=10, C0=29, M0=11;
+if(PG_CLS.length!==S0||PG_CLC.length!==C0||PG_CLM.length!==M0) return; // 前提がちがう時は何もしない（番号がずれないように）
+SC_S.forEach(x=>PG_CLS.push(x)); SC_C.forEach(x=>PG_CLC.push(x)); SC_M.forEach(x=>PG_CLM.push(x));
+window.SC_IDX={ S0, C0, M0 };
+// 新しい形の絵（もとの pgClBoxes と同じつつみ方）
+const PB=pgClBoxes; pgClBoxes=function(T,H,cl){ const key=PG_CLS[cl.s]&&PG_CLS[cl.s][0]; if(cl.s<S0||!key) return PB.apply(this,arguments);
+  const [x,y,z,w,d,h]=T, LX=w>=d, tc=LX?x+w/2:y+d/2, hc=H?(LX?H[0]+H[3]/2:H[1]+H[4]/2):tc-1, f=hc>=tc?1:-1; const col=(PG_CLC[cl.c]||PG_CLC[0])[1], dk=bkShade(col,.8);
+  const mk=(a,b,z0,z1,pad,c,pat)=>{ const s0=f>0?a:1-b, s1=f>0?b:1-a; let bx,by,bw,bd; if(LX){ bx=x+s0*w-pad*.3; bw=(s1-s0)*w+pad*.6; by=y-pad; bd=d+2*pad; } else { by=y+s0*d-pad*.3; bd=(s1-s0)*d+pad*.6; bx=x-pad; bw=w+2*pad; } const B=[bx,by,z+z0*h,bw,bd,(z1-z0)*h]; return B.concat([c||col, pat===false?null:pgClPat(B,cl.m,c||col)]); };
+  const light=/^#(F|E|D|C|A[0-9A-F]E)/i.test(col), obi=light?'#E8505B':'#FFD93D', W='#FFFFFF', e=.035;
+  switch(key){
+    case 'yukata': return [mk(0,1.02,-.02,1.0,e+.01),mk(.42,.6,-.03,1.01,e+.03,obi,false)];
+    case 'kimono': return [mk(0,1.02,-.06,1.02,e+.015),mk(.4,.62,-.07,1.03,e+.035,'#E8C25A',false),mk(.9,1.04,.55,1.05,e+.03,W,false)];
+    case 'santa': return [mk(.12,1.0,.08,1.0,e),mk(.1,.16,.06,1.0,e+.012,W,false),mk(.93,1.01,.62,1.02,e+.015,W,false),mk(.53,.57,.07,1.0,e+.01,'#3A3540',false)];
+    case 'pumpkin': return [mk(.08,.96,-.06,1.08,e+.09),mk(.2,.24,-.07,1.09,e+.095,dk,false),mk(.5,.54,-.07,1.09,e+.095,dk,false),mk(.78,.82,-.07,1.09,e+.095,dk,false),mk(.92,1.02,.85,1.12,e+.1,'#3FA36B',false)];
+    case 'muffler': return [mk(.86,1.05,.5,1.1,e+.05),mk(.8,.9,-.05,.6,e+.065)];
+    case 'down': return [mk(.04,1.02,.04,1.02,e+.06),mk(.36,.39,.03,1.03,e+.065,dk,false),mk(.66,.69,.03,1.03,e+.065,dk,false)];
+    case 'jinbei': return [mk(.3,1.0,.25,1.0,e),mk(0,.34,0,.7,e+.02,dk)];
+    case 'tux': return [mk(.1,1.0,.12,1.0,e),mk(.88,1.02,.25,1.0,e+.02,W,false),mk(.97,1.05,.72,.9,e+.05,'#E8505B',false)];
+    case 'dress': return [mk(.4,1.0,.35,1.0,e),mk(0,.62,-.16,.62,e+.1)];
+    case 'swim': return [mk(.28,.62,-.02,.72,e)];
+  } return PB.apply(this,arguments); };
+// クローゼット（10着まで）p.wd = ['形.色.模様', …]
+const WD_MAX=10; let selW=-1;
+const wdOf=p=>Array.isArray(p&&p.wd)?p.wd.filter(v=>pgClParse(v)).slice(0,WD_MAX):[];
+const PRE=[['shogatsu','🎍 お正月',[S0+1,C0+10,M0+1]],['setsubun','👹 節分',[9,1,3]],['hina','🎎 ひな祭り',[S0+1,C0+0,M0+1]],['kodomo','🎏 こどもの日',[9,7,1]],['tanabata','🎋 七夕',[S0+0,C0+5,6]],['summer','🍉 夏祭り',[S0+0,C0+1,M0+5]],['halloween','🎃 ハロウィン',[S0+3,2,M0+3]],['xmas','🎄 クリスマス',[S0+2,1,M0+0]],['winter','⛄ 冬のおでかけ',[S0+5,9,M0+0]],['muffler','🧣 マフラー',[S0+4,1,4]],['party','🎉 パーティー',[S0+7,10,0]],['spring','🌷 春のおさんぽ',[S0+8,C0+0,7]]];
+const chip=(v,i)=>{ const c=pgClParse(v); if(!c) return ''; const m=PG_CLM[c.m]; return `<button type="button" class="pc-w${i===selW?' on':''}" data-pcw="pick|${i}"><span class="pc-dot" style="background:${PG_CLC[c.c][1]}"></span>${m&&m[1]&&c.m?esc(m[1])+' ':''}${esc(PG_CLS[c.s][1])}</button>`; };
+function pcBox(p){ const L=wdOf(p), ev=window.lbSeason&&lbSeason.ev&&lbSeason.ev.k; const P=PRE.slice().sort((a,b)=>(b[0]===ev)-(a[0]===ev));
+  return `<div class="pc-box"><p class="pg-cll">👗 クローゼット（${L.length}/${WD_MAX}着）</p>${L.length?`<div class="pc-row">${L.map(chip).join('')}</div>`:'<p class="pc-none">まだ服がありません。下で作って「しまう」を押すと、10着まで入れておけます。</p>'}
+  <div class="pc-ops"><button type="button" class="pc-b" data-pcw="add">＋ この服をしまう</button>${selW>=0&&selW<L.length?'<button type="button" class="pc-b pc-del" data-pcw="del">🗑 クローゼットから出す</button>':''}</div>
+  <p class="pg-cll">🍡 季節のおすすめ</p><div class="pc-row">${P.map(x=>`<button type="button" class="pc-w${x[0]===ev?' pc-now':''}" data-pcw="pre|${x[2].join('.')}">${x[1]}${x[0]===ev?' <small>いま</small>':''}</button>`).join('')}</div></div>`; }
+const row=(k,ids,L)=>`<div class="pg-clr" role="group">${ids.map(i=>{ const x=L[i]; return k==='c'?`<button type="button" class="pg-clc" data-pgcl="c|${i}" style="background:${x[1]}" aria-label="${x[0]}" title="${x[0]}"></button>`:`<button type="button" class="pg-clk" data-pgcl="${k}|${i}">${k==='m'&&x[1]?x[1]+' ':''}${x[k==='s'?1:0]}</button>`; }).join('')}</div>`;
+const rng=(a,b)=>{ const r=[]; for(let i=a;i<b;i++) r.push(i); return r; };
+const CH=pgClHTML; pgClHTML=function(){ let h=CH.apply(this,arguments); try{ const p=mpGet(); let n=0;
+    const sIds=rng(0,PG_CLS.length), cIds=rng(0,12).concat(rng(C0,PG_CLC.length)), mIds=rng(0,8).concat(rng(M0,PG_CLM.length));
+    h=h.replace(/<div class="pg-clr" role="group">[\s\S]*?<\/div>/g,m=>{ n++; return n===1?row('s',sIds,PG_CLS):n===2?row('c',cIds,PG_CLC):n===3?row('m',mIds,PG_CLM):m; });
+    h=h.replace(/形・色・模様を組み合わせて、960通り。/,`形・色・模様を組み合わせて、${(sIds.length*cIds.length*mIds.length).toLocaleString()}通り。クローゼットに10着まで しまえます。`);
+    h=h.replace('<div class="pg-clpv"',pcBox(p)+'<div class="pg-clpv"');
+    h=h.replace('data-pgcla="off">ぬがせる','data-pgcla="off">着ない（ぬぐ）');
+  }catch(e){} return h; };
+const RF=pgClRef; pgClRef=function(){ const r=RF.apply(this,arguments); try{ document.querySelectorAll('[data-pgcl]').forEach(b=>{ const [k,i]=b.dataset.pgcl.split('|'); b.classList.toggle('on',!!_pgClD&&_pgClD[k]===+i); }); }catch(e){} return r; };
+function pcRedraw(){ try{ const b=document.querySelector('.pc-box'); const p=mpGet(); if(b&&p){ const t=document.createElement('div'); t.innerHTML=pcBox(p); b.replaceWith(t.firstElementChild); } }catch(e){} }
+function pcAdd(p,cl,quiet){ const v=pgClStr(cl); if(!v) return false; const L=wdOf(p); if(L.includes(v)){ selW=L.indexOf(v); if(!quiet) pgToast('もうクローゼットに入っています'); return true; } if(L.length>=WD_MAX){ if(!quiet) pgToast('クローゼットがいっぱいです（10着）。どれかを出してから、しまってください'); return false; } L.push(v); p.wd=L; selW=L.length-1; return true; }
+// 着せた服は、あいていればクローゼットにも入れる
+const SV=pgClSave; pgClSave=function(cl){ const r=SV.apply(this,arguments); try{ if(cl){ const p=mpGet(); if(p&&pcAdd(p,cl,true)){ mpSet(p); } } }catch(e){} return r; };
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-pcw]'); if(!t) return; e.preventDefault(); e.stopPropagation();
+  const [a,v]=t.dataset.pcw.split('|'); const p=mpGet(); if(!p) return; const L=wdOf(p);
+  if(a==='pick'){ const c=pgClParse(L[+v]); if(c){ selW=+v; _pgClD=c; pgClRef(); pcRedraw(); } }
+  else if(a==='pre'){ const c=pgClParse(v); if(c){ selW=-1; _pgClD=c; pgClRef(); pcRedraw(); } }
+  else if(a==='add'){ if(!_pgClD){ pgToast('先に、下で服をえらんでください'); return; } if(pcAdd(p,_pgClD)){ mpSet(p); try{ if(typeof fbPush==='function') setTimeout(()=>fbPush(),300); }catch(_){} pgToast(`${pgClName(_pgClD)}を、クローゼットにしまいました👗`); } pcRedraw(); }
+  else if(a==='del'){ if(selW>=0&&selW<L.length){ const nm=pgClName(pgClParse(L[selW])); L.splice(selW,1); p.wd=L; selW=-1; mpSet(p); pgToast(`${nm}を、クローゼットから出しました`); pcRedraw(); } } },true);
+const OP=pgClOpen; pgClOpen=function(){ selW=-1; try{ const p=mpGet(); if(p&&p.cl){ selW=wdOf(p).indexOf(pgClStr(p.cl)); } }catch(e){} return OP.apply(this,arguments); };
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pc-box{ background:#FFF7FA; border:1.5px solid #FFD3E0; border-radius:16px; padding:8px 10px 10px; margin:6px 0 10px; }
+.pc-row{ display:flex; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding:2px 0 6px; scrollbar-width:thin; }
+.pc-w{ flex:none; display:inline-flex; align-items:center; gap:5px; min-height:36px; padding:4px 12px; border-radius:999px; border:1.5px solid #F2B8CB; background:#fff; color:#6A4A58; font:inherit; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.pc-w.on{ background:#FF8FAB; border-color:#FF8FAB; color:#fff; } .pc-w small{ font-size:10px; background:#FF6F9F; color:#fff; border-radius:999px; padding:1px 6px; } .pc-w.pc-now{ border-color:#FF6F9F; }
+.pc-dot{ width:14px; height:14px; border-radius:50%; border:1px solid rgba(0,0,0,.15); flex:none; }
+.pc-none{ font-size:12px; color:#8A7A84; margin:2px 0 6px; line-height:1.6; }
+.pc-ops{ display:flex; gap:6px; flex-wrap:wrap; margin:0 0 4px; } .pc-b{ min-height:36px; padding:4px 14px; border-radius:999px; border:0; background:#FF8FAB; color:#fff; font:inherit; font-size:13px; font-weight:700; cursor:pointer; } .pc-del{ background:#fff; color:#C2476B; border:1.5px solid #F2B8CB; }
+</style>`);
+}catch(e){} })();
+
 </script>
 <script src="alien/alien.js" defer></script>
 <script src="season/season.js" defer></script>
