@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.155">
+<meta name="lifebook-version" content="v178.156">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -217,6 +217,27 @@ html.hk-open,html.hk-open body{ overflow:hidden; }
 .ft-wlink{ margin:4px 0; text-align:left; }
 .ft-wlink a{ display:inline-block; padding:10px 14px; min-height:44px; box-sizing:border-box; border-radius:999px; background:#FFE4EE; color:#B23A62; font-weight:700; text-decoration:none; }
 .ft-x{ font-size:15px; line-height:1.75; margin:2px 0 8px; text-align:left; color:#4A3A44; }</style>
+<style id="rjcss">/* 〇〇の衣装と、日本とのつながり（スマホ優先。〇〇の食卓の見た目を使う） */
+.hm-rj .rj-open{ display:block; width:100%; min-height:44px; margin-top:8px; border:0; border-radius:999px; background:#FF8FB1; color:#fff; font-weight:700; font-size:16px; }
+.rj-sec{ margin:8px 0; border-radius:14px; background:#FFF3F7; text-align:left; }
+.rj-sec>summary{ padding:12px 14px; min-height:44px; box-sizing:border-box; font-weight:700; font-size:16px; color:#B23A62; cursor:pointer; list-style:none; }
+.rj-sec>summary::-webkit-details-marker{ display:none; }
+.rj-sec>summary::after{ content:' ▼'; font-size:12px; } .rj-sec[open]>summary::after{ content:' ▲'; }
+.rj-in{ padding:0 12px 12px; }
+.mt-card.rj-dlg .rj-p,.mt-card.rj-dlg .rj-ul,.mt-card.rj-dlg .rj-today{ text-align:left; }
+.rj-p{ font-size:15px; line-height:1.75; margin:0 0 8px; }
+.rj-today{ font-size:14px; line-height:1.7; margin:0 0 8px; padding:8px 10px; border-radius:10px; background:#fff; }
+.rj-ul{ margin:6px 0 0; padding-left:20px; font-size:15px; line-height:1.7; } .rj-ul li{ margin:4px 0; }
+.rj-nums{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; margin:4px 0 8px; }
+.rj-n{ background:#fff; border-radius:12px; padding:10px; text-align:center; border:1px solid #F2D3DE; }
+.rj-n small{ display:block; font-size:12px; color:#6F626B; } .rj-n b{ display:block; font-size:20px; color:#B23A62; margin:2px 0; }
+.rj-cl summary::after{ content:'写真と説明を見る ▼'; }
+.rj-h4{ font-size:15px; margin:12px 0 2px; color:#B23A62; text-align:left; }
+.rj-edu{ margin:8px 0; text-align:left; } .rj-edu>b{ display:block; font-size:15px; margin-bottom:4px; }
+.rj-ol{ padding-left:24px; }
+.rj-yen{ display:block; font-size:14px; color:#6F626B; font-weight:700; } .rj-cu{ font-size:13px; }
+.rj-tags{ display:flex; flex-wrap:wrap; gap:6px; } .rj-tags span{ background:#fff; border:1px solid #F2D3DE; border-radius:999px; padding:3px 10px; font-size:14px; }
+.rj-tr{ text-align:left; } .rj-tr>b{ display:block; margin-top:8px; font-size:15px; }</style>
 </head><body>
 <div id="lb-boot" aria-hidden="true" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(180deg,#cfe8ff,#fde6ee);transition:opacity .35s ease"><img src="icon-512.png" width="200" height="200" alt="" style="width:200px;height:200px;border-radius:45px;box-shadow:0 10px 30px rgba(200,110,140,.25);animation:lbBootFloat 2.4s ease-in-out infinite"><img src="alien/trio.svg" width="120" height="103" alt="" style="width:120px;height:auto;margin-top:-6px;animation:lbBootFloat 2.8s ease-in-out infinite;animation-delay:-1.2s"><div style="font:600 14px/1 sans-serif;letter-spacing:.2em;color:#b06a82">よみこみ中…</div></div><style>@keyframes lbBootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@media (prefers-reduced-motion:reduce){#lb-boot img{animation:none!important}}</style><script>(function(){var d=0;function h(){if(d)return;d=1;var e=document.getElementById('lb-boot');if(!e)return;e.style.opacity='0';e.style.pointerEvents='none';setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},400)}if(document.readyState!=='loading')h();else document.addEventListener('DOMContentLoaded',h);setTimeout(h,10000)})();</script>
 <title>LIFE BOOK — 人生のヒントが、ここにある</title>
@@ -897,7 +918,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.155';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.156';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -12908,6 +12929,71 @@ async function ftOpen(k){ if(document.getElementById('ftOv')) return; const P=cu
     d.querySelector('.ft-dlg').innerHTML=`<button type="button" class="mt-close ft-x ft-top">← 戻る</button><h2>🍲 ${esc(A?A.region:(N?N.region:''))}の食卓</h2>${cul(A)}${cul(N)}<h3 class="ft-h">料理（${all.length}）</h3><p class="tiny muted">料理を押すと、写真と説明（ウィキペディア）が見られます。📖 がついた料理（${rec}）は、材料と作り方も。</p><div class="ft-tabs">${tabs}</div><div class="ft-list">${all.map(ftDishHTML).join('')}</div><p class="tiny muted ft-src">出典：${esc(D.src||'')}。作り方は、家庭での一例です。</p><div class="mt-btns"><button type="button" class="mt-close ft-x">← 戻る</button></div>`;
   }catch(e){ d.querySelector('.ft-dlg p').textContent='読みこめませんでした。通信のよい所で、もう一度ひらいてください。'; } }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.ft-open'); if(b) ftOpen(b.dataset.ft); });
+// ===== 〇〇の衣装と、日本とのつながり：生まれた国の民族衣装（歴史）と、日本の会社・日本人・国と国・自治体・民間の交流（データは region-jp/ の別ファイル。押したときだけ読む） =====
+const RJ_HAVE=['in','cn','br','eg','ru','id','mx','pk','us','cd','ng','ua','jp','et','kh','mr'];
+function rjKey(P){ return P&&RJ_HAVE.includes(P.countryId)?P.countryId:null; }
+function rjTileHTML(P){ const k=rjKey(P); if(!k) return ''; const nm=(P.country&&P.country.name)||'';
+  const jp=k==='jp';
+  return `<section class="hm-tile hm-rj"><h3>🌏 ${esc(nm)}って、どんな国？</h3><div class="hm-body"><p>Channel が生まれた国の、昔からの衣装と歴史、産業と会社、お金と為替、学校と大学、子どもの学力、健康と寿命${jp?'':'、そして日本とのつながり（日本の会社や日本人の数、国と国・町と町・人と人の交流）'}です。</p><button type="button" class="rj-open" data-rj="${esc(k)}">${esc(nm)}のことを見る</button></div></section>`; }
+const _rjData={};
+async function rjLoad(k){ if(_rjData[k]) return _rjData[k]; const v=(typeof LB_VER==='string'?LB_VER:'');
+  const r=await fetch('region-jp/'+k+'.json?v='+encodeURIComponent(v)); if(!r.ok) throw new Error('rj'); const d=await r.json(); _rjData[k]=d; return d; }
+// 衣装を開いた時だけ、ウィキペディア（無料・CC BY-SA）から写真と短い説明を読む。衣装の記事だと分かる時だけ見せる。
+const _rjWiki={}; const RJ_CLW=/衣装|衣服|衣類|服|着物|装束|民族|伝統|布|帽|ドレス|上着|シャツ|ズボン|スカート|頭|巻|織|染/;
+async function rjWikiGet(t){ if(t in _rjWiki) return _rjWiki[t];
+  const u='https://ja.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages%7Cextracts%7Cpageprops&exintro=1&explaintext=1&exsentences=3&piprop=thumbnail&pithumbsize=480&ppprop=disambiguation&titles='+encodeURIComponent(t);
+  let r=null; try{ const j=await (await fetch(u)).json(); const pg=Object.values((j.query&&j.query.pages)||{})[0];
+    if(pg&&!('missing' in pg)&&!(pg.pageprops&&'disambiguation' in pg.pageprops)&&RJ_CLW.test(pg.extract||'')) r={t:pg.title,x:(pg.extract||'').slice(0,160),img:pg.thumbnail&&pg.thumbnail.source}; }catch(e){ return null; }
+  _rjWiki[t]=r; return r; }
+async function rjWiki(box){ if(!box||box.dataset.done) return; box.dataset.done='1'; const ts=String(box.dataset.w||'').split('|').filter(Boolean); box.innerHTML='<p class="tiny muted">しらべています…</p>';
+  let w=null; for(const t of ts){ w=await rjWikiGet(t); if(w) break; }
+  const q='https://ja.wikipedia.org/w/index.php?search='+encodeURIComponent(ts[0]||'');
+  if(!w){ box.innerHTML=`<p class="ft-wlink"><a href="${q}" target="_blank" rel="noopener">🔎 ウィキペディアで さがす ↗</a></p>`; return; }
+  const url='https://ja.wikipedia.org/wiki/'+encodeURIComponent(w.t.replace(/ /g,'_'));
+  box.innerHTML=`${w.img?`<img class="ft-wimg" src="${esc(w.img)}" alt="${esc(w.t)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}<p class="ft-wx">${esc(w.x)}${w.x.length>=160?'…':''}</p><p class="ft-wlink"><a href="${url}" target="_blank" rel="noopener">📚 ウィキペディアで「${esc(w.t)}」を読む ↗</a></p><p class="tiny muted">写真・説明：ウィキペディア（CC BY-SA）</p>`;
+  const im=box.querySelector('img'); if(im) im.onerror=()=>im.remove(); }
+function rjNum(n){ return typeof n==='number'?n.toLocaleString('ja-JP'):esc(String(n||'')); }
+function rjSec(icon,h,body,open){ return body?`<details class="rj-sec"${open?' open':''}><summary>${icon} ${esc(h)}</summary><div class="rj-in">${body}</div></details>`:''; }
+function rjList(a){ return (a&&a.length)?`<ul class="rj-ul">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''; }
+function rjBox(lbl,val,sub){ return val==null?'':`<div class="rj-n"><small>${esc(lbl)}</small><b>${val}</b><small>${esc(sub||'')}</small></div>`; }
+function rjEcon(E){ if(!E) return ''; const n=E.nums||{};
+  const I=E.inc; let inc='';
+  if(I){ const w=I.wage; inc=`<h4 class="rj-h4">💰 くらしのお金（月収のめやす）</h4><div class="rj-nums">${w?rjBox('平均の月収',`${rjNum(w.amt)} ${({CNY:'元',IDR:'ルピア',JPY:'円',USD:'ドル',RUB:'ルーブル'})[w.cur]||esc(w.cur)}${w.cur==='JPY'?'':`<span class="rj-yen" data-a="${w.amt}" data-c="${esc(w.cur)}"></span>`}`,w.src):''}${rjBox('1人あたりの国の所得（月）',`約 ${rjNum(I.gpm)} ドル<span class="rj-yen" data-a="${I.gpm}" data-c="USD"></span>`,'世界 '+I.rank+'位 / 217（IMF 2025年）')}</div><p class="tiny muted">${w?esc(w.what)+'。':'この国の、公式の平均月収の統計は見つかりませんでした。'}「1人あたりの国の所得」は、国全体で1年に生み出したお金（GDP）を人口でわって12か月でわった目安で、実際に働く人の月収とはちがいます。円は、今の為替で計算しています。世帯の収入を国どうしでくらべた、世界共通のランキングは公表されていないため、この順位で目安を示しています。</p>`; }
+  return inc+`<div class="rj-nums">${rjBox('国の経済の大きさ（GDP）',n.gdp!=null?esc(n.gdp):null,n.gdpSub)}${rjBox('株式市場に上場している会社',n.listed!=null?(typeof n.listed==='number'?'約 '+rjNum(n.listed)+' 社':esc(n.listed)):null,n.listedSub)}${rjBox('世界の大企業500社に入る会社',n.f500!=null?rjNum(n.f500)+' 社':null,n.f500Sub)}</div>${E.ind?`<p class="rj-p">${esc(E.ind)}</p>`:''}${E.inds?`<h4 class="rj-h4">🏭 主要産業</h4><p class="rj-p rj-tags">${E.inds.map(x=>`<span>${esc(x)}</span>`).join('')}</p>`:''}${E.trade?`<h4 class="rj-h4">🚢 貿易の相手と品目（${esc(E.trade.y)}）</h4><div class="rj-tr"><b>輸出（売る先）</b><ol class="rj-ul rj-ol">${E.trade.exP.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="rj-p">おもな品目：${esc(E.trade.exG)}</p><b>輸入（買う先）</b><ol class="rj-ul rj-ol">${E.trade.imP.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="rj-p">おもな品目：${esc(E.trade.imG)}</p></div>`:''}${E.unemp?`<div class="rj-nums">${rjBox('失業率',esc(String(E.unemp).split('（')[0]),'（'+String(E.unemp).split('（').slice(1).join('（'))}</div>`:''}${E.ex?`<h4 class="rj-h4">📈 株式市場</h4>${rjList(E.ex)}`:''}${E.famous?`<h4 class="rj-h4">🏢 有名な会社</h4>${rjList(E.famous)}`:''}${E.abroad?`<h4 class="rj-h4">🌐 世界の株式市場への上場</h4>${rjList(E.abroad)}`:''}`; }
+function rjEdu(U){ if(!U) return ''; const row=(t,x)=>x?`<div class="rj-edu"><b>${esc(t)}</b>${x.no?`<p class="rj-p">${esc(x.no)}</p>`:`<div class="rj-nums">${rjBox('数学',esc(x.m),x.mr)}${rjBox('理科',esc(x.s),x.sr)}</div>`}</div>`:'';
+  return `${U.intro?`<p class="rj-p">${esc(U.intro)}</p>`:''}${row(U.pisaT||'PISA 2022（15才）',U.pisa)}${row(U.timssT||'TIMSS 2023（中学2年）',U.timss)}${U.note?`<p class="tiny muted">${esc(U.note)}</p>`:''}`; }
+// 為替は、ひらいた時だけ無料の為替API（open.er-api.com、1日1回の更新、キー不要）から読む。1日だけ、その端末に覚えておく。
+async function rjRates(){ const K='lb.rjFx'; try{ const c=JSON.parse(localStorage.getItem(K)||'null'); if(c&&Date.now()-c.at<12*3600e3) return c; }catch(e){}
+  try{ const j=await (await fetch('https://open.er-api.com/v6/latest/JPY')).json(); if(j&&j.result==='success'&&j.rates){ const c={at:Date.now(),t:j.time_last_update_unix*1000,r:j.rates}; try{ localStorage.setItem(K,JSON.stringify(c)); }catch(e){} return c; } }catch(e){} return null; }
+function rjFmt(x){ if(!isFinite(x)) return '?'; const d=x>=100?0:x>=1?2:x>=0.01?4:6; return x.toLocaleString('ja-JP',{maximumFractionDigits:d}); }
+async function rjFx(box){ if(!box||box.dataset.done) return; box.dataset.done='1'; const code=box.dataset.c; box.innerHTML='<p class="tiny muted">今の為替を しらべています…</p>';
+  const R=await rjRates(); if(!R||!R.r[code]||!R.r.USD){ box.innerHTML='<p class="tiny muted">今の為替は、読みこめませんでした。</p>'; return; }
+  const perJPY=R.r[code], usd=R.r.USD; const yen=1/perJPY, inUsd=usd/perJPY; const dt=new Date(R.t);
+  const rows=code==='JPY'?[`1 米ドル ＝ ${rjFmt(1/usd)} 円`,`100 円 ＝ ${rjFmt(100*usd)} 米ドル`,`1 ユーロ ＝ ${rjFmt(1/R.r.EUR)} 円`]
+    :[`1 ${box.dataset.n} ＝ ${rjFmt(yen)} 円`,`100 円 ＝ ${rjFmt(100*perJPY)} ${box.dataset.n}`,code==='USD'?`1 ユーロ ＝ ${rjFmt(usd/R.r.EUR)} 米ドル`:`1 米ドル ＝ ${rjFmt(1/inUsd)} ${box.dataset.n}`];
+  box.innerHTML=`<ul class="rj-ul rj-fx">${rows.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="tiny muted">${dt.getMonth()+1}月${dt.getDate()}日の為替（目安）。毎日かわります。<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p>`; }
+function rjCur(C){ if(!C) return ''; return `<div class="rj-nums">${rjBox('お金の名前',esc(C.name),C.code+'（'+C.sym+'）')}</div>${C.note?`<p class="rj-p">${esc(C.note)}</p>`:''}<h4 class="rj-h4">💱 今の為替</h4><div class="rj-fxbox" data-c="${esc(C.code)}" data-n="${esc(C.name)}"></div>`; }
+function rjHealth(H){ if(!H) return ''; const l=H.lex||{};
+  return `<div class="rj-nums">${rjBox('平均寿命',l.t!=null?esc(l.t)+' 才':null,(l.m?'男性 '+l.m+'才・女性 '+l.f+'才 ':'')+(l.y||''))}${rjBox('5才までに亡くなる子ども',H.u5!=null?esc(H.u5):null,H.u5y)}${rjBox('安全な水を使える人',H.water!=null?esc(H.water):null,H.watery)}</div>${H.causes&&H.causes.length?`<h4 class="rj-h4">📊 亡くなる原因（多い順）</h4><ol class="rj-ul rj-ol">${H.causes.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="tiny muted">${esc(H.cy||'')}</p>`:''}${H.local&&H.local.length?`<h4 class="rj-h4">🩺 この国の健康のこと</h4>${rjList(H.local)}`:''}${H.note?`<p class="tiny muted">${esc(H.note)}</p>`:''}`; }
+function rjYenLater(d){ setTimeout(async()=>{ const R=await rjRates(); if(!R) return; d.querySelectorAll('.rj-yen').forEach(x=>{ const r=R.r[x.dataset.c]; if(!r) return; x.textContent='（約 '+Math.round(+x.dataset.a/r).toLocaleString('ja-JP')+' 円）'; }); },50); }
+function rjSchool(S){ if(!S) return ''; return `<div class="rj-nums">${rjBox('小学校に通う子',esc(S.p),S.py)}${rjBox('中学・高校に通う子',esc(S.s),S.sy+'（のべ）')}${rjBox('大学などに進む人',esc(S.t),S.ty+'（のべ）')}${S.uni?rjBox('大学などの数',rjNum(S.uni)+' 校','Webometrics 2026年1月'):''}</div><p class="tiny muted">「のべ」は、その年れいの人数にくらべた、通っている人の割合です（年上の人や留年の人も数えるので、100%をこえることがあります）。国によって、調べた年がちがいます。</p><h4 class="rj-h4">🎓 大学の研究の世界のレベル</h4><p class="rj-p">${esc(S.qs)}</p><p class="tiny muted">QS世界大学ランキング2026（研究・教育の評判などで、世界の約1,500校を順位づけ）。新卒の人に人気の会社ランキングは、国ごとに無料で公表された信頼できる調べが見つからなかったため、のせていません。</p>`; }
+async function rjOpen(k){ if(document.getElementById('rjOv')) return; const P=cur&&cur.P; if(!P) return;
+  const d=document.createElement('div'); d.id='rjOv'; d.className='mt-ov'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','どんな国？');
+  d.innerHTML=`<div class="mt-card ft-dlg rj-dlg"><p class="tiny muted">読みこんでいます…</p><div class="mt-btns"><button type="button" class="mt-close rj-x">← 戻る</button></div></div>`;
+  document.body.appendChild(d); const close=()=>d.remove();
+  d.addEventListener('toggle',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('rj-cl')&&t.open) rjWiki(t.querySelector('.ft-wiki')); if(t&&t.classList&&t.classList.contains('rj-sec')&&t.open) rjFx(t.querySelector('.rj-fxbox')); },true);
+  d.addEventListener('click',e=>{ if(e.target===d||(e.target.closest&&e.target.closest('.rj-x'))) close(); });
+  try{ const D=await rjLoad(k); const C=D.costume||{}; const J=D.jp||null;
+    const cl=(C.items||[]).map(x=>`<details class="ft-dish rj-cl"><summary><b>${esc(x.n)}</b><span>${esc(x.d||'')}</span></summary><div class="ft-rec"><div class="ft-wiki" data-w="${esc((x.w||[x.n]).join('|'))}"></div>${x.h?`<p class="rj-p">${esc(x.h)}</p>`:''}</div></details>`).join('');
+    const cos=`${C.intro?`<p class="rj-p">${esc(C.intro)}</p>`:''}${C.today?`<p class="rj-today">👕 ${esc(C.today)}</p>`:''}<p class="tiny muted">衣装を押すと、写真と説明（ウィキペディア）が見られます。</p>${cl}`;
+    let jpH='';
+    if(J){ const p=J.people||{};
+      const nums=`<div class="rj-nums">${p.res!=null?`<div class="rj-n"><small>この国に住む日本人</small><b>${p.res==='非公表'?'非公表':'約 '+rjNum(p.res)+' 人'}</b><small>${esc(p.resDate||'')}</small></div>`:''}${p.com!=null?`<div class="rj-n"><small>日本の会社（拠点）</small><b>約 ${rjNum(p.com)} か所</b><small>${esc(p.comDate||'')}</small></div>`:''}${p.inJp!=null?`<div class="rj-n"><small>日本に住む${esc(D.name)}の人</small><b>約 ${rjNum(p.inJp)} 人</b><small>${esc(p.inJpDate||'')}</small></div>`:''}</div>${p.note?`<p class="tiny muted">${esc(p.note)}</p>`:''}`;
+      jpH=rjSec('🇯🇵','日本の会社と、日本人',nums+rjList(J.econ))+rjSec('🤝','国と国のつながり',rjList(J.gov))+rjSec('🏙','都道府県・市町村のつながり',rjList(J.local))+rjSec('🎎','人と人の交流（民間）',rjList(J.people2));
+    }
+    rjYenLater(d); d.querySelector('.rj-dlg').innerHTML=`<button type="button" class="mt-close rj-x ft-top">← 戻る</button><h2>🌏 ${esc(D.name)}って、どんな国？</h2>${rjSec('👘','昔からの衣装と歴史',cos,true)}${rjSec('🏭','産業と会社・株式市場',rjEcon(D.econ))}${rjSec('💴','お金（通貨）と為替',rjCur(D.cur))}${rjSec('🏫','学校と大学',rjSchool(D.school))}${rjSec('📐','子どもの学力（世界の中で）',rjEdu(D.edu))}${rjSec('🏥','健康と寿命',rjHealth(D.health))}${jpH}<p class="tiny muted ft-src">出典：${esc(D.src||'')}</p><div class="mt-btns"><button type="button" class="mt-close rj-x">← 戻る</button></div>`;
+  }catch(e){ d.querySelector('.rj-dlg p').textContent='読みこめませんでした。通信のよい所で、もう一度ひらいてください。'; } }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.rj-open'); if(b) rjOpen(b.dataset.rj); });
 function dailyPlusHTML(P,L,age,c){ if(c.dead) return '';
   const tz=teaser(P,L,c); const gf=giftHTML(P,c);
   const T=(cls,h,b)=>`<section class="hm-tile ${cls}"><h3>${h}</h3><div class="hm-body">${b}</div></section>`;
@@ -12916,6 +13002,7 @@ function dailyPlusHTML(P,L,age,c){ if(c.dead) return '';
     ${voteTileHTML(P,L,age)}
     ${gf?T('hm-gift','季節の小さな贈り物',gf):''}
     ${typeof ftTileHTML==='function'?ftTileHTML(P):''}
+    ${typeof rjTileHTML==='function'?rjTileHTML(P):''}
     ${(()=>{ const sh=giftShelfHTML(P); return sh?T('hm-giftshelf',`もらった贈り物<span class="hm-n">${giftList().filter(x=>x.seed===P.seed).length}枚</span>`,sh):''; })()}
   </div>`; }
 // ===== その年のNEWS：物語の中の年に、世界とその地域で起きた、よく知られた出来事 =====
