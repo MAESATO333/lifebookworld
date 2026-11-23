@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.144">
+<meta name="lifebook-version" content="v178.145">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -858,7 +858,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.144';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.145';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -20941,7 +20941,7 @@ const LBN_BUILTIN=[
   { i:'v157-alien', d:Date.UTC(2026,10,15,4), t:'宇宙人の島が、3種類になりました🛸', b:'プレアデス星団・シリウス・地底人の島が、ときどき空を流れてきます。いろんな国の人の島も、かたよりなく流れるようになりました。' },
   { i:'v155-grow', d:Date.UTC(2026,10,15,2), t:'ペットが、小さい時から少しずつ大きくなります🐶', b:'子犬・子猫のころは小さく、年をとるにつれて、だんだん大きくなります。部屋の中を走ったり、ジャンプしたりもします。' },
 ];
-const KEY_LBN='hitotsu.news', KEY_LBNSEEN='hitotsu.newsSeen'; let _lbnAt=0, _lbnOpen=false;
+const KEY_LBN='hitotsu.news', KEY_LBNSEEN='hitotsu.newsSeen'; let _lbnAt=(()=>{ try{ const v=+localStorage.getItem('lb.newsAt')||0; return v>Date.now()?0:v; }catch(_){ return 0; } })(), _lbnOpen=false; /* v178.145 開きなおしても20分に1回 */
 function lbnList(){ let r=[]; try{ r=store.get(KEY_LBN,[]); }catch(e){} const all=(Array.isArray(r)?r:[]).concat(LBN_BUILTIN), seen={}, out=[];
   all.forEach(x=>{ if(!x||!x.t||seen[x.i]) return; seen[x.i]=1; out.push(x); }); return out.sort((a,b)=>(b.d||0)-(a.d||0)).slice(0,30); }
 function lbnDate(ms){ const d=new Date(ms); return isNaN(d)?'':`${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`; }
@@ -20974,11 +20974,11 @@ function lbnMob(){ try{ if(!(window.matchMedia&&matchMedia('(max-width:640px)').
 (function(){ if(typeof render1!=='function') return; const _r=render1; render1=function(){ const r=_r.apply(this,arguments); lbnPlace(); return r; }; })();
 setTimeout(lbnPlace,0);
 // 管理者が書いたお知らせを、サーバー（os/news）から読む。ひらいたとき・20分以上たって画面にもどったとき
-async function lbnFetch(){ try{ if(typeof FB==='undefined'||!FB||!FB.db) return; }catch(e){ return; } if(Date.now()-_lbnAt<20*60000) return; _lbnAt=Date.now();
+async function lbnFetch(){ try{ if(typeof FB==='undefined'||!FB||!FB.db) return; }catch(e){ return; } if(Date.now()-_lbnAt<20*60000) return; _lbnAt=Date.now(); try{ localStorage.setItem('lb.newsAt',String(_lbnAt)); }catch(_){}
   try{ const { doc, getDoc }=FB.D; const s=await getDoc(doc(FB.db,'os','news')); const n=s.exists()?(s.data().n||[]):[];
     const clean=(Array.isArray(n)?n:[]).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).slice(0,30).map(x=>({ i:'s'+String(x.i||x.d||''), t:String(x.t).slice(0,120), b:String(x.b||'').slice(0,1000), d:Number(x.d)||0 }));
     const before=JSON.stringify(store.get(KEY_LBN,[])); store.set(KEY_LBN,clean); if(before!==JSON.stringify(clean)){ const o=document.querySelector('#app .lbn'); if(o) o.remove(); lbnPlace(); }
-  }catch(e){ _lbnAt=Date.now()-15*60000; } }
+  }catch(e){ _lbnAt=Date.now()-15*60000; try{ localStorage.setItem('lb.newsAt',String(_lbnAt)); }catch(_){} } }
 (function(){ let n=0; const t=setInterval(()=>{ n++; let ok=false; try{ ok=typeof FB!=='undefined'&&FB&&FB.db; }catch(e){} if(ok){ clearInterval(t); lbnFetch(); } else if(n>60) clearInterval(t); },1000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) lbnFetch(); }); })();
 try{ document.head.insertAdjacentHTML('beforeend',`<style>
@@ -21537,6 +21537,16 @@ function fbFrList(except){ const out=fbFriends().filter(f=>f.id!==except).slice(
   return out; }
 // つながり具合：FB_ST = 'off'（まだ）/'try'（つなぎ中）/'ok'/'ng'。FB_ERR = うまくいかなかった理由。失敗したら、時間をおいて自動でやり直す
 let FB_ST='off', FB_ERR='', _fbTry=0, _fbBusyStart=false, _fbHooks=false;
+// v178.145 読みこみを減らす：端末の一時保存（IndexedDB）。30分以内の開きなおし・スマホの切りかえで、変わった分だけ読む。
+//  止まる端末（lb.fsMem=1）は今までどおり（メモリだけ）。うまく作れない時も今までどおり。
+let _fbPersist=false;
+function fbDbMake(D,app){ let mem=false; try{ mem=localStorage.getItem('lb.fsMem')==='1'; }catch(_){ mem=true; }
+  if(!mem&&D.initializeFirestore&&D.persistentLocalCache){ try{ const tm=D.persistentMultipleTabManager?D.persistentMultipleTabManager():undefined;
+    const db=D.initializeFirestore(app,{ localCache:D.persistentLocalCache(tm?{ tabManager:tm }:{}) }); _fbPersist=true; fbPersistWatch(); return db; }catch(e){ try{ console.warn('[fbsync] 一時保存なしで続けます',e&&(e.code||e.message)); }catch(_){} } }
+  return D.getFirestore(app); }
+// 一時保存をつかって 60秒たっても受け箱が1回も読めない端末は、次から今までどおりにする（固まらないように）
+let _fbFirstSnap=false;
+function fbPersistWatch(){ setTimeout(()=>{ if(_fbPersist&&!_fbFirstSnap&&navigator.onLine!==false&&!document.hidden){ try{ localStorage.setItem('lb.fsMem','1'); console.warn('[fbsync] 一時保存がおそいので、次から使いません'); }catch(_){} } },60000); }
 async function fbStart(){
   if(!FB_CONFIG||FB||_fbBusyStart||!/^https?:$/.test(location.protocol)) return; _fbBusyStart=true; FB_ST='try'; _fbTry++;
   if(!_fbHooks){ _fbHooks=true; window.addEventListener('online',()=>{ if(!FB) fbStart(); }); document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!FB) fbStart(); }); }
@@ -21558,7 +21568,7 @@ async function fbStart(){
     let auth, db, cred;
     if(window.FB_EMU) useLS=false;
     step='auth';
-    if(!useLS){ const app=getApp('lifebook'); auth=U.getAuth(app); db=D.getFirestore(app);
+    if(!useLS){ const app=getApp('lifebook'); auth=U.getAuth(app); db=fbDbMake(D,app);
       if(window.FB_EMU){ U.connectAuthEmulator(auth,'http://127.0.0.1:'+FB_EMU.auth,{ disableWarnings:true }); D.connectFirestoreEmulator(db,'127.0.0.1',FB_EMU.fs); }
       try{ cred=await signIn(auth,12000); }catch(e1){ if(window.FB_EMU) throw e1; try{ console.warn('[fbsync] ログインが止まったので、予備のログインにします',e1&&(e1.code||e1.message)); }catch(_){} useLS=true; } }
     if(useLS){ step='auth2'; const r=lsAuth(); auth=r.au; db=r.db2; cred=await signIn(auth,20000); try{ localStorage.setItem(LSK,'1'); }catch(_){} }
@@ -21608,7 +21618,7 @@ function fbOnline(){ return !!(FB&&FB.uid); }
 async function fbWaitOn(ms){ if(fbOnline()) return true; try{ fbStart(); }catch(_){} const t0=Date.now(); while(Date.now()-t0<(ms||10000)){ await new Promise(r=>setTimeout(r,400)); if(fbOnline()) return true; } return false; }
 // 自分の受け箱を見張る
 let _fbLi={ id:'', u:null }; function fbListen(){ const { collection, onSnapshot }=FB.D; const _me=myId(); if(_fbLi.u&&_fbLi.id===_me) return; /* v178.13x C：もう見張っていたら、2つ目は作らない */ try{ if(_fbLi.u) _fbLi.u(); }catch(_){} _fbLi.id=_me;
-  _fbLi.u=onSnapshot(collection(FB.db,'ids',_me,'inbox'),snap=>{
+  _fbLi.u=onSnapshot(collection(FB.db,'ids',_me,'inbox'),snap=>{ _fbFirstSnap=true;
     const fresh=[]; let changed=false;
     const fof=store.get(KEY_FOF,{}); let fofCh=false, asked=store.get(KEY_FOFASK,[]); const accepted=[];
     snap.docChanges().forEach(ch=>{ if(ch.type==='removed') return; const d=ch.doc.data();
@@ -21812,7 +21822,7 @@ function stDeathCheck(){ try{ if(!cur||!st||viewing||isLegacy()) return; const c
 // os/board = { m:[ { i:記号, t:本文, d:書いた時刻(ミリ秒) }, ... ] }（新しい順・最大30件）。読むのは1回ひらくごとに1件だけ。
 // サーバーにつながらないときは、前に読んだもの（端末に保存）を出す。何も無ければ欄は出さない。
 const KEY_OSM='hitotsu.osm', KEY_OSMSEEN='hitotsu.osmSeen';
-let _osmAt=0, _osmOpen=false;
+let _osmAt=(()=>{ try{ const v=+localStorage.getItem('lb.osmAt')||0; return v>Date.now()?0:v; }catch(_){ return 0; } })(), _osmOpen=false; /* v178.145 */
 /* v178.132（MITSUさん 2026-11-22 予約）：d が未来のものは、その時刻まで出さない */
 function osmList(){ const m=store.get(KEY_OSM,[]), now=Date.now(); return Array.isArray(m)?m.filter(x=>x&&x.t&&!(Number(x.d)>now)).sort((a,b)=>(Number(b.d)||0)-(Number(a.d)||0)):[]; }
 function osmDate(ms){ const d=new Date(ms); return isNaN(d)?'':`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`; }
@@ -21899,11 +21909,11 @@ function osmPlace(){ try{ const app=document.getElementById('app'); if(!app) ret
 (function(){ if(typeof render1!=='function') return; const _r=render1; render1=function(){ const r=_r.apply(this,arguments); osmPlace(); return r; }; })();
 setTimeout(osmPlace,0);
 // サーバーから読む（ひらいたとき・20分以上たって画面に戻ったとき）
-async function osmFetch(){ if(!FB||!FB.db) return; if(Date.now()-_osmAt<20*60000) return; _osmAt=Date.now();
+async function osmFetch(){ if(!FB||!FB.db) return; if(Date.now()-_osmAt<20*60000) return; _osmAt=Date.now(); try{ localStorage.setItem('lb.osmAt',String(_osmAt)); }catch(_){}
   try{ const { doc, getDoc }=FB.D; const s=await getDoc(doc(FB.db,'os','board')); const m=s.exists()?(s.data().m||[]):[];
     const clean=(Array.isArray(m)?m:[]).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).slice(0,30).map(x=>({ i:String(x.i||x.d||''), t:String(x.t).slice(0,1000), d:Number(x.d)||0 }));
     const before=JSON.stringify(osmList()); store.set(KEY_OSM,clean); if(before!==JSON.stringify(clean)) osmPlace();
-  }catch(e){ _osmAt=Date.now()-15*60000; try{ console.warn('[osm] 読めませんでした',e&&e.code||e); }catch(_){} } }
+  }catch(e){ _osmAt=Date.now()-15*60000; try{ localStorage.setItem('lb.osmAt',String(_osmAt)); }catch(_){} try{ console.warn('[osm] 読めませんでした',e&&e.code||e); }catch(_){} } }
 (function(){ let n=0; const t=setInterval(()=>{ n++; if(FB&&FB.db){ clearInterval(t); osmFetch(); } else if(n>60) clearInterval(t); },1000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) osmFetch(); }); })();
 (function(){ const s=document.createElement('style'); s.textContent=`
