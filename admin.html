@@ -376,6 +376,11 @@ async function loadAll(){
   for(const [k,x] of Object.entries(fresh)){ const o={ o:Object.keys(x.ou).length, b:x.b, d:x.d, ages:x.ages, cty:x.cty, v:x.v, sv:x.sv, se:x.se, sr:x.sr, pv:x.pv, pe:x.pe, pa:x.pa }; delete x.ou; Object.assign(x,o);
     if(k<today) try{ await setDoc(doc(db,'sum',k),o); }catch(e){ console.warn('まとめを保存できませんでした',k,e); } }
   DAYS=Object.assign({},sums,fresh);
+  /* bcr-v1 公開用：この30日間に生まれた人生の国の「割合」だけ（上位15か国・人数や個人の情報は入れない）を os/born に */
+  try{ const cty={}; let tot=0; for(let i=0;i<30;i++){ const x=DAYS[addDay(today,-i)]; if(!x||!x.cty) continue; for(const [n,v] of Object.entries(x.cty)){ if(n==='不明') continue; cty[n]=(cty[n]||0)+v; tot+=v; } }
+    if(tot>0){ const r=Object.entries(cty).sort((p,q)=>q[1]-p[1]).slice(0,15).map(([n,v])=>[String(n).slice(0,20),Math.round(v/tot*1000)/10]);
+      await setDoc(doc(db,'os','born'),{ j:JSON.stringify({ r, t:Date.now() }), t:Date.now() }); }
+  }catch(err){ console.warn('生まれた国の割合を保存できませんでした',err); }
   // 紹介：受け箱 ids/{受け取る人}/inbox/{届け主}
   const pairs={}, names={};
   (await getDocs(collectionGroup(db,'inbox'))).forEach(s=>{ const to=s.ref.parent.parent.id, d=s.data(), from=String(d.from||s.id);

@@ -59,7 +59,20 @@
   location.replace('welcome-test.html'+location.search); }catch(e){} })();
 </script>
 
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}
+/* bcr-v1 この30日間で新しく生まれた国 */
+.bcr-list{ list-style:none; margin:0; padding:0; display:grid; gap:9px; }
+.bcr-list li{ display:grid; grid-template-columns:minmax(5.5em,8.5em) 1fr 3.6em; align-items:center; gap:10px; font-size:15px; line-height:1.4; }
+.bcr-n{ overflow-wrap:anywhere; letter-spacing:0; }
+.bcr-bar{ height:12px; border-radius:99px; background:rgba(255,126,159,.14); overflow:hidden; }
+.bcr-bar i{ display:block; height:100%; border-radius:99px; background:#FF7E9F; }
+.bcr-p{ text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.bcr-sub{ margin:0 0 12px; font-size:13px; opacity:.75; }
+.bcr-upd{ margin:10px 0 0; font-size:12px; opacity:.6; text-align:right; }
+@media (min-width:721px){ .bcr-list li{ grid-template-columns:9em minmax(0,420px) 4.4em; } }
+@media (max-width:420px){ .bcr-list li{ grid-template-columns:8.2em 1fr 4.4em; gap:8px; font-size:14px; } }
+.bcr-card{ max-width:720px; margin:0 auto; background:var(--surface); border-radius:18px; box-shadow:0 5px 0 var(--edge); padding:18px 18px 14px; }
+</style>
 <title>LIFE BOOK 紹介サイト</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1104,6 +1117,20 @@ document.addEventListener('visibilitychange',function(){ document.hidden?stop():
   </section>
 
 
+  <!-- bcr-v1 -->
+  <section class="chapter c-pink bcr" id="born" hidden>
+    <div class="wrap">
+      <header class="ch-head">
+        <h2 class="ch-title">この30日間で<br>新しく生まれた国</h2>
+      </header>
+      <div class="bcr-card">
+        <p class="bcr-sub">新しく生まれた人生の、国の割合（多い順）</p>
+        <ol class="bcr-list" id="bcrList"></ol>
+        <p class="bcr-upd" id="bcrUpd"></p>
+      </div>
+    </div>
+  </section>
+
   <section class="sky closing" aria-label="さいごに">
     <div class="clouds" aria-hidden="true">
       <svg class="cloud c1" viewBox="0 0 60 22"><rect x="0" y="9" width="60" height="13" rx="2"/><rect x="12" y="0" width="28" height="12" rx="2"/></svg>
@@ -1231,6 +1258,19 @@ document.querySelectorAll('[data-go]').forEach(a => { a.href = GAME_URL + a.data
   var sk=document.querySelector('.top-sky'); if(sk) A.ufo(sk,{ top:'0px', w:80, d:40, dl:-3 });
   var pf=document.querySelector('.pd-frame'); if(pf){ A.hover(pf,{ top:'3%', left:'6%', w:'18%' }); A.walk(pf,{ b:'4%', w:24, d:44, dl:-12 }); }
 }catch(e){} } window.addEventListener('load',function(){ setTimeout(go,600); }); })();
+</script>
+<script>
+/* bcr-v1 この30日間で新しく生まれた国（割合だけ）。os/born を12時間に1回だけ読む */
+var BCR_D=null;
+function bcrGet(cb){ try{ var c=JSON.parse(localStorage.getItem('lb.bornCty')||'null'); if(c&&c.d&&Date.now()-c.at<43200000){ BCR_D=c.d; cb(c.d); return; } }catch(e){}
+  try{ fetch('https://firestore.googleapis.com/v1/projects/lifebook-dcae9/databases/(default)/documents/os/born').then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(!d||!d.fields||!d.fields.j) return; var j=JSON.parse(d.fields.j.stringValue); if(!j||!Array.isArray(j.r)||!j.r.length) return; BCR_D=j; try{ localStorage.setItem('lb.bornCty',JSON.stringify({ at:Date.now(), d:j })); }catch(e){} cb(j); }).catch(function(){}); }catch(e){} }
+function bcrEsc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function bcrRows(j){ var mx=j.r[0][1]||1; return j.r.slice(0,15).map(function(x){ var p=+x[1]||0, w=Math.max(3,Math.round(p/mx*100)), t=p<1?'1%未満':Math.round(p)+'%';
+  return '<li><span class="bcr-n">'+bcrEsc(x[0])+'</span><span class="bcr-bar"><i style="width:'+w+'%"></i></span><b class="bcr-p">'+t+'</b></li>'; }).join(''); }
+function bcrDate(j){ try{ var d=new Date(+j.t); return (d.getMonth()+1)+'月'+d.getDate()+'日に更新'; }catch(e){ return ''; } }
+
+(function(){ function go(){ bcrGet(function(j){ var s=document.getElementById('born'), l=document.getElementById('bcrList'); if(!s||!l) return; l.innerHTML=bcrRows(j); var u=document.getElementById('bcrUpd'); if(u) u.textContent=bcrDate(j); s.hidden=false; }); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); })();
 </script>
 </body>
 </html>
