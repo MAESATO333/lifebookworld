@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.145">
+<meta name="lifebook-version" content="v178.146">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -200,7 +200,17 @@ html.hk-open,html.hk-open body{ overflow:hidden; }
 .ft-ing td{ border-bottom:1px dashed #EBD3DC; padding:5px 2px; }
 .ft-ing td:last-child{ text-align:right; white-space:nowrap; }
 .ft-st{ padding-left:22px; margin:0; } .ft-st li{ margin:4px 0; line-height:1.6; }
-.ft-src{ margin-top:12px; }</style>
+.ft-src{ margin-top:12px; }
+
+.ft-tabs{ display:flex; gap:6px; overflow-x:auto; padding:4px 0 8px; position:sticky; top:-22px; background:#FFFDFD; z-index:1; -webkit-overflow-scrolling:touch; }
+.ft-tab{ flex:0 0 auto; min-height:40px; padding:0 12px; border-radius:999px; border:1.5px solid #FFB8CC; background:#fff; color:#B23A62; font-size:14px; font-weight:700; white-space:nowrap; }
+.ft-tab small{ font-weight:400; opacity:.8; } .ft-tab.on{ background:#FF8FB1; border-color:#FF8FB1; color:#fff; }
+.ft-sum{ padding:10px 14px; text-align:left; } .ft-sum b{ display:block; font-size:16px; } .ft-sum span{ display:block; font-size:13px; color:#6F626B; margin-top:2px; }
+.ft-nore{ background:#fff; }
+
+.ft-culd{ margin:6px 0; border-radius:12px; background:#FFF3F7; }
+.ft-culd summary{ padding:10px 12px; min-height:44px; box-sizing:border-box; font-weight:700; color:#B23A62; cursor:pointer; text-align:left; }
+.ft-culd .ft-cul{ padding:0 12px 10px; }</style>
 </head><body>
 <div id="lb-boot" aria-hidden="true" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(180deg,#cfe8ff,#fde6ee);transition:opacity .35s ease"><img src="icon-512.png" width="200" height="200" alt="" style="width:200px;height:200px;border-radius:45px;box-shadow:0 10px 30px rgba(200,110,140,.25);animation:lbBootFloat 2.4s ease-in-out infinite"><img src="alien/trio.svg" width="120" height="103" alt="" style="width:120px;height:auto;margin-top:-6px;animation:lbBootFloat 2.8s ease-in-out infinite;animation-delay:-1.2s"><div style="font:600 14px/1 sans-serif;letter-spacing:.2em;color:#b06a82">よみこみ中…</div></div><style>@keyframes lbBootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@media (prefers-reduced-motion:reduce){#lb-boot img{animation:none!important}}</style><script>(function(){var d=0;function h(){if(d)return;d=1;var e=document.getElementById('lb-boot');if(!e)return;e.style.opacity='0';e.style.pointerEvents='none';setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},400)}if(document.readyState!=='loading')h();else document.addEventListener('DOMContentLoaded',h);setTimeout(h,10000)})();</script>
 <title>LIFE BOOK — 人生のヒントが、ここにある</title>
@@ -881,7 +891,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.145';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.146';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -12833,17 +12843,26 @@ function ftBad(dish,P){ const f=dish.f||''; const rel=P.religion||'';
   if(/pork/.test(f)&&(rel==='muslim'||rel==='jewish'||rel==='orthodox_et')) return true;
   if(/alc/.test(f)&&rel==='muslim') return true; if(/shell/.test(f)&&rel==='jewish') return true; if(/beef/.test(f)&&rel==='hindu') return true;
   try{ const dt=fsDiet(P,cur&&cur.L,(()=>{ try{ return clock().age|0; }catch(_){ return 0; } })()); const veg=dt.vegBorn||dt.d==='veg'||dt.d==='vegan'; if(veg&&/meat|fish|pork|beef|shell/.test(f)) return true; }catch(e){} return false; }
-function ftDishHTML(d,i){ const ing=(d.ing||[]).length?`<h4>材料${d.serve?`（${esc(d.serve)}）`:''}</h4><table class="ft-ing">${d.ing.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')}</table>`:'';
+const FT_CAT=[['all','すべて'],['fish','🐟 魚'],['meat','🍖 肉'],['veg','🥬 野菜'],['bean','🫘 豆・豆腐'],['staple','🍚 ご飯・麺・パン'],['soup','🍲 スープ・鍋'],['sweet','🍡 おやつ'],['drink','🍵 飲み物']];
+function ftDishHTML(d){ const has=(d.ing||[]).length||(d.steps||[]).length;
+  const ing=(d.ing||[]).length?`<h4>材料${d.serve?`（${esc(d.serve)}）`:''}</h4><table class="ft-ing">${d.ing.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')}</table>`:'';
   const st=(d.steps||[]).length?`<h4>作り方</h4><ol class="ft-st">${d.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'';
   const note=d.age?`<p class="tiny muted">※ のどにつまりやすいので、小さな子は${d.age}歳ごろから、大人がそばで見て。</p>`:'';
-  return `<details class="ft-dish"${i===0?'':''}><summary><b>${esc(d.n)}</b><span>${esc(d.d||'')}</span></summary><div class="ft-rec">${ing}${st}${note}</div></details>`; }
+  if(!has) return `<div class="ft-dish ft-nore" data-c="${esc(d.c||'')}"><div class="ft-sum"><b>${esc(d.n)}</b><span>${esc(d.d||'')}</span></div></div>`;
+  return `<details class="ft-dish" data-c="${esc(d.c||'')}"><summary><b>📖 ${esc(d.n)}</b><span>${esc(d.d||'')}</span></summary><div class="ft-rec">${ing}${st}${note}</div></details>`; }
+function ftAllDishes(D,A,P){ const seen=new Set(), out=[]; const add=x=>{ if(!x||seen.has(x.n)||ftBad(x,P)) return; seen.add(x.n); out.push(x); };
+  (A?A.dishes:[]).forEach(add); (D.all?D.all.dishes:[]).forEach(add); (D.list||[]).forEach(add); return out; }
 async function ftOpen(k){ if(document.getElementById('ftOv')) return; const P=cur&&cur.P; if(!P) return;
   const d=document.createElement('div'); d.id='ftOv'; d.className='mt-ov'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','郷土料理');
   d.innerHTML=`<div class="mt-card ft-dlg"><p class="tiny muted">読みこんでいます…</p><div class="mt-btns"><button type="button" class="mt-close ft-x">← 戻る</button></div></div>`;
-  document.body.appendChild(d); const close=()=>d.remove(); d.addEventListener('click',e=>{ if(e.target===d||(e.target.closest&&e.target.closest('.ft-x'))) close(); });
-  try{ const D=await ftLoad(k); const A=(D.areas&&D.areas[P.city])||null; const N=D.all||null;
-    const sec=(X)=>X?`<h3 class="ft-h">${esc(X.region)}</h3><p class="ft-cul">${esc(X.culture)}</p>${X.dishes.filter(x=>!ftBad(x,P)).map(ftDishHTML).join('')}`:'';
-    d.querySelector('.ft-dlg').innerHTML=`<button type="button" class="mt-close ft-x ft-top">← 戻る</button><h2>🍲 ${esc(A?A.region:(N?N.region:''))}の食卓</h2>${sec(A)}${N?sec(N):''}<p class="tiny muted ft-src">出典：${esc(D.src||'')}。作り方は、家庭での一例です。</p><div class="mt-btns"><button type="button" class="mt-close ft-x">← 戻る</button></div>`;
+  document.body.appendChild(d); const close=()=>d.remove();
+  d.addEventListener('click',e=>{ if(e.target===d||(e.target.closest&&e.target.closest('.ft-x'))){ close(); return; }
+    const t=e.target.closest&&e.target.closest('.ft-tab'); if(t){ const c=t.dataset.c; d.querySelectorAll('.ft-tab').forEach(b=>b.classList.toggle('on',b===t)); d.querySelectorAll('.ft-list .ft-dish').forEach(x=>{ x.hidden=!(c==='all'||x.dataset.c===c); }); } });
+  try{ const D=await ftLoad(k); const A=(D.areas&&D.areas[P.city])||null; const N=D.all||null; const all=ftAllDishes(D,A,P);
+    const cnt={}; all.forEach(x=>{ cnt[x.c]=(cnt[x.c]||0)+1; }); const tabs=FT_CAT.filter(c=>c[0]==='all'||cnt[c[0]]).map((c,i)=>`<button type="button" class="ft-tab${i===0?' on':''}" data-c="${c[0]}">${c[1]} <small>${c[0]==='all'?all.length:cnt[c[0]]}</small></button>`).join('');
+    const rec=all.filter(x=>(x.steps||[]).length).length;
+    const cul=X=>X?`<details class="ft-culd"><summary>📜 ${esc(X.region)}の食文化</summary><p class="ft-cul">${esc(X.culture)}</p></details>`:'';
+    d.querySelector('.ft-dlg').innerHTML=`<button type="button" class="mt-close ft-x ft-top">← 戻る</button><h2>🍲 ${esc(A?A.region:(N?N.region:''))}の食卓</h2>${cul(A)}${cul(N)}<h3 class="ft-h">料理（${all.length}）</h3><p class="tiny muted">📖 がついた料理（${rec}）は、押すと材料と作り方が見られます。</p><div class="ft-tabs">${tabs}</div><div class="ft-list">${all.map(ftDishHTML).join('')}</div><p class="tiny muted ft-src">出典：${esc(D.src||'')}。作り方は、家庭での一例です。</p><div class="mt-btns"><button type="button" class="mt-close ft-x">← 戻る</button></div>`;
   }catch(e){ d.querySelector('.ft-dlg p').textContent='読みこめませんでした。通信のよい所で、もう一度ひらいてください。'; } }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.ft-open'); if(b) ftOpen(b.dataset.ft); });
 function dailyPlusHTML(P,L,age,c){ if(c.dead) return '';
