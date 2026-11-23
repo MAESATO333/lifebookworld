@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.146">
+<meta name="lifebook-version" content="v178.147">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -891,7 +891,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.146';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.147';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -21357,6 +21357,7 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 // v166: Life Home の上のほうに「✨ LIFE BOOKのニュース」。新しい機能・更新のお知らせ。
 // ゲームに入っているお知らせ（LBN_BUILTIN）＋ 管理者が Firebase の os/news に書いたお知らせ（{ n:[{ i, d:ミリ秒, t:題, b:説明 }] }）。新しい順に3つ、のこりは「これまでのお知らせ」。
 const LBN_BUILTIN=[
+  { i:'v178-foodtable', d:Date.UTC(2026,10,23,4,35), t:'🍲 「〇〇の食卓」ができました（生まれた地域の郷土料理）', b:'Channel が生まれた地域の郷土料理と食文化が、Life Home の「🍲 〇〇の食卓」で見られます。料理は100品以上あり、魚・肉・野菜・豆・ご飯や麺・スープ・おやつ・飲み物のボタンで、すぐに分けて見られます。📖 がついた料理は、材料と作り方ものっています。物語に出てくる食事も、その国や地域の家庭料理・郷土料理になり、宗教や年齢に合わないものは出ません。いまは、Channel がたくさん生まれている16か国で見られます。' },
   { i:'v178-petcloset', d:Date.UTC(2026,10,23,3,45), t:'👗 ペットの服がふえました（季節の服・クローゼット10着）', b:'ペットの服に、ゆかた・はれ着・サンタ服・かぼちゃ服・マフラー・ダウンコート・じんべい・タキシード・ドレス・水着が加わりました。色や模様（雪・さくら・もみじ・かぼちゃ・ツリーなど）もふえて、組み合わせは約1万通りです。\n\n気に入った服は「👗 クローゼット」に10着までしまっておけて、いつでも着せかえられます。「🍡 季節のおすすめ」から、その季節の服も選べます。着せない日は「着ない（ぬぐ）」を押してください。\n\nペットの画面の「👕 着せかえ」からどうぞ。写真もぜひ！' },
   { i:'v178-petshop', d:Date.UTC(2026,10,22,5,40), t:'🐾 ペットショップ「LIFE BOOK PETS」が開店しました', b:'Higher Self 専用のペットショップです。ペットを迎える時は、お店に入って、31種類の動物の中から家族をさがします。\n\n今ペットがいる人も、ペットの画面の下の「🐾 LIFE BOOK PETS を見に行く」から、お店の動物たちを見に行けます（迎えられるのは1匹だけなので、見るだけです）。' },
   { i:'v178-pets31', d:Date.UTC(2026,10,22,5,30), t:'🐾 ペットの動物が31種類になりました', b:'カメ・ハリネズミ・フェレット・モルモット・チンチラ・フクロウ・ペンギン・カピバラ・アルパカ・レッサーパンダ・コアラ・ラッコの12種類が仲間入り。全部で31種類・565品種から選べます。\n\nペットの目も新しくなりました。1匹ずつ瞳の表情がちがっていて、うれしい時・びっくりした時・眠い時など、気分で目が変わります。' },
