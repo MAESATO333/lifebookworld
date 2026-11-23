@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.139">
+<meta name="lifebook-version" content="v178.140">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -159,6 +159,7 @@ html.hk-open,html.hk-open body{ overflow:hidden; }
 .hk-tg .hk-chip small{ font-size:11px; font-weight:700; opacity:.75; }
 </style>
 <style id="v178105">
+.hsr .hsr-must{ color:#d0457a; font-weight:800; font-size:16px; margin:2px 0 6px; line-height:1.6; }
 .hsr{ margin:4px 0 18px; padding:18px 16px; border-radius:18px; background:#FFF4F7; border:2px solid #FF8FAB; text-align:center; }
 .hsr-step{ display:inline-block; margin:0 0 6px; padding:2px 12px; border-radius:999px; background:#FF8FAB; color:#fff; font-size:.8rem; font-weight:700; letter-spacing:.08em; }
 .hsr-h{ margin:0 0 6px; font-size:1.15rem; line-height:1.5; color:#5a3a46; }
@@ -857,7 +858,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.139';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.140';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -11236,7 +11237,7 @@ function saveText(fn,txt,el){ const blob=new Blob([txt],{ type:'text/plain' });
   if(window.claude&&window.claude.use){ window.claude.use('downloads').then(dl=>{ if(!dl) return fb(); dl.save({ filename:fn, data:blob }).catch(e=>{ if(e&&e.code!=='declined') fb(); }); }).catch(fb); } else fb(); }
 function copyText(txt,btn){ const ok=()=>{ btn.textContent='コピーしました'; }; if(navigator.clipboard) navigator.clipboard.writeText(txt).then(ok).catch(()=>{ btn.textContent='下の欄を選んでコピーしてください'; }); }
 function bindLoanReport(P,L){
-  const mk=$('#lendMake'); if(mk) mk.onclick=()=>{ const by=($('#lendBy').value||'').trim().slice(0,20); store.set(KEY_ME,by); const dv=$('#lendDue').value; const due=dv?new Date(dv+'T23:59:00').getTime():null;
+  const mk=$('#lendMake'); if(mk) mk.onclick=()=>{ const by=($('#lendBy').value||'').trim().slice(0,20)||String(store.get(KEY_ME,'')||''); if(by) store.set(KEY_ME,by); /* v178.140 空では消さない */ const dv=$('#lendDue').value; const due=dv?new Date(dv+'T23:59:00').getTime():null;
     const arc=store.get(KEY_ARC,[]); const a=arc.find(x=>x.seed===P.seed)||{ seed:P.seed, country:viewing.country, force:viewing.force, choice:viewing.choice, name:P.full, nation:P.country.name, age:L.deathAge };
     const code=loanCode(a,by,due,store.get(KEY_ANS+P.seed,{}));
     const lent=store.get(KEY_LENT,[]); lent.push({ s:P.seed, at:Date.now(), due }); store.set(KEY_LENT,lent.slice(-60));
@@ -11429,7 +11430,7 @@ function bindFriendOpeners(){ document.querySelectorAll('.fr-open').forEach(b=>{
 function bindFriend(){ bindFriendOpeners();
   const d=document.getElementById('frDlg'); if(!d||d.hidden) return;
   const msg=t=>{ const m=$('#frMsg'); if(m) m.textContent=t; };
-  const by=()=>{ const i=$('#frBy'); if(i) store.set(KEY_ME,(i.value||'').trim().slice(0,20)); };
+  const by=()=>{ const i=$('#frBy'); if(!i) return; const v=(i.value||'').trim().slice(0,20); if(v) store.set(KEY_ME,v); else i.value=store.get(KEY_ME,'')||''; }; /* v178.140 空では消さない */
   const link=()=>{ by(); return friendLink()||friendPlainLink(); };
   const ok=$('#frByOk'), bi=$('#frBy'), sv=$('#frBySaved');
   if(ok&&bi){ const save=()=>{ by(); const v=store.get(KEY_ME,''); if(sv){ sv.textContent=v?`「${v}」で保存しました。友だちには、この名前で届きます。`:'呼び名を入れてから、OK！を押してください。'; sv.classList.toggle('is-ok',!!v); } if(v){ ok.textContent='保存しました ✓'; ok.classList.add('is-done'); } };
@@ -16488,7 +16489,7 @@ function introLock(){ ['#bornBtn','#bornBtn2'].forEach(sel=>{ const b=$(sel); if
 let HSR_EDIT=false, HSR_JUST=false;
 function hsRegHTML(){ if(typeof st!=='undefined'&&st) return ''; const me=String(store.get(KEY_ME,'')||'').trim();
   if(me&&!HSR_EDIT) return `<div class="hsr hsr-done"><p class="hsr-ok">🌟 Higher Self：<b>${esc(me)}</b> さん</p>${HSR_JUST?'<p class="hsr-go">登録しました！ 下の「生まれる」を押してください。</p>':''}<button type="button" class="linkish hsr-ed" id="hsrEdit">名前を変える</button></div>`;
-  return `<div class="hsr" id="hsReg"><p class="hsr-step">はじめに</p><h2 class="hsr-h">あなたの（ハイヤーセルフ）の<br>名前から、登録お願いします</h2><p class="hsr-s">見守るあなたの名前です。友だちには、この名前で届きます。</p><div class="hsr-row"><input id="hsrIn" type="text" maxlength="20" value="${esc(me)}" placeholder="例：ひかり" autocomplete="nickname" enterkeyhint="done" aria-label="Higher Self の名前"><button id="hsrOk" class="hsr-btn" type="button">登録する</button></div><p class="hsr-msg" id="hsrMsg" role="status"></p></div>`; }
+  return `<div class="hsr" id="hsReg"><p class="hsr-step">はじめに</p><h2 class="hsr-h">あなたの（ハイヤーセルフ）の<br>名前から、登録お願いします</h2><p class="hsr-must">必ず、あなたのお名前を入力して下さい。</p><p class="hsr-s">見守るあなたの名前です。友だちには、この名前で届きます。</p><div class="hsr-row"><input id="hsrIn" type="text" maxlength="20" value="${esc(me)}" placeholder="例：ひかり" autocomplete="nickname" enterkeyhint="done" aria-label="Higher Self の名前"><button id="hsrOk" class="hsr-btn" type="button">登録する</button></div><p class="hsr-msg" id="hsrMsg" role="status"></p></div>`; }
 function hsRegBind(){ if(typeof st!=='undefined'&&st) return; const me=String(store.get(KEY_ME,'')||'').trim();
   if(!me){ ['#bornBtn','#bornBtn2'].forEach(sel=>{ const b=$(sel); if(!b) return; b.disabled=true; b.classList.add('born-off','hsr-lock'); b.setAttribute('aria-disabled','true'); const sb=b.querySelector('.born-sub'); if(sb) sb.textContent='先に、上で名前を登録してください'; }); }
   const ed=$('#hsrEdit'); if(ed) ed.onclick=()=>{ HSR_EDIT=true; HSR_JUST=false; render(); const i=$('#hsrIn'); if(i) i.focus(); };
@@ -27797,6 +27798,7 @@ const css=`#lgWall{ position:fixed; inset:0; z-index:2147483000; background:line
 #lgWall .lg-msg{ min-height:1.4em; font-size:14px; color:#d0457a; margin:10px 0 0; line-height:1.6; font-weight:700; }
 #lgWall .lg-small{ font-size:13px; color:#6d6585; line-height:1.65; margin:12px 0 0; }
 #lgWall .lg-link{ background:none; border:0; color:#ff6f9f; font:inherit; font-weight:700; text-decoration:underline; padding:4px 0; cursor:pointer; font-size:14px; }
+#lgWall .lg-must{ text-align:center; font-size:14px; font-weight:700; color:#d0457a; margin:14px 0 0; line-height:1.6; }
 #lgWall .lg-note{ background:#fff4c2; border-radius:14px; padding:10px 12px; font-size:13px; line-height:1.6; margin:0 0 12px; }
 #lgWall .lg-back{ display:inline-block; margin:18px auto 0; background:#ff9cbd; color:#fff; border-radius:999px; padding:10px 22px; font-weight:700; text-decoration:none; font-size:15px; }
 #lgWall .lg-wait{ text-align:center; color:#6d6585; font-size:14px; margin:8px 0 0; }
@@ -27822,6 +27824,7 @@ function html(){ const ready=!!(typeof FB!=='undefined'&&FB&&FB.auth);
   ${mode==='in'?'<p style="text-align:center;margin:8px 0 0"><button class="lg-link" id="lgForgot" type="button">パスワードを忘れたとき</button></p>':''}
   <p class="lg-msg" id="acMsg" role="status"></p>
   ${ready?'':'<p class="lg-wait" id="lgWait">つないでいます…</p>'}
+  <p class="lg-must">登録のあと、必ず、あなたのお名前を入力して下さい。</p>
   <p class="lg-small">預かるのは、ゲームの記録とログイン用のメールアドレスだけです。パスワードは Google の安全な仕組み（Firebase）で守られ、運営者にも見えません。</p>
   </div>
   <p style="text-align:center"><a class="lg-back" href="welcome.html">← 戻る</a></p></div>`; }
@@ -27921,5 +27924,52 @@ if(typeof fbPush==='function'){ const _fp=fbPush; fbPush=async function(){ const
   document.querySelectorAll('.book-end').forEach(function(b){ if(!b.querySelector('.al-sign')){ var d=document.createElement('div'); d.className='al-sign'; d.innerHTML=A.trioHTML()+'<p>Over Soulより</p>'; b.appendChild(d); } });
 }catch(e){} }
   setInterval(function(){ if(!document.hidden) go(); },1500); setTimeout(go,400); })();
+</script>
+<script id="v178140">
+// ===== v178.140 名前を必ず入れる（MITSUさん 2026-11-23「必ず、あなたのお名前を入力して下さい。」を明記・仕組みに組み込む） =====
+(function(){
+if(!/^https?:$/.test(location.protocol)) return;
+const nm=()=>{ try{ return String(store.get(KEY_ME,'')||'').trim(); }catch(e){ return ''; } };
+let box=null, freeAt=0;
+const css=`#nmWall{ position:fixed; inset:0; z-index:2147482900; background:linear-gradient(#a9dcff,#e9f6ff 45%,#fff0f5); overflow-y:auto; -webkit-overflow-scrolling:touch; color:#3b3550; font-family:inherit; }
+#nmWall .nm-in{ max-width:440px; margin:0 auto; padding:28px 16px 40px; }
+#nmWall .nm-logo{ width:96px; height:96px; display:block; margin:0 auto 10px; border-radius:20px; }
+#nmWall .nm-card{ background:#fff; border-radius:22px; padding:20px 16px; box-shadow:0 3px 0 #f3cddb,0 6px 18px rgba(255,111,159,.12); }
+#nmWall .nm-must{ font-size:20px; font-weight:800; color:#d0457a; text-align:center; line-height:1.55; margin:0 0 10px; }
+#nmWall .nm-s{ font-size:14px; line-height:1.7; text-align:center; margin:0 0 14px; color:#5a5370; }
+#nmWall input{ display:block; width:100%; box-sizing:border-box; font-size:18px; padding:14px; border:2px solid #f3dbe5; border-radius:14px; font-family:inherit; text-align:center; }
+#nmWall input:focus{ outline:none; border-color:#ff6f9f; }
+#nmWall .nm-b{ display:block; width:100%; min-height:56px; margin-top:14px; border:0; border-radius:999px; background:#ff6f9f; color:#fff; font:inherit; font-weight:700; font-size:18px; box-shadow:0 4px 0 #e2507f; cursor:pointer; }
+#nmWall .nm-msg{ min-height:1.4em; font-size:14px; font-weight:700; color:#d0457a; text-align:center; margin:10px 0 0; }
+#nmWall .nm-small{ font-size:13px; color:#6d6585; line-height:1.65; margin:12px 0 0; text-align:center; }
+body.nm-on{ overflow:hidden; }`;
+function show(){ if(box) return;
+  if(!document.getElementById('nmCss')){ const c=document.createElement('style'); c.id='nmCss'; c.textContent=css; document.head.appendChild(c); }
+  box=document.createElement('div'); box.id='nmWall'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','お名前の入力');
+  box.innerHTML=`<div class="nm-in"><img class="nm-logo" src="welcome/logo.webp" alt="LIFE BOOK" width="96" height="96"><div class="nm-card">
+  <p class="nm-must">必ず、<br>あなたのお名前を<br>入力して下さい。</p>
+  <p class="nm-s">見守るあなた（Higher Self）の名前です。<br>友だちには、この名前で届きます。<br>ニックネームでも大丈夫です。</p>
+  <input id="nmIn" type="text" maxlength="20" placeholder="例：ひかり" autocomplete="nickname" enterkeyhint="done" aria-label="あなたのお名前">
+  <button class="nm-b" id="nmOk" type="button">この名前で はじめる</button>
+  <p class="nm-msg" id="nmMsg" role="status"></p>
+  <p class="nm-small">名前は、あとから「友だちに紹介」の画面で変えられます。</p></div></div>`;
+  document.body.appendChild(box); document.body.classList.add('nm-on');
+  const i=box.querySelector('#nmIn'), ok=box.querySelector('#nmOk'), m=box.querySelector('#nmMsg');
+  const save=()=>{ const v=(i.value||'').replace(/[\s　]+/g,' ').trim().slice(0,20);
+    if(!v){ m.textContent='お名前を入れてから、ボタンを押してください。'; i.focus(); return; }
+    store.set(KEY_ME,v); hide();
+    try{ if(typeof render==='function'&&!(typeof st!=='undefined'&&st)) render(); }catch(e){}
+    try{ if(typeof fbPush==='function') setTimeout(fbPush,300); }catch(e){}
+    try{ if(typeof acSync==='function') setTimeout(()=>acSync('tick'),600); }catch(e){} };
+  ok.onclick=save; i.onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); save(); } }; }
+function hide(){ if(!box) return; box.remove(); box=null; document.body.classList.remove('nm-on'); }
+function busy(){ if(document.getElementById('lgWall')) return true;
+  try{ if(typeof _acBusy!=='undefined'&&_acBusy) return true; if(typeof _acReloading!=='undefined'&&_acReloading) return true; }catch(e){}
+  return false; }
+function tick(){ if(nm()){ hide(); return; } if(!document.body) return;
+  if(busy()){ freeAt=0; return; } if(!freeAt){ freeAt=Date.now(); return; }
+  if(Date.now()-freeAt>=1500) show(); }
+setInterval(tick,800);
+})();
 </script>
 </body></html>
