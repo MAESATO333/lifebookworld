@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.158">
+<meta name="lifebook-version" content="v178.159">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -943,7 +943,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.158';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.159';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -29024,20 +29024,34 @@ function end(){ clearTimeout(timer); light(null); const b=box(); const o=L.g(); 
     b.innerHTML=`<div class="gd-in"><div class="gd-row"><img class="gd-al" src="alien/alien-ng.svg" alt="案内の宇宙人" width="74" height="74"><div class="gd-bub"><span class="gd-ic" aria-hidden="true">🎉</span>ぜんぶ見たよ！<br>${esc(nm())}を、楽しく見守ってね。<br><small>案内は「📖 できること」から、また見られるよ。</small></div></div>
     <div class="gd-btns" style="margin-top:10px"><button type="button" class="gd-b" data-gd="close">はじめる！</button></div></div>`; timer=setTimeout(close,9000); return; }
   close(); }
-function close(){ clearTimeout(timer); light(null); mode=null; const b=document.getElementById('gdBox'); if(b) b.remove(); }
+function close(){ clearTimeout(timer); if(typeof pend!=='undefined'&&pend){ clearTimeout(pend); pend=null; } light(null); mode=null; const b=document.getElementById('gdBox'); if(b) b.remove(); }
 function start(m){ try{ const sh=document.getElementById('trSheet'); if(sh) sh.remove(); }catch(e){} home(); mode=m; i=0; setTimeout(draw,m==='first'?200:350); }
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-gd]'); if(!t) return; const a=t.dataset.gd;
   if(a==='next'){ i++; draw(); } else if(a==='end'){ const o=L.g(); o.seen=1; L.s(o); close(); } else if(a==='close'){ close(); }
   else if(a==='more'){ start('more'); } else if(a==='open'){ start('first'); } else if(a==='openmore'){ start('more'); } });
 // Life Home を開いた時に自動で出す：はじめて出した日から14日のあいだに3日おき・合計5回（生まれて14日以内の人生。12/7 までは全員が始まる）。ほかの画面が出ている時は待つ
 const today=()=>{ const d=new Date(Date.now()+9*36e5); return d.toISOString().slice(0,10); };
-function auto(){ if(mode||!hasLife()||!onHome()) return; const o=L.g(), now=Date.now();
+/* MITSUさん 11-23：サイトに入ってから約1分たってから。ほかの画面（ログイン・名前・Google など）が出ている間は出さず、閉じて少したってから。
+   すぐ消えてしまった時は数えない（押したか、12秒見えていたら1回と数える） */
+const T0K='gd.t0'; function t0(){ try{ let v=+sessionStorage.getItem(T0K)||0; if(!v){ v=Date.now(); sessionStorage.setItem(T0K,String(v)); } return v; }catch(e){ return LOAD0; } } const LOAD0=Date.now(); t0();
+function busy(){
+  if(['trSheet','trZz','lgWall','nmWall'].some(id=>document.getElementById(id))) return true;
+  if(['acDlg','hkM','frDlg','mpDlg'].some(id=>{ const e=document.getElementById(id); return e&&!e.hidden&&e.childElementCount>0; })) return true;
+  try{ if(typeof _acBusy!=='undefined'&&_acBusy) return true; if(typeof _acReloading!=='undefined'&&_acReloading) return true; }catch(e){}
+  if(document.querySelector('iframe[src*="accounts.google"],#credential_picker_container,#credential_picker_iframe')) return true;
+  if(document.visibilityState!=='visible'||!document.hasFocus()) return true;
+  return false; }
+let freeAt=0, pend=null;
+function commit(){ if(!pend) return; const o=L.g(); if(!o.s) o.s=Date.now(); o.n=(o.n|0)+1; o.day=today(); L.s(o); clearTimeout(pend); pend=null; }
+function auto(){ const b=busy(); if(b){ freeAt=0; if(pend&&mode){ clearTimeout(pend); pend=null; close(); } return; } if(!freeAt) freeAt=Date.now();
+  if(mode||!hasLife()||!onHome()) return; const o=L.g(), now=Date.now();
+  if(now-t0()<60000||now-freeAt<5000) return;
   if((o.n|0)>=MAX_SHOW||o.day===today()) return;
   if(o.s){ const k=Math.floor((now-o.s)/DAY); if(k>=14||k<(o.n|0)*GAP) return; } /* 14日のあいだに、3日おき（1・4・7・10・13日目）に5回 */
   else if(!(young()||now<ALL_UNTIL)) return;
-  if(document.getElementById('trSheet')||document.getElementById('trZz')||document.getElementById('lgWall')||document.getElementById('nmWall')||document.getElementById('acDlg')&&!document.getElementById('acDlg').hidden) return;
-  if(!document.querySelector('#app .hm-letter')) return; if(!o.s) o.s=Date.now(); o.n=(o.n|0)+1; o.day=today(); L.s(o); start('first'); }
-setInterval(()=>{ if(!document.hidden) auto(); },1500);
+  if(!document.querySelector('#app .hm-letter')) return; pend=setTimeout(commit,12000); start('first'); }
+document.addEventListener('click',e=>{ if(pend&&e.target.closest&&e.target.closest('[data-gd]')) commit(); },true);
+setInterval(()=>{ auto(); },1000);
 // 別のページへ行ったら、案内は閉じる（じゃましない）
 setInterval(()=>{ if(mode&&mode!=='ask'&&mode!=='bye'&&!onHome()) close(); },800);
 // 「📖 LIFE BOOK でできること」に、宇宙人の案内ボタン
