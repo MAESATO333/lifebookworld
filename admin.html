@@ -155,6 +155,13 @@ textarea:focus{ outline:2px solid var(--pink2); }
       <div id="newsList"><p class="empty">読みこみ中…</p></div>
     </section>
 
+    <section class="card" id="idleCard">
+      <h2>🌱 活動のない人生（この7日間）</h2>
+      <p class="sub">この7日間に生まれた人生のうち、「生まれた日しか開いていない」「投票・プレゼント・お花・街ブラなど、ほかに何もしていない」ものです。名前は記録していないので、国と生まれた日だけが出ます。読むだけで、人生には何もしません。</p>
+      <div class="row" style="margin:8px 0 0"><button class="btn" id="idleBtn" type="button">数える</button><span class="note" id="idleMsg" style="margin:0"></span></div>
+      <div id="idleList"></div>
+    </section>
+
     <section class="card" id="ctCard">
       <h2>📮 お問い合わせ</h2>
       <p class="sub">サイトの「お問い合わせ」から届いたものです。新しい順に50件まで出ます。メールアドレスを押すと、お返事のメールが書けます。</p>
@@ -258,6 +265,25 @@ U.onAuthStateChanged(auth,async user=>{
 
 
 // ---- お問い合わせ（contact/{auto} = { nm, em, kind, body, at }） ----
+// ---- 🌱 活動のない人生（この7日間）：ボタンを押した時だけ ev を7日分読む ----
+async function idleCount(){ const { collection, getDocs, query, where, Timestamp }=D; const btn=$('#idleBtn'), msg=$('#idleMsg'), box=$('#idleList');
+  btn.disabled=true; msg.textContent='数えています…'; box.innerHTML='';
+  try{ const now=Date.now(), from=now-7*864e5;
+    const evs=await getDocs(query(collection(db,'ev'),where('ts','>=',Timestamp.fromMillis(from))));
+    const U={};
+    evs.forEach(s=>{ const e=s.data(); if(!e.ts||!e.u) return; const k=dk(e.ts.toMillis()); const x=U[e.u]||(U[e.u]={ b:[], days:{}, other:0 });
+      if(e.t==='b') x.b.push({ k, n:e.n||e.c||'不明' }); else if(e.t==='o') x.days[k]=1; else x.other++; });
+    const born=[], idle=[], fresh2=[];
+    for(const [u,x] of Object.entries(U)){ if(!x.b.length) continue; born.push(u);
+      const bd=new Set(x.b.map(b=>b.k)); const later=Object.keys(x.days).filter(k=>!bd.has(k));
+      if(!later.length&&!x.other) (x.b[0].k>=dk(now-864e5)?fresh2:idle).push({ u, b:x.b }); }
+    idle.sort((a,b)=>a.b[0].k<b.b[0].k?-1:1);
+    msg.textContent='生まれた端末 '+born.length+'台のうち、活動のない人生 '+idle.length+'台（きのう・きょう生まれた '+fresh2.length+'台は、まだ様子見なので入れていません。記録 '+evs.size+'件を読みました）';
+    box.innerHTML=idle.length?'<div class="tablewrap"><table><tr><th>生まれた日</th><th>国</th><th>生まれた回数</th></tr>'+idle.map(x=>'<tr><td>'+esc(x.b[0].k)+'</td><td>'+esc(x.b[0].n)+'</td><td>'+x.b.length+'</td></tr>').join('')+'</table></div>':'<p class="empty">ありません</p>';
+  }catch(e){ msg.innerHTML='<span class="err">数えられませんでした</span>（'+esc(e.code||e.message)+'）'; }
+  finally{ btn.disabled=false; } }
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='idleBtn') idleCount(); });
+
 async function ctLoad(){ const { collection, getDocs, query, orderBy, limit }=D; const box=$('#ctList');
   try{ const snap=await getDocs(query(collection(db,'contact'),orderBy('at','desc'),limit(50)));
     if(snap.empty){ box.innerHTML='<p class="empty">まだお問い合わせはありません</p>'; return; }
