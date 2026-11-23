@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.152">
+<meta name="lifebook-version" content="v178.153">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -896,7 +896,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.152';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.153';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -12862,9 +12862,28 @@ async function ftWikiGet(t){ if(t in _ftWiki) return _ftWiki[t];
   let r=null; try{ const j=await (await fetch(u)).json(); const pg=Object.values((j.query&&j.query.pages)||{})[0];
     if(pg&&!('missing' in pg)&&!(pg.pageprops&&'disambiguation' in pg.pageprops)&&FT_FOODW.test(pg.extract||'')) r={t:pg.title,x:(pg.extract||'').slice(0,160),img:pg.thumbnail&&pg.thumbnail.source}; }catch(e){ return null; }
   _ftWiki[t]=r; return r; }
+// 日本語版に記事がない時は、ウィキデータ（無料）で料理を探し、コモンズの写真と英語版ウィキペディアへのリンクを出す。料理・飲み物だと分かる時だけ。
+const FT_WD_CLS=['Q746549','Q2095','Q19861951','Q40050','Q1269','Q2944296','Q182940','Q41415','Q11004','Q13360264','Q7802','Q178359','Q81799','Q12117','Q8495','Q81041','Q1778821','Q44','Q11009','Q178'];
+const FT_WD_W=/料理|菓子|飲み物|飲料|スープ|食品|パン|麺|ソース|粥|ケーキ|dish|food|soup|bread|cake|drink|beverage|sauce|stew|pastry|dessert|snack|porridge|dumpling|noodle|curry|salad|cuisine|sweet|cookie|biscuit|pancake|flatbread|tea|coffee|juice|sausage|kebab|pie/i;
+async function ftWdGet(t){ const k='wd:'+t; if(k in _ftWiki) return _ftWiki[k]; let r=null;
+  try{ const A='https://www.wikidata.org/w/api.php?format=json&origin=*&';
+    const s=await (await fetch(A+'action=wbsearchentities&type=item&limit=3&language=ja&uselang=ja&search='+encodeURIComponent(t))).json();
+    const hit=(s.search||[]).filter(x=>x.label===t||(x.aliases||[]).includes(t)||(x.match&&x.match.text===t)); if(hit.length){
+    const e=await (await fetch(A+'action=wbgetentities&props=claims%7Csitelinks%7Cdescriptions&languages=ja%7Cen&sitefilter=enwiki%7Cjawiki&ids='+hit.map(x=>x.id).join('%7C'))).json();
+    for(const h of hit){ const E=e.entities&&e.entities[h.id]; if(!E) continue; const C=E.claims||{}; const cls=[...(C.P31||[]),...(C.P279||[])].map(c=>c.mainsnak&&c.mainsnak.datavalue&&c.mainsnak.datavalue.value&&c.mainsnak.datavalue.value.id);
+      const dj=(E.descriptions&&E.descriptions.ja&&E.descriptions.ja.value)||'', de=(E.descriptions&&E.descriptions.en&&E.descriptions.en.value)||'';
+      if(!cls.some(c=>FT_WD_CLS.includes(c))&&!FT_WD_W.test(dj+' '+de)) continue;
+      const img=C.P18&&C.P18[0].mainsnak.datavalue&&C.P18[0].mainsnak.datavalue.value; const sl=E.sitelinks||{};
+      if(!img&&!sl.enwiki) continue;
+      r={ t:h.label||t, x:dj||de, img:img?'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(img)+'?width=480':null, en:sl.enwiki?sl.enwiki.title:null }; break; } } }catch(e){ return null; }
+  _ftWiki[k]=r; return r; }
 async function ftWiki(box){ if(!box||box.dataset.done) return; box.dataset.done='1'; const n=box.dataset.n; box.innerHTML='<p class="tiny muted">しらべています…</p>';
   let w=null; for(const t of ftWikiName(n)){ w=await ftWikiGet(t); if(w) break; }
-  if(!w){ box.innerHTML=box.closest('.ft-hasrec')?'':'<p class="tiny muted">この料理の写真と説明は、まだありません。</p>'; return; }
+  if(!w){ let v=null; for(const t of ftWikiName(n)){ v=await ftWdGet(t); if(v) break; }
+    if(v){ const en=v.en?'https://en.wikipedia.org/wiki/'+encodeURIComponent(v.en.replace(/ /g,'_')):null;
+      box.innerHTML=`${v.img?`<img class="ft-wimg" src="${esc(v.img)}" alt="${esc(v.t)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}${v.x?`<p class="ft-wx">${esc(v.x)}</p>`:''}${en?`<p class="ft-wlink"><a href="${en}" target="_blank" rel="noopener">📚 英語版ウィキペディアで読む ↗</a></p>`:''}<p class="tiny muted">${v.img?'写真：ウィキメディア・コモンズ':''}${v.img&&en?'／':''}${en?'記事：英語版ウィキペディア':''}（ウィキデータより）</p>`;
+      const im=box.querySelector('img'); if(im) im.onerror=()=>im.remove(); return; }
+    box.innerHTML=box.closest('.ft-hasrec')?'':'<p class="tiny muted">この料理の写真と説明は、まだありません。</p>'; return; }
   const url='https://ja.wikipedia.org/wiki/'+encodeURIComponent(w.t.replace(/ /g,'_'));
   box.innerHTML=`${w.img?`<img class="ft-wimg" src="${esc(w.img)}" alt="${esc(w.t)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}<p class="ft-wx">${esc(w.x)}${w.x.length>=160?'…':''}</p><p class="ft-wlink"><a href="${url}" target="_blank" rel="noopener">📚 ウィキペディアで「${esc(w.t)}」を読む ↗</a></p><p class="tiny muted">写真・説明：ウィキペディア（CC BY-SA）</p>`;
   const im=box.querySelector('img'); if(im) im.onerror=()=>im.remove(); }
