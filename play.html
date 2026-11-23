@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.153">
+<meta name="lifebook-version" content="v178.154">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -215,7 +215,8 @@ html.hk-open,html.hk-open body{ overflow:hidden; }
 .ft-wimg{ display:block; width:100%; max-height:240px; object-fit:cover; border-radius:12px; background:#FFF3F7; margin:4px 0 8px; }
 .ft-wx{ font-size:15px; line-height:1.7; margin:0 0 6px; text-align:left; }
 .ft-wlink{ margin:4px 0; text-align:left; }
-.ft-wlink a{ display:inline-block; padding:10px 14px; min-height:44px; box-sizing:border-box; border-radius:999px; background:#FFE4EE; color:#B23A62; font-weight:700; text-decoration:none; }</style>
+.ft-wlink a{ display:inline-block; padding:10px 14px; min-height:44px; box-sizing:border-box; border-radius:999px; background:#FFE4EE; color:#B23A62; font-weight:700; text-decoration:none; }
+.ft-x{ font-size:15px; line-height:1.75; margin:2px 0 8px; text-align:left; color:#4A3A44; }</style>
 </head><body>
 <div id="lb-boot" aria-hidden="true" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(180deg,#cfe8ff,#fde6ee);transition:opacity .35s ease"><img src="icon-512.png" width="200" height="200" alt="" style="width:200px;height:200px;border-radius:45px;box-shadow:0 10px 30px rgba(200,110,140,.25);animation:lbBootFloat 2.4s ease-in-out infinite"><img src="alien/trio.svg" width="120" height="103" alt="" style="width:120px;height:auto;margin-top:-6px;animation:lbBootFloat 2.8s ease-in-out infinite;animation-delay:-1.2s"><div style="font:600 14px/1 sans-serif;letter-spacing:.2em;color:#b06a82">よみこみ中…</div></div><style>@keyframes lbBootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@media (prefers-reduced-motion:reduce){#lb-boot img{animation:none!important}}</style><script>(function(){var d=0;function h(){if(d)return;d=1;var e=document.getElementById('lb-boot');if(!e)return;e.style.opacity='0';e.style.pointerEvents='none';setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},400)}if(document.readyState!=='loading')h();else document.addEventListener('DOMContentLoaded',h);setTimeout(h,10000)})();</script>
 <title>LIFE BOOK — 人生のヒントが、ここにある</title>
@@ -896,7 +897,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.153';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.154';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -12853,7 +12854,7 @@ function ftDishHTML(d){ const has=(d.ing||[]).length||(d.steps||[]).length;
   const ing=(d.ing||[]).length?`<h4>材料${d.serve?`（${esc(d.serve)}）`:''}</h4><table class="ft-ing">${d.ing.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')}</table>`:'';
   const st=(d.steps||[]).length?`<h4>作り方</h4><ol class="ft-st">${d.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'';
   const note=d.age?`<p class="tiny muted">※ のどにつまりやすいので、小さな子は${d.age}歳ごろから、大人がそばで見て。</p>`:'';
-  return `<details class="ft-dish${has?' ft-hasrec':''}" data-c="${esc(d.c||'')}"><summary><b>${has?'📖 ':''}${esc(d.n)}</b><span>${esc(d.d||'')}</span></summary><div class="ft-rec"><div class="ft-wiki" data-n="${esc(d.n)}"></div>${ing}${st}${note}</div></details>`; }
+  return `<details class="ft-dish${has?' ft-hasrec':''}" data-c="${esc(d.c||'')}"><summary><b>${has?'📖 ':''}${esc(d.n)}</b><span>${esc(d.d||'')}</span></summary><div class="ft-rec">${d.x?`<p class="ft-x">${esc(d.x)}</p>`:''}<div class="ft-wiki" data-n="${esc(d.n)}"></div>${ing}${st}${note}</div></details>`; }
 // 料理を開いた時だけ、ウィキペディア（無料・CC BY-SA）から写真と短い説明を読む。料理の記事だと分かる時だけ見せる。
 const _ftWiki={}; const FT_FOODW=/料理|食べ物|食物|菓子|飲み物|飲料|スープ|食品|パン|麺|調味料|果物|果実|野菜|魚|肉|ソース|粥|茶|コーヒー|ご飯|米|豆|焼|煮|揚|蒸|漬|食/;
 function ftWikiName(n){ const a=String(n).replace(/（[^）]*）/g,'').trim(); const m=String(n).match(/（([^）]*)）/); const out=[]; if(a) out.push(a); if(m&&m[1]&&!/[州市県部]$|^\d/.test(m[1])) out.push(m[1]); if(!out.includes(n)) out.unshift(n); return [...new Set(out)]; }
@@ -12883,7 +12884,7 @@ async function ftWiki(box){ if(!box||box.dataset.done) return; box.dataset.done=
     if(v){ const en=v.en?'https://en.wikipedia.org/wiki/'+encodeURIComponent(v.en.replace(/ /g,'_')):null;
       box.innerHTML=`${v.img?`<img class="ft-wimg" src="${esc(v.img)}" alt="${esc(v.t)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}${v.x?`<p class="ft-wx">${esc(v.x)}</p>`:''}${en?`<p class="ft-wlink"><a href="${en}" target="_blank" rel="noopener">📚 英語版ウィキペディアで読む ↗</a></p>`:''}<p class="tiny muted">${v.img?'写真：ウィキメディア・コモンズ':''}${v.img&&en?'／':''}${en?'記事：英語版ウィキペディア':''}（ウィキデータより）</p>`;
       const im=box.querySelector('img'); if(im) im.onerror=()=>im.remove(); return; }
-    box.innerHTML=box.closest('.ft-hasrec')?'':'<p class="tiny muted">この料理の写真と説明は、まだありません。</p>'; return; }
+    box.innerHTML=(box.closest('.ft-hasrec')||(box.parentNode&&box.parentNode.querySelector('.ft-x')))?'':'<p class="tiny muted">この料理の写真と説明は、まだありません。</p>'; return; }
   const url='https://ja.wikipedia.org/wiki/'+encodeURIComponent(w.t.replace(/ /g,'_'));
   box.innerHTML=`${w.img?`<img class="ft-wimg" src="${esc(w.img)}" alt="${esc(w.t)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}<p class="ft-wx">${esc(w.x)}${w.x.length>=160?'…':''}</p><p class="ft-wlink"><a href="${url}" target="_blank" rel="noopener">📚 ウィキペディアで「${esc(w.t)}」を読む ↗</a></p><p class="tiny muted">写真・説明：ウィキペディア（CC BY-SA）</p>`;
   const im=box.querySelector('img'); if(im) im.onerror=()=>im.remove(); }
