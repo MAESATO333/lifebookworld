@@ -1,0 +1,21 @@
+name: LIFE BOOK お知らせ通知
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+concurrency: { group: push, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults: { run: { working-directory: .github/push } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --no-audit --no-fund --omit=dev
+      - run: node send.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
