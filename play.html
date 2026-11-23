@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.142">
+<meta name="lifebook-version" content="v178.143">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -858,7 +858,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.142';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.143';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -12204,16 +12204,25 @@ function grLerp(xs,ys,x){ if(x<=xs[0]) return ys[0]; for(let i=1;i<xs.length;i++
 function grZ(P,k){ const h=(typeof nbHash==='function'?nbHash:pbHash)('gr|'+k+'|'+P.seed); const u1=((h%100000)+.5)/100000, u2=(((h>>>7)%100000)+.5)/100000; return Math.max(-2.3,Math.min(2.3,Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2))); }
 function grAdultHeight(P){ const s=P.gender==='女性'?1:0; const base=(GR_ADULT[P.countryId]||[170,158])[s]; const y=P.year||1990; const fast=['jp','kr','cn','tw','hk','sg','my','th'].includes(P.countryId)?.12:.05; return base-(1996-y)*fast*.1*10/10; }
 // 年齢 a（小数可）の身長・体重
-function growthAt(P,L,a){ const sx=P.gender==='女性'?'f':'m'; const zH=grZ(P,'h'), zB=grZ(P,'b');
-  const who=grLerp(GR_AGE,GR_H[sx],Math.min(a,19)); const whoAdult=GR_H[sx][GR_H[sx].length-1]; const adult=grAdultHeight(P)+zH*(sx==='m'?6.8:6.3);
-  const blend=Math.min(1,Math.pow(Math.max(0,a)/18,.85)); const birth=GR_H[sx][0]+zH*1.8*.6;
-  let h=a<=0?birth:who*(1-blend)*(1+zH*.035)+ (who/whoAdult*adult)*blend + (a<18?0:0);
-  if(a>=19) h=adult; if(a>60) h-=(a-60)*.12; // 年をとると、少しずつ縮む
+// 身長・体重 v2：国の差は2歳までに出そろう（実際の調査と同じ）。一人ひとりの差は「同じ年の子の中での位置」を一生同じにする。
+// 体重は身長に合わせて増減し、10代のうちに大人の体つきへなめらかにつなぐ（19歳でとぶことがない）。
+function growthAt(P,L,a){ const sx=P.gender==='女性'?'f':'m'; const zH=grZ(P,'h'), zB=grZ(P,'b'); a=Math.max(0,a);
+  const who=grLerp(GR_AGE,GR_H[sx],Math.min(a,19)); const whoAdult=GR_H[sx][GR_H[sx].length-1];
+  const adultMean=grAdultHeight(P), sdAdult=sx==='m'?6.8:6.3; const R=adultMean/whoAdult;
+  // 国の差：豊かでない国では、背の低さは2歳までに出そろう（栄養の差）。豊かな国や背の高い国では、思春期にかけて少しずつ出る。
+  const inc=((typeof WSTAT!=='undefined'&&WSTAT[P.countryId])||{}).inc||''; const early=Math.min(1,a/2);
+  const e=R>=1||inc==='high_income'?0:inc==='upper_middle_income'?.5:1; const b0=GR_H[sx][0];
+  const hE=who*(1+(R-1)*early), hL=b0+(who-b0)*(adultMean-b0)/(whoAdult-b0); // hL：のびる分を、国の割合で少しずつ
+  let h=hE*e+hL*(1-e)+zH*sdAdult*who/whoAdult; // 一人ひとりの差：大人になったときと同じ位置
+  if(a>=19) h=adultMean+zH*sdAdult; if(a>60) h-=(a-60)*.12; // 年をとると、少しずつ縮む
   let w;
   const bw=(L&&L.years&&L.years[0]&&(L.years[0].events.find(e=>e.kind==='birth')||{}).inf||{}).bw;
-  if(a<=5){ const med=grLerp(GR_AGE.slice(0,10),GR_W[sx],a); const b0=bw?bw/1000:GR_W[sx][0]; const fade=Math.min(1,a/2); w=med*(1+zB*.1)*fade+(b0/GR_W[sx][0])*med*(1-fade); }
-  else { const ks=Object.keys(GR_BMI[sx]).map(Number); const bmiC=grLerp(ks,ks.map(k=>GR_BMI[sx][k]),Math.min(a,19)); const ad=grAdultBMI(P)[sx==='m'?0:1];
-    let bmi=a<19?bmiC*(1+zB*.08):ad+zB*3.2; if(a>=19&&a<50) bmi=ad-1.4+(a-19)/31*1.4+zB*3.2; if(a>=70) bmi-=(a-70)*.06; bmi=Math.max(15.5,bmi); w=bmi*Math.pow(h/100,2); }
+  if(a<=5){ const med=grLerp(GR_AGE.slice(0,10),GR_W[sx],a)*Math.pow(h/who,2); const b0=bw?bw/1000:GR_W[sx][0]*Math.pow(h/who,2); const fade=Math.min(1,a/2); w=med*(1+zB*.08)*fade+(b0/(GR_W[sx][0]*Math.pow(h/who,2)))*med*(1-fade); }
+  else { const ks=Object.keys(GR_BMI[sx]).map(Number); const bmiC=grLerp(ks,ks.map(k=>GR_BMI[sx][k]),Math.min(a,19))*(1+zB*.08); const ad=grAdultBMI(P)[sx==='m'?0:1];
+    const bmi19=Math.max(15.5,ad-1.4+zB*3.2); let bmi;
+    if(a<12) bmi=bmiC; else if(a<19){ const t=(a-12)/7, s=t*t*(3-2*t); bmi=bmiC*(1-s)+bmi19*s; }
+    else bmi=a<50?ad-1.4+(a-19)/31*1.4+zB*3.2:ad+zB*3.2;
+    if(a>=70) bmi-=(a-70)*.06; bmi=Math.max(a<19?12.5:15.5,bmi); w=bmi*Math.pow(h/100,2); }
   return { h:Math.round(h*10)/10, w:Math.round(w*10)/10 }; }
 function growthLine(P,L,a){ const g=growthAt(P,L,a); return a<1?`身長 ${g.h}cm・体重 ${g.w.toFixed(1)}kg`:`身長 ${g.h}cm・体重 ${g.w.toFixed(1)}kg`; }
 // 生まれてから今までの成長グラフ（身長の線と体重の線）
@@ -12356,14 +12365,14 @@ function giftShelfHTML(P){ const mine=giftList().filter(x=>x.seed===P.seed); if(
 // --- 6. 成長のしるし（前に見た日からの変化） ---
 function snapNow(P,L,c){ const age=c.age; const g=typeof growthAt==='function'&&age<18?growthAt(P,L,Math.min(c.ageF||age,L.deathAge)):null;
   const ppl=(L.persons||[]).filter(p=>p.metAge!=null&&p.metAge<=age).length; const bel=Object.values(L.beliefs||{}).filter(b=>b.age<=age).length;
-  let ev=0; for(const y of L.years) if(y.age<age) ev+=y.events.length; return { seed:P.seed, day:dayKey(), t:Date.now(), age, h:g&&g.h?+(+g.h).toFixed(1):null, w:g&&g.w?+(+g.w).toFixed(1):null, ppl, bel, ev }; }
+  let ev=0; for(const y of L.years) if(y.age<age) ev+=y.events.length; return { seed:P.seed, day:dayKey(), t:Date.now(), age, af:c.ageF||age, h:g&&g.h?+(+g.h).toFixed(1):null, w:g&&g.w?+(+g.w).toFixed(1):null, ppl, bel, ev }; }
 function growthSignHTML(P,L,c){ const now=snapNow(P,L,c); let s=d2Get(KEY_SNAP,null); let base=d2Get(KEY_SNAP+'.base',null);
   if(!s||s.seed!==P.seed){ d2Set(KEY_SNAP,now); d2Set(KEY_SNAP+'.base',null); return ''; }
   if(s.day!==now.day){ base=s; d2Set(KEY_SNAP+'.base',base); }
   d2Set(KEY_SNAP,now); if(!base||base.seed!==P.seed) return '';
   const days=Math.max(1,Math.round((now.t-base.t)/864e5)); const ch=[];
   if(now.age>base.age) ch.push(['age',`${now.age-base.age}つ年をとって、${now.age}歳に`]);
-  if(now.h&&base.h&&now.h>base.h) ch.push(['h',`背が ${(now.h-base.h).toFixed(1)}cm のびた`]);
+  if(now.h&&base.h&&now.h>base.h) ch.push(['h',`背が ${(now.h-base.h).toFixed(1)}cm のびた`+(base.af!=null&&now.af!=null&&now.af>base.af?(()=>{ const mo=Math.max(1,Math.round((now.af-base.af)*12)); return mo>=12?`（物語の中の${Math.floor(mo/12)}年${mo%12?mo%12+'か月':''}で）`:`（物語の中の${mo}か月で）`; })():'')]);
   if(now.ppl>base.ppl) ch.push(['ppl',`出会った人が ${now.ppl-base.ppl}人 ふえた`]);
   if(now.bel>base.bel) ch.push(['bel',`心に新しい観念が ${now.bel-base.bel}こ 生まれた`]);
   if(now.ev>base.ev) ch.push(['ev',`出来事が ${now.ev-base.ev}こ 起きた`]);
