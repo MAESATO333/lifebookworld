@@ -61,7 +61,7 @@ function lbLazyScan(){ try{ for(const k in LBLZ){ if(!document.querySelector('[d
 function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelectorAll(sel); if(!els.length||!('IntersectionObserver' in window)){ fn(); return; }
   const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); fn(); } },{ rootMargin:'700px 0px' }); els.forEach(el=>io.observe(el)); }catch(e){ try{ fn(); }catch(_){} } },0); }
 </script>
-<meta name="lifebook-version" content="v178.180">
+<meta name="lifebook-version" content="v178.181">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -990,7 +990,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-793f8ca1c9.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-01-cdd15f0def.js" charset="utf-8" data-lbsplit="01"></script>
 <script src="js/lb-02-8e2ff5deef.js" charset="utf-8" data-lbsplit="02"></script>
 <script src="js/lb-03-3100dc7ee8.js" charset="utf-8" data-lbsplit="03"></script>
 <script src="js/lb-04-2842f6f913.js" charset="utf-8" data-lbsplit="04"></script>
@@ -1806,4 +1806,31 @@ function bookBtn(P,L){ var app=document.getElementById('app'); if(!app||app.quer
     var sc=document.createElement('script'); sc.src='book/book.js?v='+encodeURIComponent((document.querySelector('meta[name="lifebook-version"]')||{}).content||''); sc.onload=go;
     sc.onerror=function(){ if(w) try{ w.document.body.innerHTML='<p style="font:16px sans-serif;padding:24px">読みこめませんでした。通信のよい所で、もう一度押してください。</p>'; }catch(_){} }; document.head.appendChild(sc); };
 }
-</script></body></html>
+</script><script>/* frq-news v1 */
+// （MITSUさん 2026-11-24「友だち希望が届いたら、友だち希望が届いてます。とニュースや、いちばん上の友だちに紹介ボタンに新着が来てると分かるように」）
+// サーバーの読みこみは増やさない：すでに見張っている「つながりたい」の申請（FB_REQS）を使うだけ。つながる／今はしない を押すと消える
+(function(){
+  function frqL(){ try{ return (typeof FB_REQS!=='undefined'&&Array.isArray(FB_REQS))?FB_REQS:[]; }catch(e){ return []; } }
+  function frqWho(L){ const a=[...new Set(L.map(x=>x&&x.by).filter(Boolean))]; return a.slice(0,2).map(n=>esc(String(n).slice(0,20))+'さん').join('、')+(a.length>2?' ほか':''); }
+  // ① ニュース：その人だけのお知らせのいちばん上に
+  if(typeof lbnMine==='function'){ const _lm=lbnMine; lbnMine=function(){ let out=[]; try{ out=_lm.apply(this,arguments)||[]; }catch(e){} try{ const L=frqL(); if(L.length){ const w=frqWho(L);
+      out.unshift(`<button type="button" class="lbn-me lbn-frq" data-lbn-me="frreq"><span class="lbn-new">NEW</span><span class="lbn-t">💌 友だち希望が届いてます。</span><span class="lbn-who">${w?w+'から':''}${L.length>1?'（'+L.length+'件）':''}</span></button>`); } }catch(e){} return out; }; }
+  // 押すと：友だちに紹介の窓を開いて、「あなたに『つながりたい』が届いています」の所へ
+  function frqOpen(){ try{ openFriend(''); }catch(_){} setTimeout(()=>{ const t=document.querySelector('#frDlg .fof-h-in')||document.querySelector('#frDlg .fof'); if(t) try{ t.scrollIntoView({ block:'start', behavior:'smooth' }); const f=t.closest('.fof')||t; f.classList.remove('fof-flash'); void f.offsetWidth; f.classList.add('fof-flash'); }catch(_){} },260); }
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-lbn-me="frreq"]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation(); frqOpen(); },true);
+  // いちばん上の「友だちに紹介」：届いている時は、押すとそのまま申請の所へ
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.masthead .fr-open'); if(!b||!frqL().length) return; e.preventDefault(); e.stopImmediatePropagation(); frqOpen(); },true);
+  // ② ボタンの印（💌＋数）。ニュースも、申請が変わった時だけ作り直す
+  let sig=null;
+  function frqSync(){ try{ const L=frqL(), n=L.length;
+      document.querySelectorAll('.masthead .fr-open').forEach(b=>{ let i=b.querySelector('.frq-n');
+        if(!n){ if(i) i.remove(); if(b.dataset.frqL){ b.removeAttribute('aria-label'); delete b.dataset.frqL; } return; }
+        if(!i){ i=document.createElement('i'); i.className='mq-n frq-n'; i.setAttribute('aria-hidden','true'); b.appendChild(i); }
+        const t='💌'+(n>99?'99+':n); if(i.textContent!==t) i.textContent=t; b.setAttribute('aria-label','友だちに紹介（友だち希望が '+n+'件 届いています）'); b.dataset.frqL='1'; });
+      const s=L.map(x=>x.from+'|'+x.t).join(','); if(sig===null){ sig=s; if(!n) return; } else if(s===sig) return; sig=s;
+      if(typeof page!=='undefined'&&page==='home'&&typeof lbnRefresh==='function') lbnRefresh(); }catch(e){} }
+  setInterval(frqSync,2000); setTimeout(frqSync,900);
+  try{ document.head.insertAdjacentHTML('beforeend','<style>.masthead .mast-r .fr-open{ position:relative; } .masthead .fr-open .frq-n{ top:-9px; right:-6px; } .lbn-me.lbn-frq{ background:#FFE3EC; } .lbn-me.lbn-frq .lbn-t{ flex:1 1 0; min-width:9em; } .lbn-me.lbn-frq .lbn-who{ flex:1 1 100%; }</style>'); }catch(e){}
+})();
+</script>
+</body></html>
