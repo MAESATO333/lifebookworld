@@ -10843,7 +10843,7 @@ function hlHTML(p,re){ const S=hlSt(); if(!re&&S.st&&S.k.some(Boolean)&&S.nm) re
   let more='';
   if(any&&full){ more=`<div class="hlck-more"><p class="hlck-lb">LIFE BOOK での表記名：<b>${me?esc(me):'（上で名前を入れてください）'}</b></p><label class="hlck-lb" for="hlNm">上級ヒーリングワーク修了生としての、氏名を入力してください。</label><input class="hlck-nm" id="hlNm" type="text" maxlength="40" value="${esc(S.nm)}" placeholder="例：山田 花子" autocomplete="name"><button type="button" class="hlck-send">${S.st?'内容を直して、もう一度送る':'確認をお願いする'}</button><p class="hlck-msg" role="status">${S.st==='ok'?'✅ 確認できました。名前の横に印が表示されています。':S.st==='pend'?'送りました。数日以内に、確認出来ましたら、お返事が届きます。':''}</p>${S.st==='ok'?'':`<p class="hlck-n">${HL_LATER}</p>`}</div>`; }
   else if(any) more=`<p class="hlck-n">名前を保存すると、氏名と何期生かを入れる画面が出ます。</p>`;
-  return `<div class="hlck" data-p="${p}" role="group" aria-label="上級ヒーリング">${rows}${any?'':'<p class="hlck-n">あてはまる方だけ、チェックしてください。</p><button type="button" class="hlck-no">関係ありません（次から出さない）</button>'}${more}</div>`; }
+  return `<div class="hlck" data-p="${p}" role="group" aria-label="上級ヒーリング">${rows}${any?'':'<p class="hlck-n">当てはまる方だけ、チェックしてください。</p><button type="button" class="hlck-no">私は、当てはまりません 🌸</button>'}${more}</div>`; }
 function hlRedraw(){ document.querySelectorAll('.hlck').forEach(el=>{ const t=document.createElement('div'); t.innerHTML=hlHTML(el.dataset.p||'fr',1); if(t.firstElementChild) el.replaceWith(t.firstElementChild); }); }
 function hlOpenForm(){ try{ openFriend(); setTimeout(()=>{ const m=document.querySelector('#frDlg .hlck-more')||document.querySelector('#frDlg .hlck'); if(m) m.scrollIntoView({block:'center'}); const i=document.getElementById('hlNm'); if(i&&!i.value) i.focus(); },450); }catch(e){} }
 // 送る（確認のお願い）
