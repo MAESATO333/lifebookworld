@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.186';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.187';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -12105,42 +12105,42 @@ const KEY_ML='hitotsu.mirai', ML_MAX=5, ML_LEN=300, ML_AGES=[7,10,12,15,18,20,25
 function mlAll(){ const a=d2Get(KEY_ML,[]); return Array.isArray(a)?a:[]; }
 function mlMine(P){ return mlAll().filter(x=>x&&x.seed===P.seed).sort((a,b)=>a.to-b.to||a.t-b.t); }
 function mlDays(P,c,to){ try{ const mpy=c.mpy||msPerYear(P); const d=Math.ceil((to-(c.ageF||c.age||0))*mpy/864e5); return Math.max(1,d); }catch(e){ return null; } }
-const ML_SAY=['{n}は、この手紙を、何度も読み返した。','{n}は、手紙をたたんで、大切な引き出しにしまった。','{n}は、だれもいない部屋で、もう一度だけ声に出して読んだ。','{n}は、窓の外を見ながら、しばらく手紙を胸にあてていた。','{n}は、手紙の言葉を、ノートの最初のページに書き写した。'];
+const ML_SAY=['{n}は、この手紙を、何度も読み返した。','{n}は、手紙を畳んで、大切な引き出しに仕舞った。','{n}は、誰もいない部屋で、もう一度だけ声に出して読んだ。','{n}は、窓の外を見ながら、暫く手紙を胸に当てていた。','{n}は、手紙の言葉を、ノートの最初のページに書き写した。'];
 function mlSay(P,x){ const k=String(x.id).split('').reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7); return ML_SAY[k%ML_SAY.length].replace('{n}',P.given); }
 function mlArrivedNew(P,age){ return mlMine(P).filter(x=>x.to<=age&&!x.op); }
 function mlTileHTML(P,L,age,c,top){ if(!P||c.dead) return ''; const M=mlMine(P); const nw=M.filter(x=>x.to<=age&&!x.op);
   if(top!==!!nw.length) return '';
   if(nw.length){ const x=nw[0];
-    return `<section class="hm-tile hm-ml hm-ml-new"><h3>💌 手紙が届きました！</h3><div class="hm-body"><p class="ml-big">${esc(x.to)}歳になった ${esc(P.given)} に、Higher Self からの手紙が届きました。</p><p class="tiny muted">${esc(x.from)}歳のときに書いた手紙です。</p><button type="button" class="ml-btn" data-mlopen="${esc(x.id)}">💌 手紙をひらく</button></div></section>`; }
+    return `<section class="hm-tile hm-ml hm-ml-new"><h3>💌 手紙が届きました！</h3><div class="hm-body"><p class="ml-big">${esc(x.to)}歳になった ${esc(P.given)} に、Higher Self からの手紙が届きました。</p><p class="tiny muted">${esc(x.from)}歳の時に書いた手紙です。</p><button type="button" class="ml-btn" data-mlopen="${esc(x.id)}">💌 手紙を開く</button></div></section>`; }
   const wait=M.filter(x=>x.to>age), got=M.filter(x=>x.to<=age);
   const wl=wait.map(x=>{ const d=mlDays(P,c,x.to); return `<li><span class="ml-lock" aria-hidden="true">🔒</span><b>${esc(x.to)}歳の ${esc(P.given)} へ</b><small>${d?`あと 約${d}日で届きます`:''}</small></li>`; }).join('');
   const gl=got.map(x=>`<li><button type="button" class="ml-re" data-mlopen="${esc(x.id)}">💌 ${esc(x.to)}歳で届いた手紙を読む</button></li>`).join('');
   const can=wait.length<ML_MAX&&ML_AGES.some(a=>a>age);
-  return `<section class="hm-tile hm-ml"><h3>💌 未来への手紙</h3><div class="hm-body"><p>${esc(P.given)} が大きくなったときに届く手紙を書けます。その年になると、${esc(P.given)} のもとに届きます。</p>${wl?`<ul class="ml-list">${wl}</ul>`:''}${gl?`<ul class="ml-list">${gl}</ul>`:''}${can?`<button type="button" class="ml-btn" data-mlwrite="1">✏️ 手紙を書く</button>`:(wait.length>=ML_MAX?`<p class="tiny muted">届くのを待っている手紙は ${ML_MAX}通までです。</p>`:'')}<p class="tiny muted">手紙は、あなたの端末の中だけに しまわれます。ほかの人には見えません。</p></div></section>`; }
+  return `<section class="hm-tile hm-ml"><h3>💌 未来への手紙</h3><div class="hm-body"><p>${esc(P.given)} が大きくなった時に届く手紙を書けます。その年齢になると、${esc(P.given)} の元に届きます。</p>${wl?`<ul class="ml-list">${wl}</ul>`:''}${gl?`<ul class="ml-list">${gl}</ul>`:''}${can?`<button type="button" class="ml-btn" data-mlwrite="1">✏️ 手紙を書く</button>`:(wait.length>=ML_MAX?`<p class="tiny muted">届くのを待っている手紙は、${ML_MAX}通までです。</p>`:'')}<p class="tiny muted">手紙は、あなたの端末の中だけに保管されます。他の人には見えません。</p></div></section>`; }
 function mlOv(html){ const d=document.createElement('div'); d.className='mt-ov ml-ov'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.innerHTML=`<div class="mt-card ml-card">${html}</div>`; document.body.appendChild(d);
   d.addEventListener('click',e=>{ if(e.target===d||(e.target.closest&&e.target.closest('.ml-x'))) d.remove(); }); return d; }
 function mlWrite(){ if(!cur) return; const P=cur.P, c=clock(), age=Math.floor(c.age||0); const ages=ML_AGES.filter(a=>a>age); if(!ages.length) return;
   const pre=ages.find(a=>a>=20)||ages[0]; const me=String(store.get(KEY_ME,'')||'').trim();
-  const d=mlOv(`<h2 class="ml-h">💌 未来への手紙</h2><p class="tiny muted">いま ${esc(age)}歳の ${esc(P.given)} が、何歳になったときに届けますか？</p>
+  const d=mlOv(`<h2 class="ml-h">💌 未来への手紙</h2><p class="tiny muted">今 ${esc(age)}歳の ${esc(P.given)} が、何歳になった時に届けますか？</p>
    <div class="ml-ages">${ages.map(a=>`<button type="button" class="ml-age${a===pre?' on':''}" data-a="${a}">${a}歳</button>`).join('')}</div>
    <p class="ml-to"><b class="ml-toa">${pre}</b>歳の ${esc(P.given)} へ</p>
    <textarea class="ml-in" maxlength="${ML_LEN}" rows="5" placeholder="例：大きくなったね。あなたが生まれた日のこと、ずっと覚えているよ。" aria-label="手紙"></textarea>
    <p class="ml-cnt tiny muted"><span>0</span> / ${ML_LEN}字</p>
    <p class="ml-from">— Higher Self${me?`（${esc(me)}）`:''}より</p>
    <p class="ml-msg" role="status"></p>
-   <div class="mt-btns ml-row"><button type="button" class="mt-close ml-x">← 戻る</button><button type="button" class="ml-btn ml-save">💌 しまう</button></div>
-   <p class="tiny muted">しまった手紙は、届く日まで ひらけません。</p>`);
+   <div class="mt-btns ml-row"><button type="button" class="mt-close ml-x">← 戻る</button><button type="button" class="ml-btn ml-save">💌 保管する</button></div>
+   <p class="tiny muted">保管した手紙は、届く日まで開けません。</p>`);
   let to=pre; const ta=d.querySelector('.ml-in');
   ta.addEventListener('input',()=>{ d.querySelector('.ml-cnt span').textContent=ta.value.length; });
   d.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.ml-age'); if(b){ to=+b.dataset.a; d.querySelectorAll('.ml-age').forEach(x=>x.classList.toggle('on',x===b)); d.querySelector('.ml-toa').textContent=to; return; }
-    if(e.target.closest&&e.target.closest('.ml-save')){ const tx=ta.value.trim().slice(0,ML_LEN); const m=d.querySelector('.ml-msg'); if(!tx){ m.textContent='手紙を書いてから、「しまう」を押してください。'; ta.focus(); return; }
-      const a=mlAll(); if(a.filter(x=>x.seed===P.seed&&x.to>age).length>=ML_MAX){ m.textContent=`届くのを待っている手紙は ${ML_MAX}通までです。`; return; }
+    if(e.target.closest&&e.target.closest('.ml-save')){ const tx=ta.value.trim().slice(0,ML_LEN); const m=d.querySelector('.ml-msg'); if(!tx){ m.textContent='手紙を書いてから、「保管する」を押して下さい。'; ta.focus(); return; }
+      const a=mlAll(); if(a.filter(x=>x.seed===P.seed&&x.to>age).length>=ML_MAX){ m.textContent=`届くのを待っている手紙は、${ML_MAX}通までです。`; return; }
       a.push({ id:Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36), seed:P.seed, to, from:age, text:tx, hs:me, t:Date.now() }); if(a.length>60) a.splice(0,a.length-60); d2Set(KEY_ML,a);
-      d.querySelector('.ml-card').innerHTML=`<h2 class="ml-h">💌 しまいました</h2><p class="ml-big">${esc(to)}歳の ${esc(P.given)} に届きます。</p><p class="tiny muted">${(()=>{ const n=mlDays(P,c,to); return n?`あと 約${n}日です。`:''; })()}届くまで、ひらけません。</p><div class="mt-btns"><button type="button" class="mt-close ml-x">← 戻る</button></div>`;
+      d.querySelector('.ml-card').innerHTML=`<h2 class="ml-h">💌 保管しました</h2><p class="ml-big">${esc(to)}歳の ${esc(P.given)} に届きます。</p><p class="tiny muted">${(()=>{ const n=mlDays(P,c,to); return n?`あと 約${n}日です。`:''; })()}届くまで開けません。</p><div class="mt-btns"><button type="button" class="mt-close ml-x">← 戻る</button></div>`;
       try{ render(); }catch(_){} } }); }
 function mlOpen(id){ if(!cur) return; const P=cur.P; const a=mlAll(); const x=a.find(y=>y.id===id&&y.seed===P.seed); if(!x) return; const age=Math.floor(clock().age||0); if(x.to>age) return;
   const first=!x.op; if(first){ x.op=Date.now(); d2Set(KEY_ML,a); }
-  mlOv(`<div class="ml-paper"><p class="ml-pto">${esc(x.to)}歳の ${esc(P.given)} へ</p><p class="ml-ptx">${esc(x.text).replace(/\n/g,'<br>')}</p><p class="ml-pfrom">— Higher Self${x.hs?`（${esc(x.hs)}）`:''}より<br><small>${esc(P.given)} が ${esc(x.from)}歳のときに書いた手紙</small></p></div><p class="ml-say">${esc(mlSay(P,x))}</p><div class="mt-btns"><button type="button" class="mt-close ml-x">← 戻る</button></div>`);
+  mlOv(`<div class="ml-paper"><p class="ml-pto">${esc(x.to)}歳の ${esc(P.given)} へ</p><p class="ml-ptx">${esc(x.text).replace(/\n/g,'<br>')}</p><p class="ml-pfrom">— Higher Self${x.hs?`（${esc(x.hs)}）`:''}より<br><small>${esc(P.given)} が ${esc(x.from)}歳の時に書いた手紙</small></p></div><p class="ml-say">${esc(mlSay(P,x))}</p><div class="mt-btns"><button type="button" class="mt-close ml-x">← 戻る</button></div>`);
   if(first){ try{ render(); }catch(_){} } }
 document.addEventListener('click',e=>{ const t=e.target; if(!t.closest) return; const w=t.closest('[data-mlwrite]'); if(w){ mlWrite(); return; } const o=t.closest('[data-mlopen]'); if(o&&!t.closest('.ml-ov')) mlOpen(o.dataset.mlopen); });
 // ===== 〇〇の食卓：生まれた地域の郷土料理・食文化・作り方と材料（データは food-table/ の別ファイル。押したときだけ読む） =====
@@ -20898,7 +20898,7 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 // v166: Life Home の上のほうに「✨ LIFE BOOKのニュース」。新しい機能・更新のお知らせ。
 // ゲームに入っているお知らせ（LBN_BUILTIN）＋ 管理者が Firebase の os/news に書いたお知らせ（{ n:[{ i, d:ミリ秒, t:題, b:説明 }] }）。新しい順に3つ、のこりは「これまでのお知らせ」。
 const LBN_BUILTIN=[
-  { i:'v178-mirai-letter', d:Date.UTC(2026,10,24,7,30), t:'💌 「未来への手紙」が書けるようになりました', b:'Life Home の「💌 未来への手紙」で、大きくなった Channel に手紙を書けます。\n\n① 「✏️ 手紙を書く」を押す\n② 届ける年（7歳〜80歳）を選ぶ\n③ 300字まで書いて「💌 しまう」を押す\n\nChannel がその年になると、手紙が届きます。届くまでは、ひらけません。手紙は、あなたの端末の中だけにしまわれ、ほかの人には見えません。' },
+  { i:'v178-mirai-letter', d:Date.UTC(2026,10,24,7,30), t:'💌 「未来への手紙」が書けるようになりました', b:'Life Home の「💌 未来への手紙」で、大きくなった Channel に手紙を書けます。\n\n①「✏️ 手紙を書く」を押す\n② 届ける年齢（7歳〜80歳）を選ぶ\n③ 300字まで書いて「💌 保管する」を押す\n\nChannel がその年齢になると、手紙が届きます。届くまでは開けません。手紙は、あなたの端末の中だけに保管され、他の人には見えません。' },
   { i:'v178-season-xmas', d:Date.UTC(2026,11,17,15,0), t:'🎄 季節のかざりが始まりました', b:'12月25日まで、Life Home の空と街がクリスマスのかざりになり、雪がふっています。ペットは「サンタの帽子」をかぶっています。\n\nかざりは、Channel が生まれた国や家族に合わせて変わります（国によっては、ハヌカなど、ちがうお祭りのかざりになります）。\n\nペットの「👕 着せかえ」の「🍡 季節のおすすめ」には、サンタ服もあります。写真もぜひ！' },
   { i:'v178-foodtable', d:Date.UTC(2026,10,23,4,35), t:'🍲 「〇〇の食卓」ができました（生まれた地域の郷土料理）', b:'Channel が生まれた地域の郷土料理と食文化が、Life Home の「🍲 〇〇の食卓」で見られます。料理は100品以上あり、魚・肉・野菜・豆・ご飯や麺・スープ・おやつ・飲み物のボタンで、すぐに分けて見られます。📖 がついた料理は、材料と作り方ものっています。物語に出てくる食事も、その国や地域の家庭料理・郷土料理になり、宗教や年齢に合わないものは出ません。いまは、Channel がたくさん生まれている16か国で見られます。' },
   { i:'v178-petcloset', d:Date.UTC(2026,10,23,3,45), t:'👗 ペットの服がふえました（季節の服・クローゼット10着）', b:'ペットの服に、ゆかた・はれ着・サンタ服・かぼちゃ服・マフラー・ダウンコート・じんべい・タキシード・ドレス・水着が加わりました。色や模様（雪・さくら・もみじ・かぼちゃ・ツリーなど）もふえて、組み合わせは約1万通りです。\n\n気に入った服は「👗 クローゼット」に10着までしまっておけて、いつでも着せかえられます。「🍡 季節のおすすめ」から、その季節の服も選べます。着せない日は「着ない（ぬぐ）」を押してください。\n\nペットの画面の「👕 着せかえ」からどうぞ。写真もぜひ！' },
