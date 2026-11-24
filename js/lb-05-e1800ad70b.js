@@ -361,6 +361,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-hkto],[data-hkamt],[data-hkmsg]'); if(!t) return; if(t.dataset.hkto){ const id=t.dataset.hkto; if(!Array.isArray(hkTos)) hkTos=[]; const i=hkTos.indexOf(id); if(i>=0) hkTos.splice(i,1); else if(hkTos.length<hkMaxTo()) hkTos.push(id); else hkToast(HK_MAXTO+'人まで 選べます'); } if(t.dataset.hkamt) hkAmt=+t.dataset.hkamt; if(t.dataset.hkmsg) hkMsg=+t.dataset.hkmsg; hkRender(); });
 function hkToast(t){ const d=document.createElement('div'); d.className='hk-toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 window.hkOpen=hkOpen; window.hkBalance=()=>hkBal(hkState());
+/* LIFE BOOK大学：出席スタンプのごほうび用 */ window.hkAddLight=(a,k,w)=>{ a=a|0; if(a<1) return false; const s=hkState(); s.lots.push([hkDay(),a]); hkLog(s,a,k,w); hkPut(s); try{ hkBarSync(true); }catch(_){} return true; }; try{ HK_BK_IC.univ='🎓'; }catch(_){}
 // 軽い見はり（1.5秒ごとに文字だけ比べる。変わった時だけ書きかえる）
 setInterval(()=>{ if(!document.hidden) hkBarSync(false); },1500);
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>hkBarSync(true)); else hkBarSync(true);

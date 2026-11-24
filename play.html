@@ -61,7 +61,7 @@ function lbLazyScan(){ try{ for(const k in LBLZ){ if(!document.querySelector('[d
 function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelectorAll(sel); if(!els.length||!('IntersectionObserver' in window)){ fn(); return; }
   const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); fn(); } },{ rootMargin:'700px 0px' }); els.forEach(el=>io.observe(el)); }catch(e){ try{ fn(); }catch(_){} } },0); }
 </script>
-<meta name="lifebook-version" content="v178.187">
+<meta name="lifebook-version" content="v178.188">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -1012,9 +1012,9 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-ab8a1db45a.js" charset="utf-8" data-lbsplit="01"></script>
-<script src="js/lb-02-8e2ff5deef.js" charset="utf-8" data-lbsplit="02"></script>
-<script src="js/lb-03-3100dc7ee8.js" charset="utf-8" data-lbsplit="03"></script>
+<script src="js/lb-01-93bae10d4d.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-02-ce4fb0a11d.js" charset="utf-8" data-lbsplit="02"></script>
+<script src="js/lb-03-5c71456993.js" charset="utf-8" data-lbsplit="03"></script>
 <script src="js/lb-04-2842f6f913.js" charset="utf-8" data-lbsplit="04"></script>
 <script>
 /* v178.133（MITSUさん 2026-11-22 OK）：LIFE BOOK レンタル（Higher Self 専用のレンタル屋さん）。🔑 乗り物 → まずお店の前 → 「お店に入る」でカタログ。借りた乗り物はお店の裏（車庫・格納庫・桟橋）にあずける */
@@ -1175,7 +1175,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 })();
 
 </script>
-<script src="js/lb-05-f8d0ec7664.js" charset="utf-8" data-lbsplit="05"></script>
+<script src="js/lb-05-e1800ad70b.js" charset="utf-8" data-lbsplit="05"></script>
 <script>
 // ===== v178.112 アルバムをひとつに（MITSUさん 2026-11-19「一つのアルバムにして、全て同じ場所に」） =====
 // 届いた写真（お花・Gateway）も 📒 アルバムに。大きく見た時に「💌 送る」「📤 SNS にシェア」「この写真を消す」。ほかのアルバムの入口は、ぜんぶここを開く。
@@ -1855,4 +1855,6 @@ function bookBtn(P,L){ var app=document.getElementById('app'); if(!app||app.quer
   try{ document.head.insertAdjacentHTML('beforeend','<style>.masthead .mast-r .fr-open{ position:relative; } .masthead .fr-open .frq-n{ top:-9px; right:-6px; } .lbn-me.lbn-frq{ background:#FFE3EC; } .lbn-me.lbn-frq .lbn-t{ flex:1 1 0; min-width:9em; } .lbn-me.lbn-frq .lbn-who{ flex:1 1 100%; }</style>'); }catch(e){}
 })();
 </script>
+<style id="v178uv">.lt-dream{display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:#1F2E5C;color:#fff;font-size:14px;line-height:1.7}.lt-dream>span{font-size:20px}.lt-dream p{margin:0}.lt-dream small{display:block;color:#F7E3A3;font-weight:800;font-size:12px}</style>
+<script src="js/lb-06-a09f88f299.js" charset="utf-8" data-lbsplit="06"></script>
 </body></html>

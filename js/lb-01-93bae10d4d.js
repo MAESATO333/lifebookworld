@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.187';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.188';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -10755,7 +10755,7 @@ function loanFromHash(){ try{ const m=(location.hash||'').match(/^#loan=([A-Za-z
 window.addEventListener('hashchange',loanFromHash);
 // Life Home の欄：友だちからLIFE BOOKを借りる
 function borrowTileHTML(){ const L=store.get(KEY_LOAN,[]);
-  return `${L.length?`<div class="shelf hm-shelf-row loans">${L.slice(0,8).map((o,i)=>{ const late=o.due&&Date.now()>o.due+86400000; return `<button type="button" class="spine borrowed" data-loan="${i}" style="height:${Math.round(150+Math.min(100,o.a||60)*.9)}px;width:38px" aria-label="${esc(o.by||'友だち')}さんから借りた、${esc(o.n)}の人生を読む"><span class="sp-t">${esc(o.n)}</span><span class="sp-y">${esc(o.by||'友だち')}さんから${late?'・返す日をすぎています':''}</span></button>`; }).join('')}</div>`:`<p class="tiny muted">友だちが「LIFE BOOK前世レポート」の「この本を、友だちに貸す」で送ったリンクを押すと、ここに本が並びます。</p>`}
+  return `${L.length?`<div class="shelf hm-shelf-row loans">${L.slice(0,8).map((o,i)=>{ const late=o.due&&Date.now()>o.due+86400000; return `<button type="button" class="spine borrowed" data-loan="${i}" style="height:${Math.round(150+Math.min(100,o.a||60)*.9)}px;width:38px" aria-label="${o.lib?'大学図書館から':esc(o.by||'友だち')+'さんから'}借りた、${esc(o.n)}の人生を読む"><span class="sp-t">${esc(o.n)}</span><span class="sp-y">${o.lib?'大学図書館から':esc(o.by||'友だち')+'さんから'}${late?'・返す日をすぎています':''}</span></button>`; }).join('')}</div>`:`<p class="tiny muted">友だちが「LIFE BOOK前世レポート」の「この本を、友だちに貸す」で送ったリンクを押すと、ここに本が並びます。</p>`}
     <details class="loan-in"><summary>コードやファイルで借りる</summary>
       <textarea id="loanCode" rows="2" placeholder="届いたリンク、または LIFEBOOK1. からはじまるコード"></textarea>
       <div class="obi-btns"><button class="btn small" id="loanGet" type="button">本棚に並べる</button><label class="btn ghost small loan-file">ファイルから<input type="file" id="loanFile" accept=".txt,.lifebook,text/plain" hidden></label></div></details>
@@ -10765,7 +10765,7 @@ function receiveLoan(o){ const L=store.get(KEY_LOAN,[]); if(L.some(x=>x.s===o.s&
 // 本棚：借りている本
 function loanShelfHTML(){ const L=store.get(KEY_LOAN,[]);
   return `<div class="loan-wrap"><h3>借りているLIFE BOOK（前世）</h3>
-    ${L.length?`<div class="shelf loans">${L.map((o,i)=>{ const late=o.due&&Date.now()>o.due+86400000; return `<button type="button" class="spine borrowed" data-loan="${i}" style="height:${Math.round(150+Math.min(100,o.a||60)*.9)}px;width:38px" aria-label="${esc(o.by||'友だち')}さんから借りた、${esc(o.n)}の人生を読む"><span class="sp-t">${esc(o.n)}</span><span class="sp-y">${esc(o.by||'友だち')}さんから${late?'・返す日をすぎています':''}</span></button>`; }).join('')}</div><div class="reels"><span class="tiny muted">借りている動画とアルバム</span>${L.map((o,i)=>`<button type="button" class="reel" data-lmov="${i}" aria-label="${esc(o.n)}の思い出の動画を再生"><span class="reel-ic" aria-hidden="true"></span><span>${esc(o.n)}</span></button>`).join('')}</div>`:'<p class="tiny muted">友だちから借りたLIFE BOOK（前世）は、ここに並びます。思い出のアルバムと動画も、いっしょに届きます。</p>'}
+    ${L.length?`<div class="shelf loans">${L.map((o,i)=>{ const late=o.due&&Date.now()>o.due+86400000; return `<button type="button" class="spine borrowed" data-loan="${i}" style="height:${Math.round(150+Math.min(100,o.a||60)*.9)}px;width:38px" aria-label="${o.lib?'大学図書館から':esc(o.by||'友だち')+'さんから'}借りた、${esc(o.n)}の人生を読む"><span class="sp-t">${esc(o.n)}</span><span class="sp-y">${o.lib?'大学図書館から':esc(o.by||'友だち')+'さんから'}${late?'・返す日をすぎています':''}</span></button>`; }).join('')}</div><div class="reels"><span class="tiny muted">借りている動画とアルバム</span>${L.map((o,i)=>`<button type="button" class="reel" data-lmov="${i}" aria-label="${esc(o.n)}の思い出の動画を再生"><span class="reel-ic" aria-hidden="true"></span><span>${esc(o.n)}</span></button>`).join('')}</div>`:'<p class="tiny muted">友だちから借りたLIFE BOOK（前世）は、ここに並びます。思い出のアルバムと動画も、いっしょに届きます。</p>'}
     <details class="loan-in"><summary>友だちからLIFE BOOK（前世）を借りる</summary>
       <p class="tiny muted">友だちから届いた「貸し出しコード」をはりつけるか、本のファイルを選んでください。</p>
       <textarea id="loanCode" rows="3" placeholder="LIFEBOOK1. からはじまるコード"></textarea>
@@ -10783,7 +10783,7 @@ function loanReportHTML(P,L){
   if(!viewing) return '';
   if(viewing.loan!=null){ const o=store.get(KEY_LOAN,[])[viewing.loan]; if(!o) return '';
     const late=o.due&&Date.now()>o.due+86400000;
-    return `<section class="chap loan-sec"><div class="no">借りたLIFE BOOK（前世）</div><h2>${esc(o.by||'友だち')}さんから借りたLIFE BOOK（前世）</h2>
+    return `<section class="chap loan-sec"><div class="no">借りたLIFE BOOK（前世）</div><h2>${o.lib?'大学図書館から':esc(o.by||'友だち')+'さんから'}借りたLIFE BOOK（前世）</h2>
       <div class="prose"><p>${ymd(o.got)}に借りました。${o.due?`返す日は${ymd(o.due)}です。${late?'もう、すぎています。':''}`:''}</p>
       ${o.ab?`<p class="tiny muted">${esc(o.by||'友だち')}さんが書いたあとがき</p><blockquote class="loan-ab">${esc(o.ab)}</blockquote>`:''}</div>
       <label class="tiny muted" for="retNote">返すときに添えるひと言</label><textarea id="retNote" rows="3" placeholder="読んで感じたこと、ありがとうの言葉"></textarea>
@@ -10813,8 +10813,8 @@ function bindLoanReport(P,L){
   const rt=$('#loanReturn'); if(rt) rt.onclick=()=>{ const Ls=store.get(KEY_LOAN,[]); const o=Ls[viewing.loan]; if(!o) return; const note=($('#retNote').value||'').trim();
     Ls.splice(viewing.loan,1); store.set(KEY_LOAN,Ls);
     const txt=`「${o.n}」の本を、お返しします。${note?`\n${note}`:''}\nありがとう。`;
-    $('#retOut').innerHTML=`<p class="tiny">本棚から返しました。下のひと言を、${esc(o.by||'友だち')}さんに送って伝えてください。</p><textarea class="loan-code" rows="4" readonly>${esc(txt)}</textarea><div class="obi-btns"><button class="btn small" id="retCopy" type="button">ひと言をコピー</button><button class="btn ghost small" id="retBack" type="button">本棚にもどる</button></div>`;
-    $('#retCopy').onclick=e=>copyText(txt,e.target); $('#retBack').onclick=()=>{ viewing=null; render(); window.scrollTo(0,0); }; rt.disabled=true; };
+    $('#retOut').innerHTML=o.lib?`<p class="tiny">大学図書館に返しました。ありがとうございました。</p><div class="obi-btns"><button class="btn ghost small" id="retBack" type="button">本棚にもどる</button></div>`:`<p class="tiny">本棚から返しました。下のひと言を、${esc(o.by||'友だち')}さんに送って伝えてください。</p><textarea class="loan-code" rows="4" readonly>${esc(txt)}</textarea><div class="obi-btns"><button class="btn small" id="retCopy" type="button">ひと言をコピー</button><button class="btn ghost small" id="retBack" type="button">本棚にもどる</button></div>`;
+    { const _rc=$('#retCopy'); if(_rc) _rc.onclick=e=>copyText(txt,e.target); } $('#retBack').onclick=()=>{ viewing=null; render(); window.scrollTo(0,0); }; rt.disabled=true; };
 }
 // ===== 紹介でつながった人と、人生のどこかで出会う =====
 // LIFE BOOK を紹介すると、紹介した人とされた人のChannelどうしが、それぞれの人生のどこかで出会う。
@@ -11982,7 +11982,7 @@ function letterHTML(P,L,age){ const k=dayKey(); const got=d2Get(KEY_LETTER,[]); 
   if(last!==k){ got.push(k); d2Set(KEY_LETTER,got.slice(-400)); }
   const y=new Date(); y.setDate(y.getDate()-1); const missedY=got.length>1&&!got.includes(dayKey(y));
   const lt=letterToday(P,L,age);
-  return `<div class="lt-letter"><p class="lt-to">見守ってくれている Higher Self へ</p>${lt.body.split('\n').map(s=>`<p>${esc(s)}</p>`).join('')}<p class="lt-sign"><span class="chn-tag">Channel</span>${esc(lt.sign)} より</p></div>
+  return `<div class="lt-letter"><p class="lt-to">見守ってくれている Higher Self へ</p>${lt.body.split('\n').map(s=>`<p>${esc(s)}</p>`).join('')}<p class="lt-sign"><span class="chn-tag">Channel</span>${esc(lt.sign)} より</p></div>${typeof uvDreamHTML==='function'?uvDreamHTML(P,age):''}
     <div class="lt-stampbox">${ltStampHTML(P,k)}</div>
     <p class="tiny muted">チャネリング日記は1日に1ページ。その日にひらかないと読めません。これまでに読んだ日記：${got.length}ページ${missedY?'（きのうの日記は、もう読めません）':''}</p>`; }
 // --- 2. 今、何してる？（その地域のいまの時刻に合わせる） ---
