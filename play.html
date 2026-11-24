@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.163">
+<meta name="lifebook-version" content="v178.164">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -268,6 +268,13 @@ html.hk-open,html.hk-open body{ overflow:hidden; }
 .hlck label.hlck-r, .frd-name .hlck label.hlck-r, #nmWall .hlck label.hlck-r, #hsReg .hlck label.hlck-r{ display:flex; align-items:center; gap:8px; min-height:32px; margin:0; padding:0; font-size:13px; font-weight:400; line-height:1.4; color:#4a4360; cursor:pointer; text-align:left; }
 .hlck input.hlck-cb, .frd-name .hlck input.hlck-cb, #nmWall .hlck input.hlck-cb, #hsReg .hlck input.hlck-cb{ display:block; width:16px; height:16px; min-width:16px; min-height:0; margin:0; padding:0; border:0; flex:none; box-shadow:none; accent-color:#ff6f9f; }
 .hlt{ display:inline-block; margin:0 0 0 4px; padding:0 6px; border-radius:999px; background:#ffe3ee; color:#c2416f; font-size:10.5px; font-weight:700; line-height:1.7; vertical-align:1px; white-space:nowrap; }
+.nm-dup{ color:#c2416f !important; font-weight:700; line-height:1.6; }
+#nmDupBox{ position:fixed; left:0; right:0; bottom:0; z-index:2147482000; padding:0 12px calc(12px + env(safe-area-inset-bottom)); }
+#nmDupBox .nmd-in{ max-width:440px; margin:0 auto; background:#fff; border:2px solid #f6c9da; border-radius:20px; padding:16px; box-shadow:0 6px 24px rgba(194,65,111,.18); text-align:center; color:#4a4360; }
+#nmDupBox .nmd-h{ margin:0 0 6px; font-size:17px; font-weight:800; color:#d0457a; }
+#nmDupBox .nmd-s{ margin:0 0 12px; font-size:14px; line-height:1.7; }
+#nmDupBox .nmd-b{ display:block; width:100%; min-height:48px; border:0; border-radius:999px; background:#ff6f9f; color:#fff; font:inherit; font-weight:700; font-size:16px; box-shadow:0 3px 0 #e2507f; }
+#nmDupBox .nmd-back{ margin-top:10px; min-height:40px; padding:0 22px; border:0; border-radius:999px; background:#ffe3ee; color:#c2416f; font:inherit; font-weight:700; }
 .hlck p.hlck-n{ font-size:11px; color:#8a8299; margin:2px 0 0; line-height:1.5; text-align:left; }
 </style>
 </head><body>
@@ -950,7 +957,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.163';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.164';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -11822,6 +11829,36 @@ async function hluPush(){ try{ if(typeof FB==='undefined'||!FB||!FB.db||!FB.D||!
 document.addEventListener('change',e=>{ const c=e.target; if(!c||!c.classList||!c.classList.contains('hlck-cb')) return;
   setTimeout(async()=>{ await hluPush(); if(hlMine()) hlFrLoad(true); },1800); });
 setTimeout(async()=>{ await hluPush(); hlFrLoad(false); },12000);
+/*NMDUP*/
+// 名前を入れた時：同じ名前の人がいたら「同じ名前の方が存在します。」と出し、書き方を変えるようにすすめる（もう一度押せば、そのままでも使える）。
+// 開いた時：自分の名前を nmk に登録。ほかの人がもう使っていたら、1回だけお知らせ。
+function nmKey(v){ return String(v||'').normalize('NFKC').toLowerCase().replace(/[\s　・.。、,]+/g,'').slice(0,40); }
+const _nmRes={}, _nmWarned={};
+function nmFbOk(){ return typeof FB!=='undefined'&&FB&&FB.db&&FB.D&&FB.uid; }
+async function nmCheck(v){ const k=nmKey(v); if(!k||!nmFbOk()) return 'ok';
+  try{ const d=await FB.D.getDoc(FB.D.doc(FB.db,'nmk',encodeURIComponent(k))); if(!d.exists()) return 'ok'; return String((d.data()||{}).id||'')===String(myId())?'ok':'dup'; }catch(e){ return 'ok'; } }
+const NM_DUP_TXT='同じ名前の方が存在します。ほかの方に分かるように、名前の書き方を変えてください。（例：ひかり🌸、ひかり（大阪）、ひかり・ヒーラー など）このままでよければ、もう一度押してください。';
+function nmGuard(v,msgEl,again){ const k=nmKey(v); if(!k||k===nmKey(store.get(KEY_ME,''))) return true;
+  if(_nmRes[k]==='ok') return true; if(_nmWarned[k]){ try{ localStorage.setItem('lb.nmDupSeen',k); }catch(e){} return true; }
+  if(_nmRes[k]==='dup'){ _nmWarned[k]=1; if(msgEl){ msgEl.textContent=NM_DUP_TXT; msgEl.classList.remove('is-ok'); msgEl.classList.add('nm-dup'); } return false; }
+  if(_nmRes[k]==='wait') return false;
+  _nmRes[k]='wait'; if(msgEl){ msgEl.textContent='確かめています…'; msgEl.classList.remove('nm-dup'); }
+  nmCheck(v).then(r=>{ _nmRes[k]=r; if(msgEl&&r==='ok') msgEl.textContent=''; try{ again(); }catch(e){} }); return false; }
+let _nmClBusy=false;
+async function nmClaim(){ if(_nmClBusy||!nmFbOk()) return; const k=nmKey(store.get(KEY_ME,'')); if(!k) return;
+  let cl=null; try{ cl=localStorage.getItem('lb.nmClaim'); }catch(e){} if(cl===k) return; _nmClBusy=true;
+  try{ const ref=FB.D.doc(FB.db,'nmk',encodeURIComponent(k)); const d=await FB.D.getDoc(ref); const me=String(myId());
+    if(d.exists()&&String((d.data()||{}).id||'')!==me){ try{ localStorage.setItem('lb.nmClaim',k); }catch(e){} nmDupNote(k); return; }
+    if(!d.exists()) await FB.D.setDoc(ref,{ id:me, t:Date.now() });
+    if(cl&&cl!==k){ try{ const o=FB.D.doc(FB.db,'nmk',encodeURIComponent(cl)); const od=await FB.D.getDoc(o); if(od.exists()&&String((od.data()||{}).id||'')===me) await FB.D.deleteDoc(o); }catch(e){} }
+    try{ localStorage.setItem('lb.nmClaim',k); }catch(e){}
+  }catch(e){}finally{ _nmClBusy=false; } }
+function nmDupNote(k){ try{ if(localStorage.getItem('lb.nmDupSeen')===k) return; localStorage.setItem('lb.nmDupSeen',k); }catch(e){}
+  if(document.getElementById('nmDupBox')) return; const b=document.createElement('div'); b.id='nmDupBox'; b.setAttribute('role','dialog'); b.setAttribute('aria-label','同じ名前のお知らせ');
+  b.innerHTML=`<div class="nmd-in"><p class="nmd-h">同じ名前の方が存在します。</p><p class="nmd-s">「${esc(store.get(KEY_ME,''))}」という名前は、ほかの方も使っています。ほかの方に分かるように、名前の書き方を変えてください。<br>（例：ひかり🌸、ひかり（大阪）など）</p><button type="button" class="nmd-b" id="nmdGo">名前の書き方を変える</button><button type="button" class="nmd-back" id="nmdBack">← 戻る</button></div>`;
+  document.body.appendChild(b); const close=()=>b.remove();
+  b.querySelector('#nmdBack').onclick=close; b.querySelector('#nmdGo').onclick=()=>{ close(); try{ openFriend(); setTimeout(()=>{ const i=document.getElementById('frBy'); if(i){ i.scrollIntoView({block:'center'}); i.focus(); i.select(); } },400); }catch(e){} }; }
+setInterval(()=>{ try{ if(nmFbOk()) nmClaim(); }catch(e){} },15000);
 function myId(){ let id=store.get(KEY_MYID,''); if(!id){ id=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); store.set(KEY_MYID,id); } return id; }
 function myHero(){ if(typeof st!=='undefined'&&st&&st.seed!=null) return { s:st.seed, c:st.country||null, f:st.force||null, ch:st.choice||null };
   const a=store.get(KEY_ARC,[])[0]; return a?{ s:a.seed, c:a.country||null, f:a.force||null, ch:a.choice||null }:null; }
@@ -11997,7 +12034,7 @@ function bindFriend(){ bindFriendOpeners();
   const by=()=>{ const i=$('#frBy'); if(!i) return; const v=(i.value||'').trim().slice(0,20); if(v) store.set(KEY_ME,v); else i.value=store.get(KEY_ME,'')||''; }; /* v178.140 空では消さない */
   const link=()=>{ by(); return friendLink()||friendPlainLink(); };
   const ok=$('#frByOk'), bi=$('#frBy'), sv=$('#frBySaved');
-  if(ok&&bi){ const save=()=>{ by(); const v=store.get(KEY_ME,''); if(sv){ sv.textContent=v?`「${v}」で保存しました。友だちには、この名前で届きます。`:'呼び名を入れてから、OK！を押してください。'; sv.classList.toggle('is-ok',!!v); } if(v){ ok.textContent='保存しました ✓'; ok.classList.add('is-done'); } };
+  if(ok&&bi){ const save=()=>{ const nv=(bi.value||'').trim().slice(0,20); if(nv&&!nmGuard(nv,sv,save)) return; by(); const v=store.get(KEY_ME,''); if(sv){ sv.textContent=v?`「${v}」で保存しました。友だちには、この名前で届きます。`:'呼び名を入れてから、OK！を押してください。'; sv.classList.toggle('is-ok',!!v); } if(v){ ok.textContent='保存しました ✓'; ok.classList.add('is-done'); } };
     ok.onclick=save; bi.onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); save(); } }; bi.oninput=()=>{ ok.textContent='OK！'; ok.classList.remove('is-done'); if(sv){ sv.textContent=''; sv.classList.remove('is-ok'); } }; }
   const urlShow=()=>{ const u=$('#frUrl'), up=$('#frUrlP'); try{ by(); const L=friendLink()||friendPlainLink(); if(u) u.value=L; if(up) up.value=L.replace(/[?&]openExternalBrowser=1/,'').replace('.html&','.html?'); }catch(e){} };
   d.querySelectorAll('.frd-uc').forEach(b=>b.onclick=()=>{ urlShow(); const i=$('#'+b.dataset.cp); if(!i) return; i.select(); const ok=()=>{ b.textContent='コピーしました ✓'; setTimeout(()=>{ b.textContent='コピー'; },2000); }; if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(i.value).then(ok,()=>{ try{ document.execCommand('copy'); ok(); }catch(e){} }); else { try{ document.execCommand('copy'); ok(); }catch(e){} } }); urlShow(); { const bi2=$('#frBy'); if(bi2) bi2.addEventListener('input',()=>{ clearTimeout(bi2._ut); bi2._ut=setTimeout(urlShow,400); }); }
@@ -17295,7 +17332,7 @@ function hsRegBind(){ if(typeof st!=='undefined'&&st) return; const me=String(st
   if(!me){ ['#bornBtn','#bornBtn2'].forEach(sel=>{ const b=$(sel); if(!b) return; b.disabled=true; b.classList.add('born-off','hsr-lock'); b.setAttribute('aria-disabled','true'); const sb=b.querySelector('.born-sub'); if(sb) sb.textContent='先に、上で名前を登録してください'; }); }
   const ed=$('#hsrEdit'); if(ed) ed.onclick=()=>{ HSR_EDIT=true; HSR_JUST=false; render(); const i=$('#hsrIn'); if(i) i.focus(); };
   const i=$('#hsrIn'), ok=$('#hsrOk'); if(!i||!ok) return;
-  const save=()=>{ const v=(i.value||'').trim().slice(0,20); const m=$('#hsrMsg'); if(!v){ if(m) m.textContent='名前を入れてから、「登録する」を押してください。'; i.focus(); return; } store.set(KEY_ME,v); HSR_EDIT=false; HSR_JUST=true; render(); try{ const bb=$('#bornBtn'); if(bb) setTimeout(()=>bb.scrollIntoView({block:'center',behavior:'smooth'}),60); }catch(e){} };
+  const save=()=>{ const v=(i.value||'').trim().slice(0,20); const m=$('#hsrMsg'); if(!v){ if(m) m.textContent='名前を入れてから、「登録する」を押してください。'; i.focus(); return; } if(!nmGuard(v,m,save)) return; store.set(KEY_ME,v); HSR_EDIT=false; HSR_JUST=true; render(); try{ const bb=$('#bornBtn'); if(bb) setTimeout(()=>bb.scrollIntoView({block:'center',behavior:'smooth'}),60); }catch(e){} };
   ok.onclick=save; i.onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); save(); } }; }
 function bindIntro(){
   bindLoanShelf(); bindFriend();
@@ -28874,7 +28911,7 @@ function show(){ if(box) return;
   const i=box.querySelector('#nmIn'), ok=box.querySelector('#nmOk'), m=box.querySelector('#nmMsg');
   const save=()=>{ const v=(i.value||'').replace(/[\s　]+/g,' ').trim().slice(0,20);
     if(!v){ m.textContent='お名前を入れてから、ボタンを押してください。'; i.focus(); return; }
-    store.set(KEY_ME,v); hide(); try{ if(typeof hlPush==='function') hlPush(); }catch(e){}
+    if(typeof nmGuard==='function'&&!nmGuard(v,m,save)) return; store.set(KEY_ME,v); hide(); try{ if(typeof hlPush==='function') hlPush(); }catch(e){}
     try{ if(typeof render==='function'&&!(typeof st!=='undefined'&&st)) render(); }catch(e){}
     try{ if(typeof fbPush==='function') setTimeout(fbPush,300); }catch(e){}
     try{ if(typeof acSync==='function') setTimeout(()=>acSync('tick'),600); }catch(e){} };
