@@ -28153,7 +28153,7 @@ function hkAdmTop(s){ if(!hkIsAdm()||s.claim!==hkDay()||!Array.isArray(s.log)) r
 // 7日たった光は、宇宙銀行にもどり、みんなの森の木になる
 function hkLog(s,a,k,w){ if(!a) return; if(!Array.isArray(s.log)) s.log=[]; s.log.push([Date.now(),a|0,k,String(w||'').slice(0,60),hkBal(s)]); if(s.log.length>300) s.log=s.log.slice(-300); }
 function hkBookInit(s){ if(Array.isArray(s.log)) return false; s.log=[]; if(s.lots.length||(s.got&&s.got.length)) s.old={ at:Date.now(), b:hkBal(s), lots:s.lots.map(l=>[l[0],l[1]|0]), got:(Array.isArray(s.got)?s.got:[]).slice(-20) }; return true; }
-function hkExpire(s){ const t=hkDay(); let moved=0; s.lots=s.lots.filter(l=>{ if(t-l[0]>=HK_LIFE){ moved+=l[1]|0; return false; } return (l[1]|0)>0; }); if(moved){ s.forest+=moved; hkLog(s,-moved,'forest','7日間 使わなかった光が みんなの森へ（木になりました）'); } return moved; }
+function hkExpire(s){ const t=hkDay(); let moved=0; s.lots=s.lots.filter(l=>{ if(t-l[0]>=HK_LIFE){ moved+=l[1]|0; return false; } return (l[1]|0)>0; }); if(moved){ let f=moved; if(hkIsAdm()){ const n=hkFriends(); f=Math.min(moved,hkFrLight(n)+hkRank(s.given)[2]); } s.forest+=f; hkLog(s,-moved,'forest',f<moved?`7日間 使わなかった光が 宇宙銀行へ（森の木へは ${f}光）`:'7日間 使わなかった光が みんなの森へ（木になりました）'); } return moved; }
 function hkBal(s){ return s.lots.reduce((a,l)=>a+(l[1]|0),0); }
 function hkSoon(s){ const t=hkDay(); let o=null; for(const l of s.lots){ const left=HK_LIFE-(t-l[0]); if(!o||left<o.left) o={ left, a:l[1] }; else if(left===o.left) o.a+=l[1]; } return o; }
 function hkState(){ const s=hkGet(); const i=hkBookInit(s); const x=hkExpire(s); const m=hkAdmTop(s); if(x||i||m) hkPut(s); return s; }
