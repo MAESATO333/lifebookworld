@@ -162,6 +162,13 @@ textarea:focus{ outline:2px solid var(--pink2); }
       <div id="idleList"></div>
     </section>
 
+    <section class="card" id="hlCard">
+      <h2>🌸 上級ヒーリングの方</h2>
+      <p class="sub">名前の欄でチェックを入れた人です（本人が入れたもの）。ボタンを押した時だけ読みます。</p>
+      <button class="btn" type="button" id="hlBtn">一覧を見る</button>
+      <div id="hlList"></div>
+    </section>
+
     <section class="card" id="ctCard">
       <h2>📮 お問い合わせ</h2>
       <p class="sub">サイトの「お問い合わせ」から届いたものです。新しい順に50件まで出ます。メールアドレスを押すと、お返事のメールが書けます。</p>
@@ -263,6 +270,16 @@ U.onAuthStateChanged(auth,async user=>{
     $('#gateMsg').innerHTML=e&&e.code==='permission-denied'?'運営者として登録したGoogleアカウントでログインしてください。':'<span class="err">読みこめませんでした</span>（'+esc(e.code||e.message)+'）'; console.warn(e); }
 });
 
+
+// ---- 🌸 上級ヒーリングの方（hl/{id} = { by, k:[修了生, 研究科修了生, ワーク現役生], t }） ----
+async function hlLoad(){ const { collection, getDocs }=D; const box=$('#hlList'), btn=$('#hlBtn'); btn.disabled=true; box.innerHTML='<p class="empty">読みこみ中…</p>';
+  try{ const snap=await getDocs(collection(db,'hl')); const rows=[]; snap.forEach(x=>{ const d=x.data()||{}; const k=Array.isArray(d.k)?d.k:[]; if(k.some(Boolean)) rows.push({ id:x.id, by:d.by||'（名前なし）', k, t:+d.t||0 }); });
+    rows.sort((a,b)=>b.t-a.t); const ok=v=>v?'✅':'';
+    const n=i=>rows.filter(r=>r.k[i]).length;
+    box.innerHTML=rows.length?'<p class="sub">修了生 '+n(0)+'人・研究科 修了生 '+n(1)+'人・ワーク 現役生 '+n(2)+'人</p><div class="tablewrap"><table><tr><th>名前</th><th>上級ヒーリング<br>修了生</th><th>研究科<br>修了生</th><th>ワーク<br>現役生</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.by)+'</td><td>'+ok(r.k[0])+'</td><td>'+ok(r.k[1])+'</td><td>'+ok(r.k[2])+'</td></tr>').join('')+'</table></div>':'<p class="empty">まだいません</p>';
+  }catch(e){ box.innerHTML='<p class="empty">読みこめませんでした（'+esc(e.code||e.message)+'）。ルール v194 を公開すると見られます。</p>'; }
+  finally{ btn.disabled=false; } }
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='hlBtn') hlLoad(); });
 
 // ---- お問い合わせ（contact/{auto} = { nm, em, kind, body, at }） ----
 // ---- 🌱 活動のない人生（この7日間）：ボタンを押した時だけ ev を7日分読む ----

@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.162">
+<meta name="lifebook-version" content="v178.163">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -263,6 +263,12 @@ html.hk-open,html.hk-open body{ overflow:hidden; }
 .md-when{ display:block; font-size:12px; color:#8A6A78; margin-top:2px; }
 .md-tx p{ font-size:14px; line-height:1.6; margin:6px 0 0; }
 .md-foot{ text-align:center; margin-top:12px; }</style>
+<style id="hlck">
+.hlck{ margin:10px 0 0; padding:8px 10px 6px; background:#fff7fa; border:1px solid #f6d6e3; border-radius:12px; text-align:left; }
+.hlck label.hlck-r, .frd-name .hlck label.hlck-r, #nmWall .hlck label.hlck-r, #hsReg .hlck label.hlck-r{ display:flex; align-items:center; gap:8px; min-height:32px; margin:0; padding:0; font-size:13px; font-weight:400; line-height:1.4; color:#4a4360; cursor:pointer; text-align:left; }
+.hlck input.hlck-cb, .frd-name .hlck input.hlck-cb, #nmWall .hlck input.hlck-cb, #hsReg .hlck input.hlck-cb{ display:block; width:16px; height:16px; min-width:16px; min-height:0; margin:0; padding:0; border:0; flex:none; box-shadow:none; accent-color:#ff6f9f; }
+.hlck p.hlck-n{ font-size:11px; color:#8a8299; margin:2px 0 0; line-height:1.5; text-align:left; }
+</style>
 </head><body>
 <div id="lb-boot" aria-hidden="true" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(180deg,#cfe8ff,#fde6ee);transition:opacity .35s ease"><img src="icon-512.png" width="200" height="200" alt="" style="width:200px;height:200px;border-radius:45px;box-shadow:0 10px 30px rgba(200,110,140,.25);animation:lbBootFloat 2.4s ease-in-out infinite"><img src="alien/trio.svg" width="120" height="103" alt="" style="width:120px;height:auto;margin-top:-6px;animation:lbBootFloat 2.8s ease-in-out infinite;animation-delay:-1.2s"><div style="font:600 14px/1 sans-serif;letter-spacing:.2em;color:#b06a82">よみこみ中…</div></div><style>@keyframes lbBootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@media (prefers-reduced-motion:reduce){#lb-boot img{animation:none!important}}</style><script>(function(){var d=0;function h(){if(d)return;d=1;var e=document.getElementById('lb-boot');if(!e)return;e.style.opacity='0';e.style.pointerEvents='none';setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},400)}if(document.readyState!=='loading')h();else document.addEventListener('DOMContentLoaded',h);setTimeout(h,10000)})();</script>
 <title>LIFE BOOK — 人生のヒントが、ここにある</title>
@@ -943,7 +949,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.162';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.163';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -11767,6 +11773,27 @@ function bindLoanReport(P,L){
 // 出会う年と場面は、二人の種から決まる（どちらの画面でも、同じ年になる）。人生の中身（乱数）は変わらない。
 const KEY_FRIEND='hitotsu.friends', KEY_MYID='hitotsu.myid', KEY_FRREPLY='hitotsu.frReply', KEY_FRSENT='hitotsu.frSent';
 const FRIEND_URL='https://lifebookworld.com/play.html';
+/*HLCK*/
+// ===== 上級ヒーリングのチェック（MITSUさん 2026-11-24）=====
+// 名前の欄の下に小さなチェック3つ。端末に保存（hitotsu.hl、マイページでほかの端末にも揃う）。
+// 運営者だけが見られる hl/{Channel番号のid} = { by:名前, k:[3つ], t } に、変わった時だけ1回書く。
+const HL_KEY='hitotsu.hl', HL_SENT='lb.hlSent', HL_ITEMS=['上級ヒーリング　修了生','上級ヒーリング研究科　修了生','上級ヒーリングワーク　現役生'];
+function hlGet(){ const a=store.get(HL_KEY,[]); return [0,1,2].map(i=>!!(Array.isArray(a)&&a[i])); }
+function hlHTML(p){ const v=hlGet(); return `<div class="hlck" role="group" aria-label="上級ヒーリング">${HL_ITEMS.map((t,i)=>`<label class="hlck-r"><input type="checkbox" class="hlck-cb" data-hl="${i}"${v[i]?' checked':''}><span>${t}</span></label>`).join('')}<p class="hlck-n">あてはまる方だけ、チェックしてください。運営者だけが見ます。</p></div>`; }
+let _hlT=0;
+function hlPush(){ clearTimeout(_hlT); _hlT=setTimeout(async()=>{ try{
+  if(typeof FB==='undefined'||!FB||!FB.db||!FB.D) return;
+  const k=hlGet(), by=String(store.get(KEY_ME,'')||'').trim().slice(0,20), sig=JSON.stringify([by,k]);
+  let sent=null; try{ sent=localStorage.getItem(HL_SENT); }catch(e){}
+  if(sent===sig) return; if(sent==null&&!k.some(Boolean)) return;
+  await FB.D.setDoc(FB.D.doc(FB.db,'hl',String(myId())),{ by, k, t:Date.now() });
+  try{ localStorage.setItem(HL_SENT,sig); }catch(e){}
+}catch(e){} },1500); }
+document.addEventListener('change',e=>{ const c=e.target; if(!c||!c.classList||!c.classList.contains('hlck-cb')) return;
+  const v=hlGet(); v[+c.dataset.hl]=c.checked; store.set(HL_KEY,v.map(x=>x?1:0));
+  document.querySelectorAll('.hlck-cb[data-hl="'+c.dataset.hl+'"]').forEach(o=>{ if(o!==c) o.checked=c.checked; });
+  hlPush(); try{ if(typeof acSync==='function') setTimeout(()=>acSync('tick'),800); }catch(_){} });
+setTimeout(hlPush,9000);
 function myId(){ let id=store.get(KEY_MYID,''); if(!id){ id=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); store.set(KEY_MYID,id); } return id; }
 function myHero(){ if(typeof st!=='undefined'&&st&&st.seed!=null) return { s:st.seed, c:st.country||null, f:st.force||null, ch:st.choice||null };
   const a=store.get(KEY_ARC,[])[0]; return a?{ s:a.seed, c:a.country||null, f:a.force||null, ch:a.choice||null }:null; }
@@ -11907,7 +11934,7 @@ function friendDialogHTML(){ const me=store.get(KEY_ME,''); const can=!!myHero()
   return `<div class="frd-in"><button class="frd-x" type="button" aria-label="戻る">← 戻る</button>
     <div class="frd-art">${frArtSVG(true)}</div><h2><svg class="lb-heart" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path fill="#E0566B" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/><path fill="#fff" opacity=".7" d="M1 1h1v1H1z"/></svg>友だちに紹介する<svg class="lb-heart" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path fill="#E0566B" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/><path fill="#fff" opacity=".7" d="M1 1h1v1H1z"/></svg></h2><p class="frd-lead">${FR_LEAD}</p>${frReplyHTML()}
     ${can?'':'<p class="tiny frd-note">まだ Channel が生まれていないので、今送れるのは LIFE BOOK の入口のリンクです。「生まれる」を押したあとに送ると、ふたりの Channel が出会います。</p>'}
-    <div class="frd-name"><label for="frBy">あなたの呼び名（友だちに表示されます）</label><div class="frd-nrow"><input id="frBy" value="${esc(me)}" maxlength="20" placeholder="例：みつ"><button class="frd-ok" id="frByOk" type="button">OK！</button></div><p class="frd-saved" id="frBySaved" role="status" aria-live="polite"></p></div>
+    <div class="frd-name"><label for="frBy">あなたの呼び名（友だちに表示されます）</label><div class="frd-nrow"><input id="frBy" value="${esc(me)}" maxlength="20" placeholder="例：みつ"><button class="frd-ok" id="frByOk" type="button">OK！</button></div><p class="frd-saved" id="frBySaved" role="status" aria-live="polite"></p>${hlHTML('fr')}</div>
     <div class="frd-btns">
       <button class="frd-b frd-line" id="frLine" type="button"><i class="ic ic-line" aria-hidden="true"></i><span>LINEで送る</span></button>
       <button class="frd-b frd-sky" id="frShare" type="button" hidden><i class="ic ic-share" aria-hidden="true"></i><span>ほかのアプリで送る</span></button>
@@ -17235,7 +17262,7 @@ function introLock(){ ['#bornBtn','#bornBtn2'].forEach(sel=>{ const b=$(sel); if
 let HSR_EDIT=false, HSR_JUST=false;
 function hsRegHTML(){ if(typeof st!=='undefined'&&st) return ''; const me=String(store.get(KEY_ME,'')||'').trim();
   if(me&&!HSR_EDIT) return `<div class="hsr hsr-done"><p class="hsr-ok">🌟 Higher Self：<b>${esc(me)}</b> さん</p>${HSR_JUST?'<p class="hsr-go">登録しました！ 下の「生まれる」を押してください。</p>':''}<button type="button" class="linkish hsr-ed" id="hsrEdit">名前を変える</button></div>`;
-  return `<div class="hsr" id="hsReg"><p class="hsr-step">はじめに</p><h2 class="hsr-h">あなたの（ハイヤーセルフ）の<br>名前から、登録お願いします</h2><p class="hsr-must">必ず、あなたのお名前を入力して下さい。</p><p class="hsr-s">見守るあなたの名前です。友だちには、この名前で届きます。</p><div class="hsr-row"><input id="hsrIn" type="text" maxlength="20" value="${esc(me)}" placeholder="例：ひかり" autocomplete="nickname" enterkeyhint="done" aria-label="Higher Self の名前"><button id="hsrOk" class="hsr-btn" type="button">登録する</button></div><p class="hsr-msg" id="hsrMsg" role="status"></p></div>`; }
+  return `<div class="hsr" id="hsReg"><p class="hsr-step">はじめに</p><h2 class="hsr-h">あなたの（ハイヤーセルフ）の<br>名前から、登録お願いします</h2><p class="hsr-must">必ず、あなたのお名前を入力して下さい。</p><p class="hsr-s">見守るあなたの名前です。友だちには、この名前で届きます。</p><div class="hsr-row"><input id="hsrIn" type="text" maxlength="20" value="${esc(me)}" placeholder="例：ひかり" autocomplete="nickname" enterkeyhint="done" aria-label="Higher Self の名前"><button id="hsrOk" class="hsr-btn" type="button">登録する</button></div><p class="hsr-msg" id="hsrMsg" role="status"></p>${hlHTML('hs')}</div>`; }
 function hsRegBind(){ if(typeof st!=='undefined'&&st) return; const me=String(store.get(KEY_ME,'')||'').trim();
   if(!me){ ['#bornBtn','#bornBtn2'].forEach(sel=>{ const b=$(sel); if(!b) return; b.disabled=true; b.classList.add('born-off','hsr-lock'); b.setAttribute('aria-disabled','true'); const sb=b.querySelector('.born-sub'); if(sb) sb.textContent='先に、上で名前を登録してください'; }); }
   const ed=$('#hsrEdit'); if(ed) ed.onclick=()=>{ HSR_EDIT=true; HSR_JUST=false; render(); const i=$('#hsrIn'); if(i) i.focus(); };
@@ -28811,7 +28838,7 @@ function show(){ if(box) return;
   box.innerHTML=`<div class="nm-in"><img class="nm-logo" src="welcome/logo.webp" alt="LIFE BOOK" width="96" height="96"><div class="nm-card">
   <p class="nm-must">必ず、<br>あなたのお名前を<br>入力して下さい。</p>
   <p class="nm-s">見守るあなた（Higher Self）の名前です。<br>友だちには、この名前で届きます。<br>ニックネームでも大丈夫です。</p>
-  <input id="nmIn" type="text" maxlength="20" placeholder="例：ひかり" autocomplete="nickname" enterkeyhint="done" aria-label="あなたのお名前">
+  <input id="nmIn" type="text" maxlength="20" placeholder="例：ひかり" autocomplete="nickname" enterkeyhint="done" aria-label="あなたのお名前">${typeof hlHTML==='function'?hlHTML('nm'):''}
   <button class="nm-b" id="nmOk" type="button">この名前で はじめる</button>
   <p class="nm-msg" id="nmMsg" role="status"></p>
   <p class="nm-small">名前は、あとから「友だちに紹介」の画面で変えられます。</p></div></div>`;
@@ -28819,7 +28846,7 @@ function show(){ if(box) return;
   const i=box.querySelector('#nmIn'), ok=box.querySelector('#nmOk'), m=box.querySelector('#nmMsg');
   const save=()=>{ const v=(i.value||'').replace(/[\s　]+/g,' ').trim().slice(0,20);
     if(!v){ m.textContent='お名前を入れてから、ボタンを押してください。'; i.focus(); return; }
-    store.set(KEY_ME,v); hide();
+    store.set(KEY_ME,v); hide(); try{ if(typeof hlPush==='function') hlPush(); }catch(e){}
     try{ if(typeof render==='function'&&!(typeof st!=='undefined'&&st)) render(); }catch(e){}
     try{ if(typeof fbPush==='function') setTimeout(fbPush,300); }catch(e){}
     try{ if(typeof acSync==='function') setTimeout(()=>acSync('tick'),600); }catch(e){} };
