@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.184';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.185';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -20853,6 +20853,7 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 // v166: Life Home の上のほうに「✨ LIFE BOOKのニュース」。新しい機能・更新のお知らせ。
 // ゲームに入っているお知らせ（LBN_BUILTIN）＋ 管理者が Firebase の os/news に書いたお知らせ（{ n:[{ i, d:ミリ秒, t:題, b:説明 }] }）。新しい順に3つ、のこりは「これまでのお知らせ」。
 const LBN_BUILTIN=[
+  { i:'v178-season-xmas', d:Date.UTC(2026,11,17,15,0), t:'🎄 季節のかざりが始まりました', b:'12月25日まで、Life Home の空と街がクリスマスのかざりになり、雪がふっています。ペットは「サンタの帽子」をかぶっています。\n\nかざりは、Channel が生まれた国や家族に合わせて変わります（国によっては、ハヌカなど、ちがうお祭りのかざりになります）。\n\nペットの「👕 着せかえ」の「🍡 季節のおすすめ」には、サンタ服もあります。写真もぜひ！' },
   { i:'v178-foodtable', d:Date.UTC(2026,10,23,4,35), t:'🍲 「〇〇の食卓」ができました（生まれた地域の郷土料理）', b:'Channel が生まれた地域の郷土料理と食文化が、Life Home の「🍲 〇〇の食卓」で見られます。料理は100品以上あり、魚・肉・野菜・豆・ご飯や麺・スープ・おやつ・飲み物のボタンで、すぐに分けて見られます。📖 がついた料理は、材料と作り方ものっています。物語に出てくる食事も、その国や地域の家庭料理・郷土料理になり、宗教や年齢に合わないものは出ません。いまは、Channel がたくさん生まれている16か国で見られます。' },
   { i:'v178-petcloset', d:Date.UTC(2026,10,23,3,45), t:'👗 ペットの服がふえました（季節の服・クローゼット10着）', b:'ペットの服に、ゆかた・はれ着・サンタ服・かぼちゃ服・マフラー・ダウンコート・じんべい・タキシード・ドレス・水着が加わりました。色や模様（雪・さくら・もみじ・かぼちゃ・ツリーなど）もふえて、組み合わせは約1万通りです。\n\n気に入った服は「👗 クローゼット」に10着までしまっておけて、いつでも着せかえられます。「🍡 季節のおすすめ」から、その季節の服も選べます。着せない日は「着ない（ぬぐ）」を押してください。\n\nペットの画面の「👕 着せかえ」からどうぞ。写真もぜひ！' },
   { i:'v178-petshop', d:Date.UTC(2026,10,22,5,40), t:'🐾 ペットショップ「LIFE BOOK PETS」が開店しました', b:'Higher Self 専用のペットショップです。ペットを迎える時は、お店に入って、31種類の動物の中から家族をさがします。\n\n今ペットがいる人も、ペットの画面の下の「🐾 LIFE BOOK PETS を見に行く」から、お店の動物たちを見に行けます（迎えられるのは1匹だけなので、見るだけです）。' },
@@ -20900,7 +20901,7 @@ const LBN_BUILTIN=[
 ];
 const KEY_LBN='hitotsu.news', KEY_LBNSEEN='hitotsu.newsSeen'; let _lbnAt=0, _lbnOpen=false;
 function lbnList(){ let r=[]; try{ r=store.get(KEY_LBN,[]); }catch(e){} const all=(Array.isArray(r)?r:[]).concat(LBN_BUILTIN), seen={}, out=[];
-  all.forEach(x=>{ if(!x||!x.t||seen[x.i]) return; seen[x.i]=1; out.push(x); }); return out.sort((a,b)=>(b.d||0)-(a.d||0)).slice(0,30); }
+  const nowT=Date.now(); /* v178.185：日時が未来のお知らせは、その時刻まで出さない（予約） */ all.forEach(x=>{ if(!x||!x.t||seen[x.i]||(x.d&&x.d>nowT)) return; seen[x.i]=1; out.push(x); }); return out.sort((a,b)=>(b.d||0)-(a.d||0)).slice(0,30); }
 function lbnDate(ms){ const d=new Date(ms); return isNaN(d)?'':`${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`; }
 // v172: その人だけのお知らせ（まだ見ていないお花・写真が届いていたら、ニュースのいちばん上に出す）
 function lbnMine(){ const out=[]; try{ if(typeof KEY_FLGOT==='undefined') return out; const g=(store.get(KEY_FLGOT,[])||[]).filter(x=>!x.seen); if(g.length){ const bq=g.some(x=>!(typeof flIsOne==='function'&&flIsOne(x))); const who=[...new Set(g.map(x=>x.by).filter(Boolean))].slice(0,2).map(n=>esc(n)+'さん').join('、');
