@@ -60,7 +60,7 @@ function lbLazyScan(){ try{ for(const k in LBLZ){ if(!document.querySelector('[d
 function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelectorAll(sel); if(!els.length||!('IntersectionObserver' in window)){ fn(); return; }
   const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); fn(); } },{ rootMargin:'700px 0px' }); els.forEach(el=>io.observe(el)); }catch(e){ try{ fn(); }catch(_){} } },0); }
 </script>
-<meta name="lifebook-version" content="v178.174">
+<meta name="lifebook-version" content="v178.175">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -990,7 +990,7 @@ a.nav-b{ text-decoration:none; }
 <div class="dev" id="dev" hidden></div>
 <script src="data/lbdata-e7dfd6baca.js"></script>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.174';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.175';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -21583,7 +21583,13 @@ function flAdmBkHTML(){ if(!flAdmOn()) return '';
 // 管理人だけ：名前のある友だち全員（名前が空・「友だち」のまま・きょう3回贈った人はのぞく）
 let _flAll=false;
 function flNamedAll(){ const sent=store.get('fl.sent',{}), d=flDay(); return flFriends().filter(f=>{ const n=String(f.by||'').trim(); return n&&n!=='友だち'&&(sent[f.id+'|'+d]||0)<3; }); }
-async function flSendAll(pk,occ,h){ if(!flAdmOn()) return; const L=flNamedAll();
+// v178.175 管理人だけ：まとめて贈った記録（この端末に30回分）
+function admWhy(c){ c=String(c||''); return c.includes('permission')||c==='perm'?'サーバーが受けとりませんでした（相手の番号が古いなど）':c.includes('timeout')?'通信が時間切れになりました':'通信がうまくいきませんでした'; }
+function admLogAdd(r){ try{ const L=store.get('adm.giveLog',[]); L.unshift(r); store.set('adm.giveLog',L.slice(0,30)); }catch(_){} }
+function admLogHTML(kinds){ const L=(store.get('adm.giveLog',[])||[]).filter(r=>r&&kinds.includes(r.k)); if(!L.length) return '';
+  const K={ flower:'💐 お花', food:'🎁 ごはん', love:'💗 可愛い！' }, d=t=>{ const x=new Date(t); return `${x.getMonth()+1}/${x.getDate()} ${x.getHours()}:${String(x.getMinutes()).padStart(2,'0')}`; };
+  return `<div class="adm-log"><p class="adm-log-h">📋 まとめて贈った記録<small>管理人だけに見えます（新しい順・この端末の30回分）</small></p>${L.slice(0,10).map((r,i)=>`<details class="adm-lr"${i===0?' open':''}><summary>${d(r.t)}　${K[r.k]||''}${r.bk?`（${esc(r.bk)}）`:''}　贈れた <b>${(r.ok||[]).length}</b>${(r.ng||[]).length?`・<b class="adm-ng">届かなかった ${(r.ng||[]).length}</b>`:''}</summary>${(r.ng||[]).length?`<p class="adm-lng">届かなかった人：${r.ng.map(x=>`<b>${esc(x.n)}</b>${r.k==='flower'?'さん':''}（${esc(x.w)}）`).join('、')}</p>${r.k==='flower'&&i===0&&r.day===flDay()?`<button type="button" class="mp-btn fl-b2" data-fl-retry="1">🔁 届かなかった人（${r.ng.length}人）にだけ もう一度贈る</button>`:''}`:''}<p class="adm-lok">贈れた${r.k==='flower'?'人':'子'}：${(r.ok||[]).map(esc).join('、')||'なし'}</p></details>`).join('')}</div>`; }
+async function flSendAll(pk,occ,h,ids){ if(!flAdmOn()) return; const L=ids?flFriends().filter(f=>ids.includes(f.id)):flNamedAll();
   if(!L.length){ _flMsg='贈れる友だちが いません（きょう3回贈った人は のぞいています）。'; flOpen(); return; }
   if(!pk.items.length){ _flMsg='お花をえらんでね。'; flOpen(); return; }
   if(!h||h.some(x=>!x)){ _flMsg='俳句を3行とも書いてね。'; flOpen(); return; }
@@ -21592,14 +21598,15 @@ async function flSendAll(pk,occ,h){ if(!flAdmOn()) return; const L=flNamedAll();
   if(!flOn()){ lab('つないでいます…'); if(!(await fbWaitOn(12000))){ _flMsg='いまサーバーに つながっていません。少しまってから、もう一度押してね。'; flOpen(); return; } }
   const me=myId(), by=String(store.get(KEY_ME,'')||'').slice(0,20), day=flDay(), b=flCode(pk.items,pk.items.length===1&&pk.ves==='one'?'one':pk.ves).slice(0,200);
   const o=String(occ||'').slice(0,20), hh=h.map(x=>String(x).slice(0,16)).join('／').slice(0,60);
-  let ok=0, ng=0, done=0;
+  let ok=0, ng=0, done=0; const okN=[], ngL=[];
   for(let i=0;i<L.length;i+=10){ await Promise.all(L.slice(i,i+10).map(async fr=>{
       const sent=store.get('fl.sent',{}), key=fr.id+'|'+day, n=(sent[key]||0)+1;
       try{ await Promise.race([FB.D.setDoc(FB.D.doc(FB.db,'ids',String(fr.id),'flower',me+'_'+day+'_'+n),{ from:me, by, b, o, h:hh, t:Date.now() }),new Promise((_,rj)=>setTimeout(()=>rj({ code:'timeout' }),15000))]);
-        const s2=store.get('fl.sent',{}), keep={}; Object.keys(s2).filter(x=>x.endsWith(day)).forEach(x=>keep[x]=s2[x]); keep[key]=n; store.set('fl.sent',keep); ok++; }
-      catch(e){ ng++; } finally{ done++; lab(`おくっています… ${done}/${L.length}人`); } })); }
+        const s2=store.get('fl.sent',{}), keep={}; Object.keys(s2).filter(x=>x.endsWith(day)).forEach(x=>keep[x]=s2[x]); keep[key]=n; store.set('fl.sent',keep); ok++; okN.push(String(fr.by||'友だち')); }
+      catch(e){ ng++; ngL.push({ id:String(fr.id), n:String(fr.by||'友だち'), w:admWhy(e&&(e.code||e.message)) }); } finally{ done++; lab(`おくっています… ${done}/${L.length}人`); } })); }
   if(ok){ try{ flBkAdd(pk.items,pk.items.length===1&&pk.ves==='one'?'one':pk.ves,true); }catch(_){} }
-  _flAll=false; _flMsg=`👑 ${ok}人に、お花と俳句を贈りました💐`+(ng?`（${ng}人には 届きませんでした。もう一度「全員を選ぶ」で、のこりの人に贈れます）`:''); flOpen(); }
+  admLogAdd({ t:Date.now(), day, k:'flower', bk:(FL_ADM_BK.find(b=>flCode(flAdmItems(b),b.ves)===flCode(pk.items,pk.ves))||{}).n||'', ok:okN, ng:ngL });
+  _flAll=false; _flMsg=`👑 ${ok}人に、お花と俳句を贈りました💐`+(ng?`（${ng}人には 届きませんでした。下の「📋 まとめて贈った記録」で、だれか見られます）`:''); flOpen(); }
 function flSelHTML(){ const pk=flPick(); const its=pk.items;
   return `<div class="fl-sel"><div class="fl-sel-art">${its.length?flArt(its,pk.ves):'<p class="tiny muted">下のリストから、お花と色をえらんでね（12本まで）。🌿 枝・葉も5本まで そえられます</p>'}</div><div class="fl-sel-r">
     <p class="fl-sel-h">えらんだお花（${its.filter(x=>!flIsG(x)).length}/${FL_MAX}）${its.some(flIsG)?`・枝と葉（${its.filter(flIsG).length}/${FL_GMAX}）`:''}</p><ul class="fl-sel-l">${its.map((x,i)=>`<li><span class="fl-dot" style="background:${flC(x.c)}"></span>${esc(FL[x.f].n)}（${esc(FL_PAL[x.c][1])}）<button type="button" class="fl-rm" data-fl-rm="${i}" aria-label="${esc(FL[x.f].n)}をはずす">×</button></li>`).join('')}</ul>
@@ -21628,7 +21635,7 @@ function flSendHTML(){ const pk=flPick(), has=pk.items.length>0;
    <p class="tiny muted">ひらがなで書くと、音の数を数えます。漢字は、読みで5・7・5になっていればOKです。</p></section>
   <section class="fl-st fl-st-go"><h4 class="fl-sth"><span class="fl-no">4</span>送信する</h4>
    <p class="fl-gonote">${nm&&has?`この下のボタンを押すと、お花と俳句が <b>${esc(nm)}</b> に送信されます。`:'1と2をえらぶと、この下のボタンで、お花と俳句が送信されます。'}</p>
-   <button type="button" class="mp-btn fl-gobtn" data-fl-send="1" ${(_flAll?all.length:fr.length)&&has&&nm?'':'disabled'}>💐 お花と俳句を送信する</button></section></div>`+(_flHkN='',''); }
+   <button type="button" class="mp-btn fl-gobtn" data-fl-send="1" ${(_flAll?all.length:fr.length)&&has&&nm?'':'disabled'}>💐 お花と俳句を送信する</button></section>${adm?admLogHTML(['flower']):''}</div>`+(_flHkN='',''); }
 // ボタンを押したら、そのボタンが「✓ 飾りました」に変わる（下のメッセージを見なくても分かるように）
 function flStateBtn(kind,j,g){ const k=flGk(g), rm=store.get(KEY_FLROOM,null); const just=_flDone&&_flDone.k===kind+'|'+k;
   if(kind==='roomgot'){ const on=flBig().some(v=>v.gk===k); if(on) return `<span class="fl-done${just?' fl-pop':''}" role="status">✓ 大きな花瓶に生けています</span><button type="button" class="linkish fl-mini" data-fl-bigoff="${esc(k)}">花瓶からぬく</button>`; return `<button type="button" class="mp-btn" data-fl-roomgot="${j}">💐 大きな花瓶に生ける</button>`; }
@@ -21665,6 +21672,7 @@ function flClick(e){ const t=e.target; const d=document.getElementById('flDlg');
   if(t.closest('[data-fl-photo]')){ if(flTakePhoto()){ _flMsg='📷 写真に撮りました！📒 アルバムに入れました。'; _flTab='album'; } flOpen(); return; }
   const pd=t.closest('[data-fl-phdel]'); if(pd){ const L=store.get(KEY_FLALB,[]); L.splice(+pd.dataset.flPhdel,1); store.set(KEY_FLALB,L); _flMsg='写真を消しました。'; flOpen(); return; }
   if(t.closest('[data-fl-idea]')){ _flH=flHaikuIdea(_flOcc,1); flOpen(); return; }
+  if(t.closest('[data-fl-retry]')){ flReadForm(); const r=(store.get('adm.giveLog',[])||[]).find(x=>x&&x.k==='flower'); if(r&&r.ng&&r.ng.length&&flAdmOn()) flSendAll(flPick(),_flOcc,_flH,r.ng.map(x=>x.id)); return; }
   const aa=t.closest('[data-fl-all]'); if(aa){ flReadForm(); _flAll=aa.dataset.flAll==='1'&&flAdmOn(); flOpen(); return; }
   const ab=t.closest('[data-fl-admbk]'); if(ab){ if(_flTab==='send') flReadForm(); const b=FL_ADM_BK[+ab.dataset.flAdmbk]; if(b&&flAdmOn()){ _flPick={ items:flAdmItems(b), ves:b.ves }; flSavePick(); _flBkN=`👑「${b.n}」を入れました。`; } flOpen(); return; }
   if(t.closest('[data-fl-bksave]')){ if(_flTab==='send') flReadForm(); const pk=flPick(); if(!pk.items.length) _flBkN='まず お花をえらんでね。'; else _flBkN=flBkAdd(pk.items,pk.ves,false)?'📌 花束を保管しました。「📒 保管した花束」から、何回でも使えます。':'この花束は、もう保管しています（いちばん前にしました）。'; flOpen(); return; }
@@ -23489,14 +23497,15 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 function pgAdmOn(){ try{ return typeof hkIsAdm==='function'&&hkIsAdm(); }catch(_){ return false; } }
 function pgAdmPets(L){ const seen=new Set(); return (L||[]).filter(x=>x&&x.oid&&pgPetOf(x.oid)&&!seen.has(x.oid)&&seen.add(x.oid)); }
 function pgAdmHTML(L){ if(!pgAdmOn()) return ''; const n=pgAdmPets(L).length; if(!n) return '';
-  return `<div class="pg-adm"><p class="pg-adm-h">👑 友だちのペット 全員（${n}匹）に まとめて贈る<small>管理人だけに見えます。きょう もう贈った子には 贈りません</small></p><div class="pg-adm-b"><button type="button" class="mp-btn" data-pgadm="food">🎁 ごはん</button><button type="button" class="mp-btn" data-pgadm="love">💗 可愛い！</button></div><p class="pg-adm-n" role="status"></p></div>`; }
+  return `<div class="pg-adm"><p class="pg-adm-h">👑 友だちのペット 全員（${n}匹）に まとめて贈る<small>管理人だけに見えます。きょう もう贈った子には 贈りません</small></p><div class="pg-adm-b"><button type="button" class="mp-btn" data-pgadm="food">🎁 ごはん</button><button type="button" class="mp-btn" data-pgadm="love">💗 可愛い！</button></div><p class="pg-adm-n" role="status"></p></div>${admLogHTML(['food','love'])}`; }
 let _pgAdmBusy=false;
 async function pgAdmAll(k,box){ if(_pgAdmBusy||!pgAdmOn()) return; const say=t=>{ const n=box&&box.querySelector('.pg-adm-n'); if(n) n.textContent=t; };
   if(!pgOn()){ say('いまサーバーに つながっていません。少しまってから、もう一度押してね。'); return; }
   const L=pgAdmPets(window._pgFrL).filter(x=>!pgSent(x.oid,k)); if(!L.length){ say(`きょうは もう全員に ${k==='food'?'ごはん':'可愛い！'}を贈りました。また明日ね。`); return; }
-  _pgAdmBusy=true; box.querySelectorAll('[data-pgadm]').forEach(b=>b.disabled=true); let ok=0, ng=0, done=0;
-  try{ for(let i=0;i<L.length;i+=10){ await Promise.all(L.slice(i,i+10).map(async x=>{ let r; try{ r=await pgWrite(x.oid,k,''); }catch(_){ r='retry'; } if(r===true) ok++; else ng++; done++; say(`おくっています… ${done}/${L.length}匹`); })); } }
+  _pgAdmBusy=true; box.querySelectorAll('[data-pgadm]').forEach(b=>b.disabled=true); let ok=0, ng=0, done=0; const okN=[], ngL=[];
+  try{ for(let i=0;i<L.length;i+=10){ await Promise.all(L.slice(i,i+10).map(async x=>{ let r; try{ r=await pgWrite(x.oid,k,''); }catch(_){ r='retry'; } const nm=`${x.n}（${x.hs||'友だち'}さん）`; if(r===true){ ok++; okN.push(nm); } else { ng++; ngL.push({ n:nm, w:r==='perm'?admWhy('perm'):'通信がうまくいきませんでした（もう一度押すと、のこりの子に贈れます）' }); } done++; say(`おくっています… ${done}/${L.length}匹`); })); } }
   finally{ _pgAdmBusy=false; box.querySelectorAll('[data-pgadm]').forEach(b=>b.disabled=false); }
+  admLogAdd({ t:Date.now(), day:pgDay(), k, ok:okN, ng:ngL }); try{ const lg=box.parentNode.querySelector('.adm-log'), h=admLogHTML(['food','love']); if(lg) lg.outerHTML=h; else box.insertAdjacentHTML('afterend',h); }catch(_){}
   const t=`👑 ${ok}匹に ${k==='food'?'🎁 ごはん':'💗 可愛い！'}を贈りました`+(ng?`（${ng}匹には 届きませんでした。もう一度押すと、のこりの子に贈れます）`:''); say(t); pgToast(t); }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-pgadm]'); if(!b) return; e.preventDefault(); e.stopPropagation(); pgAdmAll(b.dataset.pgadm,b.closest('.pg-adm')); },true);
 // v178.92（MITSUさん 2026-11-19）：うちのペットの家から「🎁 友だちにプレゼント」→ 友だちのペットをえらぶ → そのペットの画面（プレゼントのボタンがある）
@@ -23512,6 +23521,7 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 .pg-hctl .mp-w,.pg-hctl .mp-a{ width:100%; height:38px; min-height:38px; margin:0; padding:0 8px; box-sizing:border-box; border-radius:19px; border-width:1.5px; font-size:13px; line-height:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; justify-content:center; flex:none; }
 .pg-hctl .pg-clb{ grid-column:auto; }
 .pg-house{ position:relative; } .pg-back{ position:absolute; top:8px; right:8px; z-index:3; height:34px; padding:0 14px; border-radius:17px; border:1.5px solid #E86A92; background:#fff; color:#B23A64; font:inherit; font-size:13px; font-weight:700; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.15); }
+.adm-log{ margin:10px 0; padding:10px; border-radius:12px; background:#FFF9E8; border:1px solid #F2D58A; color:#6A4A58; font-size:13px; } .adm-log-h{ margin:0 0 6px; font-weight:700; } .adm-log-h small{ display:block; font-weight:400; font-size:12px; color:#8A7A84; } .adm-lr{ background:#fff; border:1px solid #F2D58A; border-radius:10px; padding:6px 8px; margin:0 0 6px; } .adm-lr summary{ cursor:pointer; line-height:1.6; } .adm-ng{ color:#C0392B; } .adm-lng{ margin:6px 0; color:#C0392B; line-height:1.6; } .adm-lok{ margin:6px 0 0; line-height:1.6; color:#6A4A58; } .adm-lr .mp-btn{ margin:4px 0; }
 .pg-adm{ margin:0 0 10px; padding:10px; border-radius:12px; background:#FFF9E8; border:1px solid #F2D58A; } .pg-adm-h{ margin:0 0 8px; font-weight:700; color:#6A4A58; } .pg-adm-h small{ display:block; font-weight:400; font-size:12px; color:#8A7A84; } .pg-adm-b{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } .pg-adm-b .mp-btn{ width:100%; margin:0; } .pg-adm-n{ margin:6px 0 0; font-size:13px; color:#B23A64; min-height:1em; }
 .pg-frl{ display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:8px; }
 .pg-frc{ display:flex; flex-direction:column; align-items:center; gap:2px; background:#fff; border:1.5px solid #F2B8C9; border-radius:14px; padding:6px 6px 8px; cursor:pointer; font:inherit; color:inherit; }
