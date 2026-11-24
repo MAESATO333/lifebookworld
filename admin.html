@@ -162,6 +162,14 @@ textarea:focus{ outline:2px solid var(--pink2); }
       <div id="idleList"></div>
     </section>
 
+    <section class="card" id="coCard">
+      <h2>🏢 会社</h2>
+      <p class="sub">会社の人の一覧です（運営者だけが見られます）。名前を1行に1人ずつ書いて「保存」を押してください。</p>
+      <div id="coList"><p class="empty">読みこみ中…</p></div>
+      <textarea id="coIn" rows="7" style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px;border:1px solid #e5e9f0;border-radius:10px;margin-top:8px" placeholder="1行に1人"></textarea>
+      <button class="btn" type="button" id="coSave" style="margin-top:8px">保存</button> <span id="coMsg" class="sub"></span>
+    </section>
+
     <section class="card" id="hlCard">
       <h2>🌸 上級ヒーリングの方</h2>
       <p class="sub">名前の欄でチェックを入れた人です（本人が入れたもの）。ボタンを押した時だけ読みます。</p>
@@ -265,11 +273,23 @@ U.onAuthStateChanged(auth,async user=>{
   if(!user||user.isAnonymous){ $('#gate').hidden=false; $('#main').hidden=true; $('#who').hidden=true; return; }
   $('#whoName').textContent=user.displayName||user.email||''; $('#who').hidden=false;
   $('#gate').querySelector('h2').textContent='読みこみ中…'; $('#login').hidden=true;
-  try{ if(!adCacheLoad(user.uid)) await loadAllSave(user.uid); $('#gate').hidden=true; $('#main').hidden=false; draw(); osmLoad(); newsLoad(); ctLoad(); }
+  try{ if(!adCacheLoad(user.uid)) await loadAllSave(user.uid); $('#gate').hidden=true; $('#main').hidden=false; draw(); osmLoad(); newsLoad(); ctLoad(); coLoad(); }
   catch(e){ $('#gate').querySelector('h2').textContent='このアカウントでは見られません'; $('#login').hidden=false;
     $('#gateMsg').innerHTML=e&&e.code==='permission-denied'?'運営者として登録したGoogleアカウントでログインしてください。':'<span class="err">読みこめませんでした</span>（'+esc(e.code||e.message)+'）'; console.warn(e); }
 });
 
+
+// ---- 🏢 会社（adm/company = { names:[...], t }、運営者だけ。名前は公開ファイルに書かない） ----
+async function coLoad(){ const { doc, getDoc }=D; const box=$('#coList');
+  try{ const d=await getDoc(doc(db,'adm','company')); const names=d.exists()&&Array.isArray(d.data().names)?d.data().names:[];
+    $('#coIn').value=names.join('\n');
+    box.innerHTML=names.length?'<p class="sub">'+names.length+'人</p><ul style="margin:4px 0 0;padding-left:1.4em;line-height:1.9">'+names.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'<p class="empty">まだ入っていません</p>';
+  }catch(e){ box.innerHTML='<p class="empty">読みこめませんでした（'+esc(e.code||e.message)+'）。ルール v194 を公開すると使えます。</p>'; } }
+async function coSave(){ const { doc, setDoc }=D; const m=$('#coMsg');
+  const names=[...new Set($('#coIn').value.split(/\n/).map(x=>x.trim()).filter(Boolean))].slice(0,200);
+  try{ await setDoc(doc(db,'adm','company'),{ names, t:Date.now() }); m.textContent='保存しました'; coLoad(); setTimeout(()=>{ m.textContent=''; },2500); }
+  catch(e){ m.textContent='保存できませんでした（'+(e.code||e.message)+'）'; } }
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='coSave') coSave(); });
 
 // ---- 🌸 上級ヒーリングの方（hl/{id} = { by, k:[修了生, 研究科修了生, ワーク現役生], t }） ----
 async function hlLoad(){ const { collection, getDocs }=D; const box=$('#hlList'), btn=$('#hlBtn'); btn.disabled=true; box.innerHTML='<p class="empty">読みこみ中…</p>';
