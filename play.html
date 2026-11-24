@@ -28238,6 +28238,11 @@ function hkViewHTML(){ const s=hkState(), d=hkDaily(s), b=hkBal(s);
 const HK_AMT=[10,30,50,100], HK_MSGS=['いつもありがとう','おめでとう！','元気でね！','大好き！','お疲れ様！','また会おうね','豊かさが溢れますように♪','神の御加護を🩷','あなたの自由な人生に乾杯🗽','お近づきになりたいです♪','あなたを尊敬しています🫡','イェーイ❣','光あげるー♪♪♪'];
 let hkTo='', hkAmt=50, hkMsg=0, hkBusy=false, hkTos=null;
 const HK_MAXTO=20, HK_AMTMAX=1000000, HK_BACKMAX=Infinity;
+// v178.162 管理人だけ：何人でも選べる＋名前のある友だち全員を一度に選ぶ（名前が「友だち」のまま・空の人はのぞく）
+function hkMaxTo(){ return hkIsAdm()?100000:HK_MAXTO; }
+function hkNamed(s){ return hkFrList().filter(f=>{ const n=String(f.by||'').trim(); return n&&n!=='友だち'&&hkSentN(s,f.id)<3; }); }
+function hkAdmAll(){ if(!hkIsAdm()) return; hkTos=hkNamed(hkState()).map(f=>f.id); hkRender(); }
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-hkall]'); if(t) hkAdmAll(); });
 function hkBack(a){ return Math.min(Math.floor(a/2),HK_BACKMAX); }
 function hkYmd(){ const d=new Date(); return ''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'); }
 function hkFrList(){ try{ return (typeof fbFriends==='function'?fbFriends():[]).map(f=>({ id:String(f.id), by:String(f.by||'友だち').slice(0,20) })); }catch(e){ return []; } }
@@ -28247,8 +28252,9 @@ function hkGiveHTML(s){ const fr=hkFrList(), b=hkBal(s);
   if(!fr.length) return `<h2 class="hk-h">💌 友だちに光を贈る</h2><div class="hk-card hk-c"><p>まだ友だちがいません。</p><p class="hk-note">「友だちに紹介」から つながると、光を贈れます。友だちが増えると、毎日の光も増えます。</p></div>`;
   if(!Array.isArray(hkTos)) hkTos=[];
   hkTos=hkTos.filter(id=>fr.some(f=>f.id===id)&&hkSentN(s,id)<3);
-  const full=hkTos.length>=HK_MAXTO, cust=!HK_AMT.includes(hkAmt);
-  return `<h2 class="hk-h">💌 だれに贈りますか？<small>押すと ✓ がつきます。${HK_MAXTO}人まで いっしょに 選べます</small></h2>
+  const MX=hkMaxTo(), full=hkTos.length>=MX, cust=!HK_AMT.includes(hkAmt), adm=hkIsAdm(), nm=adm?hkNamed(s).length:0;
+  return `<h2 class="hk-h">💌 だれに贈りますか？<small>押すと ✓ がつきます。${adm?'何人でも':HK_MAXTO+'人まで'} いっしょに 選べます</small></h2>
+  ${adm?`<button type="button" class="hk-btn hk-sub" data-hkall="1">👑 名前のある友だち 全員を選ぶ（${nm}人）</button>`:''}
   <div class="hk-card hk-fl">${fr.map(f=>{ const n=hkSentN(s,f.id), on=hkTos.includes(f.id), dis=n>=3||(full&&!on); return `<button type="button" class="hk-fr hk-frm${on?' on':''}" data-hkto="${f.id}" aria-pressed="${on}"${dis?' disabled':''}><span class="hk-ck" aria-hidden="true">${on?'✓':''}</span><span class="hk-frn">${hkEsc(f.by)}</span><small>${n>=3?'今日はもう3回 贈りました':n?'今日 '+n+'回 贈りました':''}</small></button>`; }).join('')}</div>
   <h3 class="hk-h3">1人に いくつ贈りますか？</h3><div class="hk-chips">${HK_AMT.map(a=>`<button type="button" class="hk-chip${a===hkAmt&&!cust?' on':''}" data-hkamt="${a}">${a}</button>`).join('')}</div>
   <label class="hk-amt"><span>ほかの数</span><input id="hkAmtIn" type="number" inputmode="numeric" min="1" max="${HK_AMTMAX}" step="1" placeholder="例：500" value="${cust&&hkAmt?hkAmt:''}"><span>光</span></label>
@@ -28457,7 +28463,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
   else if(a==='buy') hkBuy(t.dataset.hkb||'');
   else if(a==='house') { hkClose(); try{ mpOpen(); }catch(_){} }
   else { hkView=a; hkRender(); } });
-document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-hkto],[data-hkamt],[data-hkmsg]'); if(!t) return; if(t.dataset.hkto){ const id=t.dataset.hkto; if(!Array.isArray(hkTos)) hkTos=[]; const i=hkTos.indexOf(id); if(i>=0) hkTos.splice(i,1); else if(hkTos.length<HK_MAXTO) hkTos.push(id); else hkToast(HK_MAXTO+'人まで 選べます'); } if(t.dataset.hkamt) hkAmt=+t.dataset.hkamt; if(t.dataset.hkmsg) hkMsg=+t.dataset.hkmsg; hkRender(); });
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-hkto],[data-hkamt],[data-hkmsg]'); if(!t) return; if(t.dataset.hkto){ const id=t.dataset.hkto; if(!Array.isArray(hkTos)) hkTos=[]; const i=hkTos.indexOf(id); if(i>=0) hkTos.splice(i,1); else if(hkTos.length<hkMaxTo()) hkTos.push(id); else hkToast(HK_MAXTO+'人まで 選べます'); } if(t.dataset.hkamt) hkAmt=+t.dataset.hkamt; if(t.dataset.hkmsg) hkMsg=+t.dataset.hkmsg; hkRender(); });
 function hkToast(t){ const d=document.createElement('div'); d.className='hk-toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2400); }
 window.hkOpen=hkOpen; window.hkBalance=()=>hkBal(hkState());
 // 軽い見はり（1.5秒ごとに文字だけ比べる。変わった時だけ書きかえる）
