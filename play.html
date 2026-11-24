@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.169">
+<meta name="lifebook-version" content="v178.170">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -978,7 +978,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.169';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.170';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -12712,17 +12712,30 @@ function moOne(P,L,y,i,used,ctx){ const age=y.age, stg=moStage(age);
     const night=/夜|寝る前|夕飯のあと|晩/.test(tm), outdoor=/道|公園|庭|空き地|校庭|川|坂|畑|路地|バス停|ホーム|屋上|ベンチ|前$|市場|駅前|通学路/.test(pl);
     const selfLoc=/歩|走|帰り|乗|体育|職場|教室|家で|の家|外で|散歩|寄り道|出かけ|運動場|図書室|校庭|町まで|店|追いかけ|遠くまで|帰って|休み時間|授業中|電話/.test(act);
     const usePl=!selfLoc&&!(night&&outdoor)&&h('u')%10<6;
+    const core=Math.floor(y.age/(typeof MO_GAP!=='undefined'?MO_GAP:1))+'|'+act; if(used.has(core)) continue; /* v178.168 速さ：先に行動だけ見る（結果は同じ） */
     const text=`${tm}、${usePl?(pl==='部活のあと'?'部活のあと':pl+'で')+'、':''}${who}${act}。${det}${fl}`.replace(/。。/g,'。');
-    const core=Math.floor(y.age/(typeof MO_GAP!=='undefined'?MO_GAP:1))+'|'+act; if(used.has(text)||used.has(core)) continue; used.add(text); used.add(core); return { kind:'moment', d:0, text, season:se }; }
+    if(used.has(text)) continue; used.add(text); used.add(core); return { kind:'moment', d:0, text, season:se }; }
   return null; }
+/* v178.168 速さ：小さな日々は、同じタブで読み直した時は、前に作った結果を使う（人生・版・出来事が同じ時だけ） */
+function moCKey(P,L,mult){ let x=2166136261>>>0; const add=v=>{ v=String(v); for(let i=0;i<v.length;i++){ x^=v.charCodeAt(i); x=Math.imul(x,16777619)>>>0; } x^=124; x=Math.imul(x,16777619)>>>0; };
+  add(typeof LB_VER==='string'?LB_VER:''); add(P.seed); add(P.countryId); add(P.religion); add(P.given); add(L.deathAge); add(mult); add(MO_X); add(MO_CAP);
+  for(const p of (L.persons||[])) add((p.role||'')+(p.name||'')+p.metAge+p.deathAge+(p.label||''));
+  for(const x of (L.sibs||[])) add((x.name||'')+x.metAge+x.extraSib+x._in+x.alive+x.older);
+  for(const y of L.years){ add(y.age+'/'+y.h+'/'+y.events.length); for(const e of y.events) add((e.kind||'')+e.season); }
+  return 'v1.'+x; }
 function momentsApply(P,L,mult){ if(!L||L._mo) return; L._mo=1; mult=mult||4; const used=new Set(); MO_TC={}; MO_DC={};
+  let ck='', cache=null, rec=null; try{ ck=moCKey(P,L,mult); const raw=sessionStorage.getItem('lb.moC'); if(raw){ const c=JSON.parse(raw); if(c&&c.k===ck) cache=c.y; } if(!cache) rec={}; }catch(_){ cache=null; rec=null; }
   for(const y of L.years){ if(y.age>L.deathAge) continue; const base=y.events.filter(e=>!['birth','death','birthsit'].includes(e.kind)).length; if(!base) continue;
-    const n=Math.min(MO_CAP,Math.round(base*(y.age<=2?2:mult)*MO_X));
+    let add={};
+    if(cache){ const cy=cache[y.age]||{}; for(const s0 in cy) add[s0]=cy[s0].map(t=>({ kind:'moment', d:0, text:t, season:+s0 })); }
+    else { const n=Math.min(MO_CAP,Math.round(base*(y.age<=2?2:mult)*MO_X));
     const ss=[...new Set(y.events.map(e=>e.season).filter(s=>s!=null))]; const seasons=ss.length?ss:[0,1,2,3];
-    const ctx={ seasons, ppl:moPeople(L,y.age,P), tc:MO_TC, dc:MO_DC }; const add={};
+    const ctx={ seasons, ppl:moPeople(L,y.age,P), tc:MO_TC, dc:MO_DC };
     for(let i=0;i<n;i++){ const m=moOne(P,L,y,i,used,ctx); if(m) (add[m.season]=add[m.season]||[]).push(m); }
+    if(rec){ const r={}; for(const s0 in add) r[s0]=add[s0].map(m=>m.text); rec[y.age]=r; } }
     // 季節ごとに、その季節の最後の出来事のうしろへ（死の出来事より前に）
-    for(const s of Object.keys(add).map(Number).sort((a,b)=>b-a)){ let at=-1; y.events.forEach((e,j)=>{ if(e.season===s&&e.kind!=='death') at=j; }); if(at<0){ const d=y.events.findIndex(e=>e.kind==='death'); at=d<0?y.events.length-1:d-1; } y.events.splice(at+1,0,...add[s]); } } }
+    for(const s of Object.keys(add).map(Number).sort((a,b)=>b-a)){ let at=-1; y.events.forEach((e,j)=>{ if(e.season===s&&e.kind!=='death') at=j; }); if(at<0){ const d=y.events.findIndex(e=>e.kind==='death'); at=d<0?y.events.length-1:d-1; } y.events.splice(at+1,0,...add[s]); } }
+  if(rec&&ck){ try{ sessionStorage.setItem('lb.moC',JSON.stringify({ k:ck, y:rec })); }catch(_){ try{ sessionStorage.removeItem('lb.moC'); }catch(__){} } } }
 // ===== 小さな日々を、さらに増やす（第50版：体験の量を5倍に） =====
 MO_DO.baby.push(
  '{p}の指を、口に入れてみた','窓から入る光に、手をのばした','{p}の胸の音を聞きながら、眠った','くしゃみをして、自分でびっくりした','{p}の声のするほうへ、顔を向けた',
@@ -17317,7 +17330,7 @@ function reincarnate(){
 }
 
 // --- 描画 ---
-function render(){ RUBY_PL=null; if(typeof prReset==='function') prReset(); const ak=viewing?('v'+viewing.seed+'|'+(viewing.loan||'')):(st?(st.stage||'')+'|'+page:'intro'); if(ak!==ART_KEY||ART_NEW){ ART_SALT=1+Math.floor(Math.random()*90000); ART_KEY=ak; ART_NEW=false; } render1(); try{ const pl=RUBY_PL||(cur&&!viewing&&st?[cur.P,cur.L]:null); if(pl&&typeof rubyApply==='function') rubyApply(document.getElementById('app'),pl[0],pl[1]); }catch(e){ console.warn(e); } try{ if(cur&&!viewing&&st&&st.stage!=='funeral'&&st.stage!=='report'&&typeof meetOverlay==='function') meetOverlay(cur.P,cur.L,clock()); }catch(e){ console.warn(e); } }
+function render(){ window.__lbRP=0; RUBY_PL=null; if(typeof prReset==='function') prReset(); const ak=viewing?('v'+viewing.seed+'|'+(viewing.loan||'')):(st?(st.stage||'')+'|'+page:'intro'); if(ak!==ART_KEY||ART_NEW){ ART_SALT=1+Math.floor(Math.random()*90000); ART_KEY=ak; ART_NEW=false; } render1(); try{ const pl=RUBY_PL||(cur&&!viewing&&st?[cur.P,cur.L]:null); if(pl&&typeof rubyApply==='function') rubyApply(document.getElementById('app'),pl[0],pl[1]); }catch(e){ console.warn(e); } try{ if(cur&&!viewing&&st&&st.stage!=='funeral'&&st.stage!=='report'&&typeof meetOverlay==='function') meetOverlay(cur.P,cur.L,clock()); }catch(e){ console.warn(e); } }
 setInterval(()=>{ try{ if(cur&&!viewing&&st&&st.stage!=='funeral'&&st.stage!=='report'&&typeof meetOverlay==='function'){ meetOverlay(cur.P,cur.L,clock()); navSync(); } }catch(e){} },45000);
 let RUBY_PL=null, VIEW_CACHE=null;
 function render1(){
@@ -17901,7 +17914,7 @@ function navFromHash(){ try{ const m=(location.hash||'').match(/^#(gateway|birth
   if((k==='home'||k==='record')&&typeof st!=='undefined'&&st){ if(k==='home') goHome(); else goLife(); return; }
   if(typeof goTop==='function') goTop(); }catch(_){} }
 window.addEventListener('hashchange',navFromHash);
-function start(){ if(typeof inAppGuard==='function'&&inAppGuard()===true) return; load(); try{ render(); }catch(e){ try{ console.error(e); localStorage.setItem('lb.lastErr',String(e&&e.stack||e).slice(0,600)); }catch(_){} } navFromHash(); if(typeof friendFromHash==='function') friendFromHash(); if(typeof loanFromHash==='function') loanFromHash(); if(typeof moveFromHash==='function') moveFromHash(); }
+function start(){ if(typeof inAppGuard==='function'&&inAppGuard()===true) return; load(); /* v178.168 速さ：読みこみ中は、あとの描き直し（ファイルの終わり）を待つ。来なければ読みこみ完了の時に描く */ if(document.readyState==='loading'&&!window.__lbNoDefer){ window.__lbRP=1; document.addEventListener('DOMContentLoaded',()=>{ if(window.__lbRP){ try{ render(); }catch(e){ console.error(e); } } }); } else try{ render(); }catch(e){ try{ console.error(e); localStorage.setItem('lb.lastErr',String(e&&e.stack||e).slice(0,600)); }catch(_){} } navFromHash(); if(typeof friendFromHash==='function') friendFromHash(); if(typeof loanFromHash==='function') loanFromHash(); if(typeof moveFromHash==='function') moveFromHash(); }
 start();
 window._lbAutoR=Date.now(); // v175f：Life Home は動く絵が多く、描きなおしのたびに一瞬かたまるので、自動の描きなおしは5分に1回（ほかのページは30秒のまま）
 setInterval(()=>{ if(st && st.stage==='life' && !viewing && !inspAnim && document.visibilityState==='visible' && !document.activeElement.matches('textarea')){ if(typeof page!=='undefined'&&page==='home'&&Date.now()-(window._lbAutoR||0)<300000) return; if(typeof lbBusy==='function'&&lbBusy()) return; window._lbAutoR=Date.now(); window._skAuto=true; try{ render(); }finally{ window._skAuto=false; } } }, 30000);
