@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.170">
+<meta name="lifebook-version" content="v178.171">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -978,7 +978,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.170';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.171';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -28350,7 +28350,7 @@ function hkRank(g){ let r=HK_RK[0]; for(const x of HK_RK) if(g>=x[1]) r=x; retur
 // v178.162 管理人ミツ（運営者の Google ログイン）だけ、毎日の光 100,000（みんなに贈るため）。メールそのものは書かず、ハッシュでくらべる
 const HK_ADM_H=2270602714953439, HK_ADM_DAY=100000;
 function hkH53(t){ let a=0xdeadbeef^369,b=0x41c6ce57^369; for(let i=0;i<t.length;i++){ const c=t.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677); } a=Math.imul(a^(a>>>16),2246822507); a^=Math.imul(b^(b>>>13),3266489909); b=Math.imul(b^(b>>>16),2246822507); b^=Math.imul(a^(a>>>13),3266489909); return 4294967296*(2097151&b)+(a>>>0); }
-function hkIsAdm(){ try{ const u=(typeof acUser==='function')?acUser():null; if(!u||!u.email||!u.emailVerified) return false; if(!(u.providerData||[]).some(x=>x&&x.providerId==='google.com')) return false; return hkH53(String(u.email).trim().toLowerCase())===HK_ADM_H; }catch(e){ return false; } }
+function hkIsAdm(){ try{ const u=(typeof acUser==='function')?acUser():null; if(!u) return false; /* v178.171：Google でつないだ人生は emailVerified が false のことがある → Google の情報のメールで見る */ const g=(u.providerData||[]).find(x=>x&&x.providerId==='google.com'); if(!g) return false; return [g.email,u.email].some(m=>m&&hkH53(String(m).trim().toLowerCase())===HK_ADM_H); }catch(e){ return false; } }
 function hkDaily(s){ const n=hkFriends(), rk=hkRank(s.given); if(hkIsAdm()) return { n, fr:hkFrLight(n), rk, total:HK_ADM_DAY, adm:1 }; return { n, fr:hkFrLight(n), rk, total:hkFrLight(n)+rk[2] }; }
 // ログインが あとから終わった日は、今日の残り分を たす（今日の 毎日の光の合計が 100,000 になるまで）
 function hkAdmTop(s){ if(!hkIsAdm()||s.claim!==hkDay()||!Array.isArray(s.log)) return false; const t=hkDay(), dOf=x=>Math.floor((x-new Date(x).getTimezoneOffset()*6e4)/864e5);
