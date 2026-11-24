@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.182';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.183';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -20933,6 +20933,40 @@ function lbnPlace(){ try{ const app=document.getElementById('app'); if(!app||typ
   const nb=el.querySelector('.lbn-n'); if(nb) nb.addEventListener('click',()=>{ try{ const s=store.get(KEY_LBNSEEN,{}), now=Date.now(); const x=lbnList().find(x=>lbnUnreadOk(x,s,now,lbnSince())); if(!x) return; const d=[...el.querySelectorAll('.lbn-i')].find(d=>d.dataset.lbn===x.i); if(!d) return; const pp=d.closest('.lbn-past'); if(pp) pp.open=true; d.open=true; d.scrollIntoView({block:'center',behavior:'smooth'}); }catch(_){} });
   try{ queueMicrotask(lbnMob); }catch(_){ setTimeout(lbnMob,0); }
 }catch(e){ try{ console.warn('[news]',e); }catch(_){} } }
+// ===== この1週間の〇〇（MITSUさん 2026-11-23「忙しい人でも、最近の人生の流れが、短くても分かるように」）=====
+// 現実の7日間に起きた大きな出来事を、短い言葉で3〜5行。病気やつらい出来事もふくめる。サーバーは使わない（端末の中だけ）
+const WF_CAT=[[/亡くな|息を引き取|お葬式|葬儀|命を終え/,'🕊',10],[/結婚|式を挙げ|プロポーズ/,'💍',9],[/生まれた|妊娠|赤ちゃんが/,'👶',9],[/入院|手術|病気|病で|病院に運|診断|けがを|けがで|怪我|骨折|高い熱|熱が|熱を出|マラリア|寝込|下痢|ぜんそく|インフル|風邪を/,'🏥',9],
+ [/別々に暮らす|離婚|別れ|いじめ|失業|仕事を失|クビ|倒産|声を荒|家を出ていく/,'💔',8],[/引っ越|移り住|新しい町/,'🏠',8],[/入学|卒業|進学|中学校に進|高校に進|大学に進/,'🏫',7],[/就職|転職|昇進|会社に入|働き始/,'💼',7],
+ [/恋|付き合|告白|好きな人|気になり始/,'💗',5],[/親友と呼べる|友だちができ|仲良くなっ/,'🤝',4]];
+const WF_SKIP={moment:1,scene:1,daily:1,food:1,culture:1,holiday:1,nature:1,mono:1,social:1,pattern:1,branch:1};
+function wfCat(e){ const t=e.text||''; if(e.kind==='dream') return { ic:'🌙', pr:3, s:'ふしぎな夢を見た' }; if(WF_SKIP[e.kind]&&!e.big) return null; if((e.kind==='body'||e.kind==='tech')&&!e.big){ return WF_CAT[3][0].test(t)?{ ic:'🏥', pr:9 }:null; } for(const [re,ic,pr] of WF_CAT) if(re.test(t)) return { ic, pr:pr+(e.big?1:0) };
+  if(e.kind==='health') return { ic:'🩺', pr:7 }; if(e.kind==='death') return { ic:'🕊', pr:10 }; if(e.big) return { ic:'✨', pr:6 };
+  if(e.kind==='heart') return { ic:'💗', pr:4 }; if(e.kind==='origin') return { ic:'🏡', pr:3 }; if(e.kind==='hobby') return { ic:'⚽', pr:2 }; if(e.kind==='life') return { ic:'🌱', pr:2 }; return null; }
+function wfShort(t){ const ss=String(t||'').replace(/^\d+歳。/,'').split('。').filter(Boolean); let o=ss[0]||''; for(let i=1;i<ss.length&&o.length<16;i++) o+='。'+ss[i]; if(o.length>40) o=o.slice(0,39)+'…'; return o; }
+function wfData(){ if(typeof cur==='undefined'||!cur||!st) return null; const c=clock(); const {P,L}=cur; const a1=c.dead?L.deathAge+1:(c.ageF||c.age); const span=7*864e5/(c.mpy||1); const a0=Math.max(0,a1-span);
+  const items=[]; L.years.forEach(y=>{ if(y.age<Math.floor(a0)||y.age>c.age) return; let ev=y.events; try{ ev=revealEv(y,c); }catch(e){} ev.forEach(e=>{ if(!e.text||['pattern','branch'].includes(e.kind)) return; const t=y.age+(e._t||0); if(t<a0) return; const k=wfCat(e); if(!k) return; items.push({ age:y.age, t, ic:k.ic, pr:k.pr, s:k.s||wfShort(e.text) }); }); });
+  let pick=items.filter(x=>x.pr>=5); if(pick.length<3) pick=pick.concat(items.filter(x=>x.pr<5).sort((a,b)=>b.pr-a.pr||b.t-a.t).slice(0,3-pick.length));
+  if(pick.length>5) pick=pick.sort((a,b)=>b.pr-a.pr||b.t-a.t).slice(0,5); pick.sort((a,b)=>a.t-b.t);
+  const hy=a=>{ const y=[...L.years].reverse().find(y=>y.age<=a&&y.h!=null); return y?y.h:null; }; const h0=hy(Math.floor(a0)), h1=hy(c.dead?L.deathAge:c.age);
+  let mood=''; if(h1!=null){ const sky=h1>=65?'☀️':h1>=40?'⛅':'☁️'; const d=h0==null?0:h1-h0; mood=sky+' '+(d>=8?'前より、元気が出てきた':d<=-8?'前より、少し元気がない':h1>=65?'明るい気持ちで、すごしている':h1>=40?'おだやかに、すごしている':'少し、つらい時期'); }
+  return { P, c, a0:Math.floor(a0), a1:c.dead?L.deathAge:c.age, first:a0<=0, pick, mood }; }
+function wfHTML(){ const D=wfData(); if(!D) return ''; const {P,pick,mood}=D;
+  const rng=D.first?'生まれてから':(D.a0===D.a1?`${D.a1}歳`:`${D.a0}歳 → ${D.a1}歳`);
+  const li=pick.length?pick.map(x=>`<li><span class="wf-ic" aria-hidden="true">${x.ic}</span><span class="wf-a">${x.age}歳</span><span class="wf-s">${esc(x.s)}</span></li>`).join(''):'<li class="wf-calm"><span class="wf-ic" aria-hidden="true">🍃</span><span class="wf-s">大きな出来事のない、おだやかな1週間でした。</span></li>';
+  return `<section class="wf" aria-label="この1週間の${esc(P.given)}"><h3 class="wf-h">⏱ この1週間の${esc(P.given)}<span class="wf-r">${rng}</span></h3><ul class="wf-l">${li}</ul>${mood?`<p class="wf-m">こころ：${esc(mood)}</p>`:''}<button type="button" class="wf-go linkish" data-go="life">Life Record で、くわしく読む</button></section>`; }
+function wfPlace(){ try{ const app=document.getElementById('app'); if(!app||typeof page==='undefined'||page!=='home'||app.querySelector('.wf')) return; const hero=app.querySelector('.hm-hero'); if(!hero) return; const html=wfHTML(); if(!html) return;
+  const box=document.createElement('div'); box.innerHTML=html; const el=box.firstElementChild; hero.after(el);
+  const g=el.querySelector('.wf-go'); if(g) g.addEventListener('click',()=>{ try{ goLife(); }catch(_){} }); }catch(e){ try{ console.warn('[wf]',e); }catch(_){} } }
+(function(){ if(typeof render1!=='function') return; const _r=render1; render1=function(){ const r=_r.apply(this,arguments); wfPlace(); return r; }; })();
+setTimeout(wfPlace,0);
+try{ document.head.insertAdjacentHTML('beforeend',`<style>
+.wf{ margin:12px 0; padding:12px 16px 10px; border-radius:18px; background:linear-gradient(135deg,#EEF6FF,#F6EEFF); border:2px solid #C9D8F5; color:#3A3A5A; }
+.wf-h{ margin:0 0 6px; font-family:inherit; font-size:15px; color:#5A4AA8; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; } .wf-r{ font-size:12px; font-weight:700; color:#8A80B8; }
+.wf-l{ list-style:none; margin:0; padding:0; } .wf-l li{ display:flex; align-items:baseline; gap:8px; padding:6px 0; border-top:1px dashed rgba(90,74,168,.18); font-size:14px; line-height:1.55; } .wf-l li:first-child{ border-top:0; }
+.wf-ic{ width:1.4em; text-align:center; flex:none; } .wf-a{ flex:none; font-size:12px; color:#8A80B8; min-width:2.8em; } .wf-s{ flex:1; font-weight:700; }
+.wf-m{ margin:6px 0 2px; font-size:13px; color:#5A4A7A; } .wf-go{ display:inline-block; margin-top:4px; min-height:36px; font-size:13px; color:#C2476B; background:none; border:0; padding:6px 0; cursor:pointer; text-decoration:underline; font-family:inherit; }
+@media (max-width:640px){ .wf{ padding:10px 12px 8px; } .wf-l li{ font-size:13.5px; } }
+</style>`); }catch(e){}
 // v178.54：携帯では、ニュースを「いろんな国の人生」の帯のすぐ上へ（ほかのカードは元の場所のまま。描き終わってから動かす）
 function lbnMob(){ try{ if(!(window.matchMedia&&matchMedia('(max-width:640px)').matches)) return; const app=document.getElementById('app'); if(!app) return; const n=app.querySelector('.lbn'), t=app.querySelector('.hmi')||app.querySelector('.hmi-slot'); if(n&&t&&n.nextElementSibling!==t) t.before(n); }catch(e){} }
 (function(){ if(typeof render1!=='function') return; const _r=render1; render1=function(){ const r=_r.apply(this,arguments); lbnPlace(); return r; }; })();
