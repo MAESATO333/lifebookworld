@@ -171,8 +171,8 @@ textarea:focus{ outline:2px solid var(--pink2); }
     </section>
 
     <section class="card" id="hlCard">
-      <h2>🌸 上級ヒーリングの方</h2>
-      <p class="sub">名前の欄でチェックを入れた人です（本人が入れたもの）。ボタンを押した時だけ読みます。</p>
+      <h2>🌸 上級ヒーリングの方（確認・承認）</h2>
+      <p class="sub">名前の欄でチェックして「確認をお願いする」を押した人です。氏名と何期生かを確かめて「承認する」を押すと、その人に「確認ができました」とお返事が届き、承認された人どうしだけに名前の横の印が見えるようになります。ボタンを押した時だけ読みます。</p>
       <button class="btn" type="button" id="hlBtn">一覧を見る</button>
       <div id="hlList"></div>
     </section>
@@ -291,15 +291,18 @@ async function coSave(){ const { doc, setDoc }=D; const m=$('#coMsg');
   catch(e){ m.textContent='保存できませんでした（'+(e.code||e.message)+'）'; } }
 document.addEventListener('click',e=>{ if(e.target&&e.target.id==='coSave') coSave(); });
 
-// ---- 🌸 上級ヒーリングの方（hl/{id} = { by, k:[修了生, 研究科修了生, ワーク現役生], t }） ----
+// ---- 🌸 上級ヒーリングの方（hl/{id} = { by, k:[3], g:[期,期,9], ok, t }、hlr/{id} = { nm:氏名 }） ----
 async function hlLoad(){ const { collection, getDocs }=D; const box=$('#hlList'), btn=$('#hlBtn'); btn.disabled=true; box.innerHTML='<p class="empty">読みこみ中…</p>';
-  try{ const snap=await getDocs(collection(db,'hl')); const rows=[]; snap.forEach(x=>{ const d=x.data()||{}; const k=Array.isArray(d.k)?d.k:[]; if(k.some(Boolean)) rows.push({ id:x.id, by:d.by||'（名前なし）', k, t:+d.t||0 }); });
-    rows.sort((a,b)=>b.t-a.t); const ok=v=>v?'✅':'';
-    const n=i=>rows.filter(r=>r.k[i]).length;
-    box.innerHTML=rows.length?'<p class="sub">修了生 '+n(0)+'人・研究科 修了生 '+n(1)+'人・ワーク 現役生 '+n(2)+'人</p><div class="tablewrap"><table><tr><th>名前</th><th>上級ヒーリング<br>修了生</th><th>研究科<br>修了生</th><th>ワーク<br>現役生</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.by)+'</td><td>'+ok(r.k[0])+'</td><td>'+ok(r.k[1])+'</td><td>'+ok(r.k[2])+'</td></tr>').join('')+'</table></div>':'<p class="empty">まだいません</p>';
-  }catch(e){ box.innerHTML='<p class="empty">読みこめませんでした（'+esc(e.code||e.message)+'）。ルール v194 を公開すると見られます。</p>'; }
+  try{ const [snap,rs]=await Promise.all([getDocs(collection(db,'hl')),getDocs(collection(db,'hlr'))]); const NM={}; rs.forEach(x=>{ NM[x.id]=(x.data()||{}).nm||''; });
+    const rows=[]; snap.forEach(x=>{ const d=x.data()||{}; const k=Array.isArray(d.k)?d.k:[]; if(k.some(Boolean)) rows.push({ id:x.id, by:d.by||'（名前なし）', nm:NM[x.id]||'', k, g:Array.isArray(d.g)?d.g:[], ok:d.ok===true, t:+d.t||0 }); });
+    rows.sort((a,b)=>(a.ok-b.ok)||(b.t-a.t));
+    const what=r=>['上級ヒーリング 修了生','研究科 修了生','ワーク 現役生'].map((L,i)=>r.k[i]?L+(i<2?(r.g[i]?' '+r.g[i]+'期':''):' 研究科9期'):'').filter(Boolean).join('<br>');
+    const wait=rows.filter(r=>!r.ok).length;
+    box.innerHTML=rows.length?'<p class="sub">確認待ち '+wait+'人・承認ずみ '+(rows.length-wait)+'人</p><div class="tablewrap"><table><tr><th>LIFE BOOK の名前</th><th>氏名</th><th>内容</th><th>状態</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.by)+'</td><td>'+esc(r.nm||'（未入力）')+'</td><td>'+what(r)+'</td><td>'+(r.ok?'✅ 承認ずみ<br><button class="btn" type="button" data-hlok="'+esc(r.id)+'" data-v="0" style="font-size:12px;padding:4px 10px;margin-top:4px">取り消す</button>':'<button class="btn" type="button" data-hlok="'+esc(r.id)+'" data-v="1" style="font-size:13px;padding:6px 12px">承認する</button>')+'</td></tr>').join('')+'</table></div>':'<p class="empty">まだいません</p>';
+  }catch(e){ box.innerHTML='<p class="empty">読みこめませんでした（'+esc(e.code||e.message)+'）。ルール v195 を公開すると見られます。</p>'; }
   finally{ btn.disabled=false; } }
-document.addEventListener('click',e=>{ if(e.target&&e.target.id==='hlBtn') hlLoad(); });
+async function hlOk(b){ const { doc, setDoc }=D; b.disabled=true; try{ await setDoc(doc(db,'hl',b.dataset.hlok),{ ok:b.dataset.v==='1' },{ merge:true }); hlLoad(); }catch(e){ b.disabled=false; b.textContent='できませんでした'; } }
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='hlBtn') hlLoad(); const b=e.target&&e.target.closest&&e.target.closest('[data-hlok]'); if(b) hlOk(b); });
 
 // ---- お問い合わせ（contact/{auto} = { nm, em, kind, body, at }） ----
 // ---- 🌱 活動のない人生（この7日間）：ボタンを押した時だけ ev を7日分読む ----

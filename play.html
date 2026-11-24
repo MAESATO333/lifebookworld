@@ -264,6 +264,21 @@ html.hk-open,html.hk-open body{ overflow:hidden; }
 .md-tx p{ font-size:14px; line-height:1.6; margin:6px 0 0; }
 .md-foot{ text-align:center; margin-top:12px; }</style>
 <style id="hlck">
+/*HLAP-CSS*/
+.hlck-row{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; }
+.hlck select.hlck-g{ font:inherit; font-size:13px; padding:3px 6px; border:1px solid #f0c3d4; border-radius:8px; background:#fff; color:#4a4360; margin-left:24px; min-height:30px; }
+.hlck .hlck-g9{ font-size:12px; color:#c2416f; font-weight:700; margin-left:24px; }
+.hlck .hlck-more{ margin:8px 0 2px; padding-top:8px; border-top:1px dashed #f3cddb; }
+.hlck p.hlck-lb, .hlck label.hlck-lb{ display:block; font-size:12.5px; line-height:1.6; color:#4a4360; margin:0 0 4px; font-weight:400; text-align:left; }
+.hlck input.hlck-nm{ display:block; width:100%; box-sizing:border-box; font:inherit; font-size:16px; padding:9px 10px; border:1.5px solid #f3dbe5; border-radius:10px; text-align:left; margin:0; }
+.hlck .hlck-send{ display:block; width:100%; min-height:44px; margin:8px 0 0; border:0; border-radius:999px; background:#ff6f9f; color:#fff; font:inherit; font-weight:700; font-size:15px; box-shadow:0 3px 0 #e2507f; cursor:pointer; }
+.hlck p.hlck-msg{ margin:6px 0 0; font-size:12.5px; font-weight:700; color:#c2416f; line-height:1.6; text-align:left; }
+#hlOkBox{ position:fixed; left:0; right:0; bottom:0; z-index:2147482000; padding:0 12px calc(12px + env(safe-area-inset-bottom)); }
+#hlOkBox .nmd-in{ max-width:440px; margin:0 auto; background:#fff; border:2px solid #f6c9da; border-radius:20px; padding:16px; box-shadow:0 6px 24px rgba(194,65,111,.18); text-align:center; color:#4a4360; }
+#hlOkBox .nmd-h{ margin:0 0 6px; font-size:17px; font-weight:800; color:#d0457a; }
+#hlOkBox .nmd-s{ margin:0 0 12px; font-size:14px; line-height:1.7; }
+#hlOkBox .nmd-back{ min-height:40px; padding:0 22px; border:0; border-radius:999px; background:#ffe3ee; color:#c2416f; font:inherit; font-weight:700; }
+/*HLAP-CSS-END*/
 .hlck{ margin:10px 0 0; padding:8px 10px 6px; background:#fff7fa; border:1px solid #f6d6e3; border-radius:12px; text-align:left; }
 .hlck label.hlck-r, .frd-name .hlck label.hlck-r, #nmWall .hlck label.hlck-r, #hsReg .hlck label.hlck-r{ display:flex; align-items:center; gap:8px; min-height:32px; margin:0; padding:0; font-size:13px; font-weight:400; line-height:1.4; color:#4a4360; cursor:pointer; text-align:left; }
 .hlck input.hlck-cb, .frd-name .hlck input.hlck-cb, #nmWall .hlck input.hlck-cb, #hsReg .hlck input.hlck-cb{ display:block; width:16px; height:16px; min-width:16px; min-height:0; margin:0; padding:0; border:0; flex:none; box-shadow:none; accent-color:#ff6f9f; }
@@ -11781,54 +11796,85 @@ function bindLoanReport(P,L){
 // 出会う年と場面は、二人の種から決まる（どちらの画面でも、同じ年になる）。人生の中身（乱数）は変わらない。
 const KEY_FRIEND='hitotsu.friends', KEY_MYID='hitotsu.myid', KEY_FRREPLY='hitotsu.frReply', KEY_FRSENT='hitotsu.frSent';
 const FRIEND_URL='https://lifebookworld.com/play.html';
-/*HLCK*/
-// ===== 上級ヒーリングのチェック（MITSUさん 2026-11-24）=====
-// 名前の欄の下に小さなチェック3つ。端末に保存（hitotsu.hl、マイページでほかの端末にも揃う）。
-// 運営者だけが見られる hl/{Channel番号のid} = { by:名前, k:[3つ], t } に、変わった時だけ1回書く。
-const HL_KEY='hitotsu.hl', HL_SENT='lb.hlSent', HL_ITEMS=['上級ヒーリング　修了生','上級ヒーリング研究科　修了生','上級ヒーリングワーク　現役生'];
-function hlGet(){ const a=store.get(HL_KEY,[]); return [0,1,2].map(i=>!!(Array.isArray(a)&&a[i])); }
-function hlHTML(p){ const v=hlGet(); return `<div class="hlck" role="group" aria-label="上級ヒーリング">${HL_ITEMS.map((t,i)=>`<label class="hlck-r"><input type="checkbox" class="hlck-cb" data-hl="${i}"${v[i]?' checked':''}><span>${t}</span></label>`).join('')}<p class="hlck-n">あてはまる方だけ、チェックしてください。チェックした方どうしだけに、名前の横の印が見えます。</p></div>`; }
+/*HLCK*//*HLCK2*//*HLAP*/
+// ===== 上級ヒーリング（MITSUさん 2026-11-24）=====
+// 名前の欄の下に小さなチェック3つ。チェックすると「何期生」と「氏名」を入れて「確認をお願いする」。
+// hl/{id} = { by:表記名, k:[3], g:[期,期,9], ok:承認, t }（本人が送る。ok は運営者だけが true にできる）
+// hlr/{id} = { nm:氏名, t }（運営者だけが読める）。hlu/{uid} = { id }（承認された人だけが、友だちの印を読めるようにするため）
+// 印は、承認された人どうしだけに見える。承認されていない人・チェックしていない人には見えない。
+const HL_KEY='hitotsu.hl', HL_ITEMS=['上級ヒーリング　修了生','上級ヒーリング研究科　修了生','上級ヒーリングワーク　現役生'], HL_GMAX=[9,8,0], HL_FR='lb.hlFr';
+function hlSt(){ const a=store.get(HL_KEY,null); if(Array.isArray(a)) return { k:[0,1,2].map(i=>!!a[i]), g:[0,0,9], nm:'', st:'' };
+  const o=a&&typeof a==='object'?a:{}, k=Array.isArray(o.k)?o.k:[], g=Array.isArray(o.g)?o.g:[];
+  return { k:[0,1,2].map(i=>!!k[i]), g:[+g[0]||0,+g[1]||0,9], nm:String(o.nm||'').slice(0,40), st:(o.st==='pend'||o.st==='ok')?o.st:'' }; }
+function hlSave(o){ store.set(HL_KEY,{ k:o.k.map(x=>x?1:0), g:o.g, nm:o.nm, st:o.st }); try{ if(typeof acSync==='function') setTimeout(()=>acSync('tick'),800); }catch(e){} }
+function hlGet(){ return hlSt().k; }
+function hlMine(){ return hlSt().st==='ok'; }
+function hlFbOk(){ return typeof FB!=='undefined'&&FB&&FB.db&&FB.D&&FB.uid; }
+const HL_LATER='また、上級ヒーリングワーク修了生に関しては、後ほど、承認されましたら、表示されるようになります！';
+function hlHTML(p){ const S=hlSt(), any=S.k.some(Boolean), me=String(store.get(KEY_ME,'')||'').trim(), full=(p==='fr');
+  const rows=HL_ITEMS.map((t,i)=>`<div class="hlck-row"><label class="hlck-r"><input type="checkbox" class="hlck-cb" data-hl="${i}"${S.k[i]?' checked':''}><span>${t}</span></label>${S.k[i]?(i===2?'<span class="hlck-g9">研究科 9期</span>':`<select class="hlck-g" data-hg="${i}" aria-label="何期生"><option value="">何期生？</option>${Array.from({length:HL_GMAX[i]},(_,j)=>`<option value="${j+1}"${S.g[i]===j+1?' selected':''}>${j+1}期</option>`).join('')}</select>`):''}</div>`).join('');
+  let more='';
+  if(any&&full){ more=`<div class="hlck-more"><p class="hlck-lb">LIFE BOOK での表記名：<b>${me?esc(me):'（上で名前を入れてください）'}</b></p><label class="hlck-lb" for="hlNm">上級ヒーリングワーク修了生としての、氏名を入力してください。</label><input class="hlck-nm" id="hlNm" type="text" maxlength="40" value="${esc(S.nm)}" placeholder="例：山田 花子" autocomplete="name"><button type="button" class="hlck-send">${S.st?'内容を直して、もう一度送る':'確認をお願いする'}</button><p class="hlck-msg" role="status">${S.st==='ok'?'✅ 確認できました。名前の横に印が表示されています。':S.st==='pend'?'送りました。数日以内に、確認出来ましたら、お返事が届きます。':''}</p>${S.st==='ok'?'':`<p class="hlck-n">${HL_LATER}</p>`}</div>`; }
+  else if(any) more=`<p class="hlck-n">名前を保存すると、氏名と何期生かを入れる画面が出ます。</p>`;
+  return `<div class="hlck" data-p="${p}" role="group" aria-label="上級ヒーリング">${rows}${any?'':'<p class="hlck-n">あてはまる方だけ、チェックしてください。</p>'}${more}</div>`; }
+function hlRedraw(){ document.querySelectorAll('.hlck').forEach(el=>{ const t=document.createElement('div'); t.innerHTML=hlHTML(el.dataset.p||'fr'); el.replaceWith(t.firstElementChild); }); }
+function hlOpenForm(){ try{ openFriend(); setTimeout(()=>{ const m=document.querySelector('#frDlg .hlck-more')||document.querySelector('#frDlg .hlck'); if(m) m.scrollIntoView({block:'center'}); const i=document.getElementById('hlNm'); if(i&&!i.value) i.focus(); },450); }catch(e){} }
+// 送る（確認のお願い）
+async function hlSend(btn){ const S=hlSt(), msg=btn.parentNode.querySelector('.hlck-msg'), me=String(store.get(KEY_ME,'')||'').trim().slice(0,20);
+  const nmI=document.getElementById('hlNm'); if(nmI){ S.nm=(nmI.value||'').replace(/[\s　]+/g,' ').trim().slice(0,40); }
+  const say=t=>{ if(msg) msg.textContent=t; };
+  if(!me){ say('先に、上で LIFE BOOK での名前を入れて「OK！」を押してください。'); return; }
+  if(!S.nm){ say('氏名を入力してください。'); if(nmI) nmI.focus(); return; }
+  for(let i=0;i<2;i++) if(S.k[i]&&!S.g[i]){ say('何期生かを選んでください。'); return; }
+  if(!hlFbOk()){ say('いま送れませんでした。通信のよい所で、もう一度押してください。'); return; }
+  btn.disabled=true; say('送っています…');
+  try{ const id=String(myId());
+    await FB.D.setDoc(FB.D.doc(FB.db,'hl',id),{ by:me, k:S.k, g:S.g.map(x=>+x||0), ok:false, t:Date.now() });
+    await FB.D.setDoc(FB.D.doc(FB.db,'hlr',id),{ nm:S.nm, t:Date.now() });
+    try{ await FB.D.setDoc(FB.D.doc(FB.db,'hlu',String(FB.uid)),{ id, t:Date.now() }); }catch(e){}
+    S.st='pend'; hlSave(S); try{ localStorage.setItem('lb.hlChk','0'); }catch(e){} hlRedraw();
+  }catch(e){ btn.disabled=false; say('いま送れませんでした。少しあとで、もう一度押してください。'); } }
+// 全部はずした時：送ってあった分を取り消す
+async function hlWithdraw(){ try{ if(!hlFbOk()) return; const me=String(store.get(KEY_ME,'')||'').trim().slice(0,20);
+  await FB.D.setDoc(FB.D.doc(FB.db,'hl',String(myId())),{ by:me, k:[false,false,false], g:[0,0,9], ok:false, t:Date.now() }); }catch(e){} }
+// 名前を変えた時（名前の画面）：送ってあれば表記名を新しく。チェックだけして まだ送っていなければ、入力の画面を開く
 let _hlT=0;
-function hlPush(){ clearTimeout(_hlT); _hlT=setTimeout(async()=>{ try{
-  if(typeof FB==='undefined'||!FB||!FB.db||!FB.D) return;
-  const k=hlGet(), by=String(store.get(KEY_ME,'')||'').trim().slice(0,20), sig=JSON.stringify([by,k]);
-  let sent=null; try{ sent=localStorage.getItem(HL_SENT); }catch(e){}
-  if(sent===sig) return; if(sent==null&&!k.some(Boolean)) return;
-  await FB.D.setDoc(FB.D.doc(FB.db,'hl',String(myId())),{ by, k, t:Date.now() });
-  try{ localStorage.setItem(HL_SENT,sig); }catch(e){}
-}catch(e){} },1500); }
-document.addEventListener('change',e=>{ const c=e.target; if(!c||!c.classList||!c.classList.contains('hlck-cb')) return;
-  const v=hlGet(); v[+c.dataset.hl]=c.checked; store.set(HL_KEY,v.map(x=>x?1:0));
-  document.querySelectorAll('.hlck-cb[data-hl="'+c.dataset.hl+'"]').forEach(o=>{ if(o!==c) o.checked=c.checked; });
-  hlPush(); try{ if(typeof acSync==='function') setTimeout(()=>acSync('tick'),800); }catch(_){} });
-setTimeout(hlPush,9000);
-/*HLCK2*/
-// チェックした人だけ：友だちの印（hl/{友だちのid}）を1日1回まで読む。チェックしていない人は読まない・見えない。
-// 読める人かどうかはルールが hlu/{uid}.on で決める（本人が書く）。
-const HL_FR='lb.hlFr', HL_LBL=['上級ヒーリング 修了生','研究科 修了生','ワーク 現役生'];
-function hlMine(){ return hlGet().some(Boolean); }
+function hlPush(){ clearTimeout(_hlT); _hlT=setTimeout(async()=>{ const S=hlSt();
+  if(S.k.some(Boolean)&&!S.st){ hlOpenForm(); return; }
+  if(!S.st||!hlFbOk()) return;
+  try{ const me=String(store.get(KEY_ME,'')||'').trim().slice(0,20); await FB.D.setDoc(FB.D.doc(FB.db,'hl',String(myId())),{ by:me, k:S.k, g:S.g, ok:S.st==='ok', t:Date.now() }); }catch(e){} },900); }
+document.addEventListener('change',e=>{ const c=e.target; if(!c||!c.classList) return;
+  if(c.classList.contains('hlck-cb')){ const S=hlSt(), was=S.st; S.k[+c.dataset.hl]=c.checked; if(was) S.st=''; hlSave(S); hlRedraw(); if(was&&!S.k.some(Boolean)) hlWithdraw(); }
+  else if(c.classList.contains('hlck-g')){ const S=hlSt(); S.g[+c.dataset.hg]=+c.value||0; if(S.st) S.st=''; hlSave(S); hlRedraw(); } });
+document.addEventListener('input',e=>{ const c=e.target; if(c&&c.id==='hlNm'){ const S=hlSt(); S.nm=String(c.value||'').slice(0,40); store.set(HL_KEY,{ k:S.k.map(x=>x?1:0), g:S.g, nm:S.nm, st:S.st }); } });
+document.addEventListener('click',e=>{ const b=e.target&&e.target.closest&&e.target.closest('.hlck-send'); if(b) hlSend(b); });
+// お返事：確認中の人は、開いた時に（3時間に1回まで）承認されたかを見る
+async function hlCheckOk(){ const S=hlSt(); if(S.st!=='pend'||!hlFbOk()) return;
+  let last=0; try{ last=+localStorage.getItem('lb.hlChk')||0; }catch(e){} if(Date.now()-last<3*36e5) return;
+  try{ localStorage.setItem('lb.hlChk',String(Date.now())); }catch(e){}
+  try{ const d=await FB.D.getDoc(FB.D.doc(FB.db,'hl',String(myId()))); if(d.exists()&&(d.data()||{}).ok===true){ const S2=hlSt(); S2.st='ok'; hlSave(S2); hlRedraw(); hlOkNote();
+      try{ await FB.D.setDoc(FB.D.doc(FB.db,'hlu',String(FB.uid)),{ id:String(myId()), t:Date.now() }); }catch(e){} hlFrLoad(true); } }catch(e){} }
+function hlOkNote(){ if(document.getElementById('hlOkBox')) return; const b=document.createElement('div'); b.id='hlOkBox'; b.className='lbnote'; b.setAttribute('role','dialog'); b.setAttribute('aria-label','確認のお返事');
+  b.innerHTML=`<div class="nmd-in"><p class="nmd-h">🌸 確認ができました</p><p class="nmd-s">上級ヒーリングの確認ができました。<br>これから、名前の横に印が表示されます。</p><button type="button" class="nmd-back" id="hlOkBack">← 戻る</button></div>`;
+  document.body.appendChild(b); b.querySelector('#hlOkBack').onclick=()=>b.remove(); }
+// 友だちの印：承認された人だけが、1日1回まで読む
 function hlFrGet(){ try{ return JSON.parse(localStorage.getItem(HL_FR)||'null')||{ at:0, m:{} }; }catch(e){ return { at:0, m:{} }; } }
-function hlTag(id){ if(!id||!hlMine()) return ''; const k=(hlFrGet().m||{})[String(id)]; if(!Array.isArray(k)) return '';
-  return k.map((v,i)=>v?`<span class="hlt">${HL_LBL[i]}</span>`:'').join(''); }
+function hlTag(id){ if(!id||!hlMine()) return ''; const v=(hlFrGet().m||{})[String(id)]; if(!v||!Array.isArray(v.k)) return '';
+  const L=['上級ヒーリング 修了生','研究科 修了生','ワーク 現役生']; return v.k.map((on,i)=>on?`<span class="hlt">${L[i]}${i<2&&v.g&&v.g[i]?' '+v.g[i]+'期':i===2?' 研究科9期':''}</span>`:'').join(''); }
 let _hlFrBusy=false;
-async function hlFrLoad(force){ if(_hlFrBusy||!hlMine()) return; if(typeof FB==='undefined'||!FB||!FB.db||!FB.D||!FB.uid) return;
+async function hlFrLoad(force){ if(_hlFrBusy||!hlMine()||!hlFbOk()) return;
   const c=hlFrGet(), ids=[...new Set((store.get(KEY_FRIEND,[])||[]).map(f=>f&&f.id&&String(f.id)).filter(Boolean))].slice(0,300);
   const old=Date.now()-(c.at||0)>864e5, miss=ids.filter(i=>!(i in (c.m||{})));
   if(!force&&!old&&!miss.length) return; _hlFrBusy=true;
-  try{ const m=old||force?{}:Object.assign({},c.m); const todo=old||force?ids:miss; let ch=false;
-    for(const id of todo){ try{ const d=await FB.D.getDoc(FB.D.doc(FB.db,'hl',id)); const k=d.exists()&&Array.isArray(d.data().k)?d.data().k.map(Boolean):null;
-        m[id]=k&&k.some(Boolean)?k:0; if(JSON.stringify(m[id])!==JSON.stringify((c.m||{})[id])) ch=true; }
+  try{ const all=old||force, m=all?{}:Object.assign({},c.m), todo=all?ids:miss; let ch=false;
+    for(const id of todo){ try{ const d=await FB.D.getDoc(FB.D.doc(FB.db,'hl',id)); const x=d.exists()?(d.data()||{}):null;
+        const v=x&&x.ok===true&&Array.isArray(x.k)&&x.k.some(Boolean)?{ k:x.k.map(Boolean), g:Array.isArray(x.g)?x.g:[] }:0;
+        m[id]=v; if(JSON.stringify(v)!==JSON.stringify((c.m||{})[id])) ch=true; }
       catch(e){ if(e&&e.code==='permission-denied') return; } }
-    try{ localStorage.setItem(HL_FR,JSON.stringify({ at:old||force?Date.now():(c.at||Date.now()), m })); }catch(e){}
+    try{ localStorage.setItem(HL_FR,JSON.stringify({ at:all?Date.now():(c.at||Date.now()), m })); }catch(e){}
     if(ch){ const d=document.getElementById('frDlg'); if(d&&!d.hidden&&typeof openFriend==='function') openFriend(); }
   }finally{ _hlFrBusy=false; } }
-async function hluPush(){ try{ if(typeof FB==='undefined'||!FB||!FB.db||!FB.D||!FB.uid) return false; const on=hlMine(), sig=FB.uid+'|'+(on?1:0);
-  let s0=null; try{ s0=localStorage.getItem('lb.hluSent'); }catch(e){}
-  if(s0===sig) return true; if(s0==null&&!on) return true;
-  await FB.D.setDoc(FB.D.doc(FB.db,'hlu',String(FB.uid)),{ on, t:Date.now() }); try{ localStorage.setItem('lb.hluSent',sig); }catch(e){} return true; }catch(e){ return false; } }
-document.addEventListener('change',e=>{ const c=e.target; if(!c||!c.classList||!c.classList.contains('hlck-cb')) return;
-  setTimeout(async()=>{ await hluPush(); if(hlMine()) hlFrLoad(true); },1800); });
-setTimeout(async()=>{ await hluPush(); hlFrLoad(false); },12000);
+setTimeout(()=>{ hlCheckOk(); hlFrLoad(false); },12000);
 /*NMDUP*/
 // 名前を入れた時：同じ名前の人がいたら「同じ名前の方が存在します。」と出し、書き方を変えるようにすすめる（もう一度押せば、そのままでも使える）。
 // 開いた時：自分の名前を nmk に登録。ほかの人がもう使っていたら、1回だけお知らせ。
@@ -17332,7 +17378,7 @@ function hsRegBind(){ if(typeof st!=='undefined'&&st) return; const me=String(st
   if(!me){ ['#bornBtn','#bornBtn2'].forEach(sel=>{ const b=$(sel); if(!b) return; b.disabled=true; b.classList.add('born-off','hsr-lock'); b.setAttribute('aria-disabled','true'); const sb=b.querySelector('.born-sub'); if(sb) sb.textContent='先に、上で名前を登録してください'; }); }
   const ed=$('#hsrEdit'); if(ed) ed.onclick=()=>{ HSR_EDIT=true; HSR_JUST=false; render(); const i=$('#hsrIn'); if(i) i.focus(); };
   const i=$('#hsrIn'), ok=$('#hsrOk'); if(!i||!ok) return;
-  const save=()=>{ const v=(i.value||'').trim().slice(0,20); const m=$('#hsrMsg'); if(!v){ if(m) m.textContent='名前を入れてから、「登録する」を押してください。'; i.focus(); return; } if(!nmGuard(v,m,save)) return; store.set(KEY_ME,v); HSR_EDIT=false; HSR_JUST=true; render(); try{ const bb=$('#bornBtn'); if(bb) setTimeout(()=>bb.scrollIntoView({block:'center',behavior:'smooth'}),60); }catch(e){} };
+  const save=()=>{ const v=(i.value||'').trim().slice(0,20); const m=$('#hsrMsg'); if(!v){ if(m) m.textContent='名前を入れてから、「登録する」を押してください。'; i.focus(); return; } if(!nmGuard(v,m,save)) return; store.set(KEY_ME,v); try{ hlPush(); }catch(e){} HSR_EDIT=false; HSR_JUST=true; render(); try{ const bb=$('#bornBtn'); if(bb) setTimeout(()=>bb.scrollIntoView({block:'center',behavior:'smooth'}),60); }catch(e){} };
   ok.onclick=save; i.onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); save(); } }; }
 function bindIntro(){
   bindLoanShelf(); bindFriend();
