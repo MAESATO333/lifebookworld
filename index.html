@@ -1229,7 +1229,7 @@ document.querySelectorAll('[data-go]').forEach(a => { a.href = GAME_URL + a.data
 /* 2026-11-22（MITSUさん「宇宙人が、あちこちに」）：Gateway の空を UFO が横切る・友だちと暮らす街に UFO と3人 */
 (function(){ function go(){ try{ var A=window.lbAlien; if(!A) return;
   var sk=document.querySelector('.top-sky'); if(sk) A.ufo(sk,{ top:'0px', w:80, d:40, dl:-3 });
-  var pf=document.querySelector('.pd-frame'); if(pf){ A.hover(pf,{ top:'3%', left:'6%', w:'18%' }); A.walk(pf,{ b:'4%', w:24, d:44, dl:-12 }); }
+  var pf=document.querySelector('.pd-frame'); if(pf){ /* UFO は消す（MITSUさん 2026-11-24「友達とくらす街で、UFOとして飛んでいる宇宙人だけ消して」）*/ A.walk(pf,{ b:'4%', w:24, d:44, dl:-12 }); }
 }catch(e){} } window.addEventListener('load',function(){ setTimeout(go,600); }); })();
 </script>
 </body>
