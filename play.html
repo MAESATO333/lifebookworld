@@ -17262,7 +17262,7 @@ function introLock(){ ['#bornBtn','#bornBtn2'].forEach(sel=>{ const b=$(sel); if
 let HSR_EDIT=false, HSR_JUST=false;
 function hsRegHTML(){ if(typeof st!=='undefined'&&st) return ''; const me=String(store.get(KEY_ME,'')||'').trim();
   if(me&&!HSR_EDIT) return `<div class="hsr hsr-done"><p class="hsr-ok">🌟 Higher Self：<b>${esc(me)}</b> さん</p>${HSR_JUST?'<p class="hsr-go">登録しました！ 下の「生まれる」を押してください。</p>':''}<button type="button" class="linkish hsr-ed" id="hsrEdit">名前を変える</button></div>`;
-  return `<div class="hsr" id="hsReg"><p class="hsr-step">はじめに</p><h2 class="hsr-h">あなたの（ハイヤーセルフ）の<br>名前から、登録お願いします</h2><p class="hsr-must">必ず、あなたのお名前を入力して下さい。</p><p class="hsr-s">見守るあなたの名前です。友だちには、この名前で届きます。</p><div class="hsr-row"><input id="hsrIn" type="text" maxlength="20" value="${esc(me)}" placeholder="例：ひかり" autocomplete="nickname" enterkeyhint="done" aria-label="Higher Self の名前"><button id="hsrOk" class="hsr-btn" type="button">登録する</button></div><p class="hsr-msg" id="hsrMsg" role="status"></p>${hlHTML('hs')}</div>`; }
+  return `<div class="hsr" id="hsReg"><p class="hsr-step">はじめに</p><h2 class="hsr-h">あなたの（ハイヤーセルフ）の<br>名前から、登録お願いします</h2><p class="hsr-must">あなたのお名前を入力して下さい。</p><p class="hsr-s">見守るあなたの名前です。友だちには、この名前で届きます。</p><div class="hsr-row"><input id="hsrIn" type="text" maxlength="20" value="${esc(me)}" placeholder="例：ひかり" autocomplete="nickname" enterkeyhint="done" aria-label="Higher Self の名前"><button id="hsrOk" class="hsr-btn" type="button">登録する</button></div><p class="hsr-msg" id="hsrMsg" role="status"></p>${hlHTML('hs')}</div>`; }
 function hsRegBind(){ if(typeof st!=='undefined'&&st) return; const me=String(store.get(KEY_ME,'')||'').trim();
   if(!me){ ['#bornBtn','#bornBtn2'].forEach(sel=>{ const b=$(sel); if(!b) return; b.disabled=true; b.classList.add('born-off','hsr-lock'); b.setAttribute('aria-disabled','true'); const sb=b.querySelector('.born-sub'); if(sb) sb.textContent='先に、上で名前を登録してください'; }); }
   const ed=$('#hsrEdit'); if(ed) ed.onclick=()=>{ HSR_EDIT=true; HSR_JUST=false; render(); const i=$('#hsrIn'); if(i) i.focus(); };
@@ -28621,7 +28621,7 @@ function html(){ const ready=!!(typeof FB!=='undefined'&&FB&&FB.auth);
   ${mode==='in'?'<p style="text-align:center;margin:8px 0 0"><button class="lg-link" id="lgForgot" type="button">パスワードを忘れたとき</button></p>':''}
   <p class="lg-msg" id="acMsg" role="status"></p>
   ${ready?'':'<p class="lg-wait" id="lgWait">つないでいます…</p>'}
-  <p class="lg-must">登録のあと、必ず、あなたのお名前を入力して下さい。</p>
+  <p class="lg-must">登録のあと、あなたのお名前を入力して下さい。</p>
   <p class="lg-small">預かるのは、ゲームの記録とログイン用のメールアドレスだけです。パスワードは Google の安全な仕組み（Firebase）で守られ、運営者にも見えません。</p>
   </div>
   <p class="lg-later"><button class="lg-link" id="lgLater" type="button">${has()?'あとで登録する（このまま見守る）':'登録しないで、先に見てみる'}</button><br><small>登録しないと、見守れるのは はじめの7日間です。</small></p>
@@ -28836,7 +28836,7 @@ function show(){ if(box) return;
   if(!document.getElementById('nmCss')){ const c=document.createElement('style'); c.id='nmCss'; c.textContent=css; document.head.appendChild(c); }
   box=document.createElement('div'); box.id='nmWall'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','お名前の入力');
   box.innerHTML=`<div class="nm-in"><img class="nm-logo" src="welcome/logo.webp" alt="LIFE BOOK" width="96" height="96"><div class="nm-card">
-  <p class="nm-must">必ず、<br>あなたのお名前を<br>入力して下さい。</p>
+  <p class="nm-must">あなたのお名前を<br>入力して下さい。</p>
   <p class="nm-s">見守るあなた（Higher Self）の名前です。<br>友だちには、この名前で届きます。<br>ニックネームでも大丈夫です。</p>
   <input id="nmIn" type="text" maxlength="20" placeholder="例：ひかり" autocomplete="nickname" enterkeyhint="done" aria-label="あなたのお名前">${typeof hlHTML==='function'?hlHTML('nm'):''}
   <button class="nm-b" id="nmOk" type="button">この名前で はじめる</button>
