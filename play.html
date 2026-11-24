@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.163">
+<meta name="lifebook-version" content="v178.164">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -124,6 +124,12 @@ html.hk-open,html.hk-open body{ overflow:hidden; }
 .hk-purpose{ color:#fff; text-align:center; } .hk-pl{ font-size:52px; margin-top:6px; } .hk-pt{ font-size:21px; font-weight:900; letter-spacing:.05em; } .hk-ps{ font-size:13px; opacity:.85; margin-bottom:6px; }
 .hk-purpose .hk-card{ color:#3a3340; font-size:15px; line-height:2; }
 .hk-mincho{ font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif; }
+.hk-ty{ position:fixed; inset:0; z-index:9600; background:rgba(40,30,60,.55); display:flex; align-items:center; justify-content:center; padding:16px; }
+.hk-ty-b{ background:#fff; border-radius:22px; max-width:380px; width:100%; padding:20px 18px 16px; box-shadow:0 10px 30px rgba(0,0,0,.25); font-size:15px; line-height:1.7; color:#3a3340; }
+.hk-ty-b h3{ margin:0 0 10px; text-align:center; font-size:19px; color:#E0457B; } .hk-ty-r{ display:flex; gap:10px; align-items:flex-start; margin:8px 0; padding:10px 12px; border-radius:14px; background:#fff3f8; } .hk-ty-r span{ font-size:22px; line-height:1.3; } .hk-ty-r b{ color:#E0457B; }
+.hk-ty-f{ text-align:center; font-weight:800; margin:12px 0 4px; } .hk-ty-back{ display:block; width:100%; margin-top:12px; padding:13px; border:0; border-radius:999px; background:#FF8FAB; color:#fff; font:inherit; font-weight:800; font-size:16px; min-height:48px; }
+.hk-ty-no{ display:block; margin:10px auto 0; background:none; border:0; color:#8a8090; font:inherit; font-size:13px; text-decoration:underline; padding:8px; }
+.hk-tyq{ background:none; border:0; color:#E0457B; font:inherit; font-weight:800; text-decoration:underline; padding:4px 2px; }
 .hk-toast{ position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#3a3340; color:#fff; padding:10px 18px; border-radius:999px; z-index:9500; font-weight:800; font-size:14px; max-width:calc(100vw - 32px); width:max-content; text-align:center; line-height:1.5; }
 /* v178.105 贈る */
 .hk-fl{ padding:6px 10px; } .hk-fr{ display:flex; justify-content:space-between; align-items:center; width:100%; background:none; border:0; border-bottom:1px solid #f6e6ee; padding:12px 6px; font:inherit; font-size:15px; font-weight:700; color:#3a3340; cursor:pointer; text-align:left; min-height:48px; }
@@ -972,7 +978,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.163';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.164';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -28381,6 +28387,18 @@ function hkMaxTo(){ return hkIsAdm()?100000:HK_MAXTO; }
 function hkNamed(s){ return hkFrList().filter(f=>{ const n=String(f.by||'').trim(); return n&&n!=='友だち'&&hkSentN(s,f.id)<3; }); }
 function hkAdmAll(){ if(!hkIsAdm()) return; hkTos=hkNamed(hkState()).map(f=>f.id); hkRender(); }
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-hkall]'); if(t) hkAdmAll(); });
+// v178.163 ありがとう返し のしくみを、贈った人に知らせるポップ（MITSUさん）
+function hkTyPop(a,n,bk,name){ try{ const old=document.getElementById('hkTy'); if(old) old.remove(); const ex=a>0;
+  const A=ex?fmt(a):'贈った', B=ex?fmt(hkBack(a)):'その半分の'; const who=ex?(n>1?`${n}人の友だち`:`${hkEsc(name||'友だち')}さん`):'相手';
+  const el=document.createElement('div'); el.id='hkTy'; el.className='hk-ty'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
+  el.innerHTML=`<div class="hk-ty-b"><h3>🔁 ありがとう返し</h3>
+   <div class="hk-ty-r"><span>💌</span><div>${who}${ex&&n>1?'に それぞれ':'には'}、<b>${A}光が ぜんぶ</b> 届きます。<br>相手の光は 減りません。</div></div>
+   <div class="hk-ty-r"><span>🪐</span><div>お礼として、宇宙銀行が <b>${B}光</b>（贈った光の半分）を 新しく出して、<b>あなたに</b> 届けます。${ex&&bk?`<br>今回：<b>+${fmt(bk)}光</b>`:''}</div></div>
+   <p class="hk-ty-f">✨ 贈るほど、みんなの光が ふえていきます</p>
+   <button type="button" class="hk-ty-back" data-hkty="x">← 戻る</button>${ex?'<button type="button" class="hk-ty-no" data-hkty="no">次からは 出さない</button>':''}</div>`;
+  document.body.appendChild(el); }catch(e){} }
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-hkty],[data-hktyq]'); if(!t) return;
+  if(t.dataset.hktyq){ hkTyPop(0,0,0,''); return; } if(t.dataset.hkty==='no'){ const s=hkState(); s.tyOff=1; hkPut(s); } const el=document.getElementById('hkTy'); if(el) el.remove(); });
 function hkBack(a){ return Math.min(Math.floor(a/2),HK_BACKMAX); }
 function hkYmd(){ const d=new Date(); return ''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'); }
 function hkFrList(){ try{ return (typeof fbFriends==='function'?fbFriends():[]).map(f=>({ id:String(f.id), by:String(f.by||'友だち').slice(0,20) })); }catch(e){ return []; } }
@@ -28398,7 +28416,7 @@ function hkGiveHTML(s){ const fr=hkFrList(), b=hkBal(s);
   <label class="hk-amt"><span>ほかの数</span><input id="hkAmtIn" type="number" inputmode="numeric" min="1" max="${HK_AMTMAX}" step="1" placeholder="例：500" value="${cust&&hkAmt?hkAmt:''}"><span>光</span></label>
   <h3 class="hk-h3">ひとこと</h3><div class="hk-chips">${HK_MSGS.map((m,i)=>`<button type="button" class="hk-chip${i===hkMsg?' on':''}" data-hkmsg="${i}">${m}</button>`).join('')}</div>
   <div class="hk-card hk-sum" id="hkSum">${hkSumHTML(b)}</div>
-  <p class="hk-note hk-c">贈ると、半分が「ありがとう返し」で もどります${HK_BACKMAX<1e9?`（1人につき 最大${HK_BACKMAX}光）`:''}。同じ人へは 1日3回まで。</p>`; }
+  <p class="hk-note hk-c"><button type="button" class="hk-tyq" data-hktyq="1">❓ ありがとう返しって？</button><br>贈ると、半分が「ありがとう返し」で もどります${HK_BACKMAX<1e9?`（1人につき 最大${HK_BACKMAX}光）`:''}。同じ人へは 1日3回まで。</p>`; }
 function hkSumHTML(b){ const n=hkTos.length, a=hkAmt|0, t=a*n, bk=hkBack(a)*n, ok=n&&a>=1&&a<=HK_AMTMAX&&t<=b;
   return `<p class="hk-sumr"><span>${n?`1人 ${fmt(a)}光 × ${n}人`:'まだ だれも 選んでいません'}</span><b>${n?'合計 '+fmt(t)+'光':''}</b></p>
   ${n&&t>b?`<p class="hk-warn">光が たりません（残高 ${fmt(b)}光）</p>`:n&&bk?`<p class="hk-note">ありがとう返し：+${fmt(bk)}光 もどります</p>`:''}
@@ -28417,7 +28435,7 @@ async function hkSend(){ if(hkBusy) return; const s=hkState(), a=hkAmt|0, m=HK_M
       const s2=hkState(); hkSpend(s2,a); hkLog(s2,-a,'give',`${f.by}さんに 贈った「${m}」`); const bk=hkBack(a); if(bk){ s2.lots.push([hkDay(),bk]); hkLog(s2,bk,'back',`ありがとう返し（${f.by}さんに贈ったお礼）`); }
       s2.given+=a; s2.sent=s2.sent||{}; const dk=hkYmd(); const keep={}; Object.keys(s2.sent).filter(k=>k.endsWith(dk)).forEach(k=>keep[k]=s2.sent[k]); keep[f.id+'|'+dk]=(keep[f.id+'|'+dk]|0)+1; s2.sent=keep; hkPut(s2); ok++; back+=bk;
     }catch(e){ err=String(e&&(e.code||e.message)||e||''); try{ console.warn('[hikari]',err); }catch(_){} } }
-  if(ok){ hkToast(`${ok}人に ${fmt(a*ok)}光を贈りました${back?`。ありがとう返し +${fmt(back)}光`:''}${ok<tos.length?`（${tos.length-ok}人は 送れませんでした）`:''}`); hkTos=[]; }
+  if(ok){ hkToast(`${ok}人に ${fmt(a*ok)}光を贈りました${back?`。ありがとう返し +${fmt(back)}光`:''}${ok<tos.length?`（${tos.length-ok}人は 送れませんでした）`:''}`); const nm1=(tos[0]&&tos[0].by)||''; hkTos=[]; if(!hkState().tyOff) setTimeout(()=>hkTyPop(a,ok,back,nm1),300); }
   else hkToast(err.includes('permission')?'まだ贈れません（サーバーの準備中です）':'うまく送れませんでした。少しあとで もう一度');
   hkBusy=false; hkBarSync(true); hkRender(); }
 function hkGotHTML(s){ const g=(s.got||[]).slice(-5).reverse(); if(!g.length) return ''; return `<div class="hk-card"><h3>💌 とどいた光</h3>${g.map(x=>`<p>${hkEsc(x.by)}さんから <b>${x.a}光</b>「${hkEsc(x.m)}」</p>`).join('')}</div>`; }
