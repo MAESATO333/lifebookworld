@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.161">
+<meta name="lifebook-version" content="v178.162">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -943,7 +943,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.161';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.162';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -24038,7 +24038,7 @@ function acStart(){ if(_acStarted) return; _acStarted=true; acBtnSync(); documen
   try{ const r0=render; window.render=render=function(){ const x=r0.apply(this,arguments); acIntroNote(); return x; }; }catch(e){}
   acIntroNote();
   const wait=setInterval(()=>{ if(typeof FB!=='undefined'&&FB&&FB.auth){ clearInterval(wait); acBtnSync(); acIntroNote(); try{ if(sessionStorage.getItem('ac.reopen')){ sessionStorage.removeItem('ac.reopen'); if(!sessionStorage.getItem('ac.notice')&&!(document.getElementById('acOk'))) setTimeout(acOpen,300); } }catch(e){} if(acIn()) acSync('open');
-      try{ FB.auth.onAuthStateChanged(()=>{ acBtnSync(); }); }catch(e){} } },700);
+      try{ FB.auth.onAuthStateChanged(()=>{ acBtnSync(); try{ if(typeof window.hkBarSync==='function') window.hkBarSync(true); }catch(e){} }); }catch(e){} } },700);
   setInterval(()=>{ if(acIn()&&!document.hidden) acSync('tick'); },300000); // 5分ごと（＋閉じるとき・戻ったとき）
   document.addEventListener('visibilitychange',()=>{ if(!acIn()) return; if(document.hidden) acSync('hide'); else if(Date.now()-_acPullAt>20000) acSync('back'); }); }
 (function(){ const css=`.ac-top{ position:relative; } .ac-top::before{ display:none; } .ac-dot{ position:absolute; top:3px; right:5px; width:7px; height:7px; border-radius:50%; background:#5BD18B; box-shadow:0 0 0 2px #fff; }
@@ -28141,16 +28141,24 @@ function hkFriends(){ try{ return (typeof fbFriends==='function'?fbFriends():[])
 function hkFrLight(n){ if(n>=300) return 500+Math.floor((n-300)/100)*100; let v=100; for(const [k,a] of HK_FR) if(n>=k) v=a; return v; }
 function hkFrNext(n){ if(n>=300){ const k=300+(Math.floor((n-300)/100)+1)*100; return [k,hkFrLight(k)]; } for(const [k,a] of HK_FR) if(n<k) return [k,a]; return null; }
 function hkRank(g){ let r=HK_RK[0]; for(const x of HK_RK) if(g>=x[1]) r=x; return r; }
-function hkDaily(s){ const n=hkFriends(), rk=hkRank(s.given); return { n, fr:hkFrLight(n), rk, total:hkFrLight(n)+rk[2] }; }
+// v178.162 管理人ミツ（運営者の Google ログイン）だけ、毎日の光 100,000（みんなに贈るため）。メールそのものは書かず、ハッシュでくらべる
+const HK_ADM_H=2270602714953439, HK_ADM_DAY=100000;
+function hkH53(t){ let a=0xdeadbeef^369,b=0x41c6ce57^369; for(let i=0;i<t.length;i++){ const c=t.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677); } a=Math.imul(a^(a>>>16),2246822507); a^=Math.imul(b^(b>>>13),3266489909); b=Math.imul(b^(b>>>16),2246822507); b^=Math.imul(a^(a>>>13),3266489909); return 4294967296*(2097151&b)+(a>>>0); }
+function hkIsAdm(){ try{ const u=(typeof acUser==='function')?acUser():null; if(!u||!u.email||!u.emailVerified) return false; if(!(u.providerData||[]).some(x=>x&&x.providerId==='google.com')) return false; return hkH53(String(u.email).trim().toLowerCase())===HK_ADM_H; }catch(e){ return false; } }
+function hkDaily(s){ const n=hkFriends(), rk=hkRank(s.given); if(hkIsAdm()) return { n, fr:hkFrLight(n), rk, total:HK_ADM_DAY, adm:1 }; return { n, fr:hkFrLight(n), rk, total:hkFrLight(n)+rk[2] }; }
+// ログインが あとから終わった日は、今日の残り分を たす（今日の 毎日の光の合計が 100,000 になるまで）
+function hkAdmTop(s){ if(!hkIsAdm()||s.claim!==hkDay()||!Array.isArray(s.log)) return false; const t=hkDay(), dOf=x=>Math.floor((x-new Date(x).getTimezoneOffset()*6e4)/864e5);
+  const got=s.log.filter(e=>Array.isArray(e)&&(e[2]==='day'||e[2]==='admday')&&dOf(e[0])===t).reduce((a,e)=>a+(e[1]|0),0); const add=HK_ADM_DAY-got; if(add<=0) return false;
+  s.lots.push([t,add]); hkLog(s,add,'admday',`宇宙銀行から 👑管理人の光（今日の残り ${add.toLocaleString('ja-JP')}光）`); return true; }
 // 7日たった光は、宇宙銀行にもどり、みんなの森の木になる
 function hkLog(s,a,k,w){ if(!a) return; if(!Array.isArray(s.log)) s.log=[]; s.log.push([Date.now(),a|0,k,String(w||'').slice(0,60),hkBal(s)]); if(s.log.length>300) s.log=s.log.slice(-300); }
 function hkBookInit(s){ if(Array.isArray(s.log)) return false; s.log=[]; if(s.lots.length||(s.got&&s.got.length)) s.old={ at:Date.now(), b:hkBal(s), lots:s.lots.map(l=>[l[0],l[1]|0]), got:(Array.isArray(s.got)?s.got:[]).slice(-20) }; return true; }
 function hkExpire(s){ const t=hkDay(); let moved=0; s.lots=s.lots.filter(l=>{ if(t-l[0]>=HK_LIFE){ moved+=l[1]|0; return false; } return (l[1]|0)>0; }); if(moved){ s.forest+=moved; hkLog(s,-moved,'forest','7日間 使わなかった光が みんなの森へ（木になりました）'); } return moved; }
 function hkBal(s){ return s.lots.reduce((a,l)=>a+(l[1]|0),0); }
 function hkSoon(s){ const t=hkDay(); let o=null; for(const l of s.lots){ const left=HK_LIFE-(t-l[0]); if(!o||left<o.left) o={ left, a:l[1] }; else if(left===o.left) o.a+=l[1]; } return o; }
-function hkState(){ const s=hkGet(); const i=hkBookInit(s); if(hkExpire(s)||i) hkPut(s); return s; }
+function hkState(){ const s=hkGet(); const i=hkBookInit(s); const x=hkExpire(s); const m=hkAdmTop(s); if(x||i||m) hkPut(s); return s; }
 function hkCanClaim(s){ return s.claim!==hkDay(); }
-function hkClaim(){ const s=hkState(); if(!hkCanClaim(s)) return 0; const d=hkDaily(s); s.lots.push([hkDay(),d.total]); s.claim=hkDay(); hkLog(s,d.total,'day',`宇宙銀行から 毎日の光（🤝友だち${d.n}人 ${d.fr}光＋⭐ランク${d.rk[0]} ${d.rk[2]}光）`); hkPut(s); return d.total; }
+function hkClaim(){ const s=hkState(); if(!hkCanClaim(s)) return 0; const d=hkDaily(s); s.lots.push([hkDay(),d.total]); s.claim=hkDay(); hkLog(s,d.total,'day',d.adm?`宇宙銀行から 毎日の光（👑管理人の光 ${fmt(d.total)}光）`:`宇宙銀行から 毎日の光（🤝友だち${d.n}人 ${d.fr}光＋⭐ランク${d.rk[0]} ${d.rk[2]}光）`); hkPut(s); return d.total; }
 function hkLife(){ try{ return !!(typeof cur!=='undefined'&&cur&&cur.P); }catch(e){ return false; } }
 const fmt=n=>Number(n||0).toLocaleString('ja-JP');
 
@@ -28159,6 +28167,7 @@ function hkBarHTML(){ const s=hkState(), b=hkBal(s), c=hkCanClaim(s), d=hkDaily(
   return `<button type="button" class="hk-bank" data-hk="open"><span class="hk-bank-l"><span aria-hidden="true">🪐</span> LIFEBOOK 宇宙銀行</span><span class="hk-bal"><small>残高</small> ✨${fmt(b)}${R}</span></button>`+
    (c?`<div class="hk-today"><div class="hk-today-t"><small>🪐 LIFEBOOK 宇宙銀行より</small>今日の光が とどきました</div><div class="hk-big">+${fmt(d.total)} <small>${R}</small></div><button type="button" class="hk-btn" data-hk="claim">受けとる</button></div>`:''); }
 let hkLastBar='';
+window.hkBarSync=(f)=>hkBarSync(f);
 function hkBarSync(force){ try{ const mh=document.querySelector('.masthead'); if(!mh) return; let el=document.getElementById('hkBar');
   if(!el){ el=document.createElement('div'); el.id='hkBar'; el.className='hk-bar'; const q=document.getElementById('mastQ'); if(q&&q.parentNode===mh) q.after(el); else mh.appendChild(el); }
   const on=hkLife(); if(el.hidden===on) el.hidden=!on; if(!on) return;
@@ -28166,7 +28175,7 @@ function hkBarSync(force){ try{ const mh=document.querySelector('.masthead'); if
 
 // ---- 宇宙銀行の画面 ----
 let hkView='home';
-const HK_BK_IC={ day:'🪐', got:'💌', back:'🔁', give:'🎁', use:'🛍', forest:'🌳', fix:'🪐' };
+const HK_BK_IC={ admday:'👑', day:'🪐', got:'💌', back:'🔁', give:'🎁', use:'🛍', forest:'🌳', fix:'🪐' };
 function hkBkDate(t){ const d=new Date(t); return `${d.getMonth()+1}月${d.getDate()}日（${'日月火水木金土'[d.getDay()]}）`; }
 function hkBkTime(t){ const d=new Date(t); return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); }
 function hkDayDate(n){ const d=new Date(n*864e5); return `${d.getUTCMonth()+1}月${d.getUTCDate()}日`; }
@@ -28193,8 +28202,8 @@ function hkViewHTML(){ const s=hkState(), d=hkDaily(s), b=hkBal(s);
     return hkTop()+`<h2 class="hk-h">🏦 あなたの${R}の口座</h2>
     <div class="hk-orb" aria-hidden="true"></div><div class="hk-big">${fmt(b)} <small>${R}</small></div>
     <div class="hk-card hk-c">${hkCanClaim(s)?`<button type="button" class="hk-btn" data-hk="claim">今日の光 +${fmt(d.total)} を受けとる</button>`:`<p>今日の光は 受けとりました</p>`}
-    <p>毎日とどく光：<b>${fmt(d.total)}光</b> <span class="hk-note">（🤝 友だち${d.n}人 ＋ ${'⭐'.repeat(d.rk[0])} ランク${d.rk[0]}）</span></p>
-    ${nx?`<p class="hk-note">あと${nx[0]-d.n}人で 友だちの光が 毎日${nx[1]}光</p>`:''}
+    <p>毎日とどく光：<b>${fmt(d.total)}光</b> <span class="hk-note">${d.adm?'（👑 管理人の光）':`（🤝 友だち${d.n}人 ＋ ${'⭐'.repeat(d.rk[0])} ランク${d.rk[0]}）`}</span></p>
+    ${nx&&!d.adm?`<p class="hk-note">あと${nx[0]-d.n}人で 友だちの光が 毎日${nx[1]}光</p>`:''}
     ${so&&so.a?`<p class="hk-note">⏳ ${so.left<=1?'あした':so.left+'日後に'} ${fmt(so.a)}光が 森へ</p>`:''}</div>
     <button type="button" class="hk-btn" data-hk="give">💌 友だちに光を贈る</button>
     <button type="button" class="hk-btn hk-sub hk-bookb" data-hk="book">📒 通帳明細を見る <small>いつ・いくら・だれから</small></button>
