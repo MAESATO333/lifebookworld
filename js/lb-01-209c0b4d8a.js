@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.181';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.182';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -10838,12 +10838,12 @@ function hlGet(){ return hlSt().k; }
 function hlMine(){ return hlSt().st==='ok'; }
 function hlFbOk(){ return typeof FB!=='undefined'&&FB&&FB.db&&FB.D&&FB.uid; }
 const HL_LATER='また、上級ヒーリングワーク修了生に関しては、後ほど、承認されましたら、表示されるようになります！';
-function hlHTML(p,re){ const S=hlSt(); if(!re&&S.st&&S.k.some(Boolean)&&S.nm) return ''; /*HLHIDE v178.180 送った人には次から出さない*/ const any=S.k.some(Boolean), me=String(store.get(KEY_ME,'')||'').trim(), full=(p==='fr');
+function hlHTML(p,re){ const S=hlSt(); if(!re&&S.st&&S.k.some(Boolean)&&S.nm) return ''; if(!re&&!S.k.some(Boolean)){ try{ if(localStorage.getItem('hitotsu.hlNo')==='1') return ''; }catch(e){} } /*HLNO v178.182 関係ない人は「関係ありません」で消す*/ /*HLHIDE v178.180 送った人には次から出さない*/ const any=S.k.some(Boolean), me=String(store.get(KEY_ME,'')||'').trim(), full=(p==='fr');
   const rows=HL_ITEMS.map((t,i)=>`<div class="hlck-row"><label class="hlck-r"><input type="checkbox" class="hlck-cb" data-hl="${i}"${S.k[i]?' checked':''}><span>${t}</span></label>${S.k[i]?(i===2?'<span class="hlck-g9">研究科 9期</span>':`<select class="hlck-g" data-hg="${i}" aria-label="何期生"><option value="">何期生？</option>${Array.from({length:HL_GMAX[i]},(_,j)=>`<option value="${j+1}"${S.g[i]===j+1?' selected':''}>${j+1}期</option>`).join('')}</select>`):''}</div>`).join('');
   let more='';
   if(any&&full){ more=`<div class="hlck-more"><p class="hlck-lb">LIFE BOOK での表記名：<b>${me?esc(me):'（上で名前を入れてください）'}</b></p><label class="hlck-lb" for="hlNm">上級ヒーリングワーク修了生としての、氏名を入力してください。</label><input class="hlck-nm" id="hlNm" type="text" maxlength="40" value="${esc(S.nm)}" placeholder="例：山田 花子" autocomplete="name"><button type="button" class="hlck-send">${S.st?'内容を直して、もう一度送る':'確認をお願いする'}</button><p class="hlck-msg" role="status">${S.st==='ok'?'✅ 確認できました。名前の横に印が表示されています。':S.st==='pend'?'送りました。数日以内に、確認出来ましたら、お返事が届きます。':''}</p>${S.st==='ok'?'':`<p class="hlck-n">${HL_LATER}</p>`}</div>`; }
   else if(any) more=`<p class="hlck-n">名前を保存すると、氏名と何期生かを入れる画面が出ます。</p>`;
-  return `<div class="hlck" data-p="${p}" role="group" aria-label="上級ヒーリング">${rows}${any?'':'<p class="hlck-n">あてはまる方だけ、チェックしてください。</p>'}${more}</div>`; }
+  return `<div class="hlck" data-p="${p}" role="group" aria-label="上級ヒーリング">${rows}${any?'':'<p class="hlck-n">あてはまる方だけ、チェックしてください。</p><button type="button" class="hlck-no">関係ありません（次から出さない）</button>'}${more}</div>`; }
 function hlRedraw(){ document.querySelectorAll('.hlck').forEach(el=>{ const t=document.createElement('div'); t.innerHTML=hlHTML(el.dataset.p||'fr',1); if(t.firstElementChild) el.replaceWith(t.firstElementChild); }); }
 function hlOpenForm(){ try{ openFriend(); setTimeout(()=>{ const m=document.querySelector('#frDlg .hlck-more')||document.querySelector('#frDlg .hlck'); if(m) m.scrollIntoView({block:'center'}); const i=document.getElementById('hlNm'); if(i&&!i.value) i.focus(); },450); }catch(e){} }
 // 送る（確認のお願い）
@@ -10875,6 +10875,7 @@ document.addEventListener('change',e=>{ const c=e.target; if(!c||!c.classList) r
   else if(c.classList.contains('hlck-g')){ const S=hlSt(); S.g[+c.dataset.hg]=+c.value||0; if(S.st) S.st=''; hlSave(S); hlRedraw(); } });
 document.addEventListener('input',e=>{ const c=e.target; if(c&&c.id==='hlNm'){ const S=hlSt(); S.nm=String(c.value||'').slice(0,40); store.set(HL_KEY,{ k:S.k.map(x=>x?1:0), g:S.g, nm:S.nm, st:S.st }); } });
 document.addEventListener('click',e=>{ const b=e.target&&e.target.closest&&e.target.closest('.hlck-send'); if(b) hlSend(b); });
+document.addEventListener('click',e=>{ const b=e.target&&e.target.closest&&e.target.closest('.hlck-no'); if(!b) return; try{ localStorage.setItem('hitotsu.hlNo','1'); }catch(x){} const g=b.closest('.hlck'); if(g) g.remove(); });
 // お返事：確認中の人は、開いた時に（3時間に1回まで）承認されたかを見る
 async function hlCheckOk(){ const S=hlSt(); if(S.st!=='pend'||!hlFbOk()) return;
   let last=0; try{ last=+localStorage.getItem('lb.hlChk')||0; }catch(e){} if(Date.now()-last<3*36e5) return;
