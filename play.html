@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.168">
+<meta name="lifebook-version" content="v178.169">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -978,7 +978,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.168';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.169';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -23455,9 +23455,23 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 .mp-ph .pg-hs{ width:100%; height:auto; display:block; }
 </style>`); }catch(e){}
 
+// v178.169 管理人だけ：友だちのペット全員に、ごはん か 可愛い！ を まとめて贈る（1匹1件。きょう贈った子はとばす）
+function pgAdmOn(){ try{ return typeof hkIsAdm==='function'&&hkIsAdm(); }catch(_){ return false; } }
+function pgAdmPets(L){ const seen=new Set(); return (L||[]).filter(x=>x&&x.oid&&pgPetOf(x.oid)&&!seen.has(x.oid)&&seen.add(x.oid)); }
+function pgAdmHTML(L){ if(!pgAdmOn()) return ''; const n=pgAdmPets(L).length; if(!n) return '';
+  return `<div class="pg-adm"><p class="pg-adm-h">👑 友だちのペット 全員（${n}匹）に まとめて贈る<small>管理人だけに見えます。きょう もう贈った子には 贈りません</small></p><div class="pg-adm-b"><button type="button" class="mp-btn" data-pgadm="food">🎁 ごはん</button><button type="button" class="mp-btn" data-pgadm="love">💗 可愛い！</button></div><p class="pg-adm-n" role="status"></p></div>`; }
+let _pgAdmBusy=false;
+async function pgAdmAll(k,box){ if(_pgAdmBusy||!pgAdmOn()) return; const say=t=>{ const n=box&&box.querySelector('.pg-adm-n'); if(n) n.textContent=t; };
+  if(!pgOn()){ say('いまサーバーに つながっていません。少しまってから、もう一度押してね。'); return; }
+  const L=pgAdmPets(window._pgFrL).filter(x=>!pgSent(x.oid,k)); if(!L.length){ say(`きょうは もう全員に ${k==='food'?'ごはん':'可愛い！'}を贈りました。また明日ね。`); return; }
+  _pgAdmBusy=true; box.querySelectorAll('[data-pgadm]').forEach(b=>b.disabled=true); let ok=0, ng=0, done=0;
+  try{ for(let i=0;i<L.length;i+=10){ await Promise.all(L.slice(i,i+10).map(async x=>{ let r; try{ r=await pgWrite(x.oid,k,''); }catch(_){ r='retry'; } if(r===true) ok++; else ng++; done++; say(`おくっています… ${done}/${L.length}匹`); })); } }
+  finally{ _pgAdmBusy=false; box.querySelectorAll('[data-pgadm]').forEach(b=>b.disabled=false); }
+  const t=`👑 ${ok}匹に ${k==='food'?'🎁 ごはん':'💗 可愛い！'}を贈りました`+(ng?`（${ng}匹には 届きませんでした。もう一度押すと、のこりの子に贈れます）`:''); say(t); pgToast(t); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-pgadm]'); if(!b) return; e.preventDefault(); e.stopPropagation(); pgAdmAll(b.dataset.pgadm,b.closest('.pg-adm')); },true);
 // v178.92（MITSUさん 2026-11-19）：うちのペットの家から「🎁 友だちにプレゼント」→ 友だちのペットをえらぶ → そのペットの画面（プレゼントのボタンがある）
 function pgFrPick(){ let L=[]; try{ const seen=new Set(); L=(prPets()||[]).filter(x=>x&&x.oid&&!x.mine&&!seen.has(x.oid+'|'+x.n)&&seen.add(x.oid+'|'+x.n)); }catch(e){} window._pgFrL=L;
-  gsZoomOpen(`<h3 class="gsz-h">🎁 友だちのペットにプレゼント</h3>${L.length?`<p class="tiny muted">どの子に贈りますか？</p><div class="pg-frl">${L.map((x,i)=>{ let a=''; try{ a=prPetSVG(x.id,prPose(x),'pg-frp'); }catch(e){} return `<button type="button" class="pg-frc" data-pgfri="${i}">${a}<b>${esc(x.n)}</b><small>${esc(x.hs||'友だち')}さんのペット</small></button>`; }).join('')}</div>`:'<p>まだ、ペットを飼っている友だちがいません。友だちがペットを迎えると、ここから贈れます。</p>'}`); }
+  gsZoomOpen(`<h3 class="gsz-h">🎁 友だちのペットにプレゼント</h3>${pgAdmHTML(L)}${L.length?`<p class="tiny muted">どの子に贈りますか？</p><div class="pg-frl">${L.map((x,i)=>{ let a=''; try{ a=prPetSVG(x.id,prPose(x),'pg-frp'); }catch(e){} return `<button type="button" class="pg-frc" data-pgfri="${i}">${a}<b>${esc(x.n)}</b><small>${esc(x.hs||'友だち')}さんのペット</small></button>`; }).join('')}</div>`:'<p>まだ、ペットを飼っている友だちがいません。友だちがペットを迎えると、ここから贈れます。</p>'}`); }
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-pgfr],[data-pgfri]'); if(!t) return; e.preventDefault(); e.stopPropagation();
   if(t.dataset.pgfr){ pgFrPick(); return; } const x=(window._pgFrL||[])[+t.dataset.pgfri]; if(x&&typeof prOpen==='function') prOpen(x); },true);
 try{ document.head.insertAdjacentHTML('beforeend',`<style>
@@ -23468,6 +23482,7 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 .pg-hctl .mp-w,.pg-hctl .mp-a{ width:100%; height:38px; min-height:38px; margin:0; padding:0 8px; box-sizing:border-box; border-radius:19px; border-width:1.5px; font-size:13px; line-height:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; justify-content:center; flex:none; }
 .pg-hctl .pg-clb{ grid-column:auto; }
 .pg-house{ position:relative; } .pg-back{ position:absolute; top:8px; right:8px; z-index:3; height:34px; padding:0 14px; border-radius:17px; border:1.5px solid #E86A92; background:#fff; color:#B23A64; font:inherit; font-size:13px; font-weight:700; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.15); }
+.pg-adm{ margin:0 0 10px; padding:10px; border-radius:12px; background:#FFF9E8; border:1px solid #F2D58A; } .pg-adm-h{ margin:0 0 8px; font-weight:700; color:#6A4A58; } .pg-adm-h small{ display:block; font-weight:400; font-size:12px; color:#8A7A84; } .pg-adm-b{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } .pg-adm-b .mp-btn{ width:100%; margin:0; } .pg-adm-n{ margin:6px 0 0; font-size:13px; color:#B23A64; min-height:1em; }
 .pg-frl{ display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:8px; }
 .pg-frc{ display:flex; flex-direction:column; align-items:center; gap:2px; background:#fff; border:1.5px solid #F2B8C9; border-radius:14px; padding:6px 6px 8px; cursor:pointer; font:inherit; color:inherit; }
 .pg-frc .pg-frp{ width:100%; height:auto; } .pg-frc b{ font-size:13px; color:#B23A64; } .pg-frc small{ font-size:11px; color:#8A7A84; }
