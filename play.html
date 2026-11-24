@@ -49,7 +49,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
-<meta name="lifebook-version" content="v178.164">
+<meta name="lifebook-version" content="v178.165">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -972,7 +972,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script>
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.164';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.165';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -29245,4 +29245,21 @@ setInterval(()=>{ const f=document.querySelector('#trSheet .tr-foot'); if(f&&!f.
 window.lbGuide={ open:()=>start('first'), more:()=>start('more'), reset:()=>L.s({}) };
 })();
 </script>
-</body></html>
+<style id="bookMkCss">.bkmk{margin:14px 0;padding:14px 16px;border-radius:16px;background:#fff6f8;border:2px solid #ffc2d1;text-align:center}.bkmk p{margin:6px 0 10px;font-size:14px;color:#6a5860;line-height:1.6}.bkmk button{border:0;border-radius:999px;background:#ff6f9a;color:#fff;font-weight:700;font-size:16px;padding:12px 22px;min-height:46px;cursor:pointer}.bkmk .tiny{font-size:12px;color:#9a8890;margin:8px 0 0}</style><script id="bookMkJs">/* 本になる LIFE BOOK */
+(function(){ if(typeof bindReport!=='function') return; var o=bindReport; bindReport=function(P,L){ o.apply(this,arguments); try{ bookBtn(P,L); }catch(e){ console.warn(e); } }; })();
+function bookBtn(P,L){ var app=document.getElementById('app'); if(!app||app.querySelector('.bkmk')) return; if(!L||L.deathAge==null) return;
+  var d=document.createElement('section'); d.className='bkmk';
+  d.innerHTML='<button type="button" id="bkMkBtn">📕 本にする（PDF）</button><p>'+esc(P.given)+'の一生を、絵の入った一冊の本（A5）にします。</p><p class="tiny">本の画面で「PDFに保存する」を押すと、PDFとして保存できます。</p>';
+  var od=app.querySelector('section.report .odds'); if(od&&od.parentNode) od.parentNode.insertBefore(d,od.nextSibling); else { var rp=app.querySelector('section.report'); if(rp) rp.appendChild(d); else app.appendChild(d); }
+  d.querySelector('#bkMkBtn').onclick=function(){ var w=null; try{ w=window.open('','_blank'); }catch(e){}
+    if(w){ try{ w.document.write('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:16px sans-serif;padding:24px;color:#6a5860">📕 本を作っています…</p>'); }catch(e){} }
+    var go=function(){ try{ var odds=((app.textContent||'').match(/約[^。\n]{0,40}?分の1/)||[''])[0];
+        var html=bookMake(P,L,{ hs:(store.get(KEY_ME,'')||'').trim()||'Higher Self', logo:location.origin+location.pathname.replace(/[^/]*$/,'')+'lifebook-logo.png', odds:odds });
+        var u=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+        if(w&&!w.closed){ w.location.href=u; } else { location.href=u; } }
+      catch(e){ console.warn(e); if(w) try{ w.document.body.innerHTML='<p style="font:16px sans-serif;padding:24px">うまく作れませんでした。もう一度押してください。</p>'; }catch(_){} } };
+    if(typeof bookMake==='function') return go();
+    var sc=document.createElement('script'); sc.src='book/book.js?v='+encodeURIComponent((document.querySelector('meta[name="lifebook-version"]')||{}).content||''); sc.onload=go;
+    sc.onerror=function(){ if(w) try{ w.document.body.innerHTML='<p style="font:16px sans-serif;padding:24px">読みこめませんでした。通信のよい所で、もう一度押してください。</p>'; }catch(_){} }; document.head.appendChild(sc); };
+}
+</script></body></html>
