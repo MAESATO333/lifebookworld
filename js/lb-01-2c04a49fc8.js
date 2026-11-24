@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.183';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.184';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -13155,14 +13155,20 @@ async function spJSON(u){ const r=await fetch(u); if(!r.ok) throw new Error('htt
 const spJst=s=>{ const d=new Date(s); if(isNaN(d)) return ''; return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}時${String(d.getMinutes()).padStart(2,'0')}分`; };
 const SP_CLS=c=>{ const L=(c||'')[0]; return L==='X'?'いちばん強いXクラス':L==='M'?'強めのMクラス':L==='C'?'ふつうのCクラス':L==='B'?'弱いBクラス':'弱いクラス'; };
 
-function spaceHTML(){
-  const k=(typeof dayKey==='function'?dayKey():''); const pick=UFO_ALL.slice().sort((a,b)=>dHash(k,'ufo',a[0]+a[2])-dHash(k,'ufo',b[0]+b[2])).slice(0,50).sort((a,b)=>b[0]-a[0]);
-  const ufo=pick.map(x=>`<li><b>${esc(x[1])}</b>　${esc(x[2])}<small>（${esc(x[3])}）</small></li>`).join('');
-  return `<div class="sp-wrap">
-  <section class="sp sp-ufo"><h4>👽 宇宙人のいま　${new Date().getFullYear()}年</h4>${skToday().replace('の情報','に選んだ50件')}<p class="sp-note">アメリカ国防総省や世界の国の公式発表・確かな記録だけ。毎日入れかわります。</p><ul class="sp-l">${ufo}</ul></section>
-  <section class="sp sp-sun"><h4>☀️ 太陽のいま　${new Date().getFullYear()}年</h4>${skToday()}<p class="sp-note">いまのデータと、確かな事実。</p><div class="sp-l" id="spSun">${_spSun||'<p class="sp-wait">太陽のようすを読みこんでいます…</p>'}</div></section>
-  <section class="sp sp-sat"><h4>🛰 衛星のいま　${new Date().getFullYear()}年</h4>${skToday()}<p class="sp-note">いまのデータと、確かな事実。</p><div class="sp-l" id="spSat">${_spSat||'<p class="sp-wait">宇宙のようすを読みこんでいます…</p>'}</div></section>
-  </div>${(Date.now()-_spAt>60000||!_spSun)?((typeof lbWhenSeen==='function'?lbWhenSeen('#spSun,#spSat',spFill):setTimeout(spFill,0)),''):''}`; }
+// v178.184（MITSUさん 2026-11-24）：「〇〇のいま」は 宇宙人のいま・月のいま だけ。中身は「読む」を押した時だけ作る（軽くするため）
+var _spOpen={};
+function spUfoBody(){ const k=(typeof dayKey==='function'?dayKey():''); const pick=UFO_ALL.slice().sort((a,b)=>dHash(k,'ufo',a[0]+a[2])-dHash(k,'ufo',b[0]+b[2])).slice(0,50).sort((a,b)=>b[0]-a[0]);
+  return `${skToday().replace('の情報','に選んだ50件')}<p class="sp-note">アメリカ国防総省や世界の国の公式発表・確かな記録だけ。毎日入れかわります。</p><ul class="sp-l">${pick.map(x=>`<li><b>${esc(x[1])}</b>　${esc(x[2])}<small>（${esc(x[3])}）</small></li>`).join('')}</ul>`; }
+function spOpenBody(key){ return key==='ufo'?spUfoBody():skMoonBody(); }
+function spLazySec(key,cls,title){ const op=!!_spOpen[key];
+  return `<section class="sp ${cls}" data-spk="${key}"><h4>${title}</h4><div class="sp-body">${op?spOpenBody(key)+`<button type="button" class="sp-btn" data-spclose="${key}">← 戻る</button>`:`<button type="button" class="sp-btn" data-spopen="${key}">📖 読む</button>`}</div></section>`; }
+function spaceHTML(){ return `<div class="sp-wrap">${spLazySec('ufo','sp-ufo',`👽 宇宙人のいま　${new Date().getFullYear()}年`)}</div>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-spopen],[data-spclose]'); if(!b) return; const k=b.dataset.spopen||b.dataset.spclose; const op=!!b.dataset.spopen;
+  if(op) _spOpen[k]=1; else delete _spOpen[k];
+  document.querySelectorAll(`.sp[data-spk="${k}"] .sp-body`).forEach(el=>{ el.innerHTML=op?spOpenBody(k)+`<button type="button" class="sp-btn" data-spclose="${k}">← 戻る</button>`:`<button type="button" class="sp-btn" data-spopen="${k}">📖 読む</button>`; });
+  if(!op){ const sec=document.querySelector(`.sp[data-spk="${k}"]`); try{ if(sec&&sec.getBoundingClientRect().top<0) sec.scrollIntoView({block:'start'}); }catch(_){} }
+  try{ if(typeof msRebalance==='function') msRebalance(); }catch(_){} });
+try{ document.head.insertAdjacentHTML('beforeend','<style>.sp .sp-btn{ display:inline-block; margin:6px 0 2px; padding:10px 20px; min-height:44px; border:0; border-radius:999px; background:#F06292; color:#fff; font-size:15px; font-weight:700; cursor:pointer; } .sp .sp-btn:active{ opacity:.8; }</style>'); }catch(e){}
 async function spFill(){ _spAt=Date.now();
   const sun=document.getElementById('spSun'), sat=document.getElementById('spSat'); if(!sun&&!sat) return;
   const sunBase=SUN_FACTS.map(t=>`<li>${esc(t)}</li>`).join('');
@@ -13258,20 +13264,10 @@ const SK_FACT={
  probe:['ボイジャー1号は、2026年11月ごろ、地球から光で1日かかる距離に届く。人の作った物で初めて。','ボイジャー1号は2012年に、太陽の風が届く範囲（太陽圏）の外へ出た。','ニュー・ホライズンズは、2015年7月に冥王星のそばを通り、はじめて近くから写真をとった。','火星探査車パーサヴィアランスは、2021年2月に火星に着陸した。','ジェイムズ・ウェッブ宇宙望遠鏡は、地球から約150万km離れた場所で宇宙を見ている。'],
  star:['夜空でいちばん明るい星（太陽をのぞく）は、おおいぬ座のシリウス。','北極星は、ほとんど動かないので、昔から方角を知る目じるしにされてきた。','肉眼で見える星は、空全体で約8600個といわれる。','天の川は、わたしたちの銀河を内側から見た姿。'] };
 let _skH={}, _skAt=0;
-function skyHTML(){ const Y=new Date().getFullYear(); const now=new Date();
-  const mo=skMoon(now);
+function skMoonBody(){ const now=new Date(); const mo=skMoon(now);
   const moon=`<ul class="sp-ul"><li><b>今夜の月</b>　${mo.nm}（月齢${mo.age.toFixed(1)}、光っている部分は約${mo.lit}%）</li><li><b>次の満月</b>　${skDate(mo.full)}ごろ（あと${Math.round(mo.toFull)}日）</li><li><b>次の新月</b>　${skDate(mo.nw)}ごろ（あと${Math.round(mo.toNew)}日）</li><li><b>いまの月までの距離</b>　約${(Math.round(mo.dist/1000)/10).toFixed(1)}万km</li>${skLi(SK_FACT.moon.map(esc))}</ul><p class="sp-src">月の形と距離は、いまの日時から計算した目安です。</p>`;
-  const pl=skPlanets(now); const vis=pl.filter(p=>p.when), hid=pl.filter(p=>!p.when);
-  const y=now.getFullYear(), t0=Date.UTC(y,now.getMonth(),now.getDate()); const ms=SK_METEOR.map(m=>{ let t=Date.UTC(y,m[0]-1,m[1]); if(t<t0) t=Date.UTC(y+1,m[0]-1,m[1]); return [m,Math.round((t-t0)/864e5),new Date(t).getUTCFullYear()]; }).sort((a,b)=>a[1]-b[1]).slice(0,4);
-  const star=`<ul class="sp-ul">${vis.map(p=>`<li><b>${p.k}</b>　${p.when}に見える（太陽から${p.el}度はなれて見える）</li>`).join('')}${hid.length?`<li>${hid.map(p=>p.k).join('・')}は、いまは太陽の近くにあって見えにくい。</li>`:''}${ms.map(([m,dd,yy])=>`<li><b>${m[2]}</b>　いちばん多く流れるのは${yy}年${m[0]}月${m[1]}日ごろ（${dd===0?'きょう':`あと${dd}日`}）</li>`).join('')}${skLi(SK_FACT.star.map(esc))}</ul><p class="sp-src">惑星の位置は NASA JPL の軌道の数字から計算。流星群の日は国際流星機構の例年の目安。</p>`;
-  const vg=skVoyager(now); const probe0=vg.map(v=>`<li><b>${v.n}</b>　太陽から約${Math.round(v.km/1e8)}億km（光で約${Math.round(v.h)}時間）</li>`).join('');
-  const show=k=>_skH[k]||`<p class="sp-wait">読みこんでいます…</p>`;
-  if(Date.now()-_skAt>60000){ if(typeof lbWhenSeen==='function'){ _skAt=Date.now()-55000; lbWhenSeen('#skNeo,#skApod,#skProbe',skFill); } else setTimeout(skFill,0); }
-  return `<div class="sp-wrap">
-  <section class="sp sk-moon"><h4>🌙 月のいま　${Y}年</h4>${skToday()}<div class="sp-l">${moon}</div></section>
-  <section class="sp sk-neo"><h4>☄ 小惑星のいま　${Y}年</h4>${skToday()}<p class="sp-note">この1週間に地球の近くを通る小惑星。</p><div class="sp-l" id="skNeo">${show('neo')}</div></section>
-  <section class="sp sk-probe"><h4>🚀 探査機のいま　${Y}年</h4>${skToday()}<div class="sp-l" id="skProbe"><ul class="sp-ul">${probe0}<li id="skApod">${_skH.apod||'きょうの宇宙の写真を読みこんでいます…'}</li>${skLi(SK_FACT.probe.map(esc))}</ul><p class="sp-src">ボイジャーの距離は NASA の公表値から計算した目安。写真：NASA「きょうの天文写真」</p></div></section>
-  <section class="sp sk-star"><h4>🌌 星空のいま　${Y}年</h4>${skToday()}<div class="sp-l">${star}</div></section></div>`; }
+  return `${skToday()}<div class="sp-l">${moon}</div>`; }
+function skyHTML(){ return `<div class="sp-wrap">${spLazySec('moon','sk-moon',`🌙 月のいま　${new Date().getFullYear()}年`)}</div>`; }
 async function skFill(){ _skAt=Date.now(); const J=async u=>{ const r=await fetch(u); if(!r.ok) throw new Error('http '+r.status); return r.json(); };
   const get=(k,ms)=>{ try{ const v=JSON.parse(localStorage.getItem('hitotsu.sky.'+k)||'null'); if(v&&Date.now()-v.t<ms) return v.d; }catch(e){} return null; }, put=(k,d)=>{ try{ localStorage.setItem('hitotsu.sky.'+k,JSON.stringify({t:Date.now(),d})); }catch(e){} };
   const jst=s=>{ const d=new Date(s); return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}時${String(d.getMinutes()).padStart(2,'0')}分`; };
@@ -16063,7 +16059,7 @@ function homeHTML(){ if(!cur) return introHTML(); const c=clock(); const {P,L}=c
     ${typeof eaTileHTML==='function'?homeTile('hm-ea','地球の名所',eaTileHTML(P)):''}
     ${typeof relChartHTML==='function'?homeTile('hm-rel',`${esc(P.country.name)}の宗教の割合`,relChartHTML(P)):''}
     ${typeof newsHTML==='function'?homeTile('hm-news',`物語の${sy}年のNEWS<span class="nw-cntw" data-nwc="${sy}">${typeof nwCntHTML==='function'?nwCntHTML(sy):''}</span>`,newsHTML(P,sy)):''}
-    ${homeTile('hm-world',`世界のいま　${new Date().getFullYear()}年`, (typeof worldNowHTML==='function'?worldNowHTML(P,new Date().getFullYear()):'')+(typeof spaceHTML==='function'?spaceHTML():'')+(typeof skyHTML==='function'?skyHTML():''))}
+    ${homeTile('hm-world',`世界のいま　${new Date().getFullYear()}年`, (typeof spaceHTML==='function'?spaceHTML():'')+(typeof skyHTML==='function'?skyHTML():''))}
     ${homeTile('hm-zukan','図鑑', `<div class="hm-zk">${zk.map(z=>`<div class="hm-z"><span class="tiny muted">${esc(z[0])}</span><b>${z[1]}<small>${z[3]}</small></b></div>`).join('')}</div>`)}
   </div>
   ${typeof pwaNoteHTML==='function'?pwaNoteHTML('bottom'):''}
