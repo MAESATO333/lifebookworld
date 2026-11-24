@@ -61,7 +61,7 @@ function lbLazyScan(){ try{ for(const k in LBLZ){ if(!document.querySelector('[d
 function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelectorAll(sel); if(!els.length||!('IntersectionObserver' in window)){ fn(); return; }
   const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); fn(); } },{ rootMargin:'700px 0px' }); els.forEach(el=>io.observe(el)); }catch(e){ try{ fn(); }catch(_){} } },0); }
 </script>
-<meta name="lifebook-version" content="v178.185">
+<meta name="lifebook-version" content="v178.186">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -310,6 +310,27 @@ html.hk-open,html.hk-open body{ overflow:hidden; }
 #nmDupBox .nmd-back{ margin-top:10px; min-height:40px; padding:0 22px; border:0; border-radius:999px; background:#ffe3ee; color:#c2416f; font:inherit; font-weight:700; }
 .hlck button.hlck-no{ display:inline-block; margin:6px 0 0; padding:6px 12px; min-height:32px; border:1px solid #f3cddb; border-radius:999px; background:#fff; color:#c2416f; font:inherit; font-size:12px; cursor:pointer; box-shadow:none; width:auto; }
 .hlck p.hlck-n{ font-size:11px; color:#8a8299; margin:2px 0 0; line-height:1.5; text-align:left; }
+</style>
+<style id="v178ml">
+.hm-ml .ml-btn,.ml-card .ml-btn{ display:block; width:100%; min-height:44px; margin-top:10px; border:0; border-radius:999px; background:#FF8FB1; color:#fff; font-weight:700; font-size:16px; cursor:pointer; }
+.hm-ml-new{ border-color:#FF8FB1; background:linear-gradient(180deg,#FFF3F7,#FFFDFD); }
+.ml-big{ font-size:16px; font-weight:700; margin:4px 0; }
+.ml-list{ list-style:none; padding:0; margin:10px 0 0; display:grid; gap:6px; }
+.ml-list li{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px; padding:8px 10px; border-radius:12px; background:#FFF3F7; font-size:14px; }
+.ml-list small{ color:#8A5A6A; margin-left:auto; }
+.ml-re{ border:0; background:none; color:#C2456F; font:inherit; font-weight:700; padding:4px 0; min-height:36px; cursor:pointer; text-align:left; }
+.ml-card{ max-height:90vh; overflow:auto; text-align:left; }
+.ml-h{ text-align:center; margin:0 0 6px; font-size:20px; }
+.ml-ages{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.ml-age{ min-width:56px; min-height:40px; border:2px solid #F5C6D6; background:#fff; color:#8A5A6A; border-radius:999px; font:inherit; font-weight:700; cursor:pointer; }
+.ml-age.on{ background:#FF8FB1; border-color:#FF8FB1; color:#fff; }
+.ml-to{ margin:10px 0 4px; font-size:16px; } .ml-from{ text-align:right; margin:4px 0; font-size:14px; color:#8A5A6A; }
+.ml-in{ width:100%; box-sizing:border-box; border:2px solid #F5C6D6; border-radius:14px; padding:10px 12px; font:inherit; font-size:16px; line-height:1.7; resize:vertical; background:#FFFDFD; }
+.ml-cnt{ text-align:right; margin:2px 0 0; } .ml-msg{ color:#C2456F; font-size:14px; min-height:1em; margin:4px 0; }
+.ml-paper{ background:#FFFBF2; border:1px solid #EAD9BF; border-radius:12px; padding:18px 16px; line-height:1.9; font-size:16px; text-align:left; } .ml-paper p{ text-align:left; }
+.ml-pto{ margin:0 0 6px; font-weight:700; } .ml-ptx{ margin:0; white-space:normal; word-break:break-word; } .ml-paper .ml-pfrom{ text-align:right; margin:10px 0 0; line-height:1.6; } .ml-pfrom small{ color:#8A5A6A; }
+.ml-row{ flex-wrap:nowrap; align-items:center; } .ml-row .ml-btn{ flex:1; margin-top:0; } .ml-row .mt-close{ flex:none; min-height:44px; }
+.ml-say{ font-size:14px; color:#6B5560; margin:12px 4px 0; text-align:center; }
 </style>
 </head><body>
 <div id="lb-boot" aria-hidden="true" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(180deg,#cfe8ff,#fde6ee);transition:opacity .35s ease"><img src="icon-512.png" width="200" height="200" alt="" style="width:200px;height:200px;border-radius:45px;box-shadow:0 10px 30px rgba(200,110,140,.25);animation:lbBootFloat 2.4s ease-in-out infinite"><img src="alien/trio.svg" width="120" height="103" alt="" style="width:120px;height:auto;margin-top:-6px;animation:lbBootFloat 2.8s ease-in-out infinite;animation-delay:-1.2s"><div style="font:600 14px/1 sans-serif;letter-spacing:.2em;color:#b06a82">よみこみ中…</div></div><style>@keyframes lbBootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@media (prefers-reduced-motion:reduce){#lb-boot img{animation:none!important}}</style><script>(function(){var d=0;function h(){if(d)return;d=1;var e=document.getElementById('lb-boot');if(!e)return;e.style.opacity='0';e.style.pointerEvents='none';setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},400)}if(document.readyState!=='loading')h();else document.addEventListener('DOMContentLoaded',h);setTimeout(h,10000)})();</script>
@@ -991,7 +1012,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-e133b68cd4.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-01-71f7d8d159.js" charset="utf-8" data-lbsplit="01"></script>
 <script src="js/lb-02-8e2ff5deef.js" charset="utf-8" data-lbsplit="02"></script>
 <script src="js/lb-03-3100dc7ee8.js" charset="utf-8" data-lbsplit="03"></script>
 <script src="js/lb-04-2842f6f913.js" charset="utf-8" data-lbsplit="04"></script>
