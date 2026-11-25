@@ -27,6 +27,16 @@
   document.addEventListener('DOMContentLoaded',function(){ var d=document.getElementById('inapp'); if(d) d.hidden=false; });
 })();
 </script>
+<script>
+/* 2026-11-25：LINE から渡されて開いたときに、この端末ですでに人生がある人・ログインしている人は、
+   紹介と登録のページではなく、いつもの入り口（Gateway）へ。もう一度 登録しなくてよいように。 */
+(function(){ try{
+  if(/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|KAKAOTALK/i.test(navigator.userAgent||'')) return;
+  if(!/[?&]openExternalBrowser=1/.test(location.search)) return;
+  var L=localStorage, c=L.getItem('hitotsu.current'), a=L.getItem('hitotsu.archive');
+  if(L.getItem('lb.acIn')==='1'||(c&&c!=='null')||(a&&a!=='[]')) location.replace('./'+location.search+location.hash);
+}catch(e){} })();
+</script>
 <style>
 :root{--pink:#ff6f9f;--pink2:#ff9cbd;--pinkbg:#fff0f5;--ink:#3b3550;--sub:#6d6585;--sky:#bfe6ff;--sky2:#e9f6ff;--card:#fff;--line:#f3dbe5}
 *{box-sizing:border-box}
