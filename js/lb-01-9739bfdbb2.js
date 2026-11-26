@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.187';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.188';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -11212,8 +11212,8 @@ window.addEventListener('resize',()=>{ clearTimeout(window._msT); window._msT=se
 (function(){ const c=document.createElement('style'); c.textContent=`.hm-grid.hm-cols{ display:flex; flex-wrap:wrap; align-items:flex-start; gap:14px; }
 .hm-grid.hm-cols > .hm-col{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:14px; }
 .hm-grid.hm-cols > .hm-tile{ flex:1 1 100%; }
-/* 携帯（1列）で軽くする：画面の外のカードは、描くのを休む（見た目は同じ） */
-@media (max-width:720px){ .hm-tile{ content-visibility:auto; contain-intrinsic-size:auto 640px; } }`; document.head.appendChild(c); })();
+/* v178.188：開いた直後だけ、画面の外のカードを休ませる（html.lb-cv の間）。さわる前・開いて少したったら、全部きちんと作る（iPhone でスクロールすると下が暗い空白になったため。MITSUさん「ページ作成は、きちんとやる」） */
+@media (max-width:720px){ html.lb-cv .hm-tile{ content-visibility:auto; contain-intrinsic-size:auto 640px; } }`; document.head.appendChild(c); })();
 // ===== 「出会った！」の瞬間 =====
 // 紹介でつながった友だちのChannelと出会う出来事が、物語の時間で起きたら、画面いっぱいにお知らせする。
 // 出会いの年は、ふたりの種から決まるので、友だちの側でも同じ年に、同じように出会いが起きる（お互いに知らされる）。
@@ -21315,7 +21315,7 @@ setInterval(lbHsTripBtn,1000); setTimeout(lbHsTripBtn,300);
   const st=document.createElement('style'); st.id='lbPerfCss';
   st.textContent=`.lb-off *, .lb-gone *{ animation-play-state:paused!important; } /* v177.8：見えない物を「かくす」のはやめた（Safari で浮かぶ島が消えたため）。動きを止めるだけ */
 .mbx-isle img, .mbx-isle svg, .hmi-isle img, .hmi-pet svg{ animation:none!important; } /* v177.4 浮かぶ街：島のふわふわを止めて、帯の流れだけにする（MITSUさん案A） */
-.home > .hm-pair, .home > .hm-grid, .home > .hm-tile, .home > section.hm-tile{ content-visibility:auto; contain-intrinsic-size:auto 520px; }
+html.lb-cv .home > .hm-pair, html.lb-cv .home > .hm-grid, html.lb-cv .home > .hm-tile, html.lb-cv .home > section.hm-tile{ content-visibility:auto; contain-intrinsic-size:auto 520px; } /* v178.188：開いた直後だけ */
 body.lb-lite .pr-p:nth-of-type(2n){ display:none!important; }
 body.lb-lite .mbx-isle img, body.lb-lite .hmi-isle img{ animation:none!important; }`;
   document.head.appendChild(st);

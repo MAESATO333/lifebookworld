@@ -56,12 +56,19 @@ function lbLazyHTML(h,st){ try{ if(!h||!('IntersectionObserver' in window)||LBLZ
   const k='z'+(++LBLZN); LBLZ[k]=h; setTimeout(lbLazyScan,0); return '<div class="lb-lz" data-lz="'+k+'" style="width:100%;aspect-ratio:'+m[3]+'/'+m[4]+';'+(st||'')+'"></div>'; }catch(e){ return h; } }
 function lbLazyFn(fn,ar,key){ try{ if(!('IntersectionObserver' in window)||(key&&LBLZS[key])) return fn(); const k='z'+(++LBLZN); LBLZ[k]={fn,key}; setTimeout(lbLazyScan,0); return '<div class="lb-lz" data-lz="'+k+'" style="width:100%;aspect-ratio:'+ar+'"></div>'; }catch(e){ return fn(); } }
 function lbLazyScan(){ try{ for(const k in LBLZ){ if(!document.querySelector('[data-lz="'+k+'"]')) delete LBLZ[k]; }
-  if(!window._lbLzIO) window._lbLzIO=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; const el=e.target; window._lbLzIO.unobserve(el); let h=LBLZ[el.dataset.lz]; delete LBLZ[el.dataset.lz]; if(h!=null&&typeof h==='object'){ const o=h; try{ h=o.fn(); }catch(_){ h=''; } if(o.key) LBLZS[o.key]=1; } else if(h!=null) LBLZS[lbLzSig(h)]=1; if(h!=null&&el.isConnected){ el.insertAdjacentHTML('afterend',h); el.remove(); } }),{ rootMargin:'900px 0px' });
+  if(!window._lbLzIO) window._lbLzIO=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; const el=e.target; window._lbLzIO.unobserve(el); let h=LBLZ[el.dataset.lz]; delete LBLZ[el.dataset.lz]; if(h!=null&&typeof h==='object'){ const o=h; try{ h=o.fn(); }catch(_){ h=''; } if(o.key) LBLZS[o.key]=1; } else if(h!=null) LBLZS[lbLzSig(h)]=1; if(h!=null&&el.isConnected){ el.insertAdjacentHTML('afterend',h); el.remove(); } }),{ rootMargin:'2000px 0px' });
   document.querySelectorAll('[data-lz]:not([data-lzo])').forEach(el=>{ el.setAttribute('data-lzo','1'); window._lbLzIO.observe(el); }); }catch(e){} }
 function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelectorAll(sel); if(!els.length||!('IntersectionObserver' in window)){ fn(); return; }
   const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); fn(); } },{ rootMargin:'700px 0px' }); els.forEach(el=>io.observe(el)); }catch(e){ try{ fn(); }catch(_){} } },0); }
 </script>
-<meta name="lifebook-version" content="v178.187">
+<script id="lbCvJs">/* v178.188 ページはきちんと作る：開いた直後（最初の描画）だけ外のカードを休ませ、さわった時・開いて1.2秒たった時に、全部作る */
+(function(){ var de=document.documentElement; de.classList.add('lb-cv'); var done=false;
+  function full(){ if(done) return; done=true; de.classList.remove('lb-cv'); ['touchstart','wheel','scroll','keydown','pointerdown'].forEach(function(t){ removeEventListener(t,full,true); }); }
+  ['touchstart','wheel','scroll','keydown','pointerdown'].forEach(function(t){ addEventListener(t,full,{capture:true,passive:true}); });
+  addEventListener('load',function(){ setTimeout(full,1200); }); setTimeout(full,6000); })();
+</script>
+<style id="lbLzCss">/* v178.188 まだ作っていない所も、暗い空白に見えないように */ .lb-lz{ background:linear-gradient(135deg,rgba(255,143,171,.10),rgba(140,170,255,.10)); border-radius:14px; }</style>
+<meta name="lifebook-version" content="v178.188">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -1012,7 +1019,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-ab8a1db45a.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-01-9739bfdbb2.js" charset="utf-8" data-lbsplit="01"></script>
 <script src="js/lb-02-8e2ff5deef.js" charset="utf-8" data-lbsplit="02"></script>
 <script src="js/lb-03-3100dc7ee8.js" charset="utf-8" data-lbsplit="03"></script>
 <script src="js/lb-04-2842f6f913.js" charset="utf-8" data-lbsplit="04"></script>
