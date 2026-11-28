@@ -3,7 +3,7 @@
    ・街を走る車の約3分の1：屋根のプレゼント／屋根にのせたツリー／トナカイのつの＋赤い鼻／ライトの電飾／前にリース
    ・飛行機の約4割：しっぽにサンタの帽子／機体に電飾／機首にリース
    ・船の約4割：マストから電飾
-   ・街ブラの街の木の一部と、Gateway の「みんなの街」の歩道に、クリスマスツリー
+   ・街ブラの街の木の一部と、Gateway の「友だちと暮らす街」の歩道に、クリスマスツリー
    軍用の乗り物・パトカー・救急車などには付けない。絵は小さな SVG だけ（画像なし）。 */
 (function(){
   if(window.lbXmasV) return;
@@ -42,7 +42,7 @@
   function wreath(x,y,r,u){ var s='<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r)+'" fill="none" stroke="#2F8F5B" stroke-width="'+f(r*.55)+'"/>', i;
     for(i=0;i<6;i++){ var a=i/6*Math.PI*2+.3; s+='<circle cx="'+f(x+Math.cos(a)*r)+'" cy="'+f(y+Math.sin(a)*r)+'" r="'+f(r*.2)+'" fill="'+(i%2?'#E8505B':'#FFD93D')+'"/>'; }
     return s+'<path d="M'+f(x)+' '+f(y+r*.8)+' l'+f(-r*.7)+' '+f(-r*.45)+' l0 '+f(r*.9)+'z M'+f(x)+' '+f(y+r*.8)+' l'+f(r*.7)+' '+f(-r*.45)+' l0 '+f(r*.9)+'z" fill="#E8505B"/>'; }
-  function hat(x,y,u){ // しっぽのてっぺんにサンタの帽子（うしろへたれる）
+  function hat(x,y,u,k){ u=u*(k||1); // しっぽのてっぺんにサンタの帽子（うしろへたれる）
     return '<path d="M'+f(x-7*u)+' '+f(y+1*u)+' Q'+f(x-6*u)+' '+f(y-10*u)+' '+f(x-17*u)+' '+f(y-9*u)+' Q'+f(x+2*u)+' '+f(y-16*u)+' '+f(x+7*u)+' '+f(y+1*u)+'Z" fill="#E8505B" stroke="#B83240" stroke-width="'+f(.5*u)+'"/>'+
       '<rect x="'+f(x-8.5*u)+'" y="'+f(y-.5*u)+'" width="'+f(17*u)+'" height="'+f(4.2*u)+'" rx="'+f(2.1*u)+'" fill="#FFFFFF" stroke="#E6DDE2" stroke-width="'+f(.4*u)+'"/>'+
       '<circle cx="'+f(x-17*u)+'" cy="'+f(y-9*u)+'" r="'+f(2.8*u)+'" fill="#FFFFFF" stroke="#E6DDE2" stroke-width="'+f(.4*u)+'"/>'; }
@@ -57,7 +57,7 @@
       if(y<.88) return lights(along(P,P.a+1,P.b-1,2,1.2*u),u);
       return wreath(front-7*u,ny,6*u,u); }
     if(k===1){ if(x>.52) return ''; x=x*.42/.52; var L=P.b-P.a, tj=P.a, j; for(j=P.a;j<=P.a+Math.round(L*.3);j++) if(P.T[j]<P.T[tj]) tj=j;
-      var tx=P.X(tj), ty=P.T[tj]; s=hat(tx,ty+1.5*u,u); var y2=x/.42;
+      var ty=P.T[tj], c0=tj, c1=tj; while(c0>P.a&&P.T[c0-1]<=ty+2.5*u) c0--; while(c1<P.b&&P.T[c1+1]<=ty+2.5*u) c1++; var tx=(P.X(c0)+P.X(c1))/2, fw=P.X(c1)-P.X(c0); s=hat(tx,ty+1.2*u,u,Math.max(.6,Math.min(1,(fw+6*u)/(17*u)))); /* しっぽの上のまん中に、上の幅に合わせた大きさで（MITSUさん「帽子がずれてる」2026-11-28） */ var y2=x/.42;
       if(y2>.45&&y2<.8){ var f0=P.a+Math.round(L*.38), f1=P.b-Math.round(L*.08), pts=[]; for(j=f0;j<=f1;j+=2) if(P.T[j]<999&&P.T[j]>ty+8*u) pts.push([P.X(j),P.T[j]-1*u]); s+=lights(pts,u); }
       else if(y2>=.8){ var ni=P.b-Math.max(2,Math.round(L*.07)), nb=botAt(P,ni); if(nb!=null) s+=wreath(P.X(ni),(P.T[ni]+nb)/2,Math.min(6*u,(nb-P.T[ni])*.36),u); }
       return s; }

@@ -141,7 +141,7 @@
   function card(){ return '<div class="sea-card" data-sea="1"><span class="sea-ic">'+E.ic+'</span><span><b>'+E.msg+'</b><small>'+endTxt(E)+'まで、空と街が'+E.n+'のかざりです'+(E.hat?'。ペットは「'+E.hat+'」をつけています':'')+'。</small></span></div>'; }
   // クリスマスの期間だけ、乗り物のかざりと街のツリー（season/xmas-v.js）を読む（MITSUさん 2026-11-28）
   var XB=''; try{ XB=(document.currentScript&&document.currentScript.src||'').replace(/season\.js.*$/,''); }catch(e){}
-  function xv(){ try{ if(!E||!/^xmas/.test(E.k)||window.lbXmasV||document.getElementById('xv-js')) return; var sc=document.createElement('script'); sc.id='xv-js'; sc.src=(XB||'season/')+'xmas-v.js?v=2'; sc.async=true; document.head.appendChild(sc); }catch(e){} }
+  function xv(){ try{ if(!E||!/^xmas/.test(E.k)||window.lbXmasV||document.getElementById('xv-js')) return; var sc=document.createElement('script'); sc.id='xv-js'; sc.src=(XB||'season/')+'xmas-v.js?v=3'; sc.async=true; document.head.appendChild(sc); }catch(e){} }
   if(E){ addCss(); xv(); }
   window.lbSeason={ ev:E, hat:function(){ return E&&E.hk?'§'+E.hk:''; }, setCtx:function(c){ try{ var o=JSON.stringify(CTX), n=JSON.stringify(c||null); if(o===n) return false; CTX=c; localStorage.setItem('lb.seaCtx',n); }catch(e){} var was=E; E=pick(); if(E){ addCss(); xv(); } window.lbSeason.ev=E; return was!==E; }, keysFor:keysFor, hatSVG:hatSVG, deco:deco, card:card, list:EV };
 })();
