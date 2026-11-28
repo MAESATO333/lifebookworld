@@ -742,8 +742,8 @@ var tag=function(e,fs,force,want){ if(!force&&!N.length) return; var rs=e.queryS
   var g=document.createElementNS(NS,'g'); g.innerHTML=s; e.appendChild(g); e._tag=[st,NM,lab?LB:0]; if(!force){ var used=G.slice(0,seats.length); used.forEach(function(i){ ON[i]=1; }); e._hs=used; } };
 tag.on=ON; tag.nm=function(i){ return N[i]; };
 // ---- 友だちのペット（ゲームが 'hitotsu.gwPets' に、名前・種類・飼い主のHigher Self名だけを入れている）。乗り物に、だれかと一緒に乗る ----
-var PETS=[], PON={};
-(function(){ var L=ls('hitotsu.gwPets'); if(Array.isArray(L)) L.forEach(function(p){ if(p&&p.n&&p.s&&!/fish|whale|gold/.test(p.s)) PETS.push({n:String(p.n).slice(0,12),s:String(p.s),o:String(p.o||'').slice(0,20)}); }); })();
+var PETS=[], PON={}, SA={};
+(function(){ var L=ls('hitotsu.gwPets'); if(Array.isArray(L)) L.forEach(function(p){ if(p&&p.n&&p.s&&!/fish|whale|gold/.test(p.s)){ PETS.push({n:String(p.n).slice(0,12),s:String(p.s),o:String(p.o||'').slice(0,20)}); if(p.sa) SA[String(p.n).slice(0,12)]=1; } }); })();
 tag.pets=function(){ return PETS.filter(function(p){ return !PON[p.n+'|'+p.o]; }); };
 tag.find=function(nm){ var i=N.indexOf(nm); return i>=0&&!ON[i]?i:-1; };
 tag.petFree=function(e){ if(e&&e._pk) delete PON[e._pk]; };
@@ -752,6 +752,9 @@ function petSVG(sp,nm,body){ var h=hsh(nm), q=function(a){ return a[h%a.length];
   var c={dog:q(['#C98A4B','#FFFFFF','#E8C77A','#34363C','#B07A4A']),cat:q(['#F2A65A','#FFFFFF','#9AA1AA','#34363C','#E8C77A']),rabbit:q(['#FFFFFF','#B8A089','#E9E6E2']),hamster:q(['#F2C08A','#FFFFFF','#E8C77A']),bird:q(['#7FB8E0','#F2C230','#8CCB7E','#FFFFFF']),panda:'#FFFFFF',polarbear:'#F7F3EA',goat:'#F2EEE6',sheep:'#FFF8EC',lion:'#E8B04A',cheetah:'#E9B85A',giraffe:'#F2C45A',elephant:'#A9B0BA',eagle:'#FFFFFF',hawk:'#9A6B45',kangaroo:'#B9835A',dino:'#7CCB6E'}[sp]||'#C98A4B';
   var dk=c==='#FFFFFF'||c==='#F7F3EA'||c==='#FFF8EC'?'#C9BFB2':'rgba(0,0,0,.25)';
   if(body) o+='<ellipse cx="-9" cy="12" rx="11" ry="8" fill="'+c+'"/><ellipse cx="-9" cy="12" rx="11" ry="8" fill="none" stroke="'+dk+'" stroke-width=".8"/>';
+  /* v178.201（MITSUさん「動く街でもね！」）：サンタ服の子は、からだに赤い服＋白いふわふわ＋黒いベルト、首に白いふわふわ（顔はかくさない） */
+  var sa=!!SA[nm], W='#FFFFFF', fz=function(L,r){ return L.map(function(p){ return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+r+'" fill="#fff" stroke="#E6DCDC" stroke-width=".3"/>'; }).join(''); }, arc=function(cx,cy,rx,ry,a0,a1,n){ var L=[]; for(var i=0;i<=n;i++){ var a=(a0+(a1-a0)*i/n)*Math.PI/180; L.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)]); } return L; };
+  if(sa&&body) o+='<ellipse cx="-9" cy="12" rx="11.4" ry="8.4" fill="#D8283A"/><rect x="-11.2" y="4" width="3.6" height="16" fill="#2B2230"/><rect x="-11.9" y="10.2" width="5" height="3.8" rx=".4" fill="none" stroke="#F2C94C" stroke-width="1"/>'+fz(arc(-9,12,11.2,8.2,15,165,9),1.7)+fz(arc(-9,12,11,8,195,235,2),1.5);
   if(sp==='lion') o+='<circle cx="-1" cy="0" r="14.5" fill="#B5652B"/>';
   if(sp==='elephant') o+='<ellipse cx="-5" cy="1" rx="7.5" ry="10" fill="#8E96A2"/>';
   if(sp==='dog') o+='<ellipse cx="-6" cy="-1" rx="3.6" ry="7.5" fill="'+(c==='#FFFFFF'?'#E9D9A6':'#7A5236')+'" transform="rotate(18 -6 -1)"/>';
@@ -774,6 +777,7 @@ function petSVG(sp,nm,body){ var h=hsh(nm), q=function(a){ return a[h%a.length];
   else if(sp==='dino') o+='<path d="M7 4 q4 2 7 -1" stroke="#2E5E2A" stroke-width="1" fill="none"/>';
   else if(sp!=='sheep'){ o+='<ellipse cx="7" cy="3" rx="5" ry="3.8" fill="'+(sp==='lion'||sp==='cheetah'||sp==='giraffe'||sp==='kangaroo'?'#F7E3B5':'rgba(255,255,255,.55)')+'"/><circle cx="10.6" cy="2" r="1.7" fill="'+(sp==='cat'||sp==='rabbit'||sp==='hamster'?'#E8607A':'#1E1A1C')+'"/>'; if(sp==='cat') o+='<path d="M9 5 l6 1 M9 6 l6 3" stroke="#8E8A86" stroke-width=".5"/>'; if(sp==='goat') o+='<path d="M6 8 l2 7 l3 -7 Z" fill="#D9D6D2"/>'; }
   if(sp==='polarbear'||sp==='lion'||sp==='hamster'||sp==='panda'||sp==='dog'||sp==='rabbit'||sp==='cat') o+='<circle cx="-1" cy="4" r="2" fill="#F7B2C4" opacity=".55"/>';
+  if(sa) o+='<path d="'+arc(0,0,10.6,10.6,70,165,8).map(function(p,i){ return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1); }).join(' ')+'" stroke="#D8283A" stroke-width="3.2" fill="none" stroke-linecap="round"/>'+fz(arc(0,0,9.4,9.4,72,163,6),1.5);
   return o; }
 // 歩く人が、友だちのペットをつれて散歩する（ペットは前を歩く）
 tag.walkPet=function(e,fs,p,force,sw){ var fc=e.firstChild, flip=!!(fc&&fc.getAttribute&&/scale\(-1/.test(fc.getAttribute('transform')||'')), sg=flip?-1:1;

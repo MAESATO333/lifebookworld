@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.200';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.201';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -21607,8 +21607,10 @@ if(typeof flAlbumHTML==='function'){ const A=flAlbumHTML; flAlbumHTML=function()
 // v178.11: Gateway の乗り物の帯に、ペットも乗れるように。自分と友だちのペット（名前・種類・飼い主の Higher Self 名）を小さく保存
 // 'hitotsu.gwPets' = [{ n:名前, s:'dog'などの種類, o:飼い主の Higher Self 名, me:1/0 }]（最大30。虹の橋をわたった子は入れない）
 function gwPetsSave(){ try{ const out=[]; const meN=String(store.get(KEY_ME,'')||'').slice(0,20);
-  const p=typeof mpGet==='function'?mpGet():null; if(p&&p.name&&!(typeof mpGone==='function'&&mpGone(p))) out.push({ n:String(p.name).slice(0,12), s:p.kind, o:meN, me:1 });
-  if(typeof gsFrPets==='function') gsFrPets(store.get(KEY_FRIEND,[])||[]).forEach(x=>{ if(x&&x.b&&!x.g) out.push({ n:String(x.b).slice(0,12), s:x.k||'dog', o:String(x.owner||'友だち').slice(0,20), me:0 }); });
+  // v178.201（MITSUさん「動く街でもね！」）：サンタ服を着ている子は sa:1（Gateway の街でもサンタ服で歩く）
+  const sa=v=>{ try{ if(typeof pgClParse!=='function'||typeof PG_CLS==='undefined') return 0; const c=pgClParse(typeof v==='string'?v:(v?`${v.s}.${v.c}.${v.m}`:'')); return c&&PG_CLS[c.s]&&PG_CLS[c.s][0]==='santa'?1:0; }catch(e){ return 0; } };
+  const p=typeof mpGet==='function'?mpGet():null; if(p&&p.name&&!(typeof mpGone==='function'&&mpGone(p))){ const o={ n:String(p.name).slice(0,12), s:p.kind, o:meN, me:1 }; if(sa(p.cl)) o.sa=1; out.push(o); }
+  if(typeof gsFrPets==='function') gsFrPets(store.get(KEY_FRIEND,[])||[]).forEach(x=>{ if(x&&x.b&&!x.g){ const o={ n:String(x.b).slice(0,12), s:x.k||'dog', o:String(x.owner||'友だち').slice(0,20), me:0 }; if(sa(x.cl)) o.sa=1; out.push(o); } });
   const v=JSON.stringify(out.slice(0,30)); if(localStorage.getItem('hitotsu.gwPets')!==v) localStorage.setItem('hitotsu.gwPets',v); }catch(e){} }
 setTimeout(gwPetsSave,2500); setInterval(gwPetsSave,20000);
 // v178.22（スマホ優先）：重い画面を開くボタンは、まず「押した」反応を画面に出してから、中身を作る（タップの反応 INP を軽く）
