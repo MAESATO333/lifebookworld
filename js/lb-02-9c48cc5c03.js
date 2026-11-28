@@ -1613,7 +1613,8 @@ async function acFirst(){ const L=acLocal(); const head=await acReadHead(acPath(
   if(useC){ await acKeep(L); try{ sessionStorage.setItem('ac.notice',JSON.stringify([acLifeName(C),acLifeName(L)])); }catch(e){} if(!acStageReload(C,L,acMeta(head.rev,C))) acNotice(acLifeName(C),acLifeName(L)); }
   else { await acKeep(C); await acPush(L); acNotice(acLifeName(L),acLifeName(C)); } }
 function acScore(m){ let a=0, b=Infinity; try{ a=(JSON.parse(m['hitotsu.archive']||'[]')||[]).length; }catch(e){} try{ const s=JSON.parse(m['hitotsu.current']||'null'); if(s&&s.birthTime) b=s.birthTime; }catch(e){} return { a, b }; }
-function acOlder(C,L){ const c=acScore(C), l=acScore(L); if(c.a!==l.a) return c.a>l.a; return c.b<=l.b; } // 同じなら、マイページのほう
+function acOneZz(m){ try{ const o=JSON.parse(m['hitotsu.one']||'null'), s=JSON.parse(m['hitotsu.current']||'null'); return !!(o&&o.at&&s&&String(s.seed)===String(o.seed)); }catch(e){ return false; } } /*v178.189*/
+function acOlder(C,L){ const zc=acOneZz(C), zl=acOneZz(L); if(zc!==zl) return zl; const c=acScore(C), l=acScore(L); if(c.a!==l.a) return c.a>l.a; return c.b<=l.b; } // 同じなら、マイページのほう
 function acNotice(nw,nx){ const d=acDlg(); nw=nw||'見守ってきた人生'; nx=nx||'もう一方の人生';
   d.innerHTML=`<div class="frd-in ac-in"><h2>同じ人生に 揃えました</h2>
   <p class="frd-lead">これからは、どの端末でも <b>${esc(nw)}</b> の人生を見守ります。</p>
