@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.197';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.198';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -19477,7 +19477,10 @@ function ssBear(S,x,y,z){ const c='#C98A5C'; S.box(x,y,z,1.8,1.6,1,c); S.box(x+.
     S.box(-9.6,9,D-2,.1,4,.1,'#999'); ['#FF8FAB','#FFE27A','#7CC8F2','#8FD8A8'].forEach((c,i)=>{ S.box(-12+i*1.6,8+(i%2)*.6,D-2,.9,.9,.5,c); });
     ssBear(S,2,0,D-2.2); S.box(6,0,D-2,6,5,2,ssPop(h,4)); ssToy(S,6.5,D-1.6,h); ssWindow(S,8,6,D,7,5,tod,ctx); ssCurtain(S,8,6,D,7,5,'#FFC7D9'); return; }
   if(kind==='music'){ ssRoomBase(S,ilPick(r,['#F3EDE2','#EAF0F7','#F7EDF3']),'#B98C5E','#9C7A55'); ssDecoWall(S,h+2,tod); ssRug(S,-4,12,1.2,4.2,h+1);
-    S.box(-18,0,D-2.6,9,6,2.6,'#2B2320'); S.box(-18,6,D-2.6,9,.5,2.8,'#3A2E2A'); S.box(-17.6,3.6,D-2.62,8.2,.8,0,'#FFFFFF',{ ex:p=>{ let k=''; for(let i=0;i<12;i++){ if([1,2,4,5,6,8,9,11].includes(i)){ const a=p(-17.3+i*.68,4,D-2.63); k+=`<rect x="${f1(a[0])}" y="${f1(a[1])}" width="2.6" height="4" fill="#222"/>`; } } return k; } }); S.box(-15,0,D-5,3.6,2,1.6,'#3A2E2A');
+    S.box(-18,0,D-2.6,9,6,2.6,'#2B2320'); S.box(-18,6,D-2.6,9,.5,2.8,'#3A2E2A'); S.box(-17.6,3.3,D-2.62,8.2,1.1,0,'#FFFFFF',{ ex:p=>{ /* v178.195 本物のピアノの鍵盤：白鍵14（2オクターブ）、黒鍵は上から6割の長さで 2・3・2・3 */ const X0=-17.6, ww=8.2/14, Y0=3.3, Y1=4.4, zk=D-2.63; let k='';
+      for(let i=1;i<14;i++){ const a=p(X0+i*ww,Y1,zk), b=p(X0+i*ww,Y0,zk); k+=`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="#9A9A9A" stroke-width=".6"/>`; }
+      for(let i=0;i<13;i++){ if([0,1,3,4,5].includes(i%7)){ const a=p(X0+(i+1)*ww-ww*.3,Y1,zk), b=p(X0+(i+1)*ww+ww*.3,Y1-(Y1-Y0)*.6,zk); k+=`<rect x="${f1(a[0])}" y="${f1(a[1])}" width="${f1(b[0]-a[0])}" height="${f1(b[1]-a[1])}" fill="#1E1A18"/>`; } }
+      const t=p(X0,Y1,zk), u=p(X0+8.2,Y1,zk); k+=`<line x1="${f1(t[0])}" y1="${f1(t[1])}" x2="${f1(u[0])}" y2="${f1(u[1])}" stroke="#3A2E2A" stroke-width="1"/>`; return k; } }); S.box(-15,0,D-5,3.6,2,1.6,'#3A2E2A');
     S.box(3,0,D-2,.3,4,.3,'#555'); S.box(1.8,4,D-2,2.6,1.6,.2,'#222'); const gc=ssPop(h,1); S.box(7,0,D-1.6,2.4,3.4,.8,gc); S.box(7.8,3.4,D-1.5,.8,4,.4,'#6E4B3A'); S.box(7.6,7.4,D-1.5,1.2,.8,.4,'#3A2E2A');
     S.box(12,0,D-2,3,7,2.4,'#333'); S.box(16,0,D-2,3,7,2.4,'#333'); [12,16].forEach(x=>{ S.box(x+.8,4.6,D-2.02,1.4,1.4,0,'#666'); S.box(x+.6,1.6,D-2.02,1.8,1.8,0,'#666'); }); ssPoster(S,-4,8,D,h); ssPoster(S,0,8.5,D,h+2); return; }
   if(kind==='atelier'){ ssRoomBase(S,'#FBF8F2','#D9C7A8','#C2AE8C'); ssDecoWall(S,h+3,tod); ssWindow(S,-17,5,D,9,8,tod,ctx);
