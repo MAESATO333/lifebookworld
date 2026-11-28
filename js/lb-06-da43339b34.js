@@ -100,7 +100,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .pc-ops{ display:flex; gap:6px; flex-wrap:wrap; margin:0 0 4px; } .pc-b{ min-height:36px; padding:4px 14px; border-radius:999px; border:0; background:#FF8FAB; color:#fff; font:inherit; font-size:13px; font-weight:700; cursor:pointer; } .pc-del{ background:#fff; color:#C2476B; border:1.5px solid #F2B8CB; }
 </style>`);
 }catch(e){} })();
-/* v178.214（MITSUさん 2026-11-28「靴１２、靴下８、はOK!　色は、５０色、模様は、１５０種類にして」）：ペットの 靴・くつ下。
+/* v178.214〜215（MITSUさん 2026-11-28「靴１２、靴下８、はOK!　色は、５０色、模様は、１５０種類にして」）：ペットの 靴・くつ下。
    服とは べつに はける（p.sh={s,c,m}、友だちへは ~pet 行の sh='形.色.模様'）。足（地面についた細い箱）の面に ぬる＝くつ下、足より少しだけ大きな箱で つつむ＝靴。
    前足が2本に見えるよう すき間を残す。靴の高さは 靴.13・長ぐつ.28 まで。帽子・服と同じく 顔はかくさない（足だけ）。
    番号は うしろに足すだけ（並びを変えると、はいている物が変わってしまう） */
@@ -134,9 +134,14 @@ const SH_K=['dog','cat','panda','polarbear','goat','sheep','lion','cheetah','gir
 const sStr=s=>s?`${s.s}.${s.c}.${s.m}`:'';
 const sParse=v=>{ if(v&&typeof v==='object') v=sStr(v); const m=/^(\d+)\.(\d+)\.(\d+)$/.exec(String(v||'')); if(!m) return null; const o={ s:+m[1], c:+m[2], m:+m[3] }; return SHS[o.s]&&SHC[o.c]&&SHM[o.m]?o:null; };
 const sName=s=>{ if(!s) return ''; const m=SHM[s.m]||SHM[0]; return `${(SHC[s.c]||SHC[0])[0]}${s.m?'の'+m[0]:''}の${(SHS[s.s]||SHS[0])[1]}`; };
-const sOf=pp=>{ try{ if(pp.mine){ const me=mpGet(); return me&&sParse(me.sh); } if(pp.oid){ const e=typeof pgPetOf==='function'&&pgPetOf(pp.oid); return e?sParse(e.sh):null; } }catch(e){} return null; };
+// v178.215：靴（k）と くつ下（s）は べつべつ。p.sh＝靴、p.sk＝くつ下（v178.214 で p.sh に くつ下を入れた人も、そのまま読める）
+const isK=o=>!!o&&SHS[o.s]&&SHS[o.s][2]==='k';
+const pairOf=(a,b)=>{ const L=[sParse(a),sParse(b)].filter(Boolean); const k=L.find(isK)||null, so=L.find(o=>!isK(o))||null; return (k||so)?{ k, s:so }:null; };
+const pName=P=>P?[P.s&&sName(P.s),P.k&&sName(P.k)].filter(Boolean).join('＋'):'';
+const sOf=pp=>{ try{ if(pp.mine){ const me=mpGet(); return me&&pairOf(me.sh,me.sk); } if(pp.oid){ const e=typeof pgPetOf==='function'&&pgPetOf(pp.oid); return e?pairOf(e.sh,e.sk):null; } }catch(e){} return null; };
 const withSh=(s,fn)=>{ const o=_sh; _sh=s||null; try{ return fn(); }finally{ _sh=o; } };
-window.pgShOk=shOk; window.pgShStr=v=>sStr(sParse(v)); window.pgShParse=sParse; window.pgShName=sName; window.pgShOf=sOf; window.pgWithSh=withSh;
+window.pgShOk=shOk; window.pgShStr=v=>sStr(sParse(v)); window.pgShParse=sParse; window.pgShName=sName; window.pgShOf=sOf; window.pgWithSh=withSh; window.pgShPair=pairOf;
+window.pgShSlots=p=>{ const P=p&&pairOf(p.sh,p.sk); return { sh:P&&P.k?sStr(P.k):'', sk:P&&P.s?sStr(P.s):'' }; };
 
 // ===== 絵 =====
 const lum=c=>{ const h=String(c).replace('#',''); if(h.length<6) return 1; const r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16); return (r*.3+g*.59+b*.11)/255; };
@@ -177,77 +182,97 @@ function pat(P,L,v0,v1,m,c){ const M=SHM[m]; if(!M||!m) return ''; const pc=lum(
   const rows=dv*L[5]>.16?[.3,.75]:[.5], tx=M[1].length>2?M[1].slice(0,2):M[1];
   rows.forEach(t=>{ [0,1].forEach(f=>{ const q=P(...FP(L,f,.5,V(t))); o+=`<text x="${q[0].toFixed(1)}" y="${(q[1]+.8).toFixed(1)}" font-size="2.3" text-anchor="middle" fill="${pc}">${tx}</text>`; }); }); return o; }
 
-const PD=pbDraw; pbDraw=function(S,x,y,b,pose){ const f=_sh; if(!f||!b||!shOk(b.kind)) return PD.apply(this,arguments); const B=S.box, K=SHS[f.s]&&SHS[f.s][0], c=(SHC[f.c]||SHC[0])[1], m=f.m;
+/* v178.215（MITSUさん「靴と靴下は、別々で履かせられるように」）：_sh={ k:靴, s:くつ下 }。くつ下を足にぬってから、その上に靴 */
+const PD=pbDraw; pbDraw=function(S,x,y,b,pose){ const f=_sh; if(!f||!(f.k||f.s)||!b||!shOk(b.kind)) return PD.apply(this,arguments); const B=S.box;
+  const KK=f.k&&SHS[f.k.s]?SHS[f.k.s][0]:null, c=f.k?(SHC[f.k.c]||SHC[0])[1]:'', m=f.k?f.k.m:0;
+  const KS=f.s&&SHS[f.s.s]?SHS[f.s.s][0]:null, c2=f.s?(SHC[f.s.c]||SHC[0])[1]:'', m2=f.s?f.s.m:0;
   // 先に 箱だけ数えて、いちばん大きい箱（からだ）を知る。足＝地面についた、たての細い箱で、からだの 1/4 より小さい物だけ
-  let big=0; try{ const F={ p:S.p, begin(){}, end(){}, deco(){}, box(X,Y,Z,W,D,H){ big=Math.max(big,W*D*H); } }; PD.call(this,F,x,y,b,pose); }catch(e){ big=0; }
-  S.box=function(X,Y,Z,W,D,H,col,ex){ const leg=big>0&&Z<=0.05&&H>0&&W<=1.2&&D<=1.2&&H>=Math.min(W,D)*.6&&H>=Math.max(W,D)*.5&&W*D*H<big*.25; if(!leg||!K) return B.apply(S,arguments);
-    const L=[X,Y,Z,W,D,H], lv=v=>Math.min(1,v/H), p=Math.min(W,D)*.07, base=()=>B.apply(S,[X,Y,Z,W,D,H,col,ex]);
-    const paintLeg=fn=>B.call(S,X,Y,Z,W,D,H,col,P=>(ex?ex(P):'')+fn(P));
-    const shell=(h,cc,sole,soleC,extra)=>{ h=Math.min(h,H*.85); base(); if(sole) B.call(S,X-p*1.2,Y-p,0,W+p*2.2,D+p*2,sole,soleC||'#FFFFFF');
+  let big=0, T=null; try{ const F={ p:S.p, begin(){}, end(){}, deco(){}, box(X,Y,Z,W,D,H){ if(W*D*H>big){ big=W*D*H; T=[X,Y,W,D]; } } }; PD.call(this,F,x,y,b,pose); }catch(e){ big=0; }
+  /* v178.215：おもちゃ（床の小さな箱）に はかせない＝からだの真下・すぐ横の箱だけ。ねそべりの時の 横にのびた足（低くて細い箱）も足にする */
+  const near=(X,Y,W,D)=>!!T&&X<T[0]+T[2]+.35&&X+W>T[0]-.35&&Y<T[1]+T[3]+.35&&Y+D>T[1]-.35;
+  S.box=function(X,Y,Z,W,D,H,col,ex){ const leg=big>0&&Z<=0.05&&H>0&&W<=1.2&&D<=1.2&&W*D*H<big*.25&&near(X,Y,W,D)&&((H>=Math.min(W,D)*.6&&H>=Math.max(W,D)*.5)||(H<=.35&&Math.min(W,D)<=.4)); if(!leg||!(KK||KS)) return B.apply(S,arguments);
+    const L=[X,Y,Z,W,D,H], lv=v=>Math.min(1,v/H), p=Math.min(W,D)*.07;
+    // くつ下：足の箱 L1 に ぬる（もこもこは 少し大きな箱）
+    const sockP=L1=>{ if(!KS) return null; const h1=L1[5], q=v=>Math.min(1,v/h1), C=c2, M=m2;
+      switch(KS){
+        case 'short': return P=>face(P,L1,0,q(.12),C)+pat(P,L1,0,q(.1),M,C)+face(P,L1,q(.1),q(.12),'#FFFFFF');
+        case 'high': { const t=Math.min(.8,q(.3)); return P=>face(P,L1,0,t,C)+pat(P,L1,0,t-q(.025),M,C)+face(P,L1,t-q(.025),t,'#FFFFFF'); }
+        case 'loose': return P=>face(P,L1,0,q(.2),C)+pat(P,L1,0,q(.2),M,C)+[.04,.08,.12,.16].map(v=>face(P,L1,q(v),q(v+.012),bkShade(C,.85))).join('');
+        case 'cover': return P=>face(P,L1,0,q(.035),C)+pat(P,L1,0,q(.035),M,C);
+        case 'tabi': return P=>face(P,L1,0,q(.12),C)+pat(P,L1,0,q(.1),M,C)+face(P,L1,0,q(.05),'#2B2230',.38,.44)+face(P,L1,q(.1),q(.12),bkShade(C,.85));
+        case 'warmer': return P=>face(P,L1,q(.06),q(.2),C)+pat(P,L1,q(.06),q(.2),M,C)+[.08,.12,.16].map(v=>face(P,L1,q(v),q(v+.01),bkShade(C,.85))).join('');
+        case 'toe': return P=>face(P,L1,0,q(.12),C)+pat(P,L1,0,q(.12),M,C)+[.25,.4,.55,.7].map(u=>face(P,L1,0,q(.035),bkShade(C,.7),u-.015,u+.015)).join('');
+      } return null; };
+    const drawLeg=(L1,extra)=>{ const sp=sockP(L1); B.call(S,...L1,col,P=>(ex?ex(P):'')+(sp?sp(P):'')+(extra?extra(P):''));
+      if(KS==='moko'){ const LM=[L1[0]-p,L1[1]-p,L1[2],L1[3]+2*p,L1[4]+2*p,Math.min(L1[5]*.6,.14)]; B.call(S,...LM,c2,P=>pat(P,LM,0,1,m2,c2)+face(P,LM,.8,1,bkShade(c2,1.15))); } };
+    const shell=(h,cc,sole,soleC,extra)=>{ h=Math.min(h,H*.85); drawLeg(L); if(sole) B.call(S,X-p*1.2,Y-p,0,W+p*2.2,D+p*2,sole,soleC||'#FFFFFF');
       const LL=[X-p,Y-p*.8,sole||0,W+p*2,D+p*1.6,Math.max(.01,h-(sole||0))]; B.call(S,...LL,cc,P=>pat(P,LL,0,1,m,cc)+(extra?extra(P,LL):'')); };
-    switch(K){
+    switch(KK){
       // ===== 靴 =====
       case 'sneaker': return shell(.13,c,.045,'#FFFFFF',(P,LL)=>face(P,LL,.45,.6,'#FFFFFF'));
       case 'leather': return shell(.11,c,.03,'#4A3020',(P,LL)=>face(P,LL,.55,.75,bkShade(c,1.3),.15,.35));
       case 'rain': return shell(.28,c,.035,bkShade(c,.6),(P,LL)=>face(P,LL,.85,1,bkShade(c,.75)));
-      case 'sandal': return paintLeg(P=>face(P,L,0,lv(.03),bkShade(c,.7))+face(P,L,lv(.04),lv(.065),c)+face(P,L,lv(.09),lv(.115),c));
+      case 'sandal': return drawLeg(L,P=>face(P,L,0,lv(.03),bkShade(c,.7))+face(P,L,lv(.04),lv(.065),c)+face(P,L,lv(.09),lv(.115),c));
       case 'boots': return shell(.2,c,.04,'#4A3020',(P,LL)=>face(P,LL,.8,1,'#FFF3E0')+face(P,LL,.2,.75,'#4A3020',.45,.55));
       case 'ballet': return shell(.06,c,0,null,(P,LL)=>face(P,LL,.7,1,bkShade(c,.75)));
       case 'uwabaki': return shell(.11,'#FFFFFF',.03,c,(P,LL)=>face(P,LL,0,.35,c,0,.45));
-      case 'geta': { const L1=[X,Y,.06,W,D,H-.06]; B.call(S,...L1,col,P=>(ex?ex(P):'')+face(P,L1,0,Math.min(1,.06/L1[5]),c,.35,.65)); B.call(S,X-p,Y-p,.035,W+2*p,D+2*p,.025,'#C9A06A'); B.call(S,X-p,Y+D*.1,0,W+2*p,D*.18,.035,'#8A6A44'); B.call(S,X-p,Y+D*.72,0,W+2*p,D*.18,.035,'#8A6A44'); return; }
-      case 'zori': { const L1=[X,Y,.03,W,D,H-.03]; B.call(S,...L1,col,P=>(ex?ex(P):'')+face(P,L1,0,Math.min(1,.05/L1[5]),c,.35,.65)); B.call(S,X-p,Y-p,0,W+2*p,D+2*p,.03,'#F2E2C0'); return; }
+      case 'geta': { const L1=[X,Y,.06,W,D,H-.06]; drawLeg(L1,P=>face(P,L1,0,Math.min(1,.06/L1[5]),c,.35,.65)); B.call(S,X-p,Y-p,.035,W+2*p,D+2*p,.025,'#C9A06A'); B.call(S,X-p,Y+D*.1,0,W+2*p,D*.18,.035,'#8A6A44'); B.call(S,X-p,Y+D*.72,0,W+2*p,D*.18,.035,'#8A6A44'); return; }
+      case 'zori': { const L1=[X,Y,.03,W,D,H-.03]; drawLeg(L1,P=>face(P,L1,0,Math.min(1,.05/L1[5]),c,.35,.65)); B.call(S,X-p,Y-p,0,W+2*p,D+2*p,.03,'#F2E2C0'); return; }
       case 'slipper': return shell(.08,c,.03,'#F2E2C0',(P,LL)=>face(P,LL,.6,1,'#FFFFFF'));
       case 'loafer': return shell(.11,c,.03,'#2B2020',(P,LL)=>face(P,LL,.6,.75,'#2B2020',.25,.75));
-      case 'skate': { const L1=[X,Y,.06,W,D,H-.06], LS=[X-p,Y-p,.06,W+2*p,D+2*p,Math.min(.18,H*.7)]; B.call(S,...L1,col,ex); B.call(S,X+W*.4,Y-p,0,W*.2,D+2*p,.06,'#C9CED6'); B.call(S,...LS,c,P=>pat(P,LS,0,1,m,c)+face(P,LS,.2,.9,lum(c)>.62?'#E8507A':'#FFFFFF',.45,.55)); return; }
-      // ===== くつ下（足に ぴったり） =====
-      case 'short': return paintLeg(P=>face(P,L,0,lv(.12),c)+pat(P,L,0,lv(.1),m,c)+face(P,L,lv(.1),lv(.12),'#FFFFFF'));
-      case 'high': { const t=Math.min(.8,lv(.3)); return paintLeg(P=>face(P,L,0,t,c)+pat(P,L,0,t-lv(.025),m,c)+face(P,L,t-lv(.025),t,'#FFFFFF')); }
-      case 'loose': return paintLeg(P=>face(P,L,0,lv(.2),c)+pat(P,L,0,lv(.2),m,c)+[.04,.08,.12,.16].map(v=>face(P,L,lv(v),lv(v+.012),bkShade(c,.85))).join(''));
-      case 'cover': return paintLeg(P=>face(P,L,0,lv(.035),c)+pat(P,L,0,lv(.035),m,c));
-      case 'tabi': return paintLeg(P=>face(P,L,0,lv(.12),c)+pat(P,L,0,lv(.1),m,c)+face(P,L,0,lv(.05),'#2B2230',.38,.44)+face(P,L,lv(.1),lv(.12),bkShade(c,.85)));
-      case 'warmer': return paintLeg(P=>face(P,L,lv(.06),lv(.2),c)+pat(P,L,lv(.06),lv(.2),m,c)+[.08,.12,.16].map(v=>face(P,L,lv(v),lv(v+.01),bkShade(c,.85))).join(''));
-      case 'moko': { const LM=[X-p,Y-p,0,W+2*p,D+2*p,Math.min(H*.6,.14)]; base(); B.call(S,...LM,c,P=>pat(P,LM,0,1,m,c)+face(P,LM,.8,1,bkShade(c,1.15))); return; }
-      case 'toe': return paintLeg(P=>face(P,L,0,lv(.12),c)+pat(P,L,0,lv(.12),m,c)+[.25,.4,.55,.7].map(u=>face(P,L,0,lv(.035),bkShade(c,.7),u-.015,u+.015)).join(''));
-    } return B.apply(S,arguments); };
+      case 'skate': { const L1=[X,Y,.06,W,D,H-.06], LS=[X-p,Y-p,.06,W+2*p,D+2*p,Math.min(.18,H*.7)]; drawLeg(L1); B.call(S,X+W*.4,Y-p,0,W*.2,D+2*p,.06,'#C9CED6'); B.call(S,...LS,c,P=>pat(P,LS,0,1,m,c)+face(P,LS,.2,.9,lum(c)>.62?'#E8507A':'#FFFFFF',.45,.55)); return; }
+    } return drawLeg(L); };
   try{ return PD.apply(this,arguments); } finally{ S.box=B; } };
 
 // ===== どこで描いても はいている（うちのペット・写真・家・公園・友だちのペット） =====
-const MA=mpArt; mpArt=function(pp,k,pose,t){ let s=pp&&sParse(pp.sh); if(t){ const x=(pp.photos||[]).find(y=>y.t===t); s=x&&x.sh?sParse(x.sh):null; } return withSh(s,()=>MA.apply(this,arguments)); };
+const MA=mpArt; mpArt=function(pp,k,pose,t){ let s=pp&&pairOf(pp.sh,pp.sk); if(t){ const x=(pp.photos||[]).find(y=>y.t===t); s=x?pairOf(x.sh,x.sk):null; } return withSh(s,()=>MA.apply(this,arguments)); };
 if(typeof prOne==='function'){ const P1=prOne; prOne=function(pp){ return withSh(sOf(pp||{}),()=>P1.apply(this,arguments)); }; }
 if(typeof prOpen==='function'){ const P2=prOpen; prOpen=function(pp){ return withSh(sOf(pp||{}),()=>P2.apply(this,arguments)); }; }
-if(typeof pgHousePhoto==='function'){ const HP=pgHousePhoto; pgHousePhoto=function(p,x){ return HP.call(this,Object.assign({},p,{ sh:x&&x.sh?x.sh:null }),x); }; }
+/* v178.215（MITSUさん「履かせても反映しない」）：ペットの家の絵は mpArt を通らずに描くので、家の絵ぜんたいを包む */
+if(typeof pgHouseSVG==='function'){ const HS2=pgHouseSVG; pgHouseSVG=function(p){ return withSh(p&&pairOf(p.sh,p.sk),()=>HS2.apply(this,arguments)); }; }
+if(typeof pgHousePhoto==='function'){ const HP=pgHousePhoto; pgHousePhoto=function(p,x){ return HP.call(this,Object.assign({},p,{ sh:x&&x.sh||null, sk:x&&x.sk||null }),x); }; }
 // 写真をとった時に はいていた物を、写真に おぼえる（前の写真は、はいていない）
-if(typeof mpSet==='function'){ const MS=mpSet; mpSet=function(p){ try{ const x=p&&p.photos&&p.photos[p.photos.length-1]; if(x&&!('sh' in x)&&Date.now()-x.t<5000) x.sh=sStr(sParse(p.sh)); }catch(e){} return MS.apply(this,arguments); }; }
+if(typeof mpSet==='function'){ const MS=mpSet; mpSet=function(p){ try{ const x=p&&p.photos&&p.photos[p.photos.length-1]; if(x&&!('sh' in x)&&Date.now()-x.t<5000){ const q=pgShSlots(p); x.sh=q.sh; x.sk=q.sk; } }catch(e){} return MS.apply(this,arguments); }; }
 
-// ===== えらぶ画面 =====
-let _D=null;
+// ===== えらぶ画面（靴とくつ下を べつべつに えらんで、いっしょに はける） =====
+let _D=null, _slot='s';
 const pv=()=>{ const p=mpGet(); if(!p) return ''; let a=null; try{ a=(PP_ACTS[p.kind]||[]).find(x=>(x.b==='stand'||x.b==='perch')&&!x.pr&&!x.mk); }catch(e){}
-  try{ return mpArt(Object.assign({},p,{ sh:_D }),(typeof mpStage==='function'?mpStage(p)[1]:1),a?a.id:undefined).replace('viewBox="0 0 200 150"','viewBox="38 38 124 93"'); }catch(e){ return ''; } };
+  try{ return mpArt(Object.assign({},p,{ sh:_D&&_D.k?sStr(_D.k):null, sk:_D&&_D.s?sStr(_D.s):null }),(typeof mpStage==='function'?mpStage(p)[1]:1),a?a.id:undefined).replace('viewBox="0 0 200 150"','viewBox="38 38 124 93"'); }catch(e){ return ''; } };
 const btn=(k,i,on,label)=>`<button type="button" class="pg-clk${on?' on':''}" data-pgsh="${k}|${i}">${label}</button>`;
-const html=()=>{ const p=mpGet(); const D=_D;
-  return `<h3 class="gsz-h">👟 ${esc(p.name)}の靴・くつ下</h3><p class="pg-clh">飼い主だけが はかせられます。形20・色50・模様150で、15万通り。服といっしょに はけます。</p>
-  <div class="pg-clpv" id="pgShPv">${pv()}</div><p class="pg-cln" id="pgShN">${D?esc(sName(D)):'何も はいていません'}</p>
-  <p class="pg-cll">👞 靴</p><div class="pg-clr">${SHS.map((x,i)=>x[2]==='k'?btn('s',i,D&&D.s===i,x[1]):'').join('')}</div>
-  <p class="pg-cll">🧦 くつ下</p><div class="pg-clr">${SHS.map((x,i)=>x[2]==='s'?btn('s',i,D&&D.s===i,x[1]):'').join('')}</div>
-  <p class="pg-cll">色（50）</p><div class="pg-shg">${SHC.map((x,i)=>`<button type="button" class="pg-clc${D&&D.c===i?' on':''}" data-pgsh="c|${i}" style="background:${x[1]}" aria-label="${x[0]}" title="${x[0]}"></button>`).join('')}</div>
-  <p class="pg-cll">模様（150）</p><div class="pg-shm">${SHM.map((x,i)=>btn('m',i,D&&D.m===i,(x[1]?x[1]+' ':'')+x[0])).join('')}</div>
-  <div class="pg-clbt"><button type="button" class="pg-clx" data-pgsha="rand">🎲 おまかせ</button><button type="button" class="pg-clx" data-pgsha="off">ぬがせる</button><button type="button" class="pg-clx pg-clgo" data-pgsha="wear">👟 はかせる</button><button type="button" class="pg-clx" data-pgsha="photo">📷 はかせて写真をとる</button></div>`; };
-const ref=()=>{ const v=document.getElementById('pgShPv'); if(v) v.innerHTML=pv(); const n=document.getElementById('pgShN'); if(n) n.textContent=_D?sName(_D):'何も はいていません';
-  document.querySelectorAll('[data-pgsh]').forEach(b=>{ const [k,i]=b.dataset.pgsh.split('|'); b.classList.toggle('on',!!_D&&_D[k]===+i); }); };
-const save=s=>{ const p=mpGet(); if(!p) return; const was=sStr(sParse(p.sh)); if(s){ p.sh={ s:s.s, c:s.c, m:s.m }; if(typeof mpLog==='function'&&was!==sStr(s)) mpLog(p,`${sName(s)}を はいた。`,'cl'); } else delete p.sh; mpSet(p); try{ if(typeof fbPush==='function') setTimeout(()=>fbPush(),300); }catch(e){} };
-window.pgShOpen=function(){ const p=mpGet(); if(!p) return; if(!shOk(p.kind)){ gsZoomOpen(`<h3 class="gsz-h">👟 靴・くつ下</h3><p>${esc(p.name)}は 足が小さくて見えないので、靴やくつ下は はけません。</p>`); return; } _D=sParse(p.sh)||{ s:0, c:0, m:0 }; gsZoomOpen(html()); };
-document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-pgsh],[data-pgsha],[data-pgsho]'); if(!t) return; e.preventDefault(); e.stopPropagation();
+const body=()=>{ const D=_D||{}, cur=D[_slot]||null, T=_slot;
+  return `<div class="pg-shtab"><button type="button" class="pg-shtb${T==='s'?' on':''}" data-pgshslot="s">🧦 くつ下<small>${D.s?esc(sName(D.s)):'なし'}</small></button><button type="button" class="pg-shtb${T==='k'?' on':''}" data-pgshslot="k">👞 靴<small>${D.k?esc(sName(D.k)):'なし'}</small></button></div>
+  <p class="pg-cll">${T==='k'?'👞 靴の形（12）':'🧦 くつ下の形（8）'}</p><div class="pg-clr"><button type="button" class="pg-clk${cur?'':' on'}" data-pgshnone="1">なし</button>${SHS.map((x,i)=>x[2]===T?btn('s',i,cur&&cur.s===i,x[1]):'').join('')}</div>
+  <p class="pg-cll">${T==='k'?'靴':'くつ下'}の色（50）</p><div class="pg-shg">${SHC.map((x,i)=>`<button type="button" class="pg-clc${cur&&cur.c===i?' on':''}" data-pgsh="c|${i}" style="background:${x[1]}" aria-label="${x[0]}" title="${x[0]}"></button>`).join('')}</div>
+  <p class="pg-cll">${T==='k'?'靴':'くつ下'}の模様（150）</p><div class="pg-shm">${SHM.map((x,i)=>btn('m',i,cur&&cur.m===i,(x[1]?x[1]+' ':'')+x[0])).join('')}</div>`; };
+const html=()=>{ const p=mpGet();
+  return `<h3 class="gsz-h">👟 ${esc(p.name)}の靴・くつ下</h3><p class="pg-clh">飼い主だけが はかせられます。くつ下と靴は べつべつに えらんで、いっしょに はけます（どちらか1つでもOK）。形20・色50・模様150。服とも いっしょに はけます。</p>
+  <div class="pg-clpv" id="pgShPv">${pv()}</div><p class="pg-cln" id="pgShN">${_D&&(_D.k||_D.s)?esc(pName(_D)):'何も はいていません'}</p>
+  <div id="pgShB">${body()}</div>
+  <div class="pg-clbt"><button type="button" class="pg-clx" data-pgsha="rand">🎲 おまかせ</button><button type="button" class="pg-clx" data-pgsha="off">ぜんぶ ぬがせる</button><button type="button" class="pg-clx pg-clgo" data-pgsha="wear">👟 はかせる</button><button type="button" class="pg-clx" data-pgsha="photo">📷 はかせて写真をとる</button></div>`; };
+const ref=()=>{ const v=document.getElementById('pgShPv'); if(v) v.innerHTML=pv(); const n=document.getElementById('pgShN'); if(n) n.textContent=_D&&(_D.k||_D.s)?pName(_D):'何も はいていません';
+  const bd=document.getElementById('pgShB'); if(bd){ const m=bd.querySelector('.pg-shm'), st=m?m.scrollTop:0, rs=[...bd.querySelectorAll('.pg-clr')].map(r=>r.scrollLeft); bd.innerHTML=body(); const m2=bd.querySelector('.pg-shm'); if(m2) m2.scrollTop=st; bd.querySelectorAll('.pg-clr').forEach((r,i)=>{ r.scrollLeft=rs[i]||0; }); } };
+const save=P=>{ const p=mpGet(); if(!p) return; const was=pName(pairOf(p.sh,p.sk)); delete p.sh; delete p.sk; if(P&&P.k) p.sh=sStr(P.k); if(P&&P.s) p.sk=sStr(P.s);
+  const now=pName(pairOf(p.sh,p.sk)); if(now&&typeof mpLog==='function'&&was!==now) mpLog(p,`${now}を はいた。`,'cl'); mpSet(p); try{ if(typeof fbPush==='function') setTimeout(()=>fbPush(),300); }catch(e){} };
+window.pgShOpen=function(){ const p=mpGet(); if(!p) return; if(!shOk(p.kind)){ gsZoomOpen(`<h3 class="gsz-h">👟 靴・くつ下</h3><p>${esc(p.name)}は 足が小さくて見えないので、靴やくつ下は はけません。</p>`); return; }
+  const P=pairOf(p.sh,p.sk); _D={ k:P&&P.k?Object.assign({},P.k):null, s:P&&P.s?Object.assign({},P.s):null }; _slot=_D.s||!_D.k?'s':'k'; if(!_D.k&&!_D.s) _D.s={ s:13, c:0, m:0 }; gsZoomOpen(html()); };
+const first=T=>SHS.findIndex(x=>x[2]===T);
+const rnd=T=>{ const L=SHS.map((x,i)=>x[2]===T?i:-1).filter(i=>i>=0); return { s:L[Math.floor(Math.random()*L.length)], c:Math.floor(Math.random()*SHC.length), m:Math.floor(Math.random()*SHM.length) }; };
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-pgsh],[data-pgsha],[data-pgsho],[data-pgshslot],[data-pgshnone]'); if(!t) return; e.preventDefault(); e.stopPropagation();
   if(t.dataset.pgsho){ pgShOpen(); return; }
-  if(t.dataset.pgsh){ const [k,i]=t.dataset.pgsh.split('|'); _D=Object.assign({ s:0, c:0, m:0 },_D||{}); _D[k]=+i; ref(); return; }
+  _D=_D||{ k:null, s:null };
+  if(t.dataset.pgshslot){ _slot=t.dataset.pgshslot==='k'?'k':'s'; ref(); return; }
+  if(t.dataset.pgshnone){ _D[_slot]=null; ref(); return; }
+  if(t.dataset.pgsh){ const [k,i]=t.dataset.pgsh.split('|'); const cur=_D[_slot]||{ s:first(_slot), c:0, m:0 }; cur[k]=+i; _D[_slot]=cur; ref(); return; }
   const a=t.dataset.pgsha;
-  if(a==='rand'){ _D={ s:Math.floor(Math.random()*SHS.length), c:Math.floor(Math.random()*SHC.length), m:Math.floor(Math.random()*SHM.length) }; ref(); }
-  else if(a==='off'){ _D=null; save(null); ref(); pgToast('靴・くつ下を ぬがせました'); }
-  else if(a==='wear'){ if(!_D) return; save(_D); pgToast(`${sName(_D)}を はかせました👟`); gsZoomClose(); try{ mpOpen(); }catch(_){} }
-  else if(a==='photo'){ if(_D) save(_D); gsZoomClose(); try{ mpPhoto(); }catch(_){} } },true);
+  if(a==='rand'){ _D={ k:rnd('k'), s:rnd('s') }; ref(); }
+  else if(a==='off'){ _D={ k:null, s:null }; save(null); ref(); pgToast('靴・くつ下を ぬがせました'); }
+  else if(a==='wear'){ save(_D); pgToast(_D.k||_D.s?`${pName(_D)}を はかせました👟`:'靴・くつ下を ぬがせました'); gsZoomClose(); try{ mpOpen(); }catch(_){} }
+  else if(a==='photo'){ save(_D); gsZoomClose(); try{ mpPhoto(); }catch(_){} } },true);
 document.head.insertAdjacentHTML('beforeend',`<style>
 .pg-shg{ display:grid; grid-template-columns:repeat(10,1fr); gap:5px; padding:2px; } .pg-shg .pg-clc{ width:100%; height:auto; aspect-ratio:1; min-width:0; }
 .pg-shm{ display:flex; flex-wrap:wrap; gap:5px; max-height:150px; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:2px; border:1px solid #F7DCE5; border-radius:12px; }
 .pg-shm .pg-clk{ min-height:32px; padding:4px 9px; font-size:12px; }
+.pg-shtab{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:8px 0 2px; } .pg-shtb{ border:2px solid #F4B6C8; background:#fff; color:#6A4A58; border-radius:14px; padding:6px 6px; font:inherit; font-size:14px; font-weight:700; min-height:48px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:1px; } .pg-shtb small{ font-size:10.5px; font-weight:400; color:#8A7A84; line-height:1.3; } .pg-shtb.on{ background:#FF8FAB; border-color:#FF8FAB; color:#fff; } .pg-shtb.on small{ color:#fff; }
 </style>`);
 }catch(e){} })();
 

@@ -29,7 +29,7 @@ async function fbMakeIv(){ try{ const k=fbKey(), want=store.get(KEY_FBIV+'.k',''
 function fbFriends(){ return store.get(KEY_FRIEND,[]).filter(f=>f&&f.id); }
 function fbFrList(except){ const out=fbFriends().filter(f=>f.id!==except).slice(0,19).map(f=>({ i:String(f.id), b:String(f.by||'').slice(0,20) }));
   // うちのペットも、友だちに知らせる（ペットのつながりの木に出る）。i が「~pet」の行は、人ではない
-  try{ const p=typeof mpGet==='function'&&mpGet(); if(p&&p.breed&&p.name) out.push({ i:'~pet', b:String(p.name).slice(0,20), p:String(p.breed).slice(0,40), k:String(p.kind||''), a:Math.floor(Math.min(mpAge(p),p.life||99)), g:mpGone(p)?1:0, l:typeof pmCounts==='function'?pmCounts(p).l:0, f:typeof pmCounts==='function'?pmCounts(p).f:0, o:typeof pmCounts==='function'?(pmCounts(p).o||0):0, bd:+p.at||0, w:typeof pgFxStr==='function'?pgFxStr(p):'', cl:typeof pgClStr==='function'?pgClStr(p.cl):'', sh:typeof pgShStr==='function'?pgShStr(p.sh):'' }); }catch(e){}
+  try{ const p=typeof mpGet==='function'&&mpGet(); if(p&&p.breed&&p.name) out.push({ i:'~pet', b:String(p.name).slice(0,20), p:String(p.breed).slice(0,40), k:String(p.kind||''), a:Math.floor(Math.min(mpAge(p),p.life||99)), g:mpGone(p)?1:0, l:typeof pmCounts==='function'?pmCounts(p).l:0, f:typeof pmCounts==='function'?pmCounts(p).f:0, o:typeof pmCounts==='function'?(pmCounts(p).o||0):0, bd:+p.at||0, w:typeof pgFxStr==='function'?pgFxStr(p):'', cl:typeof pgClStr==='function'?pgClStr(p.cl):'', sh:typeof pgShSlots==='function'?pgShSlots(p).sh:'', sk:typeof pgShSlots==='function'?pgShSlots(p).sk:'' }); }catch(e){}
   try{ const R=window.lbVehicles&&lbVehicles.rented(); const r=R&&R[0]; if(r&&r.cat!=='ufo') out.push({ i:'~ride', b:String(r.name||'').slice(0,20), p:String(r.cat+'|'+r.type).slice(0,40), a:+r.col||0 }); }catch(e){}
   while(out.length>20){ let k=-1; for(let j=out.length-1;j>=0;j--) if(String(out[j].i)[0]!=='~'){ k=j; break; } if(k<0) break; out.splice(k,1); } // ルールは20行まで（2026-11-22 乗り物の行を足した）
   return out; }
@@ -90,7 +90,7 @@ async function fbPush(){ if(!FB) return; if(_fbBusy){ _fbAgain=true; return; } _
 // ひとりの相手の受け箱に書く。書けたら true
 async function fbPushOne(f,h){ h=h||myHero(); if(!FB||!h||!f||!f.id) return false; const me=myId(), by=store.get(KEY_ME,'')||'';
   // t には「つながった日」（出会いの日の起点）を入れる。ルールを変えずに相手へ届けるため、g ではなく t を使う。
-  const g=f.a0||f.got||Date.now(), fr=fbFrList(f.id), sig=fbHeroSig(h,by)+'#'+fr.map(x=>x.i+':'+x.b+(x.p?':'+x.p+':'+x.a+':'+x.g+':'+(x.l||0)+':'+(x.f||0)+':'+(x.o||0)+':'+(x.bd||0)+':'+(x.w||'')+':'+(x.cl||'')+':'+(x.sh||''):'')).join(',')+'#g'+g, done=store.get(KEY_FBPUSH,{});
+  const g=f.a0||f.got||Date.now(), fr=fbFrList(f.id), sig=fbHeroSig(h,by)+'#'+fr.map(x=>x.i+':'+x.b+(x.p?':'+x.p+':'+x.a+':'+x.g+':'+(x.l||0)+':'+(x.f||0)+':'+(x.o||0)+':'+(x.bd||0)+':'+(x.w||'')+':'+(x.cl||'')+':'+(x.sh||'')+':'+(x.sk||''):'')).join(',')+'#g'+g, done=store.get(KEY_FBPUSH,{});
   if(done[f.id]===sig) return true;
   const data={ from:me, by:String(by).slice(0,20), s:h.s, c:h.c||null, f:h.f||null, ch:h.ch||null, t:g, fr };
   if(f.iv) data.iv=String(f.iv);
@@ -113,7 +113,7 @@ let _fbLi={ id:'', u:null }; function fbListen(){ const { collection, onSnapshot
       if(typeof d.s!=='number'||!d.from) return;
       const o={ id:String(d.from), by:d.by||'', s:d.s, c:d.c||null, f:d.f||null, ch:d.ch||null, t:d.t||Date.now(), g:(typeof d.t==='number'?d.t:undefined) };
       if(Array.isArray(d.fr)){ const pt=d.fr.find(x=>x&&x.i==='~pet'), rd=d.fr.find(x=>x&&x.i==='~ride'); fof[o.id]={ by:o.by, fr:d.fr.filter(x=>x&&x.i&&String(x.i)[0]!=='~').slice(0,20).map(x=>({ i:String(x.i), b:String(x.b||'').slice(0,20) })) };
-        if(pt&&pt.p) fof[o.id].pet={ b:String(pt.b||'').slice(0,20), p:String(pt.p).slice(0,40), k:String(pt.k||''), a:+pt.a||0, g:pt.g?1:0, l:Math.max(0,Math.min(99999,+pt.l||0)), f:Math.max(0,Math.min(99999,+pt.f||0)), o:Math.max(0,Math.min(99999,+pt.o||0)), bd:Math.max(0,+pt.bd||0), w:String(pt.w||'').slice(0,120), cl:String(pt.cl||'').slice(0,12), sh:String(pt.sh||'').slice(0,12) }; if(rd&&rd.p) fof[o.id].ride={ n:String(rd.b||'').slice(0,20), p:String(rd.p).slice(0,40), c:Math.max(0,Math.min(9,+rd.a||0)) }; fofCh=true; }
+        if(pt&&pt.p) fof[o.id].pet={ b:String(pt.b||'').slice(0,20), p:String(pt.p).slice(0,40), k:String(pt.k||''), a:+pt.a||0, g:pt.g?1:0, l:Math.max(0,Math.min(99999,+pt.l||0)), f:Math.max(0,Math.min(99999,+pt.f||0)), o:Math.max(0,Math.min(99999,+pt.o||0)), bd:Math.max(0,+pt.bd||0), w:String(pt.w||'').slice(0,120), cl:String(pt.cl||'').slice(0,12), sh:String(pt.sh||'').slice(0,12), sk:String(pt.sk||'').slice(0,12) }; if(rd&&rd.p) fof[o.id].ride={ n:String(rd.b||'').slice(0,20), p:String(rd.p).slice(0,40), c:Math.max(0,Math.min(9,+rd.a||0)) }; fofCh=true; }
       const old=store.get(KEY_FRIEND,[]).find(x=>x.id===o.id); const _dupN=!old&&frSameName(o); /* v178.138 同じ人の2つ目の番号 */
       if(old&&old.s===o.s&&(old.c||null)===o.c&&(old.by||'')===o.by&&(o.g==null||old.g===o.g)) return; // 変わりなし
       const r=receiveFriend(o); if(r==='self') return; changed=true;
