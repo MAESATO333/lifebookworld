@@ -9633,8 +9633,8 @@ function pbQuad(S,x,y,b){ const k=b.k, f=b.fluff*.05*k; const pats=(b.pat||'').s
       s+=`<path d="M${P(.2,.36)}L${P(-.06,.42)}M${P(.2,.31)}L${P(-.06,.28)}M${P(.8,.36)}L${P(1.06,.42)}M${P(.8,.31)}L${P(1.06,.28)}" stroke="${wc}" stroke-width=".28" stroke-linecap="round" opacity=".75"/>`;
       s+=`<path d="M${P(.43,.42)}L${P(.57,.42)}L${P(.5,.34)}Z" fill="#F07A93" stroke="#D9607C" stroke-width=".2" stroke-linejoin="round"/>`;
       s+=`<path d="M${P(.5,.34)}L${P(.5,.3)}M${P(.5,.3)}Q${P(.47,.22)} ${P(.41,.27)}M${P(.5,.3)}Q${P(.53,.22)} ${P(.59,.27)}" stroke="#6B4A4A" stroke-width=".32" fill="none" stroke-linecap="round"/>`; }
-    else if(b.snout==='F'){ const n=q(.49,.36); s+=`<rect x="${(n[0]-1.6).toFixed(1)}" y="${(n[1]-1).toFixed(1)}" width="3.2" height="2.2" rx="1" fill="${b.kind==='cat'?'#E89AA6':'#2B2230'}"/>`; }
-    if(false){ const n=q(.49,.36); s+=`<rect x="${(n[0]-1.3).toFixed(1)}" y="${(n[1]-1).toFixed(1)}" width="2.6" height="1.8" rx=".8" fill="#E89AA6"/>`; }
+    else if(b.snout==='F'){ const n=q(.49,.36); s+=pbNsk(n,`<rect x="${(n[0]-1.6).toFixed(1)}" y="${(n[1]-1).toFixed(1)}" width="3.2" height="2.2" rx="1" fill="${b.kind==='cat'?'#E89AA6':'#2B2230'}"/>`,b.kind==='cat'); }
+    if(false){ const n=q(.49,.36); s+=pbNsk(n,`<rect x="${(n[0]-1.3).toFixed(1)}" y="${(n[1]-1).toFixed(1)}" width="2.6" height="1.8" rx=".8" fill="#E89AA6"/>`); }
     return s; };
   S.box(hx,hy,hz,hs,hs,hs,headC,face);
   if(has('mask')) S.box(hx-.01,hy-.01,hz+hs*.55,hs+.02,hs+.02,hs*.47,c);
@@ -9643,7 +9643,7 @@ function pbQuad(S,x,y,b){ const k=b.k, f=b.fluff*.05*k; const pats=(b.pat||'').s
   if(has('hairless')) S.box(hx+hs*.25,hy+hs*.2,hz+hs,hs*.5,hs*.5,.08*k,'#F4F1EA');
   // 鼻
   if(b.snout!=='F'&&b.kind==='dog'){ const sl=b.snout==='L'?.26*k:.14*k; const snC=has('tan')||has('chest')||has('mask')||has('tri')?(has('tri')?'#FFFFFF':c2):bkShade(headC,1.08);
-    S.box(hx+hs*.3,hy+hs,hz+hs*.06,hs*.4,sl,hs*.3,snC,p=>{ const n=p(hx+hs*.5,hy+hs+sl,hz+hs*.32); return `<rect x="${(n[0]-1.8).toFixed(1)}" y="${(n[1]-1.2).toFixed(1)}" width="3.6" height="2.4" rx="1" fill="#2B2230"/>`; }); }
+    S.box(hx+hs*.3,hy+hs,hz+hs*.06,hs*.4,sl,hs*.3,snC,p=>{ const n=p(hx+hs*.5,hy+hs+sl,hz+hs*.32); return pbNsk(n,`<rect x="${(n[0]-1.8).toFixed(1)}" y="${(n[1]-1.2).toFixed(1)}" width="3.6" height="2.4" rx="1" fill="#2B2230"/>`); }); }
   // 耳（上・手前）
   if(b.ear==='U'){ const eh=b.kind==='cat'?.2*k:.22*k; S.box(hx+.04*k,hy+hs*.3,hz+hs,.15*k,.12*k,eh,earC); S.box(hx+hs-.19*k,hy+hs*.3,hz+hs,.15*k,.12*k,eh,earC); }
   if(b.ear==='T'&&b.kind==='cat'){ [hx+.05*k,hx+hs-.22*k].forEach(ex0=>{ S.box(ex0,hy+hs-.17*k,hz+hs-.01,.18*k,.17*k,.06*k,earC); S.box(ex0+.01*k,hy+hs-.01,hz+hs-.12*k,.16*k,.05*k,.155*k,bkShade(earC,.86)); }); }
@@ -9724,7 +9724,7 @@ function pbRabbit(S,x,y,b){ const k=b.k, f=b.fluff*.05*k; const Q=_pbPose; const
     const eye=b.pat==='red'?'#D9363E':'#2B2230';
     if(Q==='sleep') s+=[e1,e2].map(e=>`<rect x="${(e[0]-1.6).toFixed(1)}" y="${(e[1]-.2).toFixed(1)}" width="3.2" height="1.1" rx=".5" fill="#2B2230"/>`).join('')+['z','Z'].map((t,i)=>{ const z=q(1.1+i*.4,1.2+i*.45); return `<text class="pb-z pb-z${i}" x="${z[0].toFixed(1)}" y="${z[1].toFixed(1)}" font-size="${5+i*1.5}" font-weight="700" fill="#8A94C8">${t}</text>`; }).join(''); else
     s+=(typeof pxInnerEyeSVG==='function'&&PX_VARY)?[e1,e2].map(e=>b.pat==='eye'?`<rect x="${(e[0]-2.4).toFixed(1)}" y="${(e[1]-2.6).toFixed(1)}" width="4.8" height="5.2" rx="1.6" fill="${b.c2}"/>`:'').join('')+pxInnerEyeSVG(e1,e2,1,{ w:10, mood:_pxM, seed:_pxS, iris:b.pat==='red'?'#C8303A':'#3A2418' }):[e1,e2].map(e=>(b.pat==='eye'?`<rect x="${(e[0]-2.4).toFixed(1)}" y="${(e[1]-2.6).toFixed(1)}" width="4.8" height="5.2" rx="1.6" fill="${b.c2}"/>`:'')+`<rect x="${(e[0]-1.3).toFixed(1)}" y="${(e[1]-1.6).toFixed(1)}" width="2.6" height="3.2" rx=".8" fill="${eye}"/>`).join('');
-    const n=q(.49,.34); s+=`<rect x="${(n[0]-1.3).toFixed(1)}" y="${(n[1]-.9).toFixed(1)}" width="2.6" height="1.8" rx=".8" fill="#E89AA6"/>`; return s; });
+    const n=q(.49,.34); s+=pbNsk(n,`<rect x="${(n[0]-1.3).toFixed(1)}" y="${(n[1]-.9).toFixed(1)}" width="2.6" height="1.8" rx=".8" fill="#E89AA6"/>`); return s; });
   if(b.ear==='U'&&Q==='sleep'){ const ec=dutch?b.c2:b.c; S.box(hx-.3*k,hy+hs*.3,hz+hs-.08*k,.46*k,.1*k,.08*k,ec); S.box(hx-.3*k,hy+hs*.6,hz+hs-.08*k,.46*k,.1*k,.08*k,ec); }
   else if(b.ear==='U'){ const ec=dutch?b.c2:b.c; S.box(hx+.07*k,hy+hs*.35,hz+hs,.11*k,.08*k,.5*k,ec,p=>{ const a=p(hx+.12*k,hy+hs*.35+.08*k,hz+hs+.1*k); return `<rect x="${(a[0]-.8).toFixed(1)}" y="${(a[1]-8*k).toFixed(1)}" width="1.6" height="${(6*k).toFixed(1)}" fill="#F2B8C2"/>`; }); S.box(hx+hs-.18*k,hy+hs*.35,hz+hs,.11*k,.08*k,.5*k,ec); }
   if(b.ear==='L') S.box(hx+hs,hy+hs*.3,hz-.12*k,.07*k,.24*k,.5*k,bkShade(b.c2==='#FFFFFF'?b.c:b.c2,.9));
@@ -17895,6 +17895,8 @@ const PW_PS={ kangaroo:[3.2,.6], hamster:[4.4,.25], panda:[3.1,.45], polarbear:[
   if(PB_ALL.d_raptor) PB_ALL.d_raptor.ps=3.1; })();
 function pwIs(b){ return !!(b&&b.pw); }
 // ---- 顔（左手前の面 y+hs にかく）----
+/* v178.213（MITSUさん「鼻の模様が、すこし斜めになってたりします」「全てのペットを調べて修正して」）：鼻は、顔の面（ななめに見える面）にそって置く。n＝鼻のまん中。skip＝そのまま */
+function pbNsk(n,s,skip){ if(skip||!n) return s; const a=n[0].toFixed(1), c=n[1].toFixed(1); return `<g transform="translate(${a} ${c}) matrix(1 .5 0 1 0 0) translate(${-a} ${-c})">${s}</g>`; }
 function pwFace(hx,hy,hz,hs,o){ o=o||{}; return p=>{ const q=(a,h)=>p(hx+a*hs,hy+hs,hz+h*hs); const Q=_pbPose; const e1=q(o.ex1!=null?o.ex1:.27,o.ey||.62), e2=q(o.ex2!=null?o.ex2:.7,o.ey||.62); let s='';
   const r=o.er||1, ew=2.6*r, eh=3.2*r, ink=o.ink||'#2B2230';
   if(o.patch) [e1,e2].forEach((e,i)=>{ s+=`<ellipse cx="${e[0].toFixed(1)}" cy="${(e[1]+.6).toFixed(1)}" rx="${(2.1*r).toFixed(1)}" ry="${(1.6*r).toFixed(1)}" fill="${o.patch}" transform="rotate(${i?25:-25} ${e[0].toFixed(1)} ${(e[1]+.6).toFixed(1)})"/>`; });
@@ -17905,7 +17907,7 @@ function pwFace(hx,hy,hz,hs,o){ o=o||{}; return p=>{ const q=(a,h)=>p(hx+a*hs,hy
     if(o.patch) s+=[e1,e2].map(e=>`<rect x="${(e[0]-.3).toFixed(1)}" y="${(e[1]-1.2).toFixed(1)}" width="1" height="1" fill="#FFFFFF"/>`).join(''); }
   if(o.tear) [e1,e2].forEach(e=>{ s+=`<path d="M${(e[0]).toFixed(1)} ${(e[1]+1.6).toFixed(1)} l${(-.6*r).toFixed(1)} ${(4.2*r).toFixed(1)}" stroke="#2B2230" stroke-width="1" stroke-linecap="round"/>`; });
   if(o.brow) [e1,e2].forEach(e=>{ s+=`<rect x="${(e[0]-2.2*r).toFixed(1)}" y="${(e[1]-3.4*r).toFixed(1)}" width="${(4.4*r).toFixed(1)}" height="1.1" fill="#F2EEE6"/>`; });
-  if(o.nose){ const n=q(.49,o.ny||.3); s+=`<rect x="${(n[0]-1.7*r).toFixed(1)}" y="${(n[1]-1.1*r).toFixed(1)}" width="${(3.4*r).toFixed(1)}" height="${(2.3*r).toFixed(1)}" rx="1" fill="${o.nose}"/>`; }
+  if(o.nose){ const n=q(.49,o.ny||.3); s+=pbNsk(n,`<rect x="${(n[0]-1.7*r).toFixed(1)}" y="${(n[1]-1.1*r).toFixed(1)}" width="${(3.4*r).toFixed(1)}" height="${(2.3*r).toFixed(1)}" rx="1" fill="${o.nose}"/>`,!!o.patch); }
   if(o.mouth){ const m=q(.49,.14); s+=`<path d="M${(m[0]-2*r).toFixed(1)} ${m[1].toFixed(1)} q${(2*r).toFixed(1)} ${(1.6*r).toFixed(1)} ${(4*r).toFixed(1)} 0" stroke="${o.mouth}" stroke-width="1" fill="none"/>`; }
   if(o.extra) s+=o.extra(q);
   return s; }; }
@@ -17948,7 +17950,7 @@ function pwPolar(S,x,y,b){ pwQuad(S,x,y,b,{ L:1.25, D:.6, H:.55, leg:.34, lw:.25
     tail:(S,g)=>S.box(g.x-.06*g.k,g.y+g.D*.4,g.z+g.H*.55,.1*g.k,.12*g.k,.1*g.k,b.c),
     onBody:(S,g)=>{ if(!g.lie) S.box(g.x+g.L*.15,g.y,g.z+g.H,g.L*.5,g.D,.06*g.k,b.c); },
     preHead:(S,h)=>pwEarsTop(S,h,.11,.08,.08,b.c),
-    postHead:(S,h)=>{ const sl=.2*h.k; S.box(h.hx+h.hs*.28,h.hy+h.hd,h.hz+h.hs*.02,h.hs*.44,sl,h.hs*.36,bkShade(b.c,1.02),p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+sl,h.hz+h.hs*.3); return `<rect x="${(n[0]-2).toFixed(1)}" y="${(n[1]-1.4).toFixed(1)}" width="4" height="2.6" rx="1" fill="#2B2230"/>`; }); },
+    postHead:(S,h)=>{ const sl=.2*h.k; S.box(h.hx+h.hs*.28,h.hy+h.hd,h.hz+h.hs*.02,h.hs*.44,sl,h.hs*.36,bkShade(b.c,1.02),p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+sl,h.hz+h.hs*.3); return `<g transform="translate(${n[0].toFixed(1)} ${n[1].toFixed(1)}) matrix(1 .5 0 1 0 0) translate(${(-n[0]).toFixed(1)} ${(-n[1]).toFixed(1)})"><rect x="${(n[0]-2).toFixed(1)}" y="${(n[1]-1.4).toFixed(1)}" width="4" height="2.6" rx="1" fill="#2B2230"/></g>`; }); },
     face:{ ey:.66 } }); }
 function pwGoat(S,x,y,b){ const hc=b.head||b.c;
   pwQuad(S,x,y,b,{ L:.95, D:.42, H:.42, leg:.46, lw:.12, c:b.c, hs:.36, hd:.36, hzr:.75, hoof:'#4A3A30', k:b.k,
@@ -17956,7 +17958,7 @@ function pwGoat(S,x,y,b){ const hc=b.head||b.c;
     preHead:(S,h)=>{ if(b.horn){ [h.hx+.04*h.k,h.hx+h.hs-.12*h.k].forEach(ex=>{ S.box(ex-.06*h.k,h.hy+h.hd*.35,h.hz+h.hs,.08*h.k,.08*h.k,.2*h.k,'#8A7A62'); S.box(ex-.16*h.k,h.hy+h.hd*.35,h.hz+h.hs+.16*h.k,.12*h.k,.08*h.k,.07*h.k,'#8A7A62'); }); }
       S.box(h.hx-.05*h.k,h.hy+h.hd*.3,h.hz+h.hs*.55,.06*h.k,.2*h.k,.1*h.k,bkShade(hc,.9)); },
     hc,
-    postHead:(S,h)=>{ S.box(h.hx+h.hs*.3,h.hy+h.hd,h.hz,h.hs*.4,.12*h.k,h.hs*.36,bkShade(hc,1.05),p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.12*h.k,h.hz+h.hs*.28); return `<rect x="${(n[0]-1.4).toFixed(1)}" y="${(n[1]-1).toFixed(1)}" width="2.8" height="1.8" rx=".8" fill="#B07A6A"/>`; });
+    postHead:(S,h)=>{ S.box(h.hx+h.hs*.3,h.hy+h.hd,h.hz,h.hs*.4,.12*h.k,h.hs*.36,bkShade(hc,1.05),p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.12*h.k,h.hz+h.hs*.28); return `<g transform="translate(${n[0].toFixed(1)} ${n[1].toFixed(1)}) matrix(1 .5 0 1 0 0) translate(${(-n[0]).toFixed(1)} ${(-n[1]).toFixed(1)})"><rect x="${(n[0]-1.4).toFixed(1)}" y="${(n[1]-1).toFixed(1)}" width="2.8" height="1.8" rx=".8" fill="#B07A6A"/></g>`; });
       S.box(h.hx+h.hs*.38,h.hy+h.hd+.04*h.k,h.hz-.16*h.k,h.hs*.24,.06*h.k,.18*h.k,b.c2==='#3A302A'?'#3A302A':'#E8E2D6');
       S.box(h.hx+h.hs,h.hy+h.hd*.3,h.hz+h.hs*.55,.06*h.k,.2*h.k,.1*h.k,bkShade(hc,.9)); },
     face:{ ey:.66, er:.9 } }); }
@@ -17976,14 +17978,14 @@ function pwLion(S,x,y,b){ const tuft=b.c2==='#F2DDB8'?'#6A4A30':b.mane?b.c2:'#6A
   pwQuad(S,x,y,b,{ L:1.15, D:.5, H:.46, leg:.38, lw:.17, c:b.c, hs:.46, hd:.46, hzr:.62,
     tail:(S,g)=>{ const up=g.Q==='play'||g.Q==='walk'; if(up){ S.box(g.x-.12*g.k,g.y+g.D*.4,g.z+g.H*.7,.08*g.k,.08*g.k,.5*g.k,b.c); S.box(g.x-.14*g.k,g.y+g.D*.36,g.z+g.H*.7+.48*g.k,.12*g.k,.12*g.k,.12*g.k,tuft); } else { S.box(g.x-.5*g.k,g.y+g.D*.42,g.z+g.H*.3,.5*g.k,.08*g.k,.08*g.k,b.c); S.box(g.x-.6*g.k,g.y+g.D*.38,g.z+g.H*.28,.12*g.k,.12*g.k,.12*g.k,tuft); } },
     preHead:(S,h)=>{ if(b.mane) S.box(h.hx-.1*h.k,h.hy-.06*h.k,h.hz-.14*h.k,h.hs+.2*h.k,h.hd+.04*h.k,h.hs+.26*h.k,b.c2); pwEarsTop(S,h,.12,.08,.09,b.mane?b.c2:bkShade(b.c,.85)); },
-    postHead:(S,h)=>{ S.box(h.hx+h.hs*.26,h.hy+h.hd,h.hz+h.hs*.02,h.hs*.48,.1*h.k,h.hs*.34,'#F4E2C2',p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.1*h.k,h.hz+h.hs*.3); return `<rect x="${(n[0]-1.8).toFixed(1)}" y="${(n[1]-1.2).toFixed(1)}" width="3.6" height="2.2" rx="1" fill="#8A5A4A"/>`; }); },
+    postHead:(S,h)=>{ S.box(h.hx+h.hs*.26,h.hy+h.hd,h.hz+h.hs*.02,h.hs*.48,.1*h.k,h.hs*.34,'#F4E2C2',p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.1*h.k,h.hz+h.hs*.3); return `<g transform="translate(${n[0].toFixed(1)} ${n[1].toFixed(1)}) matrix(1 .5 0 1 0 0) translate(${(-n[0]).toFixed(1)} ${(-n[1]).toFixed(1)})"><rect x="${(n[0]-1.8).toFixed(1)}" y="${(n[1]-1.2).toFixed(1)}" width="3.6" height="2.2" rx="1" fill="#8A5A4A"/></g>`; }); },
     face:{ ey:.66, er:1 } }); }
 function pwCheetah(S,x,y,b){ const sp=[[.08,.6],[.2,.3],[.32,.7],[.42,.38],[.55,.66],[.66,.28],[.78,.6],[.14,.05],[.5,.08],[.86,.2]];
   pwQuad(S,x,y,b,{ L:1.12, D:.4, H:.36, leg:.5, lw:.13, c:b.c, hs:.36, hd:.36, hzr:.7,
     bodyEx:g=>b.king?pwSpots(g.x,g.y,g.z,g.L,g.D,g.H,'#2A2523',[[.1,.5],[.3,.55],[.5,.5],[.7,.55],[.2,.1],[.6,.12]],.14,.3):pwSpots(g.x,g.y,g.z,g.L,g.D,g.H,'#2A2523',sp,.045,.13),
     tail:(S,g)=>{ S.box(g.x-.6*g.k,g.y+g.D*.42,g.z+g.H*.35,.6*g.k,.07*g.k,.07*g.k,b.c,p=>{ let s=''; for(let i=0;i<4;i++){ const a=p(g.x-.58*g.k+i*.08*g.k,g.y+g.D*.42+.07*g.k,g.z+g.H*.35), c=p(g.x-.58*g.k+i*.08*g.k,g.y+g.D*.42+.07*g.k,g.z+g.H*.35+.07*g.k); s+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${c[0].toFixed(1)}" y2="${c[1].toFixed(1)}" stroke="#2A2523" stroke-width="1.6"/>`; } return s; }); S.box(g.x-.68*g.k,g.y+g.D*.4,g.z+g.H*.33,.1*g.k,.09*g.k,.09*g.k,'#FFFFFF'); },
     preHead:(S,h)=>pwEarsTop(S,h,.1,.07,.07,bkShade(b.c,.85)),
-    postHead:(S,h)=>{ S.box(h.hx+h.hs*.28,h.hy+h.hd,h.hz+h.hs*.02,h.hs*.44,.07*h.k,h.hs*.3,'#F4E2C2',p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.07*h.k,h.hz+h.hs*.28); return `<rect x="${(n[0]-1.4).toFixed(1)}" y="${(n[1]-1).toFixed(1)}" width="2.8" height="1.8" rx=".8" fill="#2B2230"/>`; }); },
+    postHead:(S,h)=>{ S.box(h.hx+h.hs*.28,h.hy+h.hd,h.hz+h.hs*.02,h.hs*.44,.07*h.k,h.hs*.3,'#F4E2C2',p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.07*h.k,h.hz+h.hs*.28); return `<g transform="translate(${n[0].toFixed(1)} ${n[1].toFixed(1)}) matrix(1 .5 0 1 0 0) translate(${(-n[0]).toFixed(1)} ${(-n[1]).toFixed(1)})"><rect x="${(n[0]-1.4).toFixed(1)}" y="${(n[1]-1).toFixed(1)}" width="2.8" height="1.8" rx=".8" fill="#2B2230"/></g>`; }); },
     face:{ ey:.66, tear:1, er:.9 } }); }
 function pwGiraffe(S,x,y,b){ const sp=b.masai?[[.05,.2],[.25,.55],[.45,.15],[.62,.6],[.8,.25],[.15,.75],[.7,.05]]:[[.04,.08],[.27,.08],[.5,.08],[.73,.08],[.04,.55],[.27,.55],[.5,.55],[.73,.55]];
   pwQuad(S,x,y,b,{ L:.95, D:.4, H:.44, leg:.8, lw:.12, c:b.c, hoof:'#4A3A30', hs:.28, hd:.24, neck:.85, nw:.17, mane2:b.c2,
@@ -17991,7 +17993,7 @@ function pwGiraffe(S,x,y,b){ const sp=b.masai?[[.05,.2],[.25,.55],[.45,.15],[.62
     neckEx:n=>p=>{ let s=''; for(let i=0;i<4;i++){ const A=p(n.x+.02,n.y+n.w,n.z+(.08+i*.24)*n.h), B=p(n.x+n.w-.02,n.y+n.w,n.z+(.08+i*.24)*n.h); s+=`<rect x="${Math.min(A[0],B[0]).toFixed(1)}" y="${(A[1]-3).toFixed(1)}" width="${Math.abs(B[0]-A[0]).toFixed(1)}" height="${(n.h*7).toFixed(1)}" fill="${b.c2}" opacity=".9"/>`; } return s; },
     tail:(S,g)=>{ S.box(g.x-.04*g.k,g.y+g.D*.42,g.z+g.H*.1,.06*g.k,.06*g.k,.4*g.k,b.c); S.box(g.x-.05*g.k,g.y+g.D*.4,g.z+g.H*.1-.12*g.k,.08*g.k,.08*g.k,.14*g.k,'#3A2A20'); },
     preHead:(S,h)=>{ [h.hx+.03*h.k,h.hx+h.hs-.09*h.k].forEach(ex=>{ S.box(ex,h.hy+h.hd*.3,h.hz+h.hs,.06*h.k,.06*h.k,.14*h.k,b.c); S.box(ex-.01*h.k,h.hy+h.hd*.3-.01,h.hz+h.hs+.14*h.k,.08*h.k,.08*h.k,.05*h.k,'#3A2A20'); }); S.box(h.hx-.06*h.k,h.hy+h.hd*.3,h.hz+h.hs*.6,.08*h.k,.14*h.k,.06*h.k,b.c); },
-    postHead:(S,h)=>{ S.box(h.hx+h.hs*.1,h.hy+h.hd,h.hz,h.hs*.8,.14*h.k,h.hs*.42,bkShade(b.c,1.03),p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.14*h.k,h.hz+h.hs*.3); return `<rect x="${(n[0]-1.6).toFixed(1)}" y="${(n[1]-.8).toFixed(1)}" width="1.2" height="1.4" fill="#5A3A2A"/><rect x="${(n[0]+.6).toFixed(1)}" y="${(n[1]-.8).toFixed(1)}" width="1.2" height="1.4" fill="#5A3A2A"/>`; }); S.box(h.hx+h.hs,h.hy+h.hd*.3,h.hz+h.hs*.6,.08*h.k,.14*h.k,.06*h.k,b.c); },
+    postHead:(S,h)=>{ S.box(h.hx+h.hs*.1,h.hy+h.hd,h.hz,h.hs*.8,.14*h.k,h.hs*.42,bkShade(b.c,1.03),p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.14*h.k,h.hz+h.hs*.3); return `<g transform="translate(${n[0].toFixed(1)} ${n[1].toFixed(1)}) matrix(1 .5 0 1 0 0) translate(${(-n[0]).toFixed(1)} ${(-n[1]).toFixed(1)})"><rect x="${(n[0]-1.6).toFixed(1)}" y="${(n[1]-.8).toFixed(1)}" width="1.2" height="1.4" fill="#5A3A2A"/><rect x="${(n[0]+.6).toFixed(1)}" y="${(n[1]-.8).toFixed(1)}" width="1.2" height="1.4" fill="#5A3A2A"/></g>`; }); S.box(h.hx+h.hs,h.hy+h.hd*.3,h.hz+h.hs*.6,.08*h.k,.14*h.k,.06*h.k,b.c); },
     face:{ ey:.72, er:.8 } }); }
 function pwElephant(S,x,y,b){ const er=b.ear||1;
   pwQuad(S,x,y,b,{ L:1.35, D:.72, H:.72, leg:.42, lw:.28, c:b.c, hs:.62, hd:.6, hzr:.5,
@@ -18051,7 +18053,7 @@ function pwRoo(S,x,y,b){ const Q=_pbPose, k=b.tree?.85:1, c=b.c, c2=b.c2, lie=Q=
   if(lie){ S.box(x-.65*k,y+.2*k,0,.7*k,.16*k,.14*k,c); S.box(x-.05*k,y+.05*k,.02*k,.5*k,.14*k,.1*k,bkShade(c,.85)); S.box(x,y+.05*k,.05*k,.95*k,.5*k,.38*k,c,pwSpots(x,y+.05*k,.05*k,.95*k,.5*k,.38*k,c2,[[.3,.05]],.5,.4));
     S.box(x+.7*k,y+.4*k,0,.2*k,.12*k,.1*k,c);
     const hs=.36*k, hx=x+.82*k, hy=y+.55*k-hs, hz=.12*k; S.box(hx+.05*k,hy+hs*.35,hz+hs,.08*k,.08*k,.26*k,c); S.box(hx+hs-.13*k,hy+hs*.35,hz+hs,.08*k,.08*k,.26*k,c);
-    S.box(hx,hy,hz,hs,hs,hs,c,pwFace(hx,hy,hz,hs,{ ey:.62, er:.9 })); S.box(hx+hs*.28,hy+hs,hz+hs*.02,hs*.44,.12*k,hs*.34,c2,p=>{ const n=p(hx+hs*.5,hy+hs+.12*k,hz+hs*.3); return `<rect x="${(n[0]-1.5).toFixed(1)}" y="${(n[1]-1).toFixed(1)}" width="3" height="1.8" rx=".8" fill="#2B2230"/>`; }); pbProp(S,Q,hx,hy+hs,k,b,hz); return; }
+    S.box(hx,hy,hz,hs,hs,hs,c,pwFace(hx,hy,hz,hs,{ ey:.62, er:.9 })); S.box(hx+hs*.28,hy+hs,hz+hs*.02,hs*.44,.12*k,hs*.34,c2,p=>{ const n=p(hx+hs*.5,hy+hs+.12*k,hz+hs*.3); return pbNsk(n,`<rect x="${(n[0]-1.5).toFixed(1)}" y="${(n[1]-1).toFixed(1)}" width="3" height="1.8" rx=".8" fill="#2B2230"/>`); }); pbProp(S,Q,hx,hy+hs,k,b,hz); return; }
   const tail=b.tree?(()=>{ S.box(x-.2*k,y+.24*k,0,.12*k,.12*k,.6*k,c); })():S.box(x-.65*k,y+.2*k,0,.72*k,.16*k,.15*k,c);
   const ft=b.tree?.3:.5; [y+.04*k,y+.38*k].forEach(c0=>S.box(x+.08*k,c0,0,ft*k,.14*k,.1*k,bkShade(c,.85)));
   const eat=Q==='eat', bh=eat?.6*k:.82*k, bx=x+(eat?.12*k:.04*k);
@@ -18061,7 +18063,7 @@ function pwRoo(S,x,y,b){ const Q=_pbPose, k=b.tree?.85:1, c=b.c, c2=b.c2, lie=Q=
   [y+.08*k,y+.38*k].forEach(c0=>S.box(bx+.42*k+(eat?.1*k:0),c0,eat?.14*k:.46*k,.14*k,.1*k,.26*k,c));
   S.box(hx+.05*k,hy+hs*.35,hz+hs,.08*k,.08*k,b.tree?.14*k:.3*k,c); S.box(hx+hs-.13*k,hy+hs*.35,hz+hs,.08*k,.08*k,b.tree?.14*k:.3*k,c);
   S.box(hx,hy,hz,hs,hs,hs,c,pwFace(hx,hy,hz,hs,{ ey:.62, er:.9 }));
-  S.box(hx+hs*.28,hy+hs,hz+hs*.02,hs*.44,.12*k,hs*.34,c2,p=>{ const n=p(hx+hs*.5,hy+hs+.12*k,hz+hs*.3); return `<rect x="${(n[0]-1.5).toFixed(1)}" y="${(n[1]-1).toFixed(1)}" width="3" height="1.8" rx=".8" fill="#2B2230"/>`; });
+  S.box(hx+hs*.28,hy+hs,hz+hs*.02,hs*.44,.12*k,hs*.34,c2,p=>{ const n=p(hx+hs*.5,hy+hs+.12*k,hz+hs*.3); return pbNsk(n,`<rect x="${(n[0]-1.5).toFixed(1)}" y="${(n[1]-1).toFixed(1)}" width="3" height="1.8" rx=".8" fill="#2B2230"/>`); });
   pbProp(S,Q,hx,hy+hs,k,b,hz); }
 // ハムスター
 function pwHam(S,x,y,b){ const Q=_pbPose, k=(b.k||1)*.62, c=b.c, c2=b.c2, sl=Q==='sleep';
@@ -18676,7 +18678,7 @@ function pxHedge(S,x,y,b){ const Q=_pbPose, k=(b.k||1)*.62, sl=Q==='sleep', c=b.
   const hs=.42*k; let hx=x+L-.16*k+(Q==='eat'?.06*k:0), hy=y+D-hs-.02*k, hz=.08*k+(Q==='look'?.08*k:Q==='eat'?-.04*k:0);
   [hx+.02*k,hx+hs-.14*k].forEach(ex=>S.box(ex,hy+hs*.45,hz+hs-.02*k,.12*k,.06*k,.1*k,bkShade(c2,.86)));
   S.box(hx,hy,hz,hs,hs,hs*.82,c2,pwFace(hx,hy,hz,hs,pxF({ ey:.58, er:.48, iris:'#1A1010' })));
-  S.box(hx+hs*.32,hy+hs,hz+hs*.06,hs*.36,.14*k,hs*.3,c2,p=>{ const n=p(hx+hs*.5,hy+hs+.14*k,hz+hs*.24); return `<ellipse cx="${n[0].toFixed(1)}" cy="${n[1].toFixed(1)}" rx="1.4" ry="1.1" fill="#2B2230"/><circle cx="${(n[0]-.4).toFixed(1)}" cy="${(n[1]-.4).toFixed(1)}" r=".35" fill="#fff"/>`; });
+  S.box(hx+hs*.32,hy+hs,hz+hs*.06,hs*.36,.14*k,hs*.3,c2,p=>{ const n=p(hx+hs*.5,hy+hs+.14*k,hz+hs*.24); return pbNsk(n,`<ellipse cx="${n[0].toFixed(1)}" cy="${n[1].toFixed(1)}" rx="1.4" ry="1.1" fill="#2B2230"/><circle cx="${(n[0]-.4).toFixed(1)}" cy="${(n[1]-.4).toFixed(1)}" r=".35" fill="#fff"/>`); });
   pbProp(S,Q,hx,hy+hs,k,b,hz); }
 // ===== フェレット =====
 function pxFerret(S,x,y,b){ const lg=b.c2, hc=b.headw?'#F6F0E2':bkShade(b.c,1.06);
@@ -18685,7 +18687,7 @@ function pxFerret(S,x,y,b){ const lg=b.c2, hc=b.headw?'#F6F0E2':bkShade(b.c,1.06
     tail:(S,g)=>S.box(g.x-.42*g.k,g.y+g.D*.36,g.z+g.H*.35,.44*g.k,.11*g.k,.11*g.k,b.mask||b.c),
     preHead:(S,h)=>{ [h.hx+.02*h.k,h.hx+h.hs-.12*h.k].forEach(ex=>S.box(ex,h.hy+h.hd*.3,h.hz+h.hs-.02*h.k,.1*h.k,.06*h.k,.08*h.k,hc)); },
     hc,
-    postHead:(S,h)=>{ S.box(h.hx+h.hs*.3,h.hy+h.hd,h.hz+h.hs*.04,h.hs*.4,.1*h.k,h.hs*.32,'#FAF4EA',p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.1*h.k,h.hz+h.hs*.28); return `<ellipse cx="${n[0].toFixed(1)}" cy="${n[1].toFixed(1)}" rx="1.3" ry="1" fill="#D88A90"/>`; }); },
+    postHead:(S,h)=>{ S.box(h.hx+h.hs*.3,h.hy+h.hd,h.hz+h.hs*.04,h.hs*.4,.1*h.k,h.hs*.32,'#FAF4EA',p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.1*h.k,h.hz+h.hs*.28); return `<g transform="translate(${n[0].toFixed(1)} ${n[1].toFixed(1)}) matrix(1 .5 0 1 0 0) translate(${(-n[0]).toFixed(1)} ${(-n[1]).toFixed(1)})"><ellipse cx="${n[0].toFixed(1)}" cy="${n[1].toFixed(1)}" rx="1.3" ry="1" fill="#D88A90"/></g>`; }); },
     face:pxF({ ey:.62, er:.66, iris:b.iris||'#1E1210', extra:b.mask?q=>{ const a=q(.08,.62), c2=q(.92,.62); return `<rect x="${Math.min(a[0],c2[0]).toFixed(1)}" y="${(a[1]-3).toFixed(1)}" width="${Math.abs(c2[0]-a[0]).toFixed(1)}" height="6" rx="3" fill="${b.mask}" opacity=".55"/>`; }:null }) }); }
 // mask は目の下にかくので、目より先に：pxF の extra は目のあとに描かれる→ ここだけ順番を入れかえ
 { const F0=pxF; pxF=function(o){ if(!o||!o.extra||!o.under) return F0(o); const ey=pxEyes(o), ex=o.extra; return Object.assign({},o,{ ink:'none', extra:q=>ex(q)+ey(q) }); }; }
@@ -18705,7 +18707,7 @@ function pxCavy(S,x,y,b){ const Q=_pbPose, k=(b.k||1)*.7, c=b.c, c2=b.c2, sl=Q==
   [hx+.02*k,hx+hs-.16*k].forEach(ex=>S.box(ex,hy+hs*.5,hz+hs-.02*k,.14*k,.08*k,.08*k,'#D89A90'));
   S.box(hx,hy,hz,hs*1.05,hs,hs*.86,hc,pwFace(hx,hy,hz,hs,pxF({ ey:.6, er:.5, iris:'#1A1010', extra:q=>{ const m=q(.5,.2); let s=`<path d="M${(m[0]-1.4).toFixed(1)} ${(m[1]-.6).toFixed(1)}q1.4 1.4 2.8 0" stroke="#5A4040" stroke-width=".7" fill="none"/>`;
     return s; } })));
-  S.box(hx+hs*.3,hy+hs,hz+hs*.04,hs*.44,.08*k,hs*.3,'#F2DCD0',p=>{ const n=p(hx+hs*.52,hy+hs+.08*k,hz+hs*.24); return `<ellipse cx="${n[0].toFixed(1)}" cy="${n[1].toFixed(1)}" rx="1.3" ry=".9" fill="#B07070"/>`; });
+  S.box(hx+hs*.3,hy+hs,hz+hs*.04,hs*.44,.08*k,hs*.3,'#F2DCD0',p=>{ const n=p(hx+hs*.52,hy+hs+.08*k,hz+hs*.24); return pbNsk(n,`<ellipse cx="${n[0].toFixed(1)}" cy="${n[1].toFixed(1)}" rx="1.3" ry=".9" fill="#B07070"/>`); });
   pbProp(S,Q,hx,hy+hs,k,b,hz); }
 // ===== チンチラ =====
 function pxChin(S,x,y,b){ const Q=_pbPose, k=(b.k||1)*.66, c=b.c, c2=b.c2, sl=Q==='sleep';
@@ -18720,7 +18722,7 @@ function pxChin(S,x,y,b){ const Q=_pbPose, k=(b.k||1)*.66, c=b.c, c2=b.c2, sl=Q=
   const hs=.5*k; let hx=x+L-.28*k+(Q==='eat'?.06*k:0), hy=y+D-hs, hz=.24*k+(Q==='look'?.1*k:Q==='eat'?-.06*k:sl?-.1*k:0);
   // 大きな丸い耳
   [hx+.0*k,hx+hs-.18*k].forEach((ex,i)=>S.box(ex,hy+hs*.42,hz+hs-.04*k,.18*k,.05*k,.3*k,bkShade(c,.95),p=>{ const m=p(ex+.09*k,hy+hs*.42+.05*k,hz+hs+.1*k); return `<ellipse cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" rx="1.8" ry="2.4" fill="#E8B8B4" opacity=".8"/>`; }));
-  S.box(hx,hy,hz,hs,hs,hs*.86,c,pwFace(hx,hy,hz,hs,pxF({ ey:.6, er:.76, iris:b.iris||'#160E10', extra:q=>{ const n=q(.5,.3), f=v=>v.toFixed(1); let s=`<ellipse cx="${f(n[0])}" cy="${f(n[1])}" rx="1.3" ry=".9" fill="#C89090"/>`;
+  S.box(hx,hy,hz,hs,hs,hs*.86,c,pwFace(hx,hy,hz,hs,pxF({ ey:.6, er:.76, iris:b.iris||'#160E10', extra:q=>{ const n=q(.5,.3), f=v=>v.toFixed(1); let s=pbNsk(n,`<ellipse cx="${f(n[0])}" cy="${f(n[1])}" rx="1.3" ry=".9" fill="#C89090"/>`);
     [[-1,-.6],[-1,.4],[1,-.6],[1,.4]].forEach(([sx,sy])=>{ s+=`<line x1="${f(n[0]+sx*1.5)}" y1="${f(n[1]+.4)}" x2="${f(n[0]+sx*9)}" y2="${f(n[1]+sy*2.2)}" stroke="${b.c==='#45454C'?'#C8C8C8':'#5A5458'}" stroke-width=".4" opacity=".8"/>`; }); return s; } })));
   pbProp(S,Q,hx,hy+hs,k,b,hz); }
 // ===== フクロウ（とまり木）=====
@@ -18780,7 +18782,7 @@ function pxCapy(S,x,y,b){ const c=b.c;
     bodyEx:g=>pxF2(pxFur(g.x,g.y,g.z,g.L,g.D,g.H,bkShade(c,.68),26,51,2.6), pxFur(g.x,g.y,g.z,g.L,g.D,g.H,bkShade(c,1.15),10,52,2.2)),
     onBody:(S,g)=>{ if(!g.lie) S.box(g.x+.06*g.k,g.y+.04*g.k,g.z+g.H,g.L-.2*g.k,g.D-.08*g.k,.06*g.k,c,pxFur(g.x+.06*g.k,g.y+.04*g.k,g.z+g.H,g.L-.2*g.k,g.D-.08*g.k,.06*g.k,bkShade(c,.7),16,53,2,1)); },
     preHead:(S,h)=>{ [h.hx+.04*h.k,h.hx+h.hs-.14*h.k].forEach(ex=>S.box(ex,h.hy+h.hd*.3,h.hz+h.hs,.1*h.k,.08*h.k,.07*h.k,bkShade(c,.7))); },
-    postHead:(S,h)=>{ S.box(h.hx+h.hs*.06,h.hy+h.hd,h.hz,h.hs*.88,.16*h.k,h.hs*.56,bkShade(c,.96),p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.16*h.k,h.hz+h.hs*.4), f=v=>v.toFixed(1); return `<rect x="${f(n[0]-4.6)}" y="${f(n[1]-1.6)}" width="9.2" height="3.4" rx="1.4" fill="#3A2A20"/><ellipse cx="${f(n[0]-2)}" cy="${f(n[1])}" rx=".9" ry=".7" fill="#120A08"/><ellipse cx="${f(n[0]+2)}" cy="${f(n[1])}" rx=".9" ry=".7" fill="#120A08"/>`; }); },
+    postHead:(S,h)=>{ S.box(h.hx+h.hs*.06,h.hy+h.hd,h.hz,h.hs*.88,.16*h.k,h.hs*.56,bkShade(c,.96),p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.16*h.k,h.hz+h.hs*.4), f=v=>v.toFixed(1); return `<g transform="translate(${n[0].toFixed(1)} ${n[1].toFixed(1)}) matrix(1 .5 0 1 0 0) translate(${(-n[0]).toFixed(1)} ${(-n[1]).toFixed(1)})"><rect x="${f(n[0]-4.6)}" y="${f(n[1]-1.6)}" width="9.2" height="3.4" rx="1.4" fill="#3A2A20"/><ellipse cx="${f(n[0]-2)}" cy="${f(n[1])}" rx=".9" ry=".7" fill="#120A08"/><ellipse cx="${f(n[0]+2)}" cy="${f(n[1])}" rx=".9" ry=".7" fill="#120A08"/></g>`; }); },
     face:pxF({ ey:.74, er:.66, ex1:.2, ex2:.78, iris:'#2A1A10' }) }); }
 // ===== アルパカ =====
 function pxAlpaca(S,x,y,b){ const c=b.c, dk=bkShade(c,b.dark?1.3:.86);
@@ -18791,7 +18793,7 @@ function pxAlpaca(S,x,y,b){ const c=b.c, dk=bkShade(c,b.dark?1.3:.86);
     onBody:(S,g)=>{ S.box(g.x+.04*g.k,g.y+.04*g.k,g.z+g.H,g.L-.08*g.k,g.D-.08*g.k,.07*g.k,c); },
     tail:(S,g)=>S.box(g.x-.06*g.k,g.y+g.D*.38,g.z+g.H*.6,.1*g.k,.12*g.k,.18*g.k,c),
     preHead:(S,h)=>{ [h.hx+.02*h.k,h.hx+h.hs-.08*h.k].forEach(ex=>S.box(ex,h.hy+h.hd*.4,h.hz+h.hs+.06*h.k,.07*h.k,.06*h.k,.18*h.k,c)); S.box(h.hx-.02*h.k,h.hy-.02*h.k,h.hz+h.hs*.7,h.hs+.04*h.k,h.hd+.04*h.k,.14*h.k,c,curl({ x:h.hx, y:h.hy, z:h.hz+h.hs*.7, L:h.hs, D:h.hd, H:.14*h.k },5,63)); },
-    postHead:(S,h)=>{ S.box(h.hx+h.hs*.22,h.hy+h.hd,h.hz,h.hs*.56,.1*h.k,h.hs*.4,bkShade(c,b.dark?1.2:.96),p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.1*h.k,h.hz+h.hs*.28), f=v=>v.toFixed(1); return `<path d="M${f(n[0]-2)} ${f(n[1]-1)}l1.2 1M${f(n[0]+2)} ${f(n[1]-1)}l-1.2 1M${f(n[0])} ${f(n[1])}v1.6" stroke="#2B2230" stroke-width=".8" fill="none"/>`; }); },
+    postHead:(S,h)=>{ S.box(h.hx+h.hs*.22,h.hy+h.hd,h.hz,h.hs*.56,.1*h.k,h.hs*.4,bkShade(c,b.dark?1.2:.96),p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.1*h.k,h.hz+h.hs*.28), f=v=>v.toFixed(1); return `<g transform="translate(${n[0].toFixed(1)} ${n[1].toFixed(1)}) matrix(1 .5 0 1 0 0) translate(${(-n[0]).toFixed(1)} ${(-n[1]).toFixed(1)})"><path d="M${f(n[0]-2)} ${f(n[1]-1)}l1.2 1M${f(n[0]+2)} ${f(n[1]-1)}l-1.2 1M${f(n[0])} ${f(n[1])}v1.6" stroke="#2B2230" stroke-width=".8" fill="none"/></g>`; }); },
     face:pxF({ ey:.6, er:.62, iris:'#1A1010', }) }); }
 // ===== レッサーパンダ =====
 function pxRedP(S,x,y,b){ const c=b.c, K=b.c2, W='#FAF4EC';
@@ -18799,7 +18801,7 @@ function pxRedP(S,x,y,b){ const c=b.c, K=b.c2, W='#FAF4EC';
     bodyEx:g=>pxF2(pxFur(g.x,g.y,g.z,g.L,g.D,g.H,bkShade(c,.7),16,71,2.2),pxFur(g.x,g.y,g.z,g.L,g.D,g.H,bkShade(c,1.25),8,72,2),p=>{ const f=n=>n.toFixed(1), A=p(g.x,g.y+g.D,g.z), B=p(g.x+g.L,g.y+g.D,g.z), C=p(g.x+g.L,g.y+g.D,g.z+g.H*.3), E=p(g.x,g.y+g.D,g.z+g.H*.25); return `<polygon points="${f(A[0])},${f(A[1])} ${f(B[0])},${f(B[1])} ${f(C[0])},${f(C[1])} ${f(E[0])},${f(E[1])}" fill="${K}" opacity=".85"/>`; }),
     tail:(S,g)=>{ const up=g.Q==='play'||g.Q==='walk'; const ln=.7*g.k; S.box(g.x-ln,g.y+g.D*.3,g.z+g.H*(up?.6:.2),ln,.18*g.k,.18*g.k,bkShade(c,1.08),p=>{ let s=''; for(let i=0;i<5;i++){ const a=p(g.x-ln+ln*(i+.3)/5,g.y+g.D*.3+.18*g.k,g.z+g.H*(up?.6:.2)), e=p(g.x-ln+ln*(i+.3)/5,g.y+g.D*.3+.18*g.k,g.z+g.H*(up?.6:.2)+.18*g.k); s+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${e[0].toFixed(1)}" y2="${e[1].toFixed(1)}" stroke="${bkShade(c,.62)}" stroke-width="2"/>`; } return s; }); },
     preHead:(S,h)=>{ [h.hx-.02*h.k,h.hx+h.hs-.12*h.k].forEach(ex=>S.box(ex,h.hy+h.hd*.4,h.hz+h.hs-.02*h.k,.14*h.k,.06*h.k,.14*h.k,W,p=>{ const m=p(ex+.07*h.k,h.hy+h.hd*.4+.06*h.k,h.hz+h.hs+.04*h.k); return `<rect x="${(m[0]-1.6).toFixed(1)}" y="${(m[1]-1.6).toFixed(1)}" width="3.2" height="3" fill="${bkShade(c,.7)}"/>`; })); },
-    postHead:(S,h)=>{ S.box(h.hx+h.hs*.26,h.hy+h.hd,h.hz+h.hs*.02,h.hs*.48,.1*h.k,h.hs*.36,W,p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.1*h.k,h.hz+h.hs*.3); return `<ellipse cx="${n[0].toFixed(1)}" cy="${n[1].toFixed(1)}" rx="1.7" ry="1.2" fill="#1A1416"/>`; }); },
+    postHead:(S,h)=>{ S.box(h.hx+h.hs*.26,h.hy+h.hd,h.hz+h.hs*.02,h.hs*.48,.1*h.k,h.hs*.36,W,p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.1*h.k,h.hz+h.hs*.3); return `<g transform="translate(${n[0].toFixed(1)} ${n[1].toFixed(1)}) matrix(1 .5 0 1 0 0) translate(${(-n[0]).toFixed(1)} ${(-n[1]).toFixed(1)})"><ellipse cx="${n[0].toFixed(1)}" cy="${n[1].toFixed(1)}" rx="1.7" ry="1.2" fill="#1A1416"/></g>`; }); },
     face:pxF({ ey:.62, er:.6, iris:'#2A1810', under:1, extra:q=>{ const f=n=>n.toFixed(1); let s='';
       [q(.27,.86),q(.7,.86)].forEach(e=>{ s+=`<ellipse cx="${f(e[0])}" cy="${f(e[1])}" rx="1.5" ry="1" fill="${W}"/>`; });
       [q(.12,.26),q(.86,.26)].forEach(e=>{ s+=`<ellipse cx="${f(e[0])}" cy="${f(e[1])}" rx="2" ry="2.2" fill="${W}"/>`; });
@@ -18808,7 +18810,7 @@ function pxRedP(S,x,y,b){ const c=b.c, K=b.c2, W='#FAF4EC';
 function pxKoala(S,x,y,b){ const c=b.c, W=b.c2;
   pwQuad(S,x,y,b,{ L:.8, D:.56, H:.62, leg:.22, lw:.2, c, hs:.56, hd:.5, hzr:.6, hdx:.04,
     bodyEx:g=>pxF2(pxFur(g.x,g.y,g.z,g.L,g.D,g.H,bkShade(c,.75),22,81,1.8),p=>{ const f=n=>n.toFixed(1), A=p(g.x+g.L*.55,g.y+g.D,g.z+g.H*.1), B=p(g.x+g.L,g.y+g.D,g.z+g.H*.1), C=p(g.x+g.L,g.y+g.D,g.z+g.H*.8), E=p(g.x+g.L*.6,g.y+g.D,g.z+g.H*.7); return `<polygon points="${f(A[0])},${f(A[1])} ${f(B[0])},${f(B[1])} ${f(C[0])},${f(C[1])} ${f(E[0])},${f(E[1])}" fill="${W}" opacity=".8"/>`; }),
-        preHead:(S,h)=>{ [h.hx-.24*h.k].forEach(ex=>S.box(ex,h.hy+h.hd*.25,h.hz+h.hs*.62,.26*h.k,.14*h.k,.34*h.k,c,p=>{ const m=p(ex+.13*h.k,h.hy+h.hd*.25+.14*h.k,h.hz+h.hs*.62+.17*h.k), R=pxRnd(ex*100|0); let d=''; for(let i=0;i<7;i++){ d+=`M${(m[0]+(R()-.5)*5).toFixed(1)} ${(m[1]+(R()-.5)*5).toFixed(1)}l-.6 1.6`; } return `<ellipse cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" rx="2.4" ry="2.6" fill="${W}" opacity=".85"/><path d="${d}" stroke="#FFFFFF" stroke-width=".8" fill="none"/>`; })); ; }, postHead:(S,h)=>{ [h.hx+h.hs-.02*h.k].forEach(ex=>S.box(ex,h.hy+h.hd*.25,h.hz+h.hs*.62,.26*h.k,.14*h.k,.34*h.k,c,p=>{ const m=p(ex+.13*h.k,h.hy+h.hd*.25+.14*h.k,h.hz+h.hs*.62+.17*h.k), R=pxRnd(ex*100|0); let d=''; for(let i=0;i<7;i++){ d+=`M${(m[0]+(R()-.5)*5).toFixed(1)} ${(m[1]+(R()-.5)*5).toFixed(1)}l-.6 1.6`; } return `<ellipse cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" rx="2.4" ry="2.6" fill="${W}" opacity=".85"/><path d="${d}" stroke="#FFFFFF" stroke-width=".8" fill="none"/>`; })); ; S.box(h.hx+h.hs*.32,h.hy+h.hd,h.hz+h.hs*.14,h.hs*.36,.12*h.k,h.hs*.44,'#2A2426',p=>{ const n=p(h.hx+h.hs*.44,h.hy+h.hd+.12*h.k,h.hz+h.hs*.5); return `<ellipse cx="${n[0].toFixed(1)}" cy="${n[1].toFixed(1)}" rx="1.2" ry=".7" fill="#6A6468"/>`; }); },
+        preHead:(S,h)=>{ [h.hx-.24*h.k].forEach(ex=>S.box(ex,h.hy+h.hd*.25,h.hz+h.hs*.62,.26*h.k,.14*h.k,.34*h.k,c,p=>{ const m=p(ex+.13*h.k,h.hy+h.hd*.25+.14*h.k,h.hz+h.hs*.62+.17*h.k), R=pxRnd(ex*100|0); let d=''; for(let i=0;i<7;i++){ d+=`M${(m[0]+(R()-.5)*5).toFixed(1)} ${(m[1]+(R()-.5)*5).toFixed(1)}l-.6 1.6`; } return `<ellipse cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" rx="2.4" ry="2.6" fill="${W}" opacity=".85"/><path d="${d}" stroke="#FFFFFF" stroke-width=".8" fill="none"/>`; })); ; }, postHead:(S,h)=>{ [h.hx+h.hs-.02*h.k].forEach(ex=>S.box(ex,h.hy+h.hd*.25,h.hz+h.hs*.62,.26*h.k,.14*h.k,.34*h.k,c,p=>{ const m=p(ex+.13*h.k,h.hy+h.hd*.25+.14*h.k,h.hz+h.hs*.62+.17*h.k), R=pxRnd(ex*100|0); let d=''; for(let i=0;i<7;i++){ d+=`M${(m[0]+(R()-.5)*5).toFixed(1)} ${(m[1]+(R()-.5)*5).toFixed(1)}l-.6 1.6`; } return `<ellipse cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" rx="2.4" ry="2.6" fill="${W}" opacity=".85"/><path d="${d}" stroke="#FFFFFF" stroke-width=".8" fill="none"/>`; })); ; S.box(h.hx+h.hs*.32,h.hy+h.hd,h.hz+h.hs*.14,h.hs*.36,.12*h.k,h.hs*.44,'#2A2426',p=>{ const n=p(h.hx+h.hs*.44,h.hy+h.hd+.12*h.k,h.hz+h.hs*.5); return `<g transform="translate(${n[0].toFixed(1)} ${n[1].toFixed(1)}) matrix(1 .5 0 1 0 0) translate(${(-n[0]).toFixed(1)} ${(-n[1]).toFixed(1)})"><ellipse cx="${n[0].toFixed(1)}" cy="${n[1].toFixed(1)}" rx="1.2" ry=".7" fill="#6A6468"/></g>`; }); },
     face:pxF({ ey:.62, er:.62, ex1:.2, ex2:.78, iris:'#3A2418' }) }); }
 // ===== ラッコ（水の上であおむけ／陸ではよちよち）=====
 function pxOtter(S,x,y,b){ const Q=_pbPose, X=_pbX||{}, c=b.c, hc=b.c2, wet=['lie','sleep','eat','swim','rest','look','play'].includes(Q);
@@ -18816,7 +18818,7 @@ function pxOtter(S,x,y,b){ const Q=_pbPose, X=_pbX||{}, c=b.c, hc=b.c2, wet=['li
     bodyEx:g=>pxFur(g.x,g.y,g.z,g.L,g.D,g.H,bkShade(c,.65),16,91,2),
     tail:(S,g)=>S.box(g.x-.36*g.k,g.y+g.D*.3,g.z+g.H*.1,.38*g.k,.18*g.k,.08*g.k,c),
     preHead:(S,h)=>[h.hx+.02*h.k,h.hx+h.hs-.1*h.k].forEach(ex=>S.box(ex,h.hy+h.hd*.4,h.hz+h.hs-.02*h.k,.08*h.k,.06*h.k,.06*h.k,bkShade(hc,.8))),
-    postHead:(S,h)=>S.box(h.hx+h.hs*.28,h.hy+h.hd,h.hz+h.hs*.06,h.hs*.44,.08*h.k,h.hs*.34,bkShade(hc,1.04),p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.08*h.k,h.hz+h.hs*.3); return `<ellipse cx="${n[0].toFixed(1)}" cy="${n[1].toFixed(1)}" rx="1.8" ry="1.2" fill="#1A1416"/>`; }),
+    postHead:(S,h)=>S.box(h.hx+h.hs*.28,h.hy+h.hd,h.hz+h.hs*.06,h.hs*.44,.08*h.k,h.hs*.34,bkShade(hc,1.04),p=>{ const n=p(h.hx+h.hs*.5,h.hy+h.hd+.08*h.k,h.hz+h.hs*.3); return `<g transform="translate(${n[0].toFixed(1)} ${n[1].toFixed(1)}) matrix(1 .5 0 1 0 0) translate(${(-n[0]).toFixed(1)} ${(-n[1]).toFixed(1)})"><ellipse cx="${n[0].toFixed(1)}" cy="${n[1].toFixed(1)}" rx="1.8" ry="1.2" fill="#1A1416"/></g>`; }),
     face:pxF({ ey:.62, er:.7, iris:'#1E1210' }) });
   // 水（うすい板：帽子がここにのらないように）
   S.box(x-.6,y-.3,-.02,2.3,1.3,.01,'#9FD3EE',p=>{ let s=''; for(let i=0;i<4;i++){ const a=p(x-.4+i*.5,y+1,.0); s+=`<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)} q2 -1.5 4 0 t4 0" stroke="#FFFFFF" stroke-width=".8" fill="none" opacity=".8"/>`; } return s; });
@@ -18828,7 +18830,7 @@ function pxOtter(S,x,y,b){ const Q=_pbPose, X=_pbX||{}, c=b.c, hc=b.c2, wet=['li
   if(pw) S.box(x+L*.5,y+D*.3,z+H+.06,.16,.2,.06,'#E8D8C8',p=>{ const m=p(x+L*.58,y+D*.4,z+H+.12); return `<path d="M${(m[0]-2.6).toFixed(1)} ${m[1].toFixed(1)}q2.6 -3 5.2 0" stroke="#B8A080" stroke-width=".7" fill="none"/>`; });
   const hs=.42, hx=x+L-.1, hy=y+D*.5-hs*.5, hz=z+.1+(Q==='look'?.08:0);
   [hx+.04,hx+hs-.12].forEach(ex=>S.box(ex,hy+hs*.4,hz+hs-.02,.08,.06,.06,bkShade(hc,.8)));
-  S.box(hx,hy,hz,hs,hs,hs,hc,pwFace(hx,hy,hz,hs,pxF({ ey:.6, er:.7, iris:'#1E1210', extra:q=>{ const n=q(.5,.36), f=v=>v.toFixed(1); let s=`<ellipse cx="${f(n[0])}" cy="${f(n[1])}" rx="2.2" ry="1.5" fill="#1A1416"/>`; [[-1,-.4],[-1,.5],[1,-.4],[1,.5]].forEach(([sx,sy])=>{ s+=`<line x1="${f(n[0]+sx*2)}" y1="${f(n[1]+1.6)}" x2="${f(n[0]+sx*7.5)}" y2="${f(n[1]+1.6+sy*2)}" stroke="#F6F0E6" stroke-width=".4"/>`; }); return s; } })));
+  S.box(hx,hy,hz,hs,hs,hs,hc,pwFace(hx,hy,hz,hs,pxF({ ey:.6, er:.7, iris:'#1E1210', extra:q=>{ const n=q(.5,.36), f=v=>v.toFixed(1); let s=pbNsk(n,`<ellipse cx="${f(n[0])}" cy="${f(n[1])}" rx="2.2" ry="1.5" fill="#1A1416"/>`); [[-1,-.4],[-1,.5],[1,-.4],[1,.5]].forEach(([sx,sy])=>{ s+=`<line x1="${f(n[0]+sx*2)}" y1="${f(n[1]+1.6)}" x2="${f(n[0]+sx*7.5)}" y2="${f(n[1]+1.6+sy*2)}" stroke="#F6F0E6" stroke-width=".4"/>`; }); return s; } })));
   if(Q==='sleep'||Q==='rest'){ const z2=S.p(x+L+.3,y+D,.6); }
   pbProp(S,Q==='eat'?'':Q,hx,hy+hs,k,b,hz); }
 // 今までの動物（v178 の13種類）も、同じ目にする
