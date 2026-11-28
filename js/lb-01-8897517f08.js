@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.191';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.192';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -17103,7 +17103,7 @@ function mpAdopt(){ const k=_mpPick.kind, br=_mpPick.col||(document.getElementBy
   const kk=(PB_ALL[br]||{}).k||1; const L=k==='dog'?(kk>=1.25?[10,13]:kk<=.8?[13,17]:[12,15]):(MP_LIFE[k]||[10,14]); const life=L[0]+Math.floor(Math.random()*(L[1]-L[0]+1));
   let chS=null, chA=null; try{ if(typeof st!=='undefined'&&st&&cur&&!viewing){ const c=clock(); if(!c.dead){ chS=st.seed; chA=c.ageF||c.age; } } }catch(e){}
   const cl=mpColors(_mpPick.breed).find(x=>x.id===br); mpSet({ kind:k, breed:br, base:_mpPick.breed, col:cl?cl.l:'', name:nm, at:Date.now(), life, chS, chA, love:0, acts:{}, photos:[], per:Math.floor(Math.random()*MP_PER.length), diary:[{ t:Date.now(), x:`${nm}が、うちに来た。`, k:'in' }], msg:`${nm}が、家族になりました！ これから、よろしくね。` }); try{ if(typeof load==='function'&&typeof st!=='undefined'&&st) load(); }catch(_){} mpOpen(); }
-function mpAct(k){ const p=mpGet(); if(!p||mpGone(p)) return; const d=dayKey(); if(k==='food'&&((p.acts&&p.acts[d])||[]).filter(x=>x==='food').length<2){ _mpFoodOpen=!_mpFoodOpen; _mpGiftMode=false; mpOpen(); return; } p.acts=p.acts||{}; const a=p.acts[d]||[]; if(a.includes(k)){ p.msg=k==='food'?'きょうのごはんは、もう2回あげたよ。また明日ね。':`きょうは、もう${MP_ACT[k][0].replace(/て$/,'た')}よ。また明日ね。`; }
+function mpAct(k){ const p=mpGet(); if(!p||mpGone(p)) return; const d=dayKey(); if(k==='food'&&((p.acts&&p.acts[d])||[]).filter(x=>x==='food').length<2){ _mpFoodOpen=!_mpFoodOpen; _mpGiftMode=false; mpOpen(); try{ const fd=document.querySelector('#mpDlg .mp-food'); if(fd) fd.scrollIntoView({ block:'nearest', behavior:'smooth' }); }catch(_){} return; } p.acts=p.acts||{}; const a=p.acts[d]||[]; if(a.includes(k)){ p.msg=k==='food'?'きょうのごはんは、もう2回あげたよ。また明日ね。':`きょうは、もう${MP_ACT[k][0].replace(/て$/,'た')}よ。また明日ね。`;  try{ if(typeof pgToast==='function') pgToast(p.msg); }catch(_){} }
   else { a.push(k); p.acts[d]=a; p.love=(p.love||0)+1; const L=k==='play'&&p.kind==='dog'?MP_WALK:MP_ACT[k][2]; const w=mpWho(); p.msg=L[Math.floor(Math.random()*L.length)].replace(/\{p\}/g,p.name).replace(/\{w\}/g,mpWhoName(w))+' 💗+1'; }
   const ks=Object.keys(p.acts).sort(); if(ks.length>400) ks.slice(0,ks.length-400).forEach(x=>delete p.acts[x]); mpSet(p); mpOpen(); }
 function mpPhoto(){ const p=mpGet(); if(!p||mpGone(p)) return; const st=mpStage(p), a=mpAge(p), t=new Date();
@@ -17250,7 +17250,7 @@ function mpFeed(i){ const p=mpGet(); if(!p||mpGone(p)) return; const f=(MP_FOOD[
   const h=pbHash(f[0]+Date.now()); const no=mpPer(p).k==='cool'&&h%4===0; let t=mpPick(no?MP_FOODR_NO:MP_FOODR,h>>3).replace(/\{p\}/g,p.name).replace(/\{f\}/g,f[0]);
   if(_mpGiftMode){ p.agifts=(p.agifts&&!Array.isArray(p.agifts))?p.agifts:{}; p.agifts[dayKey()]=1; p.love=(p.love||0)+2; p.msg=`🎁 記念日のプレゼントに、${f[0]}をあげた。${t} 💗+2`; mpLog(p,`記念日のプレゼントに、${f[0]}をもらった。`,'gift'); p.fedLog=(Array.isArray(p.fedLog)?p.fedLog:[]).concat([{ t:Date.now(), f:f[0], w:who, no:no?1:0 }]).slice(-10); }
   else { const d=dayKey(); p.acts=p.acts||{}; const a=p.acts[d]||[]; if(a.filter(x=>x==='food').length>=2){ p.msg='きょうのごはんは、もう2回あげたよ。また明日ね。'; } else { a.push('food'); p.acts[d]=a; p.love=(p.love||0)+1; p.msg=`${who}が、${f[0]}をあげた。${t} 💗+1`; p.fedLog=(Array.isArray(p.fedLog)?p.fedLog:[]).concat([{ t:Date.now(), f:f[0], w:who, no:no?1:0 }]).slice(-10); p.fav=p.fav||{}; p.fav[f[0]]=(p.fav[f[0]]||0)+1; } }
-  _mpFoodOpen=false; _mpGiftMode=false; mpSet(p); mpOpen(); }
+  _mpFoodOpen=false; _mpGiftMode=false; mpSet(p); mpOpen(); try{ if(typeof pgToast==='function') pgToast(p.msg); }catch(_){} }
 // ---- 記念日：メッセージとプレゼント ----
 function mpIsAnniv(p){ const d=mpDays(p); if([7,30,100,365,500,1000].includes(d)) return true; return !!(p.anMsg&&p.anMsg.d===dayKey()); }
 function mpAnnivHTML(p){ if(mpGone(p)||!mpIsAnniv(p)) return ''; const sent=(p.letters||{})[dayKey()], gift=(p.agifts||{})[dayKey()]||(!Array.isArray(p.gifts)&&(p.gifts||{})[dayKey()]);
