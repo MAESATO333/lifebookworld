@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.213';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.214';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -9627,7 +9627,7 @@ function pbQuad(S,x,y,b){ const k=b.k, f=b.fluff*.05*k; const pats=(b.pat||'').s
     if(has('tan')){ [q(.27,.8),q(.7,.8)].forEach(m=>s+=`<rect x="${(m[0]-1.4).toFixed(1)}" y="${(m[1]-1).toFixed(1)}" width="2.8" height="1.8" fill="${c2}"/>`); }
     const dark=['#2A2523','#2F2A28','#3A332F','#3A302C','#3A2E26','#5E4636'].includes(headC);
     if(Q==='sleep'||Q==='groom') s+=[e1,e2].map(e=>`<rect x="${(e[0]-ew/2-.3).toFixed(1)}" y="${(e[1]-.2).toFixed(1)}" width="${ew+.6}" height="1.1" rx=".5" fill="${dark?'#F5E9C8':'#2B2230'}"/>`).join('')+(Q==='sleep'?['z','z','Z'].map((t,i)=>{ const z=q(1.1+i*.35,1.25+i*.4); return `<text class="pb-z pb-z${i}" x="${z[0].toFixed(1)}" y="${z[1].toFixed(1)}" font-size="${5+i*1.5}" font-weight="700" fill="#8A94C8">${t}</text>`; }).join(''):''); else
-    s+=(typeof pxInnerEyeSVG==='function'&&PX_VARY)?pxInnerEyeSVG(e1,e2,b.kind==='cat'?.88:1.02,{ w:10, mood:_pxM, seed:_pxS, iris:b.kind==='cat'?'#A8902A':'#4A2E1C' }):[e1,e2].map(e=>`<rect x="${(e[0]-ew/2).toFixed(1)}" y="${(e[1]-eh/2-.1).toFixed(1)}" width="${ew}" height="${eh}" rx=".7" fill="${dark?'#F5E9C8':'#2B2230'}"/>`+(dark?`<rect x="${(e[0]-.6).toFixed(1)}" y="${(e[1]-1).toFixed(1)}" width="1.3" height="2" fill="#2B2230"/>`:'')).join('');
+    s+=(typeof pxInnerEyeSVG==='function'&&PX_VARY)?pxInnerEyeSVG(e1,e2,b.kind==='cat'?.66:1.02,{ w:10, mood:_pxM, seed:_pxS, iris:b.kind==='cat'?'#A8902A':'#4A2E1C' }):[e1,e2].map(e=>`<rect x="${(e[0]-ew/2).toFixed(1)}" y="${(e[1]-eh/2-.1).toFixed(1)}" width="${ew}" height="${eh}" rx=".7" fill="${dark?'#F5E9C8':'#2B2230'}"/>`+(dark?`<rect x="${(e[0]-.6).toFixed(1)}" y="${(e[1]-1).toFixed(1)}" width="1.3" height="2" fill="#2B2230"/>`:'')).join('');
     if(b.kind==='cat'){ const _n=parseInt(headC.slice(1),16), wc=((_n>>16)*.3+((_n>>8)&255)*.59+(_n&255)*.11)>150?'#7E726C':'#FFFFFF';
       [[.13,.33],[.87,.33]].forEach(([a,h])=>{ const m=q(a,h); s+=`<ellipse cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" rx="${(1.35*k).toFixed(2)}" ry="${(.8*k).toFixed(2)}" fill="#FF8FA3" opacity=".42"/>`; });
       s+=`<path d="M${P(.2,.36)}L${P(-.06,.42)}M${P(.2,.31)}L${P(-.06,.28)}M${P(.8,.36)}L${P(1.06,.42)}M${P(.8,.31)}L${P(1.06,.28)}" stroke="${wc}" stroke-width=".28" stroke-linecap="round" opacity=".75"/>`;
