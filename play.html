@@ -1413,10 +1413,38 @@ const PB=pgClBoxes; pgClBoxes=function(T,H,cl){ const key=PG_CLS[cl.s]&&PG_CLS[c
   const [x,y,z,w,d,h]=T, LX=w>=d, tc=LX?x+w/2:y+d/2, hc=H?(LX?H[0]+H[3]/2:H[1]+H[4]/2):tc-1, f=hc>=tc?1:-1; const col=(PG_CLC[cl.c]||PG_CLC[0])[1], dk=bkShade(col,.8);
   const mk=(a,b,z0,z1,pad,c,pat)=>{ const s0=f>0?a:1-b, s1=f>0?b:1-a; let bx,by,bw,bd; if(LX){ bx=x+s0*w-pad*.3; bw=(s1-s0)*w+pad*.6; by=y-pad; bd=d+2*pad; } else { by=y+s0*d-pad*.3; bd=(s1-s0)*d+pad*.6; bx=x-pad; bw=w+2*pad; } const B=[bx,by,z+z0*h,bw,bd,(z1-z0)*h]; return B.concat([c||col, pat===false?null:pgClPat(B,cl.m,c||col)]); };
   const light=/^#(F|E|D|C|A[0-9A-F]E)/i.test(col), obi=light?'#E8505B':'#FFD93D', W='#FFFFFF', e=.035;
+  /* v178.197（MITSUさん 2026-11-28「サンタ服に見えない」）：サンタ服は 1つの上着の箱に、白いふわふわ（えり・すそ・おしり）と黒いベルト＋金のバックルを面にかく。
+     上着の色はいつもサンタの赤（選んだ色が赤のなかまなら、その赤）。選んだ色はバックルに、模様・キラキラは赤の上にのせる。箱を分けないので、重なってくずれない */
+  const santa=()=>{ const RED=['#E8505B','#8E2846','#EB6238','#C4204A','#FF7A6B'], cc=RED.includes(col)?col:'#D8283A';
+    const pad=e+.012, bx=x-pad*.3*(LX?1:0)-(LX?0:pad), by=y-(LX?pad:pad*.3), bw=w+(LX?pad*.6:2*pad), bd=d+(LX?2*pad:pad*.6), bz=z+.02*h, bh=1.04*h-.02*h;
+    const C=[bx,by,bz,bw,bd,bh], pat=pgClPat(C,cl.m,cc), gold=(/^#(3A|2B|23|6B)/i.test(col)||RED.includes(col))?'#F2C94C':col;
+    const at=s=>f>0?s:1-s; // からだの向き 0=おしり 1=頭
+    const UP=h>1.25*Math.max(w,d);
+    return [C.concat([cc,P=>{ const q=(X,Y,Z)=>{ const r=P(X,Y,Z); return r[0].toFixed(1)+','+r[1].toFixed(1); };
+      // 面ごとの四角：top(u=x,v=y) front(y=最大, u=x,v=z) right(x=最大, u=y,v=z)
+      const F={ top:(u,v)=>q(bx+u*bw,by+v*bd,bz+bh), front:(u,v)=>q(bx+u*bw,by+bd,bz+v*bh), right:(u,v)=>q(bx+bw,by+u*bd,bz+v*bh) }, SH={ top:1.06, front:1, right:.9 };
+      const rect=(fc,u0,u1,v0,v1,c)=>{ const g=F[fc]; return `<polygon points="${g(u0,v0)} ${g(u1,v0)} ${g(u1,v1)} ${g(u0,v1)}" fill="${bkShade(c,SH[fc])}"/>`; };
+      const side=LX?'front':'right', end=LX?'right':'front'; const endS=f>0?1:0; // 見えている はしの面は、頭がわ(1)か おしりがわ(0)か
+      const band=(s0,s1,z0,z1,c,noEnd)=>{ const u0=Math.min(at(s0),at(s1)), u1=Math.max(at(s0),at(s1)); let o='';
+        if(z1>=1) o+=LX?rect('top',u0,u1,0,1,c):rect('top',0,1,u0,u1,c);
+        o+=rect(side,u0,u1,z0,z1,c); if(!noEnd&&s0<=endS&&endS<=s1) o+=rect(end,0,1,z0,z1,c); return o; };
+      const ring=(z0,z1,c)=>rect('front',0,1,z0,z1,c)+rect('right',0,1,z0,z1,c);
+      const fl2=(zz,c)=>{ let o=''; const n=6; for(let i=0;i<=n;i++){ [P(bx+bw*i/n,by+bd,bz+zz*bh),P(bx+bw,by+bd*i/n,bz+zz*bh)].forEach(r=>{ o+=`<circle cx="${r[0].toFixed(1)}" cy="${r[1].toFixed(1)}" r="${(BK_A*.04).toFixed(2)}" fill="${c}"/>`; }); } return o; };
+      const fluff=(s0,s1,zz,c)=>{ let o=''; const n=7; for(let i=0;i<=n;i++){ const u=at(s0+(s1-s0)*i/n); const r=P(LX?bx+u*bw:bx+bw,LX?by+bd:by+u*bd,bz+zz*bh); o+=`<circle cx="${r[0].toFixed(1)}" cy="${r[1].toFixed(1)}" r="${(BK_A*.04).toFixed(2)}" fill="${c}"/>`; } return o; };
+      let o=pat?pat(P):'';
+      if(UP){ // たてに長いからだ（カンガルーなど）：すそ・ベルト・えりを、横にぐるりと
+        o+=ring(0,.18,W)+fl2(.18,W)+ring(.44,.54,'#2B2230')+ring(.84,1,W)+rect('top',0,1,0,1,W)+fl2(.84,W);
+        const fc=LX?'right':'front'; o+=rect(fc,.4,.6,.42,.56,gold)+rect(fc,.45,.55,.45,.53,'#2B2230'); return o; }
+      o+=band(0,1,0,.24,W)+fluff(0,1,.24,W);           // すその白いふわふわ
+      o+=band(0,.1,0,1,W,true);                        // おしりの白いふち（おしりの面は赤のまま）
+      o+=band(.85,1,0,1,W,true)+(endS===1?rect(end,0,1,.76,1,W):'')+fluff(.85,1,1,W); // えり（首まわり）の白いふわふわ（頭がわの面は上だけ）
+      o+=band(.46,.58,.24,1,'#2B2230');                 // 黒いベルト
+      const m=(.46+.58)/2; o+=rect(side,at(m)-.045,at(m)+.045,.4,.82,gold)+rect(side,at(m)-.022,at(m)+.022,.5,.72,'#2B2230'); // 金のバックル
+      return o; }])]; };
   switch(key){
     case 'yukata': return [mk(0,1.02,-.02,1.0,e+.01),mk(.42,.6,-.03,1.01,e+.03,obi,false)];
     case 'kimono': return [mk(0,1.02,-.06,1.02,e+.015),mk(.4,.62,-.07,1.03,e+.035,'#E8C25A',false),mk(.9,1.04,.55,1.05,e+.03,W,false)];
-    case 'santa': return [mk(.12,1.0,.08,1.0,e),mk(.1,.16,.06,1.0,e+.012,W,false),mk(.93,1.01,.62,1.02,e+.015,W,false),mk(.53,.57,.07,1.0,e+.01,'#3A3540',false)];
+    case 'santa': return santa();
     case 'pumpkin': return [mk(.08,.96,-.06,1.08,e+.09),mk(.2,.24,-.07,1.09,e+.095,dk,false),mk(.5,.54,-.07,1.09,e+.095,dk,false),mk(.78,.82,-.07,1.09,e+.095,dk,false),mk(.92,1.02,.85,1.12,e+.1,'#3FA36B',false)];
     case 'muffler': return [mk(.86,1.05,.5,1.1,e+.05),mk(.8,.9,-.05,.6,e+.065)];
     case 'down': return [mk(.04,1.02,.04,1.02,e+.06),mk(.36,.39,.03,1.03,e+.065,dk,false),mk(.66,.69,.03,1.03,e+.065,dk,false)];
