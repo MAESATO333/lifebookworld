@@ -48,7 +48,7 @@
       '<circle cx="'+f(x-17*u)+'" cy="'+f(y-9*u)+'" r="'+f(2.8*u)+'" fill="#FFFFFF" stroke="#E6DDE2" stroke-width="'+f(.4*u)+'"/>'; }
   // ---- 乗り物1台ぶんのかざり（r は乱数。かざらない時は ''） ----
   function make(e,r){ var P=shape(e); if(!P) return ''; var u=P.u, k=P.k, s='', i, B=bmax(P), x=r();
-    if(k===0){ if(x>.34) return ''; var cab=[]; for(i=P.a;i<=P.b;i++) if(P.T[i]<=P.mt+5*u) cab.push(i);
+    if(k===0){ if(x>.46) return ''; x=x*.34/.46; var cab=[]; for(i=P.a;i<=P.b;i++) if(P.T[i]<=P.mt+5*u) cab.push(i);
       var cl=P.X(cab[0]), cr=P.X(cab[cab.length-1]), cw=cr-cl, cx=(cl+cr)/2, y=x/.34, front=P.X(P.b), fi=Math.max(P.a,P.b-2), ny=(P.T[fi]+B)/2-2*u;
       var big=cw>=22*u;
       if(y<.24&&big) return gift(cx,P.mt+.5*u,u);
@@ -56,12 +56,12 @@
       if(y<.70) return antler(cl+cw*.3,P.mt+1*u,u,1)+antler(cl+cw*.7,P.mt+1*u,u,-1)+nose(front+1*u,ny,u);
       if(y<.88) return lights(along(P,P.a+1,P.b-1,2,1.2*u),u);
       return wreath(front-7*u,ny,6*u,u); }
-    if(k===1){ if(x>.42) return ''; var L=P.b-P.a, tj=P.a, j; for(j=P.a;j<=P.a+Math.round(L*.3);j++) if(P.T[j]<P.T[tj]) tj=j;
+    if(k===1){ if(x>.52) return ''; x=x*.42/.52; var L=P.b-P.a, tj=P.a, j; for(j=P.a;j<=P.a+Math.round(L*.3);j++) if(P.T[j]<P.T[tj]) tj=j;
       var tx=P.X(tj), ty=P.T[tj]; s=hat(tx,ty+1.5*u,u); var y2=x/.42;
       if(y2>.45&&y2<.8){ var f0=P.a+Math.round(L*.38), f1=P.b-Math.round(L*.08), pts=[]; for(j=f0;j<=f1;j+=2) if(P.T[j]<999&&P.T[j]>ty+8*u) pts.push([P.X(j),P.T[j]-1*u]); s+=lights(pts,u); }
       else if(y2>=.8){ var ni=P.b-Math.max(2,Math.round(L*.07)), nb=botAt(P,ni); if(nb!=null) s+=wreath(P.X(ni),(P.T[ni]+nb)/2,Math.min(6*u,(nb-P.T[ni])*.36),u); }
       return s; }
-    if(k===2){ if(x>.4) return ''; var mi=P.a, m; for(m=P.a;m<=P.b;m++) if(P.T[m]<P.T[mi]) mi=m;
+    if(k===2){ if(x>.5) return ''; var mi=P.a, m; for(m=P.a;m<=P.b;m++) if(P.T[m]<P.T[mi]) mi=m;
       var bi=Math.max(P.a,P.b-1), si=Math.min(P.b,P.a+1), dY=Math.min(P.T[bi],P.T[si]);
       if(P.T[mi]<dY-18*u){ var seg=function(i0,y0,i1,y1){ var out=[], n=Math.max(3,Math.round(Math.abs(P.X(i1)-P.X(i0))/(7*u))), q; for(q=0;q<=n;q++){ var t=q/n; out.push([P.X(i0)+(P.X(i1)-P.X(i0))*t, y0+(y1-y0)*t+Math.sin(t*Math.PI)*3*u]); } return out; };
         var A1=seg(si,P.T[si]-1*u,mi,P.T[mi]+2*u), A2=seg(mi,P.T[mi]+2*u,bi,P.T[bi]-1*u); return lights(A1,u)+lights(A2.slice(1),u); }
@@ -85,6 +85,28 @@
     s+='<rect x="'+f(cx+w*.2)+'" y="'+f(by-H*.1)+'" width="'+f(H*.13)+'" height="'+f(H*.1)+'" fill="#E8505B"/><rect x="'+f(cx+w*.2+H*.055)+'" y="'+f(by-H*.1)+'" width="'+f(H*.02)+'" height="'+f(H*.1)+'" fill="#FFD93D"/>';
     s+='<rect x="'+f(cx-w*.36)+'" y="'+f(by-H*.08)+'" width="'+f(H*.11)+'" height="'+f(H*.08)+'" fill="#5BC0EB"/><rect x="'+f(cx-w*.36+H*.045)+'" y="'+f(by-H*.08)+'" width="'+f(H*.02)+'" height="'+f(H*.08)+'" fill="#FFFFFF"/>';
     return '<g class="xv-tree">'+s+'</g>'; }
+  // ---- 雪だるま（マフラーとバケツの帽子）----
+  function snowman(cx,by,H){ var r1=H*.28, r2=H*.2, c2=by-r1*2-r2*.8; return '<g class="xv-snowman"><ellipse cx="'+f(cx)+'" cy="'+f(by)+'" rx="'+f(r1*1.1)+'" ry="'+f(H*.05)+'" fill="#000" opacity=".1"/>'+
+    '<circle cx="'+f(cx)+'" cy="'+f(by-r1)+'" r="'+f(r1)+'" fill="#FFFFFF" stroke="#D5DEE5" stroke-width="'+f(H*.015)+'"/><circle cx="'+f(cx)+'" cy="'+f(c2)+'" r="'+f(r2)+'" fill="#FFFFFF" stroke="#D5DEE5" stroke-width="'+f(H*.015)+'"/>'+
+    '<circle cx="'+f(cx-r2*.35)+'" cy="'+f(c2-r2*.15)+'" r="'+f(H*.022)+'" fill="#333"/><circle cx="'+f(cx+r2*.35)+'" cy="'+f(c2-r2*.15)+'" r="'+f(H*.022)+'" fill="#333"/><path d="M'+f(cx)+' '+f(c2+r2*.05)+' l'+f(r2*.6)+' '+f(r2*.12)+' l'+f(-r2*.6)+' '+f(r2*.12)+'z" fill="#FF9F43"/>'+
+    '<path d="M'+f(cx-r2*.95)+' '+f(c2+r2*.6)+' Q'+f(cx)+' '+f(c2+r2*1.05)+' '+f(cx+r2*.95)+' '+f(c2+r2*.6)+' L'+f(cx+r2*.9)+' '+f(c2+r2*.95)+' Q'+f(cx)+' '+f(c2+r2*1.35)+' '+f(cx-r2*.9)+' '+f(c2+r2*.95)+'Z" fill="#E8505B"/><rect x="'+f(cx+r2*.3)+'" y="'+f(c2+r2*.9)+'" width="'+f(r2*.35)+'" height="'+f(r2*.8)+'" fill="#E8505B"/>'+
+    '<path d="M'+f(cx-r2*.7)+' '+f(c2-r2*.75)+' L'+f(cx-r2*.55)+' '+f(c2-r2*1.55)+' L'+f(cx+r2*.55)+' '+f(c2-r2*1.55)+' L'+f(cx+r2*.7)+' '+f(c2-r2*.75)+'Z" fill="#3E7BD6"/>'+
+    '<circle cx="'+f(cx)+'" cy="'+f(by-r1*1.3)+'" r="'+f(H*.022)+'" fill="#333"/><circle cx="'+f(cx)+'" cy="'+f(by-r1*.75)+'" r="'+f(H*.022)+'" fill="#333"/>'+
+    '<path d="M'+f(cx-r1*.85)+' '+f(by-r1*1.5)+' l'+f(-r1*.7)+' '+f(-r1*.5)+' M'+f(cx+r1*.85)+' '+f(by-r1*1.5)+' l'+f(r1*.7)+' '+f(-r1*.55)+'" stroke="#8A5A3B" stroke-width="'+f(H*.03)+'" stroke-linecap="round"/></g>'; }
+  // ---- Gateway の会話：クリスマスの期間は、クリスマスの会話を入れて、ほかの季節の話（七夕・花火など）は出さない ----
+  var TK=[["ツリー、きれいだね！","てっぺんの星が光ってる！","夜になると、もっとキラキラするんだって。","じゃあ、また夜に見に来ようか。"],
+    ["見て、トナカイのつのの車！","ほんとだ、鼻まで赤い！","かわいいね〜。","運転してる人も、楽しそうだね。"],
+    ["サンタさんへの手紙、もう書いた？","まだ！何をお願いしようかな。","わたしは、ないしょ。","え〜、気になる！"],
+    ["さっき、空にソリが見えた気がする！","えっ、ほんと？","トナカイも走ってたよ。","今年は、早めに来てくれたのかな。"],
+    ["雪だるま、だれが作ったんだろうね。","マフラーが似合ってる！","となりに、もう1つ作りたいね。","手袋、持ってくればよかった〜。"],
+    ["クリスマス、どうすごすの？","家族でケーキを食べるよ。","いいね！いちごのケーキ？","うん、毎年それなの。"],
+    ["プレゼント、選ぶのって楽しいね。","喜んでくれるかなって、考える時間が好き。","わかる！","リボンの色も、迷っちゃうよね。"],
+    ["飛行機に、サンタの帽子がついてた！","しっぽのところ？","そうそう！","乗ってる人も、うれしいだろうね。"],
+    ["街じゅう、キラキラしてるね。","電飾の船も通ってたよ。","今年もあと少しだね。","うん。いい1年だったね。"],
+    ["寒くなってきたね〜。","あったかい飲みもの、買っていこうか。","ココアがいいな。","いいね、ベンチで飲もう！"]];
+  var NG=/七夕|花火|花見|お月見|桜|海水浴|泳ご|泳い|かき氷|セミ|ハロウィン|紅葉|ひな|こいのぼり|梅雨|新緑|夏|春|秋|暑い|日焼け|スイカ|浴衣/;
+  function talkOK(L){ try{ return !(L||[]).some(function(t){ return NG.test(t); }); }catch(e){ return true; } }
+  function talk(){ return Math.random()<.4?TK[Math.floor(Math.random()*TK.length)].slice():null; }
   function css(){ if(document.getElementById('xv-css')) return; var st=document.createElement('style'); st.id='xv-css';
     st.textContent='.xv-tw{animation:xvTw 1.8s steps(2,jump-none) infinite}.xv-tw2{animation-delay:-.9s}@keyframes xvTw{0%{opacity:1}100%{opacity:.35}}.rv-still .xv-tw,.mbx-still .xv-tw{animation:none}@media (prefers-reduced-motion:reduce){.xv-tw{animation:none}}';
     (document.head||document.documentElement).appendChild(st); }
@@ -102,10 +124,10 @@
   function gw(s,sg){ try{ if(!s||s.lane==='walk'||s.lane==='rail'||s.lane==='lane2') return sg; var e=D.n[s.name]; if(!e) return sg; css(); var add=make(e,Math.random); return add?sg+'<g class="xv">'+add+'</g>':sg; }catch(_){ return sg; } }
   // Gateway の歩道にツリー（街の絵を作りなおすたびに呼ばれる）
   function gwTrees(svg){ try{ if(!svg||svg.querySelector('.xv-gwt')) return; var vb=(svg.getAttribute('viewBox')||'').split(' ').map(Number), X0=vb[0]||0, W=vb[2]||0; if(!W) return; css(); var bg=svg.querySelector('g'); if(!bg) return; var out='', n=0, x;
-      for(x=X0+260;x<X0+W-10;x+=300){ out+=tree(x,226,40,false,n*31+5); n++; }
+      for(x=X0+260;x<X0+W-10;x+=300){ out+=tree(x,226,40,false,n*31+5); if(x-70>X0+10) out+=snowman(x-70,228,26); n++; }
       if(!n) out=tree(X0+W*.5,226,40,false,5);
       var g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('class','xv-gwt'); g.innerHTML=out; bg.appendChild(g); }catch(_){} }
-  window.lbXmasV={ make:make, tree:tree, mbTree:mbTree, gw:gw, gwTrees:gwTrees, data:D };
+  window.lbXmasV={ talk:talk, talkOK:talkOK, make:make, tree:tree, snowman:snowman, mbTree:mbTree, gw:gw, gwTrees:gwTrees, data:D };
   css(); try{ var ps=document.querySelector('#parade svg'); if(ps) gwTrees(ps); }catch(_){}
   if(!hookGame()){ var n=0, iv=setInterval(function(){ if(hookGame()||++n>40) clearInterval(iv); },500); }
 })();

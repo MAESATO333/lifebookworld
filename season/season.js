@@ -87,6 +87,7 @@
 @keyframes seaTw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}\
 .sea-fly{position:absolute;left:0;top:var(--y,12%);width:var(--w,46px);animation:seaFly var(--d,30s) linear infinite;animation-delay:var(--dl,0s);transform:translateX(-140%);will-change:transform}\
 .sea-fly svg{display:block;width:100%;height:auto;animation:seaWave 1.6s ease-in-out infinite}\
+.sea-sleigh svg{animation-duration:2.4s}\
 @keyframes seaFly{0%{transform:translateX(-140%)}55%{transform:translateX(var(--to,110vw))}100%{transform:translateX(var(--to,110vw))}}\
 @keyframes seaWave{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}\
 .sea-paused .sea-p,.sea-paused .sea-tw,.sea-paused .sea-fly,.sea-paused .sea-fly svg{animation-play-state:paused}\
@@ -116,6 +117,12 @@
     } return ''; }
   function flyer(){ if(E.p==='koi') return '<svg viewBox="0 0 60 24"><path d="M2 12 Q12 2 40 5 L58 2 L52 12 L58 22 L40 19 Q12 22 2 12 Z" fill="#E8505B" stroke="#B83240" stroke-width="1"/><circle cx="11" cy="11" r="3.2" fill="#fff"/><circle cx="11" cy="11" r="1.6" fill="#333"/><path d="M22 8 Q25 12 22 16 M30 7 Q33 12 30 17" stroke="#FFD93D" stroke-width="1.6" fill="none"/></svg>';
     if(E.p==='bat') return '<svg viewBox="0 0 40 20"><path d="M20 8 Q14 0 2 4 Q8 8 6 13 Q12 10 15 14 Q18 10 20 13 Q22 10 25 14 Q28 10 34 13 Q32 8 38 4 Q26 0 20 8 Z" fill="#4A3270"/><circle cx="18" cy="8" r=".9" fill="#FFD93D"/><circle cx="22" cy="8" r=".9" fill="#FFD93D"/></svg>'; return ''; }
+  // クリスマス：サンタのソリとトナカイが空を横切る（画面の外から入って外へ出る）MITSUさん 2026-11-28「もっとクリスマスの雰囲気に」
+  function sleigh(){ var deer=function(x,nose){ return '<g transform="translate('+x+' 0)"><path d="M0 22 Q2 16 9 16 L17 16 Q21 15 22 11 L24 8 Q27 7 28 10 L26 14 Q25 19 19 21 L18 27 M3 21 L1 28 M9 22 L8 28 M16 21 L17 28" fill="#A0673F" stroke="#7A4A2A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 9 L21 3 M21 5 L18 4 M25 8 L27 2 M26.5 4.5 L29.5 3" stroke="#7A4A2A" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="28.6" cy="11" r="1.6" fill="'+(nose?'#E8303B':'#5A3A22')+'"/><circle cx="24.6" cy="10" r=".7" fill="#222"/></g>'; };
+    return '<svg viewBox="0 0 130 34"><path d="M40 20 Q55 19 68 18 M40 23 Q58 22 98 19" stroke="#C9A23A" stroke-width=".9" fill="none"/>'+
+      '<path d="M4 18 L36 18 Q40 18 39 23 L37 27 Q36 29 32 29 L8 29 Q4 29 4 25 Z" fill="#D63A45" stroke="#A92530" stroke-width="1"/><path d="M2 31 L36 31 Q41 31 42 27" stroke="#E0B33A" stroke-width="1.6" fill="none" stroke-linecap="round"/>'+
+      '<path d="M5 18 Q4 9 12 9 Q17 9 16 18 Z" fill="#8A6A4E"/><circle cx="23" cy="12" r="4.2" fill="#F4CFAE"/><path d="M19 14 Q23 21 27 14 Z" fill="#FFFFFF"/><path d="M19 11 Q22 3 29 7 L26 10 Z" fill="#E8303B"/><circle cx="29" cy="7" r="1.5" fill="#fff"/><rect x="18.5" y="10" width="9" height="2" rx="1" fill="#fff"/><path d="M18 18 L28 18 L29 22 L17 22 Z" fill="#E8303B"/>'+
+      deer(66,0)+deer(97,1)+'</svg>'; }
   function deco(host,o){ if(!E||!host) return; o=o||{}; if(host.querySelector(':scope > .sea-layer')) return;
     try{ if(getComputedStyle(host).position==='static') host.style.position='relative'; }catch(e){}
     var W=host.clientWidth||360, H=host.clientHeight||200, L=document.createElement('div'); L.className='sea-layer'; L.setAttribute('aria-hidden','true'); var h='';
@@ -127,11 +134,12 @@
     if(E.p==='star'){ var S=part(); for(var j=0;j<n;j++) h+='<span class="sea-tw" style="--x:'+(rnd(j,5)*94).toFixed(1)+'%;--y:'+(14+rnd(j,6)*55).toFixed(1)+'%;--s:'+(6+rnd(j,7)*6).toFixed(1)+'px;--d:'+(1.8+rnd(j,8)*2).toFixed(1)+'s;--dl:'+(-rnd(j,9)*3).toFixed(1)+'s">'+S+'</span>'; }
     if(!RM&&(E.p==='koi'||E.p==='bat')){ var F=flyer(), m=E.p==='koi'?2:3; for(var k=0;k<m;k++){ var w=E.p==='koi'?56-k*10:30-k*4;
         h+='<div class="sea-fly" style="--y:'+(16+k*16)+'%;--w:'+w+'px;--d:'+(30+k*7)+'s;--dl:'+(-k*9-3)+'s;--to:'+(W+w+20)+'px">'+F+'</div>'; } }
+    if(!RM&&/^xmas/.test(E.k)&&o.parts!==false){ var sw=W<480?120:160; h+='<div class="sea-fly sea-sleigh" style="--y:'+(o.side?6:10)+'%;--w:'+sw+'px;--d:'+(o.side?34:42)+'s;--dl:'+(o.side?-6:-24)+'s;--to:'+(W+sw+20)+'px">'+sleigh()+'</div>'; }
     L.innerHTML=h; host.appendChild(L); if(io) io.observe(L); }
   function card(){ return '<div class="sea-card" data-sea="1"><span class="sea-ic">'+E.ic+'</span><span><b>'+E.msg+'</b><small>'+endTxt(E)+'まで、空と街が'+E.n+'のかざりです'+(E.hat?'。ペットは「'+E.hat+'」をつけています':'')+'。</small></span></div>'; }
   // クリスマスの期間だけ、乗り物のかざりと街のツリー（season/xmas-v.js）を読む（MITSUさん 2026-11-28）
   var XB=''; try{ XB=(document.currentScript&&document.currentScript.src||'').replace(/season\.js.*$/,''); }catch(e){}
-  function xv(){ try{ if(!E||!/^xmas/.test(E.k)||window.lbXmasV||document.getElementById('xv-js')) return; var sc=document.createElement('script'); sc.id='xv-js'; sc.src=(XB||'season/')+'xmas-v.js?v=1'; sc.async=true; document.head.appendChild(sc); }catch(e){} }
+  function xv(){ try{ if(!E||!/^xmas/.test(E.k)||window.lbXmasV||document.getElementById('xv-js')) return; var sc=document.createElement('script'); sc.id='xv-js'; sc.src=(XB||'season/')+'xmas-v.js?v=2'; sc.async=true; document.head.appendChild(sc); }catch(e){} }
   if(E){ addCss(); xv(); }
   window.lbSeason={ ev:E, hat:function(){ return E&&E.hk?'§'+E.hk:''; }, setCtx:function(c){ try{ var o=JSON.stringify(CTX), n=JSON.stringify(c||null); if(o===n) return false; CTX=c; localStorage.setItem('lb.seaCtx',n); }catch(e){} var was=E; E=pick(); if(E){ addCss(); xv(); } window.lbSeason.ev=E; return was!==E; }, keysFor:keysFor, hatSVG:hatSVG, deco:deco, card:card, list:EV };
 })();
