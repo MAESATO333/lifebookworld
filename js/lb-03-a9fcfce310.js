@@ -95,6 +95,7 @@ function mbHouse(S,x,y,w,d,h,col,roof,o){ o=o||{}; S.box(x,y,0,w,d,h,col,mbWin(x
 function mbOkiHouse(S,x,y,w,d){ S.box(x,y,0,w,d,1.1,'#F2EEE6',mbWin(x,y,0,w,d,1.1,{ gap:.8, fz:.9 })); S.box(x-.15,y-.15,1.1,w+.3,d+.3,.25,'#D9644A'); S.box(x+.25,y+.25,1.35,w-.5,d-.5,.25,'#E07A5F'); S.box(x+w/2-.15,y+d/2-.15,1.6,.3,.3,.3,'#C9A15A'); }
 // 木
 function mbTree(S,x,y,kind,o){ o=o||{}; const s=o.s||1;
+  try{ if(!o.noXmas&&window.lbXmasV&&window.lbXmasV.mbTree(S,x,y,kind,s)) return; }catch(e){} // クリスマスの期間だけ、木の一部をクリスマスツリーに（season/xmas-v.js、MITSUさん 2026-11-28）
   if(kind==='palm'){ S.box(x,y,0,.35*s,.35*s,2.8*s,'#B48A5E'); S.box(x+.1*s,y+.1*s,1.3*s,.3*s,.3*s,1.6*s,'#A07A50'); [[-1,0],[1,0],[0,-1],[0,1],[0,0]].forEach(([a,b])=>S.box(x-.3*s+a*.75*s,y-.3*s+b*.75*s,2.8*s,.95*s,.95*s,.25*s,'#4FAE6A')); return; }
   if(kind==='pine'){ S.box(x,y,0,.4*s,.4*s,.8*s,'#8A6A4E'); S.box(x-.6*s,y-.6*s,.8*s,1.6*s,1.6*s,.7*s,o.snow?'#EAF1F5':'#3F8A63'); S.box(x-.35*s,y-.35*s,1.5*s,1.1*s,1.1*s,.7*s,o.snow?'#F7FAFC':'#3F8A63'); S.box(x-.1*s,y-.1*s,2.2*s,.6*s,.6*s,.6*s,o.snow?'#FFFFFF':'#45956B'); return; }
   if(kind==='sakura'){ S.box(x,y,0,.4*s,.4*s,1.4*s,'#9B7553'); S.box(x-.65*s,y-.65*s,1.3*s,1.7*s,1.7*s,1*s,'#F7B8CB'); S.box(x-.35*s,y-.35*s,2.3*s,1.1*s,1.1*s,.6*s,'#FBCCDA'); return; }

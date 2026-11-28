@@ -828,7 +828,7 @@ var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce
 function rnd(a,b){ return a+Math.random()*(b-a); }
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 function build(){ var wide=(window.innerWidth||1000)>=600; if(wide===wideNow) return; wideNow=wide; lanes.forEach(function(l){ l.cars.forEach(function(c){ hsFree(c.e); }); }); TK=[]; SANPO=D.spr.filter(function(s){ return s.name==='散歩'; }); var bg=wide?D.bgW:D.bgN; var vb=bg.vb.split(' ').map(Number); X0=vb[0]; W=vb[2];
-  box.className='pd-view'+(wide?'':' n'); box.innerHTML='<svg xmlns="'+NS+'" viewBox="'+bg.vb+'" preserveAspectRatio="xMidYMid slice" role="img" aria-label="街の中を、乗り物が走る絵">'+PDEFS+'<g>'+PP(bg.inner,BGS)+'</g></svg>'; S=box.firstChild;
+  box.className='pd-view'+(wide?'':' n'); box.innerHTML='<svg xmlns="'+NS+'" viewBox="'+bg.vb+'" preserveAspectRatio="xMidYMid slice" role="img" aria-label="街の中を、乗り物が走る絵">'+PDEFS+'<g>'+PP(bg.inner,BGS)+'</g></svg>'; S=box.firstChild; try{ if(window.lbXmasV) lbXmasV.gwTrees(S); }catch(er){} /* クリスマスの期間だけ、歩道にツリー */
   // 道・線路・海・空のレーン（y は地面の高さ。dir 1 は右へ、-1 は左へ）
   var L=[ {lane:'sky',y:[26,64],dir:0,sp:[16,22],gap:[60,220]}, {lane:'sky',y:[40,80],dir:0,sp:[14,20],gap:[120,320]},
     {lane:'rail',y:[118,118],dir:-1,sp:[34,42],gap:[200,500]},
@@ -837,7 +837,7 @@ function build(){ var wide=(window.innerWidth||1000)>=600; if(wide===wideNow) re
     {lane:'walk',y:[236,238],dir:0,sp:[4,6.5],gap:[40,160]}, {lane:'walk',y:[245,247],dir:0,sp:[4,7],gap:[60,200]} ];
   lanes=L.map(function(o){ var g=document.createElementNS(NS,'g'); S.appendChild(g);
     if(o.lane==='rail'){ var v='<rect x="'+X0+'" y="118" width="'+W+'" height="4" fill="#9AA3AE"/>'; for(var px=X0+14;px<X0+W;px+=46) v+='<rect x="'+px+'" y="122" width="5" height="48" fill="#B4BCC6" opacity=".85"/>'; g.innerHTML=v; var tg=document.createElementNS(NS,'g'); S.appendChild(tg); g=tg; } return {o:o,g:g,list:D.spr.filter(function(s){ return s.lane===o.lane; }),cars:[],wait:rnd(0,2)}; }); BUSY={}; ACT=[]; }
-function mk(l,s,dir,y,sp,x,want,k){ var e=document.createElementNS(NS,'g'); var sd=Math.floor(Math.random()*1e6); var sg=PP(s.g,sd); e.innerHTML=bodyWrap(sg,s.w,dir);
+function mk(l,s,dir,y,sp,x,want,k){ var e=document.createElementNS(NS,'g'); var sd=Math.floor(Math.random()*1e6); var sg=PP(s.g,sd); if(window.lbXmasV) sg=lbXmasV.gw(s,sg); /* クリスマスの期間だけ、一部の車・飛行機・船にかざり（season/xmas-v.js） */ e.innerHTML=bodyWrap(sg,s.w,dir);
   l.g.appendChild(e); try{ HS(e,wideNow?4.4:6.6,null,want); }catch(er){} var c={e:e,x:x,y:y,w:s.w*(k||1),sw:s.w,dir:dir,sp:sp,si:s._i,seed:sd,k:k||0,st:0}; l.cars.push(c); place(c); return c; }
 
 /* 2026-11-22 LIFE BOOK レンタル：自分と友だちが借りている乗り物が、ときどき持ち主の名前（🔑）を乗せて走る・飛ぶ・浮かぶ。
@@ -1224,7 +1224,7 @@ document.querySelectorAll('[data-go]').forEach(a => { a.href = GAME_URL + a.data
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); }catch(e){} })();
 </script>
 <script src="alien/alien.js" defer></script>
-<script src="season/season.js" defer></script>
+<script src="season/season.js?v=2" defer></script>
 <script>
 /* 2026-11-23 季節のイベント：期間だけ、Gateway の空と「友だちと暮らす街」にかざり（season/season.js）。行事は、この端末の Channel の国と宗教に合わせる（ゲームを開いた時に覚える） */
 (function(){ function go(){ try{ var S=window.lbSeason; if(!S||!S.ev) return;
