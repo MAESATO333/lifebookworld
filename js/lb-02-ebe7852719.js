@@ -755,12 +755,17 @@ function pgMsgHTML(oid){ return `<div class="pg-msgs" data-pgm-box="${esc(oid)}"
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-pgm]'); if(!b) return; e.preventDefault(); e.stopPropagation(); const [oid,i]=b.dataset.pgm.split('|'); const m=PG_MSGS[+i]||''; _pgMsg[oid]=_pgMsg[oid]===m?'':m;
   const box=b.closest('.pg-msgs'); if(box) box.querySelectorAll('.pg-m').forEach(x=>x.classList.toggle('on',x===b&&!!_pgMsg[oid])); },true);
 // 実際に書く。うまくいけば true。通信の問題なら 'retry'
+// v178.190：管理者ページ用の「プレゼントの記録」（ルール v198 から。まだの時は静かに失敗）
+function pgLog(oid,k,f,pet,me,by){ try{ if(!FB||!FB.db||!FB.D||!FB.D.addDoc) return; let tby='';
+    try{ const fr=(typeof fbFriends==='function'?fbFriends():[]).find(x=>x.id===String(oid)); tby=String((fr&&fr.by)||'').slice(0,20); }catch(_){}
+    FB.D.addDoc(FB.D.collection(FB.db,'giftlog'),{ fr:String(me), fby:String(by||'').slice(0,20), to:String(oid), tby, pn:String(pet&&pet.b||'').slice(0,20), k:String(k), f:String(f||'').slice(0,20), ts:FB.D.serverTimestamp() }).catch(()=>{}); }catch(e){} }
 async function pgWrite(oid,k,msg){ const fof=store.get('hitotsu.fof',{}), e=fof[oid], pet=e&&e.pet; if(!pet) return 'retry';
   if(!PG_KSET.includes(k)) return 'perm'; if(k==='cake'&&!pgBday(pet)) return 'perm';
   const me=myId(), by=String(store.get(KEY_ME,'')||'').slice(0,20), f=(k==='food'?pgFood(pet.k):k==='love'?String(msg||''):pgItem(k,pet)).slice(0,20), id=me+'_'+pgDay()+'_'+k;
   try{ await Promise.race([FB.D.setDoc(FB.D.doc(FB.db,'ids',String(oid),'gift',id),{ from:me, by, k, f, pn:String(pet.b||'').slice(0,20), t:Date.now() }), new Promise((_,rj)=>setTimeout(()=>rj({ code:'timeout' }),15000))]);
     const s=store.get('pg.sent',{}); s[oid+'|'+k+'|'+pgDay()]=k==='love'?1:f; const keep={}; Object.keys(s).filter(x=>x.endsWith(pgDay())).forEach(x=>keep[x]=s[x]||1); store.set('pg.sent',keep);
     const q=pgQ(); delete q[oid+'|'+k+'|'+pgDay()]; store.set('pg.queue',q);
+    try{ pgLog(oid,k,f,pet,me,by); }catch(_){}
     pgBtnSet(oid,k,'sent'); pgToast(k!=='love'?`${pet.b}に、${f}を贈りました！`:f?`${pet.b}に「可愛い！」と「${f}」を贈りました💗`:`${pet.b}に「可愛い！」を贈りました💗`); return true;
   }catch(err){ const code=String(err&&(err.code||err.message)||err||''); try{ console.warn('[petgift]',code); }catch(_){}
     if(code.includes('permission')){ const q=pgQ(); delete q[oid+'|'+k+'|'+pgDay()]; store.set('pg.queue',q); pgBtnSet(oid,k,''); return 'perm'; }

@@ -177,6 +177,13 @@ textarea:focus{ outline:2px solid var(--pink2); }
       <div id="hlList"></div>
     </section>
 
+    <section class="card" id="glCard">
+      <h2>🎁 ペットへのプレゼントの記録</h2>
+      <p class="sub">だれが、だれのペットに、いつ、何を贈ったか。新しい順に300件まで出ます（ボタンを押した時だけ読みます）。記録はルール v198 を公開した後からです。</p>
+      <button type="button" class="btn" id="glBtn">記録を見る</button> <span class="sub" id="glMsg"></span>
+      <div id="glList"></div>
+    </section>
+
     <section class="card" id="ctCard">
       <h2>📮 お問い合わせ</h2>
       <p class="sub">サイトの「お問い合わせ」から届いたものです。新しい順に50件まで出ます。メールアドレスを押すと、お返事のメールが書けます。</p>
@@ -303,6 +310,21 @@ async function hlLoad(){ const { collection, getDocs }=D; const box=$('#hlList')
   finally{ btn.disabled=false; } }
 async function hlOk(b){ const { doc, setDoc }=D; b.disabled=true; try{ await setDoc(doc(db,'hl',b.dataset.hlok),{ ok:b.dataset.v==='1' },{ merge:true }); hlLoad(); }catch(e){ b.disabled=false; b.textContent='できませんでした'; } }
 document.addEventListener('click',e=>{ if(e.target&&e.target.id==='hlBtn') hlLoad(); const b=e.target&&e.target.closest&&e.target.closest('[data-hlok]'); if(b) hlOk(b); });
+
+// ---- 🎁 ペットへのプレゼントの記録（giftlog/{auto} = { fr, fby, to, tby, pn, k, f, ts }）ボタンを押した時だけ読む ----
+const GL_K={ love:'💗 可愛い！', food:'🎁 ごはん', toy:'🧸 おもちゃ', snack:'🍪 おやつ', wear:'🎀 おしゃれ', bed:'🛏️ ベッド', flower:'💐 お花', bath:'🪮 おていれ', cake:'🎂 ケーキ' };
+async function glLoad(){ const { collection, getDocs, query, orderBy, limit }=D; const btn=$('#glBtn'), msg=$('#glMsg'), box=$('#glList');
+  btn.disabled=true; msg.textContent='読みこみ中…'; box.innerHTML='';
+  try{ const snap=await getDocs(query(collection(db,'giftlog'),orderBy('ts','desc'),limit(300)));
+    const dt=t=>{ if(!t||!t.toMillis) return ''; const d=new Date(t.toMillis()); return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+    if(snap.empty){ msg.textContent=''; box.innerHTML='<p class="empty">まだ記録はありません</p>'; return; }
+    const cnt={}; snap.docs.forEach(x=>{ const k=x.data().k; cnt[k]=(cnt[k]||0)+1; });
+    msg.textContent=snap.size+'件'+(snap.size>=300?'（新しい300件）':'')+'：'+Object.keys(GL_K).filter(k=>cnt[k]).map(k=>GL_K[k]+' '+cnt[k]).join('・');
+    box.innerHTML='<div class="tablewrap"><table><tr><th>日時</th><th>贈った人</th><th>受けとった人</th><th>ペット</th><th>プレゼント</th><th>中身・ひとこと</th></tr>'+snap.docs.map(x=>{ const d=x.data();
+      return '<tr><td style="white-space:nowrap">'+esc(dt(d.ts))+'</td><td>'+esc(d.fby||'')+'<br><small style="color:#889">'+esc(d.fr||'')+'</small></td><td>'+esc(d.tby||'')+'<br><small style="color:#889">'+esc(d.to||'')+'</small></td><td>'+esc(d.pn||'')+'</td><td style="white-space:nowrap">'+esc(GL_K[d.k]||d.k||'')+'</td><td>'+esc(d.f||'')+'</td></tr>'; }).join('')+'</table></div>';
+  }catch(e){ msg.innerHTML='<span class="err">読みこめませんでした</span>（'+esc(e.code||e.message)+'）。ルール v198 を公開すると見られます。'; }
+  finally{ btn.disabled=false; } }
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='glBtn') glLoad(); });
 
 // ---- お問い合わせ（contact/{auto} = { nm, em, kind, body, at }） ----
 // ---- 🌱 活動のない人生（この7日間）：ボタンを押した時だけ ev を7日分読む ----
