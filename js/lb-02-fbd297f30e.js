@@ -1447,11 +1447,11 @@ async function flSend(to,pk,occ,h,bg){ const say=m=>{ _flMsg=m; if(bg){ try{ if(
   if(!flOn()){ if(bg) return 'wait'; const btn0=document.querySelector('[data-fl-send]'); if(btn0){ btn0.disabled=true; btn0.textContent='つないでいます…'; }
     if(!(await fbWaitOn(12000))){ flQueue({ to, pk, occ, h }); say(`いまサーバーにつながるのを待っています。つながったら、自動で${fr.by||'友だち'}さんにお花と俳句を贈ります💐 このまま閉じても大丈夫です。`); return; } }
   const sent=store.get('fl.sent',{}), key=fr.id+'|'+flDay(), n=(sent[key]||0)+1; if(n>3){ say(`${fr.by||'友だち'}さんには、きょうはもう3回贈りました。また明日ね。`); return bg?'done':undefined; }
-  const me=myId(), by=String(store.get(KEY_ME,'')||'').slice(0,20), id=me+'_'+flDay()+'_'+n; const b=flCode(pk.items,pk.items.length===1&&pk.ves==='one'?'one':pk.ves).slice(0,200);
+  const me=myId(), by=String(store.get(KEY_ME,'')||'').slice(0,20), id=me+'_'+flDay()+'_'+n; const b=flCode(pk.items,pk.items.length===1&&pk.ves==='one'?'one':pk.ves,pk.wr).slice(0,200);
   const btn=bg?null:document.querySelector('[data-fl-send]'); if(btn){ btn.disabled=true; btn.textContent='おくっています…'; }
   try{ await Promise.race([FB.D.setDoc(FB.D.doc(FB.db,'ids',String(fr.id),'flower',id),{ from:me, by, b, o:String(occ||'').slice(0,20), h:h.map(x=>String(x).slice(0,16)).join('／').slice(0,60), t:Date.now() }),new Promise((_,rj)=>setTimeout(()=>rj({ code:'timeout' }),15000))]);
     const keep={}; Object.keys(sent).filter(x=>x.endsWith(flDay())).forEach(x=>keep[x]=sent[x]); keep[key]=n; store.set('fl.sent',keep);
-    try{ flBkAdd(pk.items,pk.items.length===1&&pk.ves==='one'?'one':pk.ves,true); }catch(_){}
+    try{ flBkAdd(pk.items,pk.items.length===1&&pk.ves==='one'?'one':pk.ves,true,pk.wr); }catch(_){}
     say(`${fr.by||'友だち'}さんに、お花と俳句を贈りました💐`); return 'done'; }
   catch(err){ const code=String(err&&err.code||err&&err.message||''); try{ console.warn('[flgift]',code); }catch(_){}
     if(code.includes('permission')){ say('まだ贈れません（サーバーの準備中です）。'); return 'done'; }
