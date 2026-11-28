@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.204';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.205';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -9582,7 +9582,7 @@ function pbQuad(S,x,y,b){ const k=b.k, f=b.fluff*.05*k; const pats=(b.pat||'').s
   const legH0={S:.14,N:.3,L:.46}[b.leg]*k, legH=lie?.05*k:sit?legH0*.35:legH0, bl=1.1*k, bd=.5*k, bh=.42*k;
   pbUnder(S,x-.25*k,y-.2*k,bl+.5*k,bd+.4*k);
   const legC=has('tan')||has('point')||has('tri')?c2:(has('van')?b.c:c);
-  const hs=.52*k+f, hx=x+bl-.28*k+(Q==='eat'?.12*k:Q==='sleep'?.06*k:0), hy=y-.01*k, hz=legH+bh*.55+(sit?(legH0-legH)+bh*.7:Q==='eat'?-(legH0*.45+bh*.5):Q==='look'?.14*k:Q==='sleep'?-bh*.45:0);
+  const hs=(b.kind==='cat'?.6:.52)*k+f, hx=x+bl-(b.kind==='cat'?.32:.28)*k+(Q==='eat'?.12*k:Q==='sleep'?.06*k:0), hy=y-.01*k, hz=legH+bh*.55+(sit?(legH0-legH)+bh*.7:Q==='eat'?-(legH0*.45+bh*.5):Q==='look'?.14*k:Q==='sleep'?-bh*.45:0);
   const tailC=has('van')||has('point')?c2:(has('tri')?c:c);
   // しっぽ
   const T=b.tail; if((Q==='play'||Q==='look'||Q==='walk')&&(T==='L'||T==='B')) S.box(x-.14*k,y+bd*.38,legH+bh*.7,T==='B'?.2*k:.11*k,T==='B'?.2*k:.11*k,.48*k,tailC);
@@ -9620,16 +9620,21 @@ function pbQuad(S,x,y,b){ const k=b.k, f=b.fluff*.05*k; const pats=(b.pat||'').s
   if(b.ear==='L') S.box(hx-.07*k,hy+hs*.3,hz-.05,.08*k,.28*k,.62*k,bkShade(earC,.9));
   // 頭
   const headC=has('van')?b.c:(has('mask')?c2:c);
-  const face=p=>{ const q=(a,h)=>p(hx+a*hs,hy+hs,hz+h*hs); const e1=b.kind==='cat'?q(.17,.62):q(.27,.62), e2=b.kind==='cat'?q(.81,.62):q(.7,.62); let s=''; const ew=b.kind==='cat'?2.4:2.8, eh=b.kind==='cat'?3.2:3.4;
+  const face=p=>{ const q=(a,h)=>p(hx+a*hs,hy+hs,hz+h*hs); const e1=b.kind==='cat'?q(.31,.56):q(.27,.62), e2=b.kind==='cat'?q(.69,.56):q(.7,.62); let s=''; const ew=b.kind==='cat'?3:2.8, eh=b.kind==='cat'?3.4:3.4; const P=(a,h)=>{ const v=q(a,h); return v[0].toFixed(2)+' '+v[1].toFixed(2); };
     if(has('hachi')){ const A=q(0,0),B=q(1,0),C=q(1,.5),D=q(0,.5),M=q(.5,.85); s+=`<polygon points="${A[0]},${A[1]} ${B[0]},${B[1]} ${C[0]},${C[1]} ${M[0]},${M[1]} ${D[0]},${D[1]}" fill="${c2}"/>`; }
     if(has('point')){ const m=q(.5,.4); s+=`<ellipse cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" rx="${(6*k).toFixed(1)}" ry="${(5*k).toFixed(1)}" fill="${c2}" opacity=".85"/>`; }
-    if(has('stripe')){ const m=q(.5,.92); s+=`<rect x="${(m[0]-4*k).toFixed(1)}" y="${(m[1]).toFixed(1)}" width="${(8*k).toFixed(1)}" height="1.4" fill="${c2}"/><rect x="${(m[0]-3*k).toFixed(1)}" y="${(m[1]+2.4).toFixed(1)}" width="${(6*k).toFixed(1)}" height="1.4" fill="${c2}"/>`; }
+    if(has('stripe')&&b.kind==='cat'){ [.36,.5,.64].forEach((a,i)=>{ const t=i===1?.74:.8; s+=`<path d="M${P(a-.035,1)}L${P(a+.035,1)}L${P(a+.02,t)}L${P(a-.02,t)}Z" fill="${c2}" opacity=".85"/>`; }); } else if(has('stripe')){ const m=q(.5,.92); s+=`<rect x="${(m[0]-4*k).toFixed(1)}" y="${(m[1]).toFixed(1)}" width="${(8*k).toFixed(1)}" height="1.4" fill="${c2}"/><rect x="${(m[0]-3*k).toFixed(1)}" y="${(m[1]+2.4).toFixed(1)}" width="${(6*k).toFixed(1)}" height="1.4" fill="${c2}"/>`; }
     if(has('tan')){ [q(.27,.8),q(.7,.8)].forEach(m=>s+=`<rect x="${(m[0]-1.4).toFixed(1)}" y="${(m[1]-1).toFixed(1)}" width="2.8" height="1.8" fill="${c2}"/>`); }
     const dark=['#2A2523','#2F2A28','#3A332F','#3A302C','#3A2E26','#5E4636'].includes(headC);
     if(Q==='sleep'||Q==='groom') s+=[e1,e2].map(e=>`<rect x="${(e[0]-ew/2-.3).toFixed(1)}" y="${(e[1]-.2).toFixed(1)}" width="${ew+.6}" height="1.1" rx=".5" fill="${dark?'#F5E9C8':'#2B2230'}"/>`).join('')+(Q==='sleep'?['z','z','Z'].map((t,i)=>{ const z=q(1.1+i*.35,1.25+i*.4); return `<text class="pb-z pb-z${i}" x="${z[0].toFixed(1)}" y="${z[1].toFixed(1)}" font-size="${5+i*1.5}" font-weight="700" fill="#8A94C8">${t}</text>`; }).join(''):''); else
-    s+=(typeof pxInnerEyeSVG==='function'&&PX_VARY)?pxInnerEyeSVG(e1,e2,b.kind==='cat'?.92:1.02,{ w:10, mood:_pxM, seed:_pxS, iris:b.kind==='cat'?'#A8902A':'#4A2E1C' }):[e1,e2].map(e=>`<rect x="${(e[0]-ew/2).toFixed(1)}" y="${(e[1]-eh/2-.1).toFixed(1)}" width="${ew}" height="${eh}" rx=".7" fill="${dark?'#F5E9C8':'#2B2230'}"/>`+(dark?`<rect x="${(e[0]-.6).toFixed(1)}" y="${(e[1]-1).toFixed(1)}" width="1.3" height="2" fill="#2B2230"/>`:'')).join('');
-    if(b.snout==='F'){ const n=q(.49,.36); s+=`<rect x="${(n[0]-1.6).toFixed(1)}" y="${(n[1]-1).toFixed(1)}" width="3.2" height="2.2" rx="1" fill="${b.kind==='cat'?'#E89AA6':'#2B2230'}"/>`; }
-    if(b.kind==='cat'&&b.snout!=='F'){ const n=q(.49,.36); s+=`<rect x="${(n[0]-1.3).toFixed(1)}" y="${(n[1]-1).toFixed(1)}" width="2.6" height="1.8" rx=".8" fill="#E89AA6"/>`; }
+    s+=(typeof pxInnerEyeSVG==='function'&&PX_VARY)?pxInnerEyeSVG(e1,e2,b.kind==='cat'?.88:1.02,{ w:10, mood:_pxM, seed:_pxS, iris:b.kind==='cat'?'#A8902A':'#4A2E1C' }):[e1,e2].map(e=>`<rect x="${(e[0]-ew/2).toFixed(1)}" y="${(e[1]-eh/2-.1).toFixed(1)}" width="${ew}" height="${eh}" rx=".7" fill="${dark?'#F5E9C8':'#2B2230'}"/>`+(dark?`<rect x="${(e[0]-.6).toFixed(1)}" y="${(e[1]-1).toFixed(1)}" width="1.3" height="2" fill="#2B2230"/>`:'')).join('');
+    if(b.kind==='cat'){ const _n=parseInt(headC.slice(1),16), wc=((_n>>16)*.3+((_n>>8)&255)*.59+(_n&255)*.11)>150?'#7E726C':'#FFFFFF';
+      [[.13,.33],[.87,.33]].forEach(([a,h])=>{ const m=q(a,h); s+=`<ellipse cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" rx="${(1.35*k).toFixed(2)}" ry="${(.8*k).toFixed(2)}" fill="#FF8FA3" opacity=".42"/>`; });
+      s+=`<path d="M${P(.2,.36)}L${P(-.06,.42)}M${P(.2,.31)}L${P(-.06,.28)}M${P(.8,.36)}L${P(1.06,.42)}M${P(.8,.31)}L${P(1.06,.28)}" stroke="${wc}" stroke-width=".28" stroke-linecap="round" opacity=".75"/>`;
+      s+=`<path d="M${P(.43,.42)}L${P(.57,.42)}L${P(.5,.34)}Z" fill="#F07A93" stroke="#D9607C" stroke-width=".2" stroke-linejoin="round"/>`;
+      s+=`<path d="M${P(.5,.34)}L${P(.5,.3)}M${P(.5,.3)}Q${P(.47,.22)} ${P(.41,.27)}M${P(.5,.3)}Q${P(.53,.22)} ${P(.59,.27)}" stroke="#6B4A4A" stroke-width=".32" fill="none" stroke-linecap="round"/>`; }
+    else if(b.snout==='F'){ const n=q(.49,.36); s+=`<rect x="${(n[0]-1.6).toFixed(1)}" y="${(n[1]-1).toFixed(1)}" width="3.2" height="2.2" rx="1" fill="${b.kind==='cat'?'#E89AA6':'#2B2230'}"/>`; }
+    if(false){ const n=q(.49,.36); s+=`<rect x="${(n[0]-1.3).toFixed(1)}" y="${(n[1]-1).toFixed(1)}" width="2.6" height="1.8" rx=".8" fill="#E89AA6"/>`; }
     return s; };
   S.box(hx,hy,hz,hs,hs,hs,headC,face);
   if(has('mask')) S.box(hx-.01,hy-.01,hz+hs*.55,hs+.02,hs+.02,hs*.47,c);
@@ -9641,7 +9646,8 @@ function pbQuad(S,x,y,b){ const k=b.k, f=b.fluff*.05*k; const pats=(b.pat||'').s
     S.box(hx+hs*.3,hy+hs,hz+hs*.06,hs*.4,sl,hs*.3,snC,p=>{ const n=p(hx+hs*.5,hy+hs+sl,hz+hs*.32); return `<rect x="${(n[0]-1.8).toFixed(1)}" y="${(n[1]-1.2).toFixed(1)}" width="3.6" height="2.4" rx="1" fill="#2B2230"/>`; }); }
   // 耳（上・手前）
   if(b.ear==='U'){ const eh=b.kind==='cat'?.2*k:.22*k; S.box(hx+.04*k,hy+hs*.3,hz+hs,.15*k,.12*k,eh,earC); S.box(hx+hs-.19*k,hy+hs*.3,hz+hs,.15*k,.12*k,eh,earC); }
-  if(b.ear==='T'){ S.box(hx+.06*k,hy+hs*.45,hz+hs,.14*k,.14*k,.05*k,earC); S.box(hx+hs-.2*k,hy+hs*.45,hz+hs,.14*k,.14*k,.05*k,earC); }
+  if(b.ear==='T'&&b.kind==='cat'){ [hx+.05*k,hx+hs-.22*k].forEach(ex0=>{ S.box(ex0,hy+hs-.17*k,hz+hs-.01,.18*k,.17*k,.06*k,earC); S.box(ex0+.01*k,hy+hs-.01,hz+hs-.12*k,.16*k,.05*k,.155*k,bkShade(earC,.86)); }); }
+  else if(b.ear==='T'){ S.box(hx+.06*k,hy+hs*.45,hz+hs,.14*k,.14*k,.05*k,earC); S.box(hx+hs-.2*k,hy+hs*.45,hz+hs,.14*k,.14*k,.05*k,earC); }
   if(b.ear==='F') S.box(hx+hs,hy+hs*.3,hz+hs*.3,.08*k,.26*k,.42*k,bkShade(earC,.9));
   if(b.ear==='L') S.box(hx+hs,hy+hs*.3,hz-.05,.08*k,.28*k,.62*k,bkShade(earC,.9));
   pbProp(S,Q,hx,hy+hs,k,b,hz);
