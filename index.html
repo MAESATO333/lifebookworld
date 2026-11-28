@@ -421,7 +421,7 @@ footer .wrap{padding-block:20px 28px; display:flex; flex-wrap:wrap; gap:8px 18px
  html.lb-land body.lb-land-show .top .gnav a{box-sizing:border-box; justify-content:center; height:40px; padding:0 8px!important; font-size:13px!important; white-space:nowrap}
 
 </style>
-<meta name="lifebook-version" content="v178.83">
+<meta name="lifebook-version" content="v178.211">
 <style>
 /* 2026-11-19（MITSUさん）：暗い画面設定のとき、文章が白くて薄く、読みにくかったのを直す。文章の色を明るく・少し太くして、ハッキリ読めるように */
 @media (prefers-color-scheme: dark){
@@ -1214,10 +1214,10 @@ document.querySelectorAll('[data-go]').forEach(a => { a.href = GAME_URL + a.data
 <script>
 /* 2026-11-19（MITSUさん）：新しい版がアップされたら、開きっぱなしの画面・古い保存（キャッシュ）のままの画面でも、自動で新しい版に読み直す。version.json の v と、このページの CUR がちがえば読み直す（アップのたびに、version.json・play.html・index.html の3つを同じ番号にする） */
 (function(){ try{ /* 2026-11-19 固まり直し：Gateway には自分の版の番号がないので、新しい版を見たら、その端末で1回だけ読み直す（毎回2回読み直して固まって見えていた） */ if(!/^https?:$/.test(location.protocol)) return; var busy=false, K='lb.gwVer';
-  function chk(){ try{ var a=document.activeElement; if(busy||document.hidden||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return; busy=true; fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ busy=false; if(!j||!j.v) return; var old=null; try{ old=localStorage.getItem(K); localStorage.setItem(K,j.v); }catch(e){ return; } if(!old||old===j.v) return; var done=function(){ location.reload(); }; try{ fetch(location.href,{cache:'reload'}).then(done,done); }catch(e){ done(); } }).catch(function(){ busy=false; }); }catch(e){ busy=false; } }
+  function chk(){ try{ var a=document.activeElement; if(busy||document.hidden||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return; busy=true; fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ busy=false; if(!j||!j.v) return; var old=null; try{ old=localStorage.getItem(K); localStorage.setItem(K,j.v); }catch(e){ return; } /* 公式LINE（MITSUさん「公式ラインから入る方にも、修正はその時から」）：このページ自身の番号（meta）より version.json が新しければ、初めての端末でも読み直す（同じ版は1タブ2回まで。2回目は ?v= を付けて必ず新しく） */ var me=(document.querySelector('meta[name="lifebook-version"]')||{}).content||''; var nw=function(a,b){ var x=String(a).match(/\d+/g)||[], y=String(b).match(/\d+/g)||[]; for(var i=0;i<Math.max(x.length,y.length);i++){ var p=+(x[i]||0), q=+(y[i]||0); if(p!==q) return p>q; } return false; }; var stale=me&&nw(j.v,me); if(!stale&&(!old||old===j.v)) return; var t=''; try{ t=sessionStorage.getItem('lb.gwUpd')||''; }catch(e){} if(t===j.v+'|2') return; if(stale&&t===j.v+'|1'){ try{ sessionStorage.setItem('lb.gwUpd',j.v+'|2'); var u=new URL(location.href); u.searchParams.set('v',j.v); location.replace(u.toString()); }catch(e){} return; } try{ sessionStorage.setItem('lb.gwUpd',j.v+'|1'); }catch(e){} var done=function(){ location.reload(); }; try{ fetch(location.href,{cache:'reload'}).then(done,done); }catch(e){ done(); } }).catch(function(){ busy=false; }); }catch(e){ busy=false; } }
   setTimeout(chk,1200); document.addEventListener('visibilitychange',function(){ if(!document.hidden) chk(); }); window.addEventListener('pageshow',chk); }catch(e){} })();
 </script>
-<script src="parade/gwmovie.js?v=v178.208" defer></script>
+<script src="parade/gwmovie.js?v=v178.211" defer></script>
 <script>
 /* 2026-11-19 固まり直し：画面に見えていない所のくり返しの動き（雲・島・人の歩き など）は止めておき、見えたら動かす（「固まらない」がいちばん大事） */
 (function(){ try{ if(!('IntersectionObserver' in window)) return; var st=document.createElement('style'); st.textContent='.lb-off,.lb-off *{animation-play-state:paused!important}'; document.head.appendChild(st);
@@ -1225,9 +1225,9 @@ document.querySelectorAll('[data-go]').forEach(a => { a.href = GAME_URL + a.data
   var go=function(){ var els=document.querySelectorAll('body > section, body > main > section, main > section, body > div > section'); for(var i=0;i<els.length;i++) io.observe(els[i]); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); }catch(e){} })();
 </script>
-<script src="alien/alien.js" defer></script>
+<script src="alien/alien.js?v=v178.211" defer></script>
 <script>window.LB_SEA_GW=1; /* みんなの街は、クリスマスの期間はだれが見てもクリスマス */</script>
-<script src="season/season.js?v=6" defer></script>
+<script src="season/season.js?v=v178.211" defer></script>
 <script>
 /* 2026-11-23 季節のイベント：期間だけ、Gateway の空と「みんなの街」にかざり（season/season.js）。行事は、この端末の Channel の国と宗教に合わせる（ゲームを開いた時に覚える） */
 (function(){ function go(){ try{ var S=window.lbSeason; if(!S||!S.ev) return;
