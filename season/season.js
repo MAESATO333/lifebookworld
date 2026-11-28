@@ -56,6 +56,8 @@
   var CTX=null; try{ CTX=JSON.parse(localStorage.getItem('lb.seaCtx')||'null'); }catch(e){}
   function pick(){ var q=''; try{ q=(location.search.match(/[?&]season=([a-z_]+)/)||[])[1]||''; if(q) sessionStorage.setItem('lb.seaTest',q); else q=sessionStorage.getItem('lb.seaTest')||''; }catch(e){}
     if(q==='off') return null; if(q){ var f=byK(q); if(f) return f; }
+    // みんなの街（Gateway）は、クリスマスの期間はだれが見てもクリスマス（MITSUさん 2026-11-28）。Channel の部屋・ペット・カードは国と宗教のまま
+    if(window.LB_SEA_GW){ var gx=byK('xmas'); if(CTX){ var K0=keysFor(CTX); for(var j0=0;j0<K0.length;j0++){ var e0=byK(K0[j0]); if(e0&&now(e0)) return e0; } } return gx&&now(gx)?gx:null; }
     if(!CTX) return null; var K=keysFor(CTX); for(var j=0;j<K.length;j++){ var e=byK(K[j]); if(e&&now(e)) return e; } return null; }
   var E=pick();
   function endTxt(e){ if(e.dt){ var x=e.dt[e.dt.length>1?1:0], d=e._end||new Date((dayN(x[0],x[1],x[2])+(e.a||0))*864e5); return (d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日'; } return e.e[0]+'月'+e.e[1]+'日'; }
