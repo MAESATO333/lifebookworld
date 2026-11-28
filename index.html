@@ -517,7 +517,7 @@ requestAnimationFrame(step);
 })();
 </script>
     <div class="parade" aria-label="街を走る乗り物">
-      <p class="worlds-title">友だちと暮らす街</p>
+      <p class="worlds-title">みんなの街</p>
       <p class="worlds-sub">バスや電車、船や飛行機に、Higher Self の名前が乗っています</p>
       <div class="pd-frame"><div id="parade" class="pd-view"></div><div id="pdFlash" class="pd-flash" aria-hidden="true"></div></div>
       <div class="pd-cam"><span id="pdMsg" class="pd-msg" role="status" aria-live="polite"></span><button type="button" id="pdShot" class="pd-btn" aria-label="写真を撮る">📷 写真</button><button type="button" id="pdMovie" class="pd-btn" aria-label="動く写真を撮る">🎬 動く写真</button><button type="button" id="pdPick" class="pd-btn" aria-label="選んでアップで撮る">🔍 アップ</button><button type="button" id="pdAlb" class="pd-btn" aria-label="アルバム">📒 アルバム<span></span></button></div>
@@ -1228,17 +1228,17 @@ document.querySelectorAll('[data-go]').forEach(a => { a.href = GAME_URL + a.data
 <script src="alien/alien.js" defer></script>
 <script src="season/season.js?v=4" defer></script>
 <script>
-/* 2026-11-23 季節のイベント：期間だけ、Gateway の空と「友だちと暮らす街」にかざり（season/season.js）。行事は、この端末の Channel の国と宗教に合わせる（ゲームを開いた時に覚える） */
+/* 2026-11-23 季節のイベント：期間だけ、Gateway の空と「みんなの街」にかざり（season/season.js）。行事は、この端末の Channel の国と宗教に合わせる（ゲームを開いた時に覚える） */
 (function(){ function go(){ try{ var S=window.lbSeason; if(!S||!S.ev) return;
   var sk=document.querySelector('.top-sky'); if(sk) S.deco(sk,{ side:false });
   var pf=document.querySelector('.pd-frame'); if(pf) S.deco(pf,{ side:true });
 }catch(e){} } window.addEventListener('load',function(){ setTimeout(go,700); }); })();
 </script>
 <script>
-/* 2026-11-22（MITSUさん「宇宙人が、あちこちに」）：Gateway の空を UFO が横切る・友だちと暮らす街に UFO と3人 */
+/* 2026-11-22（MITSUさん「宇宙人が、あちこちに」）：Gateway の空を UFO が横切る・みんなの街に UFO と3人 */
 (function(){ function go(){ try{ var A=window.lbAlien; if(!A) return;
   var sk=document.querySelector('.top-sky'); if(sk) A.ufo(sk,{ top:'0px', w:80, d:40, dl:-3 });
-  var pf=document.querySelector('.pd-frame'); if(pf){ /* UFO は消す（MITSUさん 2026-11-24「友達とくらす街で、UFOとして飛んでいる宇宙人だけ消して」）*/ A.walk(pf,{ b:'4%', w:24, d:44, dl:-12 }); }
+  var pf=document.querySelector('.pd-frame'); if(pf){ /* UFO は消す（MITSUさん 2026-11-24「みんなの街で、UFOとして飛んでいる宇宙人だけ消して」）*/ A.walk(pf,{ b:'4%', w:24, d:44, dl:-12 }); }
 }catch(e){} } window.addEventListener('load',function(){ setTimeout(go,600); }); })();
 </script>
 </body>
