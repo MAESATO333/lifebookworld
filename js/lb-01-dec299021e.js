@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.201';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.202';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -20509,7 +20509,7 @@ function flArt(items,ves,label,wr){ const all=(items||[]).filter(x=>FL[x.f]), gs
   if(ves==='one') front=`<path d="M54 72 Q50 84 50 98 Q50 112 60 112 Q70 112 70 98 Q70 84 66 72 Z" fill="#E8B4C8" stroke="#D493AD"/><rect x="54" y="68" width="12" height="5" rx="2" fill="#F2C9D8"/>`;
   if(ves==='ike') front=`<ellipse cx="60" cy="102" rx="40" ry="8" fill="#5A6A7A"/><ellipse cx="60" cy="99" rx="38" ry="6" fill="#8EC3E6"/><rect x="48" y="94" width="24" height="5" rx="1.5" fill="#3A3A3A"/><path d="M20 102 Q60 118 100 102 L96 110 Q60 122 24 110 Z" fill="#46525E"/>`;
   if(ves==='wrap') front=flWrapFront(wr);
-  return `<svg class="fl-art" viewBox="0 0 120 120" role="img" aria-label="${esc(label||items.concat(gs).map(x=>FL[x.f].n).join('・'))}">${back}${st}${heads}${front}${fg}${fh}</svg>`; }
+  return `<svg class="fl-art" viewBox="0 0 120 120" role="img" aria-label="${esc(label||items.concat(gs).map(x=>FL[x.f].n).join('・'))}">${back}${ves==='wrap'?(()=>{ const id='flW'+(++_flWid); return `<clipPath id="${id}"><path d="M60 112 L24 52 L-14 -20 L134 -20 L96 52 Z"/></clipPath><g clip-path="url(#${id})">${st}</g>`; })():st}${heads}${front}${fg}${fh}</svg>`; }
 function flCode(items,ves,wr){ const gs=items.filter(flIsG).slice(0,FL_GMAX), w=ves==='wrap'&&wr?flWr(wr):null, ww=w&&(w[0]||w[1])?'|'+w[0]+'.'+w[1]:''; return items.filter(x=>!flIsG(x)).slice(0,FL_MAX).map(x=>x.f+'.'+x.c).join(',')+'|'+(ves||'')+(gs.length||ww?'|'+gs.map(x=>(x.f-FL_G0)+'.'+x.c).join(','):'')+ww; }
 function flDecode(s){ const [a,v,g,w]=String(s||'').split('|'); const items=(a||'').split(',').map(x=>{ const [f,c]=x.split('.'); return { f:+f, c:c||'' }; }).filter(x=>FL[x.f]&&FL[x.f].c.includes(x.c)); const gs=(g||'').split(',').map(x=>{ const [f,c]=x.split('.'); return { f:FL_G0+(+f), c:c||'' }; }).filter(x=>x.f>=FL_G0&&flIsG(x)&&FL[x.f].c.includes(x.c)); const fs=items.filter(x=>!flIsG(x)).slice(0,FL_MAX); return { items:fs.concat(gs.slice(0,FL_GMAX)), ves:FL_VES[v]?v:'vase', wr:flWr(String(w||'').split('.')) }; }
 // v178.191 花束の包装紙（100枚、v178.193 で日本の柄50枚を足して150枚）とリボン（30本）。絵はコードで描く（画像なし）。番号は送る文字に入るので、順番は変えない・最後に足すだけ。
