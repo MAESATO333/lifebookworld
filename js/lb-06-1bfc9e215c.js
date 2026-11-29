@@ -187,16 +187,18 @@ const PD=pbDraw; pbDraw=function(S,x,y,b,pose){ const f=_sh; if(!f||!(f.k||f.s)|
   const KK=f.k&&SHS[f.k.s]?SHS[f.k.s][0]:null, c=f.k?(SHC[f.k.c]||SHC[0])[1]:'', m=f.k?f.k.m:0;
   const KS=f.s&&SHS[f.s.s]?SHS[f.s.s][0]:null, c2=f.s?(SHC[f.s.c]||SHC[0])[1]:'', m2=f.s?f.s.m:0;
   // 先に 箱だけ数えて、いちばん大きい箱（からだ）を知る。足＝地面についた、たての細い箱で、からだの 1/4 より小さい物だけ
-  let big=0, T=null; try{ const F={ p:S.p, begin(){}, end(){}, deco(){}, box(X,Y,Z,W,D,H){ if(W*D*H>big){ big=W*D*H; T=[X,Y,W,D]; } } }; PD.call(this,F,x,y,b,pose); }catch(e){ big=0; }
+  let big=0, T=null; try{ const F={ p:S.p, begin(){}, end(){}, deco(){}, box(X,Y,Z,W,D,H){ if(W*D*H>big){ big=W*D*H; T=[X,Y,W,D,Z]; } } }; PD.call(this,F,x,y,b,pose); }catch(e){ big=0; }
   /* v178.215：おもちゃ（床の小さな箱）に はかせない＝からだの真下・すぐ横の箱だけ。ねそべりの時の 横にのびた足（低くて細い箱）も足にする */
   const near=(X,Y,W,D)=>!!T&&X<T[0]+T[2]+.35&&X+W>T[0]-.35&&Y<T[1]+T[3]+.35&&Y+D>T[1]-.35;
   S.box=function(X,Y,Z,W,D,H,col,ex){ const leg=big>0&&Z<=0.05&&H>0&&W<=1.2&&D<=1.2&&W*D*H<big*.25&&near(X,Y,W,D)&&((H>=Math.min(W,D)*.6&&H>=Math.max(W,D)*.5)||(H<=.35&&Math.min(W,D)<=.4)); if(!leg||!(KK||KS)) return B.apply(S,arguments);
     const L=[X,Y,Z,W,D,H], lv=v=>Math.min(1,v/H), p=Math.min(W,D)*.07;
+    /* v178.217：足の箱は からだの中まで のびている。見えている高さ VH（からだの下まで）で くつ下・靴の高さを決める＝毛の足が かならず見える */
+    const VH=Math.max(.04,Math.min(H,T&&T[4]>Z?T[4]-Z:H));
     // くつ下：足の箱 L1 に ぬる（もこもこは 少し大きな箱）
-    const sockP=L1=>{ if(!KS) return null; const h1=L1[5], q=v=>Math.min(1,v/h1), C=c2, M=m2;
+    const sockP=L1=>{ if(!KS) return null; const h1=L1[5], q=v=>Math.min(VH*.4/h1,v/h1), C=c2, M=m2; /* v178.217（MITSUさん「脚が消えてる」）：くつ下は 見えている足の下 4割まで、靴は 2.2割（くつ下なしは 3割）まで（からだの前の面が 足の上を かくすので）。上は毛のまま見える */
       switch(KS){
         case 'short': return P=>face(P,L1,0,q(.12),C)+pat(P,L1,0,q(.1),M,C)+face(P,L1,q(.1),q(.12),'#FFFFFF');
-        case 'high': { const t=Math.min(.8,q(.3)); return P=>face(P,L1,0,t,C)+pat(P,L1,0,t-q(.025),M,C)+face(P,L1,t-q(.025),t,'#FFFFFF'); }
+        case 'high': { const t=q(.3); return P=>face(P,L1,0,t,C)+pat(P,L1,0,t-q(.025),M,C)+face(P,L1,t-q(.025),t,'#FFFFFF'); }
         case 'loose': return P=>face(P,L1,0,q(.2),C)+pat(P,L1,0,q(.2),M,C)+[.04,.08,.12,.16].map(v=>face(P,L1,q(v),q(v+.012),bkShade(C,.85))).join('');
         case 'cover': return P=>face(P,L1,0,q(.035),C)+pat(P,L1,0,q(.035),M,C);
         case 'tabi': return P=>face(P,L1,0,q(.12),C)+pat(P,L1,0,q(.1),M,C)+face(P,L1,0,q(.05),'#2B2230',.38,.44)+face(P,L1,q(.1),q(.12),bkShade(C,.85));
@@ -204,8 +206,8 @@ const PD=pbDraw; pbDraw=function(S,x,y,b,pose){ const f=_sh; if(!f||!(f.k||f.s)|
         case 'toe': return P=>face(P,L1,0,q(.12),C)+pat(P,L1,0,q(.12),M,C)+[.25,.4,.55,.7].map(u=>face(P,L1,0,q(.035),bkShade(C,.7),u-.015,u+.015)).join('');
       } return null; };
     const drawLeg=(L1,extra)=>{ const sp=sockP(L1); B.call(S,...L1,col,P=>(ex?ex(P):'')+(sp?sp(P):'')+(extra?extra(P):''));
-      if(KS==='moko'){ const LM=[L1[0]-p,L1[1]-p,L1[2],L1[3]+2*p,L1[4]+2*p,Math.min(L1[5]*.6,.14)]; B.call(S,...LM,c2,P=>pat(P,LM,0,1,m2,c2)+face(P,LM,.8,1,bkShade(c2,1.15))); } };
-    const shell=(h,cc,sole,soleC,extra)=>{ h=Math.min(h,H*.85); drawLeg(L); if(sole) B.call(S,X-p*1.2,Y-p,0,W+p*2.2,D+p*2,sole,soleC||'#FFFFFF');
+      if(KS==='moko'){ const LM=[L1[0]-p,L1[1]-p,L1[2],L1[3]+2*p,L1[4]+2*p,Math.min(L1[5]*.45,.14)]; B.call(S,...LM,c2,P=>pat(P,LM,0,1,m2,c2)+face(P,LM,.8,1,bkShade(c2,1.15))); } };
+    const shell=(h,cc,sole,soleC,extra)=>{ h=Math.min(h,VH*(KS?.22:.3)); drawLeg(L); if(sole) B.call(S,X-p*1.2,Y-p,0,W+p*2.2,D+p*2,sole,soleC||'#FFFFFF');
       const LL=[X-p,Y-p*.8,sole||0,W+p*2,D+p*1.6,Math.max(.01,h-(sole||0))]; B.call(S,...LL,cc,P=>pat(P,LL,0,1,m,cc)+(extra?extra(P,LL):'')); };
     switch(KK){
       // ===== 靴 =====
