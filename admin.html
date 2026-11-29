@@ -292,9 +292,20 @@ async function coSave(){ const { doc, setDoc }=D; const m=$('#coMsg');
 document.addEventListener('click',e=>{ if(e.target&&e.target.id==='coSave') coSave(); });
 
 // ---- 🌸 上級ヒーリングの方（hl/{id} = { by, k:[3], g:[期,期,9], ok, t }、hlr/{id} = { nm:氏名 }） ----
+// v178.216 同じ氏名の人生が2つ以上あれば、one/{氏名のハッシュ} にまとめて入れる（ゲームの「どの人生を見守りますか？」に、まだ開いていない人生も並ぶ）
+async function oneSeed(rows,os){ const { doc, setDoc }=D; const have={}, P={}; if(os) os.forEach(x=>{ const d=x.data()||{}; have[x.id]=d.L||{}; P[x.id]=d.p||''; });
+  const key=v=>String(v||'').normalize('NFKC').toLowerCase().replace(/[\s　・.。、,]+/g,'').slice(0,40);
+  const G={}, out={}; rows.forEach(r=>{ const k=key(r.nm); if(k) (G[k]=G[k]||[]).push(r); });
+  for(const k in G){ if(G[k].length<2) continue;
+    const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lbone|'+k)); const h=Array.from(new Uint8Array(b)).slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
+    const L=Object.assign({},have[h]||{}), add={}; G[k].forEach(r=>{ if(!L[r.id]) add[r.id]={ hs:String(r.by||'').slice(0,20), t:r.t||Date.now(), ad:1 }; });
+    if(Object.keys(add).length){ await setDoc(doc(db,'one',h),{ L:add },{ merge:true }); Object.assign(L,add); }
+    Object.keys(L).forEach(id=>{ out[id]=P[h]?(P[h]===id?'pick':'zz'):'wait'; }); }
+  return out; }
 async function hlLoad(){ const { collection, getDocs }=D; const box=$('#hlList'), btn=$('#hlBtn'); btn.disabled=true; box.innerHTML='<p class="empty">読みこみ中…</p>';
   try{ const [snap,rs,os]=await Promise.all([getDocs(collection(db,'hl')),getDocs(collection(db,'hlr')),getDocs(collection(db,'one')).catch(()=>null)]); const NM={}; rs.forEach(x=>{ NM[x.id]=(x.data()||{}).nm||''; }); const ONE={}; /*v178.189*/ if(os) os.forEach(x=>{ const d=x.data()||{}; const ids=Object.keys(d.L||{}); if(ids.length<2) return; ids.forEach(id=>{ ONE[id]=d.p?(d.p===id?'pick':'zz'):'wait'; }); });
     const rows=[]; snap.forEach(x=>{ const d=x.data()||{}; const k=Array.isArray(d.k)?d.k:[]; if(k.some(Boolean)) rows.push({ id:x.id, by:d.by||'（名前なし）', nm:NM[x.id]||'', k, g:Array.isArray(d.g)?d.g:[], ok:d.ok===true, t:+d.t||0, one:ONE[x.id]||'' }); });
+    try{ const S=await oneSeed(rows,os); rows.forEach(r=>{ if(!r.one&&S[r.id]) r.one=S[r.id]; }); }catch(e){} /*v178.216 同じ氏名の人生を、管理ページから1つの一覧にまとめる*/
     rows.sort((a,b)=>((a.one==='zz')-(b.one==='zz'))||(a.ok-b.ok)||(b.t-a.t));
     const what=r=>['上級ヒーリング 修了生','研究科 修了生','ワーク 現役生'].map((L,i)=>r.k[i]?L+(i<2?(r.g[i]?' '+r.g[i]+'期':''):' 研究科9期'):'').filter(Boolean).join('<br>');
     const wait=rows.filter(r=>!r.ok&&r.one!=='zz').length;
