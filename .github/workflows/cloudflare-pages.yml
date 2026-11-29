@@ -1,0 +1,26 @@
+# LIFE BOOK：main に公開したら、Cloudflare Pages（lifebook-site、仮の住所 lifebook-site-6uj.pages.dev）にも同じ中身を送る。
+# 必要な秘密の値（GitHub の Settings → Secrets → Actions）：CLOUDFLARE_API_TOKEN（Cloudflare Pages: Edit だけの鍵）
+name: Cloudflare Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: cf-pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make site folder
+        run: |
+          mkdir -p _site
+          git archive HEAD | tar -x -C _site
+          rm -rf _site/tools _site/CNAME _site/.github
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 20cc75959c20434863c9c66258ee5e63
+          command: pages deploy _site --project-name=lifebook-site --branch=main --commit-dirty=true
