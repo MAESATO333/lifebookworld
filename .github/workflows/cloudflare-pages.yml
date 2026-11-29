@@ -19,8 +19,12 @@ jobs:
           git archive HEAD | tar -x -C _site
           rm -rf _site/tools _site/CNAME _site/.github
       - name: Deploy
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: 20cc75959c20434863c9c66258ee5e63
-          command: pages deploy _site --project-name=lifebook-site --branch=main --commit-dirty=true
+        env:
+          RAW: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 20cc75959c20434863c9c66258ee5e63
+        run: |
+          # 貼りつけた時に改行や余分な文字が入っても、鍵の部分だけ取り出す
+          export CLOUDFLARE_API_TOKEN=$(printf '%s' "$RAW" | grep -oE '[A-Za-z0-9_-]{40,}' | head -1)
+          echo "::add-mask::$CLOUDFLARE_API_TOKEN"
+          echo "token length: ${#CLOUDFLARE_API_TOKEN}, lines in secret: $(printf '%s' "$RAW" | wc -l)"
+          npx --yes wrangler@4.169.0 pages deploy _site --project-name=lifebook-site --branch=main --commit-dirty=true
