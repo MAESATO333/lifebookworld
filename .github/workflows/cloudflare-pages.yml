@@ -1,4 +1,4 @@
-# LIFE BOOK：main に公開したら、Cloudflare Pages（lifebook-site）にも同じ中身を送る。
+# LIFE BOOK：main に公開したら、Cloudflare Pages（lifebook-site、仮の住所 lifebook-site-6uj.pages.dev）にも同じ中身を送る。
 # 必要な秘密の値（GitHub の Settings → Secrets → Actions）：CLOUDFLARE_API_TOKEN（Cloudflare Pages: Edit だけの鍵）
 name: Cloudflare Pages
 on:
