@@ -805,7 +805,7 @@ function pgListen(lid){ const me0=myId(), id=lid||me0, al=id!==me0; if(!al&&_pgL
 setInterval(()=>{ try{ pgListen(); }catch(_){} },3000); setTimeout(()=>{ try{ pgListen(); }catch(_){} },1500);
 // ペットのつながりの木：贈るボタン
 if(typeof gsPetTreeHTML==='function'){ const G=gsPetTreeHTML; gsPetTreeHTML=function(fr){ const h=G.apply(this,arguments); try{ const n=gsFrPets(fr).filter(p=>!p.g).length; if(!n||!h) return h;
-    return h.replace(/<\/div>\s*$/,'')+`<button type="button" class="pg-open" data-gspz="0">🎁 友だちのペットに プレゼントを贈る</button>${(typeof pgAdmOn==='function'&&pgAdmOn())?'<button type="button" class="pg-open pg-admopen" data-pgfr="1">👑 友だちのペット 全員に贈る（管理人だけ）</button>':''}</div>`; }catch(e){ return h; } }; }
+    return h.replace(/<\/div>\s*$/,'')+`<button type="button" class="pg-open" data-gspz="0">🎁 友だちのペットに プレゼントを贈る</button>${(typeof pgAdmOn==='function'&&pgAdmOn())?'<button type="button" class="pg-open pg-admopen" data-pgfr="1">✅ 友だちのペット 全員に贈る</button>':''}</div>`; }catch(e){ return h; } }; }
 // うちのペットのページ：届いたプレゼント
 if(typeof mpPageHTML==='function'){ const MP=mpPageHTML; mpPageHTML=function(){ let h=MP.apply(this,arguments); try{ const p=mpGet(); const g=(p&&Array.isArray(p.gifts)?p.gifts:[]).slice(-12).reverse(); if(!g.length) return h;
     const vt=pgViewedT(), C=typeof pmCounts==='function'?pmCounts(p):{l:0,f:0,o:0}, nn=pgNewCount(p);
@@ -1042,11 +1042,11 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`); }catch(e){}
 
 // v178.169 管理人だけ：友だちのペット全員に、ごはん か 可愛い！ を まとめて贈る（1匹1件。きょう贈った子はとばす）
-function pgAdmOn(){ try{ return typeof hkIsAdm==='function'&&hkIsAdm(); }catch(_){ return false; } }
+function pgAdmOn(){ try{ return typeof lbBulkOn==='function'&&lbBulkOn(); }catch(_){ return false; } }
 function pgAdmSrc(){ const a=(window._pgFrL||[]).slice(); try{ gsFrPets(_gsFr).forEach(p=>{ if(p&&p.oid&&!p.g) a.push({ oid:p.oid, n:p.b, hs:p.owner }); }); }catch(_){} return a; }
 function pgAdmPets(L){ const seen=new Set(); return (L||[]).filter(x=>x&&x.oid&&pgPetOf(x.oid)&&!seen.has(x.oid)&&seen.add(x.oid)); }
 function pgAdmHTML(L){ if(!pgAdmOn()) return ''; const n=pgAdmPets(pgAdmSrc()).length; if(!n) return '';
-  return `<div class="pg-adm"><p class="pg-adm-h">👑 友だちのペット 全員（${n}匹）に まとめて贈る<small>管理人だけに見えます。きょう もう贈った子には 贈りません</small></p><p class="pg-adm-q">何を贈りますか？（押すと、全員に贈ります）</p><div class="pg-adm-b" data-pgadm9="1">${PG_KSET.map(k=>{ const c=k==='cake'?pgAdmPets(pgAdmSrc()).filter(x=>pgBday(pgPetOf(x.oid))).length:-1; return `<button type="button" class="mp-btn" data-pgadm="${k}"${c===0?' disabled title="きょうお誕生日の子がいません"':''}>${pgIco(k)} ${pgName(k)}</button>`; }).join('')}</div><small class="pg-adm-s">🎂 ケーキは、きょうお誕生日の子（${pgAdmPets(pgAdmSrc()).filter(x=>pgBday(pgPetOf(x.oid))).length}匹）にだけ届きます</small><p class="pg-adm-n" role="status"></p></div>${admLogHTML(PG_KSET.filter(k=>k!=='flower').concat('pflower'))}`; }
+  return `<div class="pg-adm"><p class="pg-adm-h">✅ 友だちのペット 全員（${n}匹）に まとめて贈る<small>きょう もう贈った子には 贈りません</small></p><p class="pg-adm-q">何を贈りますか？（押すと、全員に贈ります）</p><div class="pg-adm-b" data-pgadm9="1">${PG_KSET.map(k=>{ const c=k==='cake'?pgAdmPets(pgAdmSrc()).filter(x=>pgBday(pgPetOf(x.oid))).length:-1; return `<button type="button" class="mp-btn" data-pgadm="${k}"${c===0?' disabled title="きょうお誕生日の子がいません"':''}>${pgIco(k)} ${pgName(k)}</button>`; }).join('')}</div><small class="pg-adm-s">🎂 ケーキは、きょうお誕生日の子（${pgAdmPets(pgAdmSrc()).filter(x=>pgBday(pgPetOf(x.oid))).length}匹）にだけ届きます</small><p class="pg-adm-n" role="status"></p></div>${admLogHTML(PG_KSET.filter(k=>k!=='flower').concat('pflower'))}`; }
 let _pgAdmBusy=false;
 async function pgAdmAll(k,box){ if(_pgAdmBusy||!pgAdmOn()) return; const say=t=>{ const n=box&&box.querySelector('.pg-adm-n'); if(n) n.textContent=t; };
   if(!pgOn()){ say('いまサーバーに つながっていません。少しまってから、もう一度押してね。'); return; }
@@ -1055,7 +1055,7 @@ async function pgAdmAll(k,box){ if(_pgAdmBusy||!pgAdmOn()) return; const say=t=>
   try{ for(let i=0;i<L.length;i+=10){ await Promise.all(L.slice(i,i+10).map(async x=>{ let r; try{ r=await pgWrite(x.oid,k,''); }catch(_){ r='retry'; } const nm=`${x.n}（${x.hs||'友だち'}さん）`; if(r===true){ ok++; okN.push(nm); } else { ng++; ngL.push({ n:nm, w:r==='perm'?admWhy('perm'):'通信がうまくいきませんでした（もう一度押すと、のこりの子に贈れます）' }); } done++; say(`おくっています… ${done}/${L.length}匹`); })); } }
   finally{ _pgAdmBusy=false; box.querySelectorAll('[data-pgadm]').forEach(b=>b.disabled=false); }
   admLogAdd({ t:Date.now(), day:pgDay(), k:k==='flower'?'pflower':k, ok:okN, ng:ngL }); try{ const lg=box.parentNode.querySelector('.adm-log'), h=admLogHTML(PG_KSET.filter(k=>k!=='flower').concat('pflower')); if(lg) lg.outerHTML=h; else box.insertAdjacentHTML('afterend',h); }catch(_){}
-  const t=`👑 ${ok}匹に ${pgIco(k)} ${pgName(k)}を贈りました`+(ng?`（${ng}匹には 届きませんでした。もう一度押すと、のこりの子に贈れます）`:''); say(t); pgToast(t); }
+  const t=`💌 ${ok}匹に ${pgIco(k)} ${pgName(k)}を贈りました`+(ng?`（${ng}匹には 届きませんでした。もう一度押すと、のこりの子に贈れます）`:''); say(t); pgToast(t); }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-pgadm]'); if(!b) return; e.preventDefault(); e.stopPropagation(); pgAdmAll(b.dataset.pgadm,b.closest('.pg-adm')); },true);
 // v178.92（MITSUさん 2026-11-19）：うちのペットの家から「🎁 友だちにプレゼント」→ 友だちのペットをえらぶ → そのペットの画面（プレゼントのボタンがある）
 function pgFrPick(){ let L=[]; try{ const seen=new Set(); L=(prPets()||[]).filter(x=>x&&x.oid&&!x.mine&&!seen.has(x.oid+'|'+x.n)&&seen.add(x.oid+'|'+x.n)); }catch(e){} window._pgFrL=L;

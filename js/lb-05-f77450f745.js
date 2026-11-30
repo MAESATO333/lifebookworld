@@ -19,6 +19,10 @@ const HK_ADM_H=2270602714953439, HK_ADM_DAY=100000;
 function hkH53(t){ let a=0xdeadbeef^369,b=0x41c6ce57^369; for(let i=0;i<t.length;i++){ const c=t.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677); } a=Math.imul(a^(a>>>16),2246822507); a^=Math.imul(b^(b>>>13),3266489909); b=Math.imul(b^(b>>>16),2246822507); b^=Math.imul(a^(a>>>13),3266489909); return 4294967296*(2097151&b)+(a>>>0); }
 function hkIsAdm(){ try{ const u=(typeof acUser==='function')?acUser():null; if(!u) return false; /* v178.174：Google でつないだ人生は emailVerified が false のことがある → Google の情報のメールで見る */ const g=(u.providerData||[]).find(x=>x&&x.providerId==='google.com'); if(!g) return false; return [g.email,u.email].some(m=>m&&hkH53(String(m).trim().toLowerCase())===HK_ADM_H); }catch(e){ return false; } }
 /* v178.173：お花・ペットの管理人ボタンからも見えるように（この中の関数は外から見えなかった） */ try{ window.hkIsAdm=hkIsAdm; }catch(_){}
+/* 一括選択(2026-11-30)：管理人＋MITSUさんが決めた人だけ（端末の番号のしるしで見る。名前ではないので、ほかの人には出ない） */
+const LB_BULK_H=[];
+function lbBulkOn(){ try{ if(hkIsAdm()) return true; if(!LB_BULK_H.length) return false; const ids=[String(myId())]; try{ (store.get('hitotsu.alias',[])||[]).forEach(a=>{ if(a&&a.i) ids.push(String(a.i)); }); }catch(_){} return ids.some(i=>LB_BULK_H.includes(hkH53('bk|'+i))); }catch(e){ return false; } }
+try{ window.lbBulkOn=lbBulkOn; }catch(_){}
 function hkDaily(s){ const n=hkFriends(), rk=hkRank(s.given); if(hkIsAdm()) return { n, fr:hkFrLight(n), rk, total:HK_ADM_DAY, adm:1 }; return { n, fr:hkFrLight(n), rk, total:hkFrLight(n)+rk[2] }; }
 // ログインが あとから終わった日は、今日の残り分を たす（今日の 毎日の光の合計が 100,000 になるまで）
 function hkAdmTop(s){ if(!hkIsAdm()||s.claim!==hkDay()||!Array.isArray(s.log)) return false; const t=hkDay(), dOf=x=>Math.floor((x-new Date(x).getTimezoneOffset()*6e4)/864e5);
@@ -113,10 +117,20 @@ const HK_AMT=[10,30,50,100], HK_MSGS=['いつもありがとう','おめでと�
 let hkTo='', hkAmt=50, hkMsg=0, hkBusy=false, hkTos=null;
 const HK_MAXTO=20, HK_AMTMAX=1000000, HK_BACKMAX=Infinity;
 // v178.162 管理人だけ：何人でも選べる＋名前のある友だち全員を一度に選ぶ（名前が「友だち」のまま・空の人はのぞく）
-function hkMaxTo(){ return hkIsAdm()?100000:HK_MAXTO; }
+function hkMaxTo(){ return lbBulkOn()?100000:HK_MAXTO; }
 function hkNamed(s){ return hkFrList().filter(f=>{ const n=String(f.by||'').trim(); return n&&n!=='友だち'&&hkSentN(s,f.id)<3; }); }
-function hkAdmAll(){ if(!hkIsAdm()) return; hkTos=hkNamed(hkState()).map(f=>f.id); hkRender(); }
+function hkAdmAll(){ if(!lbBulkOn()) return; hkTos=hkNamed(hkState()).map(f=>f.id); hkRender(); }
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-hkall]'); if(t) hkAdmAll(); });
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-hknone]'); if(t&&lbBulkOn()){ hkTos=[]; hkRender(); } });
+// 2026-11-30 管理人だけ：一括選択できる人を決める（友だちを押す → しるしの番号を Claude に送る）
+let hkBkSel=[], hkBkOpen=false;
+function hkBkPickHTML(){ if(!hkIsAdm()) return ''; const fr=hkFrList().filter(f=>{ const n=String(f.by||'').trim(); return n&&n!=='友だち'; });
+  const out=hkBkSel.map(id=>{ const f=fr.find(x=>x.id===id); return (f?f.by:'?')+' '+hkH53('bk|'+id); }).join('\n');
+  return `<details class="hk-card hk-bkp"${hkBkOpen?' open':''}><summary>👑 一括選択できる人を決める（管理人だけ）</summary><p class="hk-note">一括選択を使える人を押して ✓ をつけ、下に出た番号を そのまま Claude に送ってください。</p><div class="hk-chips">${fr.map(f=>{ const on=hkBkSel.includes(f.id); return `<button type="button" class="hk-chip${on?' on':''}" data-hkbk="${hkEsc(f.id)}">${on?'✓ ':''}${hkEsc(f.by)}</button>`; }).join('')}</div>${hkBkSel.length?`<p class="hk-h3">送る番号（${hkBkSel.length}人）</p><textarea class="hk-bkout" readonly rows="${Math.min(6,hkBkSel.length+1)}">${hkEsc(out)}</textarea><button type="button" class="hk-btn hk-sub" data-hkbkcp="1">📋 番号をコピーする</button>`:''}</details>`; }
+document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.classList&&d.classList.contains('hk-bkp')) hkBkOpen=d.open; },true);
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-hkbk],[data-hkbkcp]'); if(!t||!hkIsAdm()) return;
+  if(t.dataset.hkbkcp){ const a=document.querySelector('.hk-bkout'); const v=a?a.value:''; try{ navigator.clipboard.writeText(v).then(()=>hkToast('📋 コピーしました'),()=>{ a.select(); hkToast('番号を長押しして コピーしてね'); }); }catch(_){ if(a) a.select(); } return; }
+  const id=t.dataset.hkbk; hkBkSel=hkBkSel.includes(id)?hkBkSel.filter(x=>x!==id):hkBkSel.concat([id]); hkBkOpen=true; hkRender(); });
 // v178.163 ありがとう返し のしくみを、贈った人に知らせるポップ（MITSUさん）
 function hkTyPop(a,n,bk,name){ try{ const old=document.getElementById('hkTy'); if(old) old.remove(); const ex=a>0;
   const A=ex?fmt(a):'贈った', B=ex?fmt(hkBack(a)):'その半分の'; const who=ex?(n>1?`${n}人の友だち`:`${hkEsc(name||'友だち')}さん`):'相手';
@@ -138,15 +152,15 @@ function hkGiveHTML(s){ const fr=hkFrList(), b=hkBal(s);
   if(!fr.length) return `<h2 class="hk-h">💌 友だちに光を贈る</h2><div class="hk-card hk-c"><p>まだ友だちがいません。</p><p class="hk-note">「友だちに紹介」から つながると、光を贈れます。友だちが増えると、毎日の光も増えます。</p></div>`;
   if(!Array.isArray(hkTos)) hkTos=[];
   hkTos=hkTos.filter(id=>fr.some(f=>f.id===id)&&hkSentN(s,id)<3);
-  const MX=hkMaxTo(), full=hkTos.length>=MX, cust=!HK_AMT.includes(hkAmt), adm=hkIsAdm(), nm=adm?hkNamed(s).length:0;
+  const MX=hkMaxTo(), full=hkTos.length>=MX, cust=!HK_AMT.includes(hkAmt), adm=lbBulkOn(), nm=adm?hkNamed(s).length:0;
   return `<h2 class="hk-h">💌 だれに贈りますか？<small>押すと ✓ がつきます。${adm?'何人でも':HK_MAXTO+'人まで'} いっしょに 選べます</small></h2>
-  ${adm?`<button type="button" class="hk-btn hk-sub" data-hkall="1">👑 名前のある友だち 全員を選ぶ（${nm}人）</button>`:''}
+  ${adm?`<div class="hk-bulk"><button type="button" class="hk-btn hk-sub" data-hkall="1">✅ 名前のある友だち 全員を選ぶ（${nm}人）</button>${hkTos.length?`<button type="button" class="hk-btn hk-sub" data-hknone="1">✓ を ぜんぶ はずす</button>`:''}</div>`:''}
   <div class="hk-card hk-fl">${fr.map(f=>{ const n=hkSentN(s,f.id), on=hkTos.includes(f.id), dis=n>=3||(full&&!on); return `<button type="button" class="hk-fr hk-frm${on?' on':''}" data-hkto="${f.id}" aria-pressed="${on}"${dis?' disabled':''}><span class="hk-ck" aria-hidden="true">${on?'✓':''}</span><span class="hk-frn">${hkEsc(f.by)}</span><small>${n>=3?'今日はもう3回 贈りました':n?'今日 '+n+'回 贈りました':''}</small></button>`; }).join('')}</div>
   <h3 class="hk-h3">1人に いくつ贈りますか？</h3><div class="hk-chips">${HK_AMT.map(a=>`<button type="button" class="hk-chip${a===hkAmt&&!cust?' on':''}" data-hkamt="${a}">${a}</button>`).join('')}</div>
   <label class="hk-amt"><span>ほかの数</span><input id="hkAmtIn" type="number" inputmode="numeric" min="1" max="${HK_AMTMAX}" step="1" placeholder="例：500" value="${cust&&hkAmt?hkAmt:''}"><span>光</span></label>
   <h3 class="hk-h3">ひとこと</h3><div class="hk-chips">${HK_MSGS.map((m,i)=>`<button type="button" class="hk-chip${i===hkMsg?' on':''}" data-hkmsg="${i}">${m}</button>`).join('')}</div>
   <div class="hk-card hk-sum" id="hkSum">${hkSumHTML(b)}</div>
-  <p class="hk-note hk-c"><button type="button" class="hk-tyq" data-hktyq="1">❓ ありがとう返しって？</button><br>贈ると、半分が「ありがとう返し」で もどります${HK_BACKMAX<1e9?`（1人につき 最大${HK_BACKMAX}光）`:''}。同じ人へは 1日3回まで。</p>`; }
+  <p class="hk-note hk-c"><button type="button" class="hk-tyq" data-hktyq="1">❓ ありがとう返しって？</button><br>贈ると、半分が「ありがとう返し」で もどります${HK_BACKMAX<1e9?`（1人につき 最大${HK_BACKMAX}光）`:''}。同じ人へは 1日3回まで。</p>${hkBkPickHTML()}`; }
 function hkSumHTML(b){ const n=hkTos.length, a=hkAmt|0, t=a*n, bk=hkBack(a)*n, ok=n&&a>=1&&a<=HK_AMTMAX&&t<=b;
   return `<p class="hk-sumr"><span>${n?`1人 ${fmt(a)}光 × ${n}人`:'まだ だれも 選んでいません'}</span><b>${n?'合計 '+fmt(t)+'光':''}</b></p>
   ${n&&t>b?`<p class="hk-warn">光が たりません（残高 ${fmt(b)}光）</p>`:n&&bk?`<p class="hk-note">ありがとう返し：+${fmt(bk)}光 もどります</p>`:''}
@@ -280,7 +294,7 @@ function hkUseMine(s){ const p=hkPet(), b=hkBal(s);
     <p class="hk-note">${n?`🌸 いま ${n}本の お花が 家のまわりに うかんでいます`:'贈った本数の お花が、7日間 家のまわりに ふわふわ うかびます。お部屋には 小さな花びん。'}</p></div>
     ${HK_BQ.map(([k,c])=>`<button type="button" class="hk-btn hk-room" data-hk="buy" data-hkb="f:${k}"${c>b?' disabled':''}><b>💐 花束 ${k}本</b><small>${c}光</small></button>`).join('')}
     <button type="button" class="hk-btn hk-sub hk-mt" data-hk="house">🏠 ${hkEsc(p.name)}の家を見る（📒 保存で写真に）</button>`; }
-function hkBuy(c){ if(hkTgt){ hkUBuy(c); return; } const s=hkState(), p=hkPet(); if(!p) return; let cost=0, done='';
+function hkBuy(c){ if(hkSel){ hkMBuy(c); return; } if(hkTgt){ hkUBuy(c); return; } const s=hkState(), p=hkPet(); if(!p) return; let cost=0, done='';
   if(c.startsWith('d:')){ const D=HK_DREAMS.find(x=>x[0]===c.slice(2)); if(!D||(p.hkd||[]).some(x=>x.k===D[0])) return; cost=D[3]; if(cost>hkBal(s)){ hkToast('光が たりません'); return; }
     hkSpend(s,cost); hkLog(s,-cost,'use',`🌙 ${p.name}の夢「${D[2]}」`); hkPut(s); p.hkd=(p.hkd||[]).concat([{ k:D[0], t:Date.now(), cl:p.cl?hkClKey(p.cl):'' }]); try{ mpLog(p,`🌙 夢がかなった：${D[2]}。${D[4]}`,'dream'); }catch(e){} mpSet(p); done=`🌙 ${p.name}の夢「${D[2]}」が かないました`; }
   else if(c==='c'||c==='cw'){ const k=hkClKey(hkCl), own=hkOwn(s); if(c==='c'&&!own.includes(k)){ cost=HK_CLP; if(cost>hkBal(s)){ hkToast('光が たりません'); return; } hkSpend(s,cost); hkLog(s,-cost,'use',`✨ キラキラの服「${pgClName(hkCl)}」`); s.own=own.concat([k]); hkPut(s); }
@@ -295,13 +309,60 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
 setInterval(()=>{ if(document.hidden) return; document.querySelectorAll('.hkfl:not(.hkfl-still)').forEach(g=>{ const r=g.getBoundingClientRect(); const on=r.width>0&&r.bottom>0&&r.top<innerHeight; g.classList.toggle('hkfl-off',!on); }); },1500);
 
 // ---- v178.108 友だちのペットにも贈る（Firebase：ids/{相手}/hku/{自分_日付_1〜5}、k=d夢/c服/f花束）----
-let hkTgt='', hkUBusy=false;
+let hkTgt='', hkUBusy=false, hkSel=null; /* 2026-11-30 hkSel＝一括で選んだ子の oid（null＝ひとりずつ） */
 function hkFrPets(){ let L=[]; try{ const fr=new Set(hkFrList().map(f=>f.id)); const seen=new Set(); L=(typeof prPets==='function'?prPets():[]).filter(x=>x&&x.oid&&!x.mine&&fr.has(String(x.oid))&&!seen.has(String(x.oid))&&seen.add(String(x.oid))).map(x=>({ oid:String(x.oid), n:String(x.n||'ペット').slice(0,20), id:x.id, hs:String(x.hs||'友だち').slice(0,20), kind:(typeof PB_ALL!=='undefined'&&PB_ALL[x.id]||{}).kind||'' })); }catch(e){} return L; }
 function hkTgtPet(){ return hkTgt?hkFrPets().find(x=>x.oid===hkTgt)||null:null; }
 function hkUSentN(s,oid){ return ((s.usent||{})[oid+'|'+hkYmd()])|0; }
 function hkTgtHTML(){ const p=hkPet(), L=hkFrPets(); if(hkTgt&&!L.some(x=>x.oid===hkTgt)) hkTgt='';
-  return `<div class="hk-tg"><p class="hk-h3">だれに贈りますか？</p><div class="hk-chips"><button type="button" class="hk-chip${!hkTgt?' on':''}" data-hktg="">🐾 うちの${p?hkEsc(p.name):'ペット'}</button>${L.map(x=>`<button type="button" class="hk-chip${hkTgt===x.oid?' on':''}" data-hktg="${hkEsc(x.oid)}">${hkEsc(x.n)} <small>${hkEsc(x.hs)}さん</small></button>`).join('')}</div>${L.length?'':'<p class="hk-note">友だちがペットを迎えると、友だちのペットにも贈れます。</p>'}</div>`; }
-function hkUseHTML(s){ const t=hkTgtHTML(); return t+(hkTgt?hkUseFriend(s):hkUseMine(s)); }
+  if(hkSel&&!lbBulkOn()) hkSel=null; if(hkSel) hkSel=hkSel.filter(o=>L.some(x=>x.oid===o));
+  if(hkSel) return `<div class="hk-tg"><p class="hk-h3">だれに贈りますか？<small class="hk-seln">${hkSel.length}匹 えらんでいます（押すと はずせます）</small></p><div class="hk-bulk"><button type="button" class="hk-btn hk-sub" data-hkmall="0">← ひとりずつ えらぶ</button>${hkSel.length<L.length?`<button type="button" class="hk-btn hk-sub" data-hkmall="1">✅ 全員を選ぶ（${L.length}匹）</button>`:`<button type="button" class="hk-btn hk-sub" data-hkmall="2">✓ を ぜんぶ はずす</button>`}</div><div class="hk-chips">${L.map(x=>{ const on=hkSel.includes(x.oid); return `<button type="button" class="hk-chip${on?' on':''}" data-hkms="${hkEsc(x.oid)}" aria-pressed="${on}">${on?'✓ ':''}${hkEsc(x.n)} <small>${hkEsc(x.hs)}さん</small></button>`; }).join('')}</div></div>`;
+  return `<div class="hk-tg"><p class="hk-h3">だれに贈りますか？</p>${lbBulkOn()&&L.length>1?`<div class="hk-bulk"><button type="button" class="hk-btn hk-sub" data-hkmall="1">✅ 友だちのペット 全員を選ぶ（${L.length}匹）</button></div>`:''}<div class="hk-chips"><button type="button" class="hk-chip${!hkTgt?' on':''}" data-hktg="">🐾 うちの${p?hkEsc(p.name):'ペット'}</button>${L.map(x=>`<button type="button" class="hk-chip${hkTgt===x.oid?' on':''}" data-hktg="${hkEsc(x.oid)}">${hkEsc(x.n)} <small>${hkEsc(x.hs)}さん</small></button>`).join('')}</div>${L.length?'':'<p class="hk-note">友だちがペットを迎えると、友だちのペットにも贈れます。</p>'}</div>`; }
+function hkUseHTML(s){ const t=hkTgtHTML(); return t+(hkSel?hkUseMulti(s):hkTgt?hkUseFriend(s):hkUseMine(s)); }
+// 一括：選んだ子の中で、いま贈れる子（同じ人へ1日5回まで・同じ夢は1回・水の中の子は服なし）
+function hkMPets(){ const L=hkFrPets(); return (hkSel||[]).map(o=>L.find(x=>x.oid===o)).filter(Boolean); }
+function hkMOk(s,x,c){ if(hkUSentN(s,x.oid)>=5) return false; if(c.startsWith('d:')) return !(s.ulog||{})[x.oid+'|d'+c.slice(2)]; if(c==='c') return typeof pgClOk!=='function'||pgClOk(x.kind); return true; }
+function hkMBtn(s,c,cost,label){ const P=hkMPets(), ok=P.filter(x=>hkMOk(s,x,c)), n=ok.length, t=cost*n, b=hkBal(s), skip=P.length-n;
+  return `<button type="button" class="hk-btn hk-room" data-hk="buy" data-hkb="${c}"${!n||t>b?' disabled':''}><b>💌 ${label} を ${n}匹に 贈る</b><small>1匹 ${cost}光 × ${n}匹 ＝ 合計 ${t.toLocaleString('ja-JP')}光${t>b?'（光が たりません）':''}${skip?`・${skip}匹は 贈れないので とばします`:''}</small></button>`; }
+function hkUseMulti(s){ const P=hkMPets();
+  if(!P.length) return `<div class="hk-card hk-c"><p>贈る子を 上で えらんでね。</p></div>`;
+  const lim=`<p class="hk-note hk-c">同じ人へは 1日5回まで。今日もう5回 贈った人の子は とばします。</p>`;
+  if(hkView==='use') return `<h2 class="hk-h">🌙 光を使う<small>えらんだ ${P.length}匹に まとめて贈ります</small></h2>
+    <button type="button" class="hk-btn hk-room" data-hk="dream"><b>🌙 夢を創る部屋</b><small>夢をプレゼント 1匹 100〜300光</small></button>
+    <button type="button" class="hk-btn hk-room" data-hk="clothes"><b>✨ 服を創る部屋</b><small>キラキラの服を プレゼント 1匹 50光</small></button>
+    <button type="button" class="hk-btn hk-room" data-hk="flower"><b>💐 花の部屋</b><small>花束 30本・60本・100本</small></button>${lim}`;
+  if(hkView==='dream') return `<h2 class="hk-h">🌙 夢を創る部屋<small>えらんだ ${P.length}匹の夢を、光でかなえて あげます</small></h2>${lim}
+    ${HK_DREAMS.map(D=>`<div class="hk-card hk-dc"><div class="hk-dt"><b>${D[1]} ${hkEsc(D[2])}</b><span>1匹 ${D[3]}光</span></div>${hkMBtn(s,'d:'+D[0],D[3],'この夢')}</div>`).join('')}`;
+  if(hkView==='clothes'){ const x=P.find(y=>typeof pgClOk!=='function'||pgClOk(y.kind))||P[0];
+    const row=(key,L,off)=>`<div class="pg-clr" role="group">${L.map((y,i)=>{ const v=i+off, on=hkCl[key]===v; return key==='c'?`<button type="button" class="pg-clc${on?' on':''}" data-hkcl="c|${v}" style="background:${y[1]}" aria-label="${y[0]}" title="${y[0]}"></button>`:`<button type="button" class="pg-clk${on?' on':''}" data-hkcl="${key}|${v}">${key==='m'?y[1]+' ':''}${key==='s'?y[1]:y[0]}</button>`; }).join('')}</div>`;
+    return `<h2 class="hk-h">✨ 服を創る部屋<small>えらんだ子に キラキラの服を プレゼント・1着 ${HK_CLP}光</small></h2>
+    <div class="hk-card hk-c"><div class="hk-clpv">${hkFrArt(x,hkCl)}</div><p><b>${hkEsc(pgClName(hkCl))}</b></p>${hkMBtn(s,'c',HK_CLP,'この服')}<p class="hk-note">水の中で くらす子は 服を着られないので、とばします。</p></div>${lim}
+    <p class="pg-cll">形</p>${row('s',PG_CLS,0)}<p class="pg-cll">キラキラの色</p>${row('c',HK_CC,HK_CC0)}<p class="pg-cll">キラキラの模様</p>${row('m',HK_CMS,HK_CM0)}`; }
+  return `<h2 class="hk-h">💐 花の部屋<small>えらんだ ${P.length}匹の家に 花束を贈ります</small></h2>
+    <div class="hk-card hk-c"><p class="hk-note">贈った本数の お花が、7日間 それぞれの家のまわりに ふわふわ うかびます。</p></div>
+    ${HK_BQ.map(([k,c])=>hkMBtn(s,'f:'+k,c,`花束 ${k}本`)).join('')}${lim}`; }
+async function hkMBuy(c){ if(hkUBusy||!lbBulkOn()) return; const s=hkState(); let k='', v='', cost=0, what='';
+  if(c.startsWith('d:')){ const D=HK_DREAMS.find(y=>y[0]===c.slice(2)); if(!D) return; k='d'; v=D[0]; cost=D[3]; what=`夢「${D[2]}」`; }
+  else if(c==='c'){ k='c'; v=hkClKey(hkCl); cost=HK_CLP; what=pgClName(hkCl); }
+  else if(c.startsWith('f:')){ const B=HK_BQ.find(y=>y[0]===+c.slice(2)); if(!B) return; k='f'; v=String(B[0]); cost=B[1]; what=`花束${B[0]}本`; }
+  if(!k) return; const L=hkMPets().filter(x=>hkMOk(s,x,c)); if(!L.length){ hkToast('いま贈れる子が いません'); return; }
+  if(cost*L.length>hkBal(s)){ hkToast('光が たりません'); return; }
+  if(!hkOn()){ hkToast('いまは つながっていません。少しあとで もう一度'); return; }
+  hkUBusy=true; const me=String(myId()), by=String((typeof store!=='undefined'&&store.get(KEY_ME,''))||'').slice(0,20)||'友だち', dk=hkYmd(); let ok=0; const ng=[];
+  document.querySelectorAll('#hkM [data-hk="buy"]').forEach(b=>b.disabled=true);
+  try{ for(let i=0;i<L.length;i+=10){ const part=L.slice(i,i+10), s1=hkState();
+      const R=await Promise.all(part.map(x=>{ const id=me+'_'+dk+'_'+(hkUSentN(s1,x.oid)+1);
+        return Promise.race([FB.D.setDoc(FB.D.doc(FB.db,'ids',x.oid,'hku',id),{ from:me, by, k, v, pn:x.n, t:Date.now() }), new Promise((_,rj)=>setTimeout(()=>rj({ code:'timeout' }),15000))]).then(()=>true,err=>{ try{ console.warn('[hikari]',String(err&&(err.code||err.message)||err)); }catch(_){} return false; }); }));
+      const s2=hkState(), u={}; Object.keys(s2.usent||{}).filter(q=>q.endsWith(dk)).forEach(q=>u[q]=s2.usent[q]);
+      part.forEach((x,j)=>{ if(!R[j]){ ng.push(x.n); return; } ok++; hkSpend(s2,cost); s2.given+=cost; s2.spent=(s2.spent|0)+cost; u[x.oid+'|'+dk]=(u[x.oid+'|'+dk]|0)+1; if(k==='d'){ s2.ulog=s2.ulog||{}; s2.ulog[x.oid+'|d'+v]=1; } });
+      s2.usent=u; hkPut(s2); hkToast(`💌 おくっています… ${Math.min(i+10,L.length)}/${L.length}匹`); }
+    if(ok){ const s3=hkState(); hkLog(s3,-cost*ok,'give',`友だちのペット ${ok}匹に ${what}`); hkPut(s3); }
+    hkToast(`💌 ${ok}匹に ${what}を 贈りました`+(ng.length?`（${ng.length}匹には 届きませんでした）`:''));
+  }catch(err){ hkToast('うまく送れませんでした。少しあとで もう一度'); }
+  hkUBusy=false; hkBarSync(true); hkRender(); }
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-hkmall],[data-hkms]'); if(!t||!lbBulkOn()) return; const L=hkFrPets();
+  if(t.dataset.hkms!=null){ const o=t.dataset.hkms; hkSel=(hkSel||[]); hkSel=hkSel.includes(o)?hkSel.filter(x=>x!==o):hkSel.concat([o]); }
+  else { const m=t.dataset.hkmall; hkSel=m==='0'?null:m==='2'?[]:L.map(x=>x.oid); if(hkSel) hkTgt=''; }
+  hkRender(); });
 function hkFrArt(x,cl){ try{ const f=()=>petPortraitSVG(x.id,x.n); return typeof pgWithCl==='function'?pgWithCl(cl||null,f):f(); }catch(e){ return ''; } }
 function hkUseFriend(s){ const x=hkTgtPet(), b=hkBal(s), n=hkUSentN(s,x.oid), left=Math.max(0,5-n), sent=(s.ulog||{});
   const lim=`<p class="hk-note hk-c">${hkEsc(x.hs)}さんの ${hkEsc(x.n)} へ：同じ人へは 1日5回まで（今日 あと${left}回）</p>`, dis=c=>c>b||!left?' disabled':'';
