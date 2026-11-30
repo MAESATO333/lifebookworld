@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.231';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.232';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -8340,7 +8340,7 @@ function fortuneOf(year,month,day,hour,minute,gender,strongMode){
   return { sun:SIGNS[sunI], sunEl:SIGN_EL[sunI], moon:SIGNS[moonI], moonEl:SIGN_EL[moonI], asc:SIGNS[ascI], ascEl:SIGN_EL[ascI],
     pillars:pillars.map(([s,b])=>STEMS[s]+BRANCHES[b]), dayMaster:STEMS[dS], me, cnt, strong, good, bad, dayun, kuu:kuu.map(b=>BRANCHES[b]), kuuB:kuu, b5, fwd, start };
 }
-// ===== 🔢⭐🌌 数秘術・九星気学・算命学（v178.231、MITSUさん 2026-11-30「算命学と、数秘術、九星気学を追加して組み込んでほしい」） =====
+// ===== 🔢⭐🌌 数秘術・九星気学・算命学（v178.232、MITSUさん 2026-11-30「算命学と、数秘術、九星気学を追加して組み込んでほしい」） =====
 // ・公開のあとに生まれた人生（seed が 2^33 以上＝「新しい3つの占い」のしるし）だけ、性格と出来事に効かせる。今までの人生は、そのまま（MITSUさんの選択）。
 // ・ここは「占いの読み」。研究で確かめられた関係ではない。占いが性格の土台をつくり、経験から生まれた思いでずれていく（MITSUさんの考え）。
 // ・本（uranai/uranai.js）も、ここの計算を使う。
@@ -10027,7 +10027,7 @@ function makeBirth(seed, opt){
   const V2=seed>=4294967296; // 2026-11-15 以降に生まれた人生：星と家系が、性格に強く効く（それより前の人生は、そのまま）
   for(const k of ['O','C','E','A','N']){ let x=r.normal(50,12); if(V2) x=50+(x-50)*.6; big5[k]=x+(nudge[k]||0)*(V2?2:1); }
   { const fz=fortuneOf(year,month,day,hour,minute,gender,V2); for(const k in fz.b5) big5[k]+=fz.b5[k]; }
-  if(seed>=8589934592&&typeof f3B5==='function'){ const f3=f3B5(year,month,day,hour,minute,gender); for(const k in f3) big5[k]+=f3[k]; } // v178.231：算命学・数秘術・九星気学（公開後に生まれた人生だけ）
+  if(seed>=8589934592&&typeof f3B5==='function'){ const f3=f3B5(year,month,day,hour,minute,gender); for(const k in f3) big5[k]+=f3[k]; } // v178.232：算命学・数秘術・九星気学（公開後に生まれた人生だけ）
   // 家系の遺伝（V2）：父と母の気質を種から決め、子はその平均に寄る。性格の個人差の約4割は遺伝で説明される（Vukasović & Bratko, 2015, Psychological Bulletin のメタ分析）。乱数は使わない。
   let her=null; if(V2){ const hh=s=>{ let h=2166136261; s=String(seed)+'|her|'+s; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0)/4294967296; };
     her={ father:{}, mother:{} }; for(const k of ['O','C','E','A','N']){ for(const w of ['father','mother']){ her[w][k]=Math.round(clamp(50+(hh(w+k+1)+hh(w+k+2)+hh(w+k+3)-1.5)*24,10,90)); } big5[k]+=((her.father[k]+her.mother[k])/2-50)*.55; } }
@@ -12185,6 +12185,14 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
   sc.onload=()=>{ b.textContent=t0; delete b.dataset.busy; open(); };
   sc.onerror=()=>{ b.textContent='通信のよい所で、もう一度押してください'; delete b.dataset.busy; sc.remove(); setTimeout(()=>{ b.textContent=t0; },3000); };
   document.head.appendChild(sc); });
+// ===== 📜 前世レポート 第8章「占いと、一生の照らし合わせ」（v178.232、MITSUさん 2026-11-30「最も深掘りした価値の高い死後のレポートに」）。中身は uranai/uranai.js（開いた時だけ読みこむ・0円） =====
+function urnRepHTML(P,L){ if(!L||L.deathAge==null) return ''; return `<section class="chap urn-rep"><div class="no">第8章</div><h2>占いと、一生の照らし合わせ</h2><div class="urn-rep-in"><p class="tiny muted">星と暦から、一生を読み解いています…</p></div><button type="button" class="urn-rep-open">📖 ${esc(P.given||'')}の占いの本をひらく</button></section>`; }
+function urnLoad(cb,fail){ if(window.LBURN&&window.LBURN.report) return cb(); const sc=document.createElement('script'); sc.src='uranai/uranai.js?v='+encodeURIComponent((document.querySelector('meta[name="lifebook-version"]')||{}).content||''); sc.onload=cb; sc.onerror=()=>{ sc.remove(); if(fail) fail(); }; document.head.appendChild(sc); }
+(function(){ if(typeof bindReport!=='function') return; const o=bindReport; bindReport=function(P,L){ o.apply(this,arguments); try{ const box=document.querySelector('#app .urn-rep .urn-rep-in'); if(!box) return;
+  const fill=()=>{ try{ box.innerHTML=window.LBURN.report(P,L); try{ if(typeof rubyApply==='function') rubyApply(box,P,L); }catch(_){} }catch(e){ console.warn(e); box.innerHTML='<p class="tiny muted">うまく読みこめませんでした。</p>'; } };
+  urnLoad(fill,()=>{ box.innerHTML='<p class="tiny muted">通信のよい所で、もう一度ひらいてください。</p>'; });
+  const bt=document.querySelector('#app .urn-rep .urn-rep-open'); if(bt) bt.onclick=()=>urnLoad(()=>{ try{ window.LBURN.open(P,L,{ age:L.deathAge, ageF:L.deathAge }); }catch(e){ console.warn(e); } });
+  }catch(e){ console.warn(e); } }; })();
 // ===== 💌 未来への手紙（v178.186、MITSUさん 2026-11-23）：Higher Self が書いた手紙が、Channel がその年になったときに届く。端末の中だけ（サーバー代0円） =====
 const KEY_ML='hitotsu.mirai', ML_MAX=5, ML_LEN=300, ML_AGES=[7,10,12,15,18,20,25,30,40,50,60,70,80];
 function mlAll(){ const a=d2Get(KEY_ML,[]); return Array.isArray(a)?a:[]; }
@@ -16466,7 +16474,7 @@ function tiltCountry(){ const T=LB_BIRTH_TILT; if(!T||Date.now()>=T.until) retur
   const tot=COUNTRIES.reduce((a,c)=>a+w(c),0); let x=Math.random()*tot; for(const c of COUNTRIES){ x-=w(c); if(x<0) return c.id; } }catch(e){} return null; }
 function born(country,force){
   if(!country&&!force) country=tiltCountry();
-  const seed=((Math.random()*2**31)>>>0)+2147483648+4294967296+8589934592; /* v178.231：+2^33＝算命学・数秘術・九星気学も効く人生のしるし（乱数の並びは同じ） */ // +2^32：乱数は前と同じ並び。2^32以上は「星と家系が強く効く」新しい人生のしるし
+  const seed=((Math.random()*2**31)>>>0)+2147483648+4294967296+8589934592; /* v178.232：+2^33＝算命学・数秘術・九星気学も効く人生のしるし（乱数の並びは同じ） */ // +2^32：乱数は前と同じ並び。2^32以上は「星と家系が強く効く」新しい人生のしるし
   st={ spd:3, force:force||null, seed, country:country||null, birthTime:Date.now(), shift:0, choice:'~', pause:0, lastSeen:-1, stage:'life', bsNew:1 };
   save(); load(); sinceAge=-1; viewing=null; page='life'; render();
   window.scrollTo(0,0);
@@ -16943,7 +16951,7 @@ function reportHTML(P,L,isPast){
   return `<section class="report fade">
     <h1 class="rp-title"><span class="rp-brand">LIFE BOOK</span>前世レポート</h1>
     <div class="odds"><p class="pre">${esc(P.full)}　${P.year}年〜${deathYearOf(P,L)}年　${esc(P.country.name)}</p><p class="pre">この人生が生まれる確率は</p><p class="num">約${odds}<span>分の1</span></p><p class="tiny muted">国、家庭、生まれた日時、名前、寿命などが、この組み合わせになる確率です。</p></div>
-    ${ch1}${traitSecHTML(P,L)}${ch2}${ch3}${ch4}${typeof worldsHTML==='function'?worldsHTML(P,L):''}${ch5}${ch6}${ch7}${petSec}${egsSecHTML(P,L)}${albumHTML(P,L,L.deathAge,'思い出のアルバム')}${personsSec}${bookSecHTML(P,L)}${refSecHTML()}${endSec}</section>`;
+    ${ch1}${traitSecHTML(P,L)}${ch2}${ch3}${ch4}${typeof worldsHTML==='function'?worldsHTML(P,L):''}${ch5}${ch6}${ch7}${typeof urnRepHTML==='function'?urnRepHTML(P,L):''}${petSec}${egsSecHTML(P,L)}${albumHTML(P,L,L.deathAge,'思い出のアルバム')}${personsSec}${bookSecHTML(P,L)}${refSecHTML()}${endSec}</section>`;
 }
 
 // --- 本を閉じる前に：あとがき・帯・製本 ---

@@ -666,6 +666,106 @@ U.addBook({ id:'sanmei', ic:'🌌', name:'算命学', make:function(P,L,c){
   pages.push({ t:'まとめ', h:'<ul class="urn-ul"><li>中心星は<b>'+F3_SHU[s.c]+'</b>（'+SHU[s.c][0]+'）。</li><li>友だち・仲間とは<b>'+F3_SHU[s.e]+'</b>、家族・大切な人とは<b>'+F3_SHU[s.w]+'</b>のかかわり方。</li><li>いまのエネルギーは<b>'+JU[j[age<30?0:age<60?1:2]][0]+'</b>。</li></ul>'+(P.seed>=F3_SEED?'<p>この星は、'+nm+'の性格と、人とのかかわり方に、本当に組みこまれています。</p>':'') });
   return pages; } });
 })();
+// ===== 📜 前世レポート「第8章 占いと、一生の照らし合わせ」（v178.232、MITSUさん 2026-11-30「今のチャネルの占いよりも、最も深掘りした価値の高い死後のレポートに」） =====
+// 一生を終えたからこそ書けること：占いの予言と、実際の一生を、年代ごと・運の波の年ごとに照らし合わせる。端末の中で作る（AIなし・0円）。
+(function(){
+var U=window.LBURN, e=U.esc;
+var TH={
+ hiraku:['切りひらく','自分の力で、新しい道を切りひらくこと'],
+ tsunagu:['つなぐ','人と人をつなぎ、ともに歩くこと'],
+ sodateru:['育てる','人や命を、愛して育てること'],
+ hyogen:['表現する','感じたことを形にして、人の心を動かすこと'],
+ fukameru:['深める','ひとつのことを深く知り、知恵にすること'],
+ mamoru:['守る','大切なものを守り、たしかな土台を築くこと']
+};
+var V_LP={1:'hiraku',2:'tsunagu',3:'hyogen',4:'mamoru',5:'hiraku',6:'sodateru',7:'fukameru',8:'hiraku',9:'sodateru',11:'hyogen',22:'mamoru',33:'sodateru'};
+var V_EL={火:'hiraku',地:'mamoru',風:'tsunagu',水:'sodateru'};
+var V_GO={木:'sodateru',火:'hyogen',土:'mamoru',金:'hiraku',水:'fukameru'};
+var V_SHU=['mamoru','tsunagu','hyogen','hyogen','tsunagu','mamoru','hiraku','mamoru','fukameru','fukameru'];
+var TH_LIFE={
+ hiraku:'人生のいくつもの場面で、自分から一歩をふみ出しました。',
+ tsunagu:'たくさんの人と出会い、人と人のあいだに立ちました。',
+ sodateru:'だれかを守り、育てることに、心をそそぎました。',
+ hyogen:'感じたことを、ことばや行動で表そうとしました。',
+ fukameru:'ものごとの奥にあるものを、静かに見つめつづけました。',
+ mamoru:'大切なものを守るために、こつこつと積み重ねました。'
+};
+function avgH(L,a,b){ var v=(L.years||[]).filter(function(y){ return y.age>=a&&y.age<=b&&typeof y.h==='number'; }).map(function(y){ return y.h; }); return v.length?Math.round(v.reduce(function(x,y){ return x+y; },0)/v.length):null; }
+function bigEv(L,a,b,sign){ var best=null; (L.years||[]).forEach(function(y){ if(y.age<a||y.age>b) return; (y.events||[]).forEach(function(ev){ if(!ev.text||ev.kind==='birth'||/^\d+歳。/.test(ev.text)) return; var d=ev.d||0; if(sign>0&&d<=0) return; if(sign<0&&d>=0) return; var w=Math.abs(d)+(ev.big?4:0); if(!best||w>best.w) best={ age:y.age, t:ev.text, d:d, w:w }; }); }); return best; }
+function short(t){ t=String(t||'').split('。')[0]+'。'; return t.length>54?t.slice(0,53)+'…':t; }
+function mark(ok){ return ok===true?'<span class="urp-ok">⭕ 占いどおり</span>':ok===false?'<span class="urp-ng">🔀 ちがった</span>':'<span class="urp-mid">△ 半分</span>'; }
+var RCSS='.urn-rep .urp-h{font-size:17px;color:#c2416b;margin:22px 0 8px;line-height:1.5}.urp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.urp-cards div{background:#fff6f9;border:1.5px solid #ffd3e0;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.55;min-width:0}.urp-cards small{display:block;color:#9a8790;font-size:12px}'
++'.urp-theme{text-align:center;background:linear-gradient(135deg,#fff0f6,#f1ecff);border-radius:16px;padding:16px 12px;margin:8px 0}.urp-theme b{display:block;font-size:26px;color:#7a5a8c;margin:4px 0}.urp-theme span{display:block;font-size:15px}.urp-theme small{display:block;color:#9a8790;font-size:13px;margin-top:4px}'
++'.urp-tb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;margin:6px 0}.urp-tb th,.urp-tb td{border-bottom:1px solid #f3e3ea;padding:7px 4px;text-align:left;vertical-align:top;word-break:break-all}.urp-tb th{color:#c2416b}.urp-tb tr.urp-ev td{border-bottom:1px dashed #f3e3ea;padding-top:0;color:#7a6a72}'
++'.urp-ok{color:#2f8a4a;font-weight:700;font-size:13px}.urp-ng{color:#b0567a;font-weight:700;font-size:13px}.urp-mid{color:#9a8790;font-weight:700;font-size:13px}.urp-sum{text-align:center;font-size:15px;background:#fff6f9;border-radius:12px;padding:8px}'
++'.urp-wave{background:#faf6f8;border-radius:12px;padding:10px 12px;margin:8px 0}.urp-wave p{margin:2px 0}.urp-list{margin:6px 0;padding-left:1.1em;font-size:14px;line-height:1.6}.urp-list li{margin:3px 0}'
++'.urp-letter{background:#fffaf0;border:1.5px solid #f3dfb0;border-radius:16px;padding:14px 16px;line-height:1.9}.urn-rep .urn-rep-open{display:block;margin:16px auto 0;border:0;border-radius:999px;background:#ff6f9a;color:#fff;font-weight:700;font-size:16px;padding:11px 20px;min-height:46px;cursor:pointer;width:100%;max-width:360px}';
+U.reportCSS=function(){ if(document.getElementById('urpCss')) return; var st=document.createElement('style'); st.id='urpCss'; st.textContent=RCSS; document.head.appendChild(st); };
+U.report=function(P,L){ U.reportCSS();
+  var nm=U.nm(P), D=L.deathAge|0, F=fortunePlan(P), C=U.chart(P), X=(typeof f3Of==='function')?f3Of(P):null, all=avgH(L,0,D)||50;
+  var out='';
+  // --- 1. 生まれた時の約束（8つの占いの要点） ---
+  var lp=X?X.lp:null, hm=X?X.honmei:null, sc=X?X.san.c:null, oto=P.oto&&P.oto.dominant&&OTODAMA_ROWS[P.oto.dominant];
+  var cards=[
+   ['⭐ 星座','<b>'+e(SIGNS[C.si])+'</b>（'+SIGN_EL[C.si]+'の星座）'],
+   ['🪐 西洋占星術','太陽 '+e(SIGNS[C.si])+'・月 '+e(SIGNS[C.mi])+'・上昇宮 '+e(SIGNS[C.ai])],
+   ['🀄 四柱推命','日主 <b>'+F.dayMaster+'</b>（'+F.me+'）・'+(F.strong?'身強':'身弱')+'・喜神 '+F.good.join('')],
+   X?['🌌 算命学','中心星 <b>'+F3_SHU[sc]+'</b>・'+F3_JUNI[X.juni[0]]+'→'+F3_JUNI[X.juni[1]]+'→'+F3_JUNI[X.juni[2]]]:null,
+   X?['🔢 数秘術','ライフパス数 <b>'+lp+'</b>']:null,
+   X?['🌟 九星気学','本命星 <b>'+F3_STAR[hm]+'</b>']:null,
+   oto?['🎵 音霊','いちばん強い響き <b>'+e(oto.name)+'</b>（'+e(oto.nature)+'）']:null
+  ].filter(Boolean);
+  out+='<h3 class="urp-h">一　生まれた時に、星が示していたもの</h3><div class="urp-cards">'+cards.map(function(c){ return '<div><small>'+c[0]+'</small><span>'+c[1]+'</span></div>'; }).join('')+'</div>';
+  // --- 2. 魂のテーマ ---
+  var vote={}; function v(k,w){ if(k) vote[k]=(vote[k]||0)+w; }
+  v(V_EL[SIGN_EL[C.si]],2); v(V_EL[SIGN_EL[C.mi]],1); v(V_GO[F.me],2); if(X){ v(V_LP[lp],2); v(V_SHU[sc],2); v(V_GO[F3_STAR_EL[hm]],1); }
+  var ks=Object.keys(vote).sort(function(a,b){ return vote[b]-vote[a]||a.localeCompare(b); }), t1=TH[ks[0]], t2=ks[1]?TH[ks[1]]:null;
+  var shine=[]; (L.years||[]).forEach(function(y){ (y.events||[]).forEach(function(ev){ if(ev.big&&(ev.d||0)>=4&&ev.kind!=='birth'&&ev.text) shine.push({ age:y.age, t:ev.text, d:ev.d }); }); }); shine.sort(function(a,b){ return b.d-a.d; }); shine=shine.slice(0,3).sort(function(a,b){ return a.age-b.age; });
+  out+='<h3 class="urp-h">二　この人生の、魂のテーマ</h3><div class="urp-theme"><small>いくつもの占いが、同じ方向を指していました</small><b>「'+t1[0]+'」</b><span>'+t1[1]+'</span>'+(t2?'<small>もうひとつのテーマ：「'+t2[0]+'」</small>':'')+'</div>'
+    +'<div class="prose"><p>'+nm+'は、'+TH_LIFE[ks[0]]+'</p>'+(shine.length?'<p>このテーマがいちばん輝いたと読めるのは、次の場面です。</p><ul class="urp-list">'+shine.map(function(s){ return '<li><span class="muted">'+s.age+'歳</span> '+e(short(s.t))+'</li>'; }).join('')+'</ul>':'')+'</div>';
+  // --- 3. 年代ごとの照らし合わせ ---
+  var rows='', okN=0, allN=0;
+  for(var a=0;a<=D;a+=10){ var b=Math.min(a+9,D); if(b-a<2&&a>0) break; var mid=Math.min(a+5,b), du=F.dayun.filter(function(d){ return mid>=d.from&&mid<=d.to; })[0];
+    var q=du?du.q:0, h=avgH(L,a,b), ok=h==null?null:(q>=.3?h>=55:q<=-.3?h<=50:(h>45&&h<65)?true:null); if(ok!=null){ allN++; if(ok) okN++; }
+    var jn=X?F3_JUNI[X.juni[a<30?0:a<60?1:2]]:'', bev=bigEv(L,a,b,0);
+    rows+='<tr><td><b>'+a+'〜'+b+'歳</b></td><td>'+(du?du.stem+du.branch+'<br>':'')+(q>=.3?'☀ 追い風':q<=-.3?'☁ 向かい風':'🌤 おだやか')+(jn?'<br><small>'+jn+'</small>':'')+'</td><td>'+(h==null?'—':h)+'<br>'+mark(ok)+'</td></tr>'
+      +(bev?'<tr class="urp-ev"><td></td><td colspan="2"><small>'+bev.age+'歳　'+e(short(bev.t))+'</small></td></tr>':''); }
+  out+='<h3 class="urp-h">三　年代ごとの照らし合わせ</h3><div class="prose"><p>10年ごとに、四柱推命の大運（運のめぐり）と、'+nm+'の実際の心の満たされ度（0〜100、一生の平均は'+all+'）をならべました。</p></div><table class="urp-tb"><tr><th>年代</th><th>占い</th><th>実際</th></tr>'+rows+'</table>'
+    +(allN?'<p class="urp-sum">'+allN+'つの年代のうち、<b>'+okN+'つ</b>が占いどおりでした。</p>':'');
+  // --- 4. 運の波の年に、実際に起きたこと ---
+  var waves=[]; function wave(title,note,ages,good){ ages=ages.filter(function(x){ return x>=0&&x<D; }); if(!ages.length) return; var hs=ages.map(function(x){ return avgH(L,x,x); }).filter(function(x){ return x!=null; }); var hv=hs.length?Math.round(hs.reduce(function(p,q){ return p+q; },0)/hs.length):null;
+    var ok=hv==null?null:good?hv>=all:hv<=all; var ex=ages.slice(0,3).map(function(x){ var bv=bigEv(L,x,x,good?1:-1)||bigEv(L,x,x,0); return bv?'<li><span class="muted">'+x+'歳</span> '+e(short(bv.t))+'</li>':''; }).join('');
+    waves.push('<div class="urp-wave"><p><b>'+title+'</b>　'+mark(ok)+'</p><p class="tiny muted">'+note+'　その年の満たされ度の平均 '+(hv==null?'—':hv)+'（一生の平均 '+all+'）</p>'+(ex?'<ul class="urp-list">'+ex+'</ul>':'')+'</div>'); }
+  var kuu=[]; for(var y=13;y<D;y++){ if(F.kuuB.indexOf(((P.year+y-4)%12+12)%12)>=0) kuu.push(y); }
+  var jup=[]; for(var j=12;j<D;j+=12) jup.push(j);
+  wave('♃ 木星が戻る年','幸運と広がりの年とされます。',jup,true);
+  wave('♄ 土星が戻る年（29・58歳）','生き方を問い直す、試練の年とされます。',[29,58],false);
+  wave('🀄 天中殺の年','空のめぐりがひと休みする年とされます。',kuu,false);
+  if(X){ var top=[], mid9=[]; for(var k=10;k<D;k++){ var pl=f3Palace(hm,P.year+k); if(pl===9) top.push(k); if(pl===5) mid9.push(k); }
+    wave('🌟 九星の「頂上」の年','注目され、光が当たる年とされます。',top,true);
+    wave('🌟 九星の「中宮」の年','身のまわりが大きく動く年とされます。',mid9,false);
+    var py1=[]; for(var m2=18;m2<D;m2++){ if(f3Red(f3Red(P.month)+f3Red(P.day)+f3Red(f3Dsum(''+(P.year+m2))))===1) py1.push(m2); }
+    wave('🔢 数秘術の「はじまりの年」','9年ごとにめぐる、新しいことを始める年とされます。',py1,true); }
+  out+='<h3 class="urp-h">四　運の波の年に、実際に起きたこと</h3>'+waves.join('');
+  // --- 5. 星の性格と、本当の性格 ---
+  var KN={ O:'好奇心', C:'まじめさ', E:'明るさ', A:'やさしさ', N:'繊細さ' }, w=SIGN_B5[C.si]||{}, B=P.big5||{};
+  var keys=Object.keys(w).sort(function(a,b){ return Math.abs(w[b])-Math.abs(w[a]); }).slice(0,3);
+  out+='<h3 class="urp-h">五　星の性格と、本当の性格</h3><table class="urp-tb"><tr><th></th><th>占い</th><th>'+nm+'</th></tr>'+keys.map(function(k){ var want=w[k]>0, val=Math.round(B[k]||50), ok=want?val>=55:val<=45, md=val>45&&val<55; return '<tr><td><b>'+KN[k]+'</b></td><td>'+(want?'強め':'ひかえめ')+'</td><td>'+(val>=55?'強め':val<=45?'ひかえめ':'ふつう')+'<br>'+mark(ok?true:md?null:false)+'</td></tr>'; }).join('')+'</table>';
+  // --- 6. 占いを超えたもの：経験から生まれた思いと、自分で選んだ道 ---
+  var bel=Object.values(L.beliefs||{}).filter(function(b){ return b&&b.age!=null&&(b.text||b.core)&&b.s>.12; }).sort(function(a,b){ return a.age-b.age; });
+  var neg=bel.filter(function(b){ return BELIEFS[b.id]&&BELIEFS[b.id].kind==='neg'; }), pos=bel.filter(function(b){ return BELIEFS[b.id]&&BELIEFS[b.id].kind==='pos'; });
+  var ch=(L.choices||[]).filter(function(c){ return c&&c.age!=null&&c.label&&c.label!=='選ばなかった'; });
+  var ol=L.otoLog||[], om=ol.filter(function(o){ return o.side==='表'; }).length, ou=ol.length-om;
+  out+='<h3 class="urp-h">六　占いを超えたもの</h3><div class="prose"><p>星は人生の土台をつくります。けれど'+nm+'の一生は、経験から生まれた思い（観念）と感情、そして自分で選んだ道によって、星の地図から少しずつはみ出していきました。</p></div>'
+    +(neg.length?'<div class="urp-wave"><p><b>星の光に、ふたをした思い</b></p><ul class="urp-list">'+neg.slice(0,3).map(function(b){ return '<li><span class="muted">'+b.age+'歳</span> 「'+e(b.text||b.core)+'」</li>'; }).join('')+'</ul></div>':'')
+    +(pos.length?'<div class="urp-wave"><p><b>星の光を、さらに強めた思い</b></p><ul class="urp-list">'+pos.slice(0,3).map(function(b){ return '<li><span class="muted">'+b.age+'歳</span> 「'+e(b.text||b.core)+'」</li>'; }).join('')+'</ul></div>':'')
+    +(ch.length?'<div class="urp-wave"><p><b>自分で選んだ道</b></p><ul class="urp-list">'+ch.slice(0,4).map(function(c){ return '<li><span class="muted">'+c.age+'歳</span> 「'+e(c.label)+'」を選んだ'+(c.heard?'（Higher Self の光が届いた）':'')+(c.against?'<br><small>── 星の性格とは、ちがう方を選んだ瞬間でした。</small>':'')+'</li>'; }).join('')+'</ul></div>':'')
+    +(ol.length?'<p class="tiny">名前の響きは、一生で'+ol.length+'回、行動に表れました。表の働きが'+om+'回、裏の働きが'+ou+'回。'+(om>=ou?'よい響きのほうが、多く表れた人生でした。':'つらい時期に、裏の響きが出やすい人生でした。')+'</p>':'');
+  // --- 7. 最後に ---
+  var rate=allN?Math.round(okN/allN*100):null;
+  out+='<h3 class="urp-h">七　星から、'+nm+'へ</h3><div class="urp-letter"><p>'+nm+'は、「'+t1[0]+'」をテーマに生まれてきました。</p><p>'+(rate==null?'星の地図をたどるには、短い人生でした。それでも、生まれた日の星は、たしかに'+nm+'を見守っていました。':rate>=70?'一生のほとんどを、星の示した流れにそって歩きました。追い風の時はのびのびと、向かい風の時は足もとを固めて。':rate>=40?'星の示した流れにそいながらも、ところどころで、自分の思いと選択によって、ちがう道を歩きました。':'星の示した流れとは、ちがう道を多く歩いた人生でした。経験から生まれた思いと、自分で選んだ道が、星よりも強く'+nm+'を形づくりました。')+'</p><p>'+(neg.length?'もし、「'+e(neg[0].text||neg[0].core)+'」という思いを手ばなせていたら、星の光は、もっとまっすぐに表に出ていたかもしれません。':'星の光を、まっすぐに生きた人生でした。')+'</p><p>次の人生でも、星はまた、新しい地図をくれるはずです。</p></div>';
+  return out; };
+})();
 // ===== 🌈 占いと、実際の人生（MITSUさんの考え：占いが性格と人生を形づくり、経験から生まれた思い・感情で、ずれていく） =====
 // 今の年齢より前の出来事だけを使う（先のことは見せない）
 (function(){
