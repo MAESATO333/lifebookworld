@@ -485,8 +485,8 @@ function lv(v){ return v>=65?'とても強い':v>=55?'強め':v>45?'ふつうく
 U.addBook({ id:'jissai', ic:'🌈', name:'占いと、実際の人生', make:function(P,L,c){
   var C=U.chart(P), F=C.F, nm=U.nm(P), age=c.age|0, pages=[], si=C.si, w=SIGN_B5[si]||{}, B=P.big5||{};
   var keys=Object.keys(w).sort(function(a,b){ return Math.abs(w[b])-Math.abs(w[a]); }).slice(0,3);
-  var same=0, rows=keys.map(function(k){ var want=w[k]>0, v=Math.round(B[k]||50), ok=want?v>=50:v<=50; if(ok) same++;
-    return '<tr><th>'+KN[k]+'</th><td>'+(want?'強め':'ひかえめ')+'</td><td>'+lv(v)+'</td><td>'+(ok?'⭕ 占いどおり':'🔀 ちがった')+'</td></tr>'; }).join('');
+  var same=0, rows=keys.map(function(k){ var want=w[k]>0, v=Math.round(B[k]||50), ok=want?v>=55:v<=45, mid=v>45&&v<55; if(ok) same++; else if(mid) same+=.5;
+    return '<tr><th>'+KN[k]+'</th><td>'+(want?'強め':'ひかえめ')+'</td><td>'+lv(v)+'</td><td>'+(ok?'⭕ 占いどおり':mid?'△ 半分くらい':'🔀 ちがった')+'</td></tr>'; }).join('');
   pages.push({ t:'星の性格と、本当の性格', h:'<p>'+e(SIGNS[si])+'の占いで言われる性格と、'+nm+'の本当の性格をくらべました。</p><table class="urn-tb urn-cmp"><tr><th></th><th>占い</th><th>'+nm+'</th><th></th></tr>'+rows+'</table>'
     +'<p class="urn-box">'+(same===keys.length?nm+'は、星の性格を、まっすぐに受けついでいます。':same===0?nm+'は、星の性格とは、ずいぶんちがう心を持っています。生まれた家や、育った場所、親から受けついだものが、強く働いたのかもしれません。':nm+'は、星の性格を土台にしながら、'+nm+'だけの心を持っています。')+'</p>' });
   var bel=[]; try{ bel=Object.values(L.beliefs||{}).filter(function(b){ return b&&b.age!=null&&b.age<age&&(b.core||b.text); }).sort(function(a,b){ return a.age-b.age; }); }catch(_){}
