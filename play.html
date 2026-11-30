@@ -68,7 +68,7 @@ function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelec
   addEventListener('load',function(){ setTimeout(full,1200); }); setTimeout(full,6000); })();
 </script>
 <style id="lbLzCss">/* v178.188 まだ作っていない所も、暗い空白に見えないように */ .lb-lz{ background:linear-gradient(135deg,rgba(255,143,171,.10),rgba(140,170,255,.10)); border-radius:14px; }</style>
-<meta name="lifebook-version" content="v178.218">
+<meta name="lifebook-version" content="v178.219">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -1019,8 +1019,8 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-c34be7a639.js" charset="utf-8" data-lbsplit="01"></script>
-<script src="js/lb-02-99e867019f.js" charset="utf-8" data-lbsplit="02"></script>
+<script src="js/lb-01-296c3ef8d4.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-02-3873a21600.js" charset="utf-8" data-lbsplit="02"></script>
 <script src="js/lb-03-a9fcfce310.js" charset="utf-8" data-lbsplit="03"></script>
 <script src="js/lb-04-2842f6f913.js" charset="utf-8" data-lbsplit="04"></script>
 <script>
@@ -1115,7 +1115,7 @@ setTimeout(lbrRidesSave,3000); setInterval(lbrRidesSave,30000);
 })();
 
 
-;try{ if(typeof render==="function") render(); }catch(e){}
+;try{ window.__lbRP=0; /* v178.219 速さ：ここが読みこみ中の最後の1回（読みこみ完了の時に、もう一度は作らない） */ if(typeof render==="function") render(); }catch(e){}
 </script>
 <script>
 /* v178.137（MITSUさん 2026-11-22）：LIFE BOOK PETS（Higher Self 専用のペットショップ）。ペットを迎える時は、まずお店の前 →「お店に入って、家族をさがす」で、今までのお迎えの画面。
@@ -1398,7 +1398,7 @@ if(typeof fbPush==='function'){ const _fp=fbPush; fbPush=async function(){ const
 </script>
 <script src="js/lb-06-1bfc9e215c.js" charset="utf-8" data-lbsplit="06"></script>
 <script src="alien/alien.js" defer></script>
-<script src="season/season.js?v=6" defer></script>
+<script src="season/season.js?v=7" defer></script>
 <script>
 /* v178.142（MITSUさん 2026-11-23「季節のイベント、すぐ実装してほしい」）：お正月・節分・ひな祭り・こどもの日・七夕・ハロウィン・クリスマスの期間だけ、
    Life Home に小さなお知らせ、空と街にかざり、ペットに季節の帽子。行事は Channel の生まれた国と家族の宗教で決まる（MITSUさん「生まれた地域に合わせて」）。絵と動きは season/season.js（別ファイル）。期間でない日は何もしない */
@@ -1406,12 +1406,16 @@ if(typeof fbPush==='function'){ const _fp=fbPush; fbPush=async function(){ const
   try{ var c=(st&&cur&&cur.P&&cur.P.country)?{ z:cur.P.country.id||'', rel:cur.P.religion||'' }:null; if(S.setCtx(c)&&!viewing&&page==='home'&&typeof render==='function') render(); }catch(_){}
   if(!S.ev) return;
   var lb=document.querySelector('#app section.lbn'); if(lb&&!document.querySelector('#app [data-sea]')) lb.insertAdjacentHTML('beforebegin',S.card());
-  var hs=document.querySelector('#app section.hmi'); if(hs) S.deco(hs,{ side:false, parts:false });
-  var hk=document.querySelector('#app section.hmi .hmi-sky'); if(hk) S.deco(hk,{ side:false, gar:false });
-  var ms=document.querySelector('#app section.mbx-strip'); if(ms) S.deco(ms,{ side:false, parts:false });
-  var mt=document.querySelector('#app section.mbx-strip .mbx-track'); if(mt&&mt.parentElement) S.deco(mt.parentElement===ms?mt:mt.parentElement,{ side:false, gar:false });
-  document.querySelectorAll('.mbx-stage').forEach(function(st){ S.deco(st,{ side:true }); });
-  var mv=document.querySelector('.mbx-view'); if(mv) S.deco(mv,{ side:false, gar:false });
+  /* v178.219 速さ：置く所を先に全部はかって、あとでまとめて置く（形は同じ） */ var Q=[];
+  var hs=document.querySelector('#app section.hmi'); if(hs) Q.push([hs,{ side:false, parts:false }]);
+  var hk=document.querySelector('#app section.hmi .hmi-sky'); if(hk) Q.push([hk,{ side:false, gar:false }]);
+  var ms=document.querySelector('#app section.mbx-strip'); if(ms) Q.push([ms,{ side:false, parts:false }]);
+  var mt=document.querySelector('#app section.mbx-strip .mbx-track'); if(mt&&mt.parentElement) Q.push([mt.parentElement===ms?mt:mt.parentElement,{ side:false, gar:false }]);
+  document.querySelectorAll('.mbx-stage').forEach(function(st){ Q.push([st,{ side:true }]); });
+  var mv=document.querySelector('.mbx-view'); if(mv) Q.push([mv,{ side:false, gar:false }]);
+  Q=Q.filter(function(q){ return !q[0].querySelector(':scope > .sea-layer'); });
+  Q.forEach(function(q){ q[1].W=q[0].clientWidth; q[1].H=q[0].clientHeight; try{ q[1].pos=getComputedStyle(q[0]).position; }catch(_){} });
+  Q.forEach(function(q){ S.deco(q[0],q[1]); });
 }catch(e){} }
   setInterval(function(){ if(!document.hidden) go(); },1500); setTimeout(go,500); })();
 </script>
