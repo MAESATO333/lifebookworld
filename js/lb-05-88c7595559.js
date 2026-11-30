@@ -20,7 +20,7 @@ function hkH53(t){ let a=0xdeadbeef^369,b=0x41c6ce57^369; for(let i=0;i<t.length
 function hkIsAdm(){ try{ const u=(typeof acUser==='function')?acUser():null; if(!u) return false; /* v178.174：Google でつないだ人生は emailVerified が false のことがある → Google の情報のメールで見る */ const g=(u.providerData||[]).find(x=>x&&x.providerId==='google.com'); if(!g) return false; return [g.email,u.email].some(m=>m&&hkH53(String(m).trim().toLowerCase())===HK_ADM_H); }catch(e){ return false; } }
 /* v178.173：お花・ペットの管理人ボタンからも見えるように（この中の関数は外から見えなかった） */ try{ window.hkIsAdm=hkIsAdm; }catch(_){}
 /* 一括選択(2026-11-30)：管理人＋MITSUさんが決めた人だけ（端末の番号のしるしで見る。名前ではないので、ほかの人には出ない） */
-const LB_BULK_H=[];
+const LB_BULK_H=[8302864947149612,3531939223611584,5276909040355948];
 function lbBulkOn(){ try{ if(hkIsAdm()) return true; if(!LB_BULK_H.length) return false; const ids=[String(myId())]; try{ (store.get('hitotsu.alias',[])||[]).forEach(a=>{ if(a&&a.i) ids.push(String(a.i)); }); }catch(_){} return ids.some(i=>LB_BULK_H.includes(hkH53('bk|'+i))); }catch(e){ return false; } }
 try{ window.lbBulkOn=lbBulkOn; }catch(_){}
 function hkDaily(s){ const n=hkFriends(), rk=hkRank(s.given); if(hkIsAdm()) return { n, fr:hkFrLight(n), rk, total:HK_ADM_DAY, adm:1 }; return { n, fr:hkFrLight(n), rk, total:hkFrLight(n)+rk[2] }; }
