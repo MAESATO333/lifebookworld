@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.225';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.226';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -20702,7 +20702,7 @@ function flPhSendForm(ph){ const fr=flFriends(); if(!fr.length) return '<p class
    <div class="fl-act"><button type="button" class="mp-btn" data-fl-phgo="1">💌 写真を送る</button><button type="button" class="linkish" data-fl-phcancel="1">やめる</button></div></div>`; }
 function flAlbumHTML(){ const L=store.get(KEY_FLALB,[]); const rm=store.get(KEY_FLROOM,null); const can=(rm&&rm.items&&rm.items.length)||flShelf().length; const G=store.get(KEY_FLPHGOT,[]);
   const top=can?`<div class="fl-act"><button type="button" class="mp-btn" data-fl-photo="1">📷 いま飾っているお花を写真に撮る</button></div>`:'<p class="tiny muted">お花を部屋に飾ると、写真に撮れます。</p>';
-  const got=G.length?`<p class="fl-lb">💌 友だちから届いた写真（${G.length}枚）</p><ul class="fl-alb">${G.slice().reverse().map(ph=>`<li><figure>${flPhotoSVG(ph)}<figcaption><b>${esc(ph.fromBy||'友だち')}さん</b>の部屋・${flPhDate(ph.t)}${ph.m?`<br>${flHaikuHTML(ph.m,ph.fromBy)}`:''}<br><span class="tiny muted">${esc(flPhCap(ph))}</span></figcaption></figure></li>`).join('')}</ul>`:'';
+  const got=G.length?`<p class="fl-lb">💌 友だちから届いた写真（${G.length}枚）</p><ul class="fl-alb">${G.slice().reverse().map(ph=>`<li><figure>${flPhotoSVG(ph)}<figcaption><b>${esc(ph.fromBy||'友だち')}さん</b>の部屋・${flWhen(ph.t)}${ph.m?`<br>${flHaikuHTML(ph.m,ph.fromBy)}`:''}<br><span class="tiny muted">${esc(flPhCap(ph))}</span></figcaption></figure></li>`).join('')}</ul>`:'';
   if(!L.length) return top+'<p class="tiny muted">まだ写真はありません。部屋に飾ったお花を撮ると、ここに増えていきます。</p>'+got;
   return top+`<p class="fl-lb">📖 わたしの写真（${L.length}枚）</p><ul class="fl-alb">${L.map((ph,i)=>({ ph,i })).reverse().map(({ ph,i })=>`<li><figure>${flPhotoSVG(ph)}<figcaption>${flPhDate(ph.t)}${ph.by?`・${esc(ph.by)}さんのお花`:''}<br><span class="tiny muted">${esc(flPhCap(ph))}</span></figcaption></figure>${_flPhSend===i?flPhSendForm(ph):`<button type="button" class="mp-btn fl-b2 fl-phbtn" data-fl-phsend="${i}">💌 この写真を送る</button>`}<button type="button" class="mp-btn fl-b2 fl-phbtn" data-lbshare="li">📤 SNS にシェア</button><button type="button" class="linkish fl-alb-x" data-fl-phdel="${i}">この写真を消す</button></li>`).join('')}</ul>`+got; }
 // --- ダイアログ ---
@@ -20810,9 +20810,37 @@ function flStateBtn(kind,j,g){ const k=flGk(g), rm=store.get(KEY_FLROOM,null); c
   const on=flShelf().some(v=>v.gk===k); if(on) return `<span class="fl-done${just?' fl-pop':''}" role="status">✓ 棚に飾っています</span><button type="button" class="linkish fl-mini" data-fl-shoff="${esc(k)}">棚からおろす</button>`;
   if(_flDone&&_flDone.k==='full|'+k) return `<button type="button" class="mp-btn fl-b2" data-fl-shgot="${j}">🪴 棚に飾る</button><span class="fl-warn fl-pop" role="status">棚がいっぱいです（10こ）。「🪴 棚」でおろしてね</span>`;
   return `<button type="button" class="mp-btn fl-b2" data-fl-shgot="${j}">🪴 棚に飾る</button>`; }
+// v178.222（MITSUさん 2026-11-30）：届いた時刻（何時何分）と、この3・7・10・14日間に届いた花束の数・だれから
+function flWhen(t){ const d=new Date(+t||Date.now()); const y=d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+'年':''; return `${y}${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`; }
+function flLogOf(g){ return { id:String(g.id||''), t:+g.t||0, f:flFromOf(g)||g.by||'', by:String(g.by||'友だち'), o:flIsOne(g)?1:0 }; }
+function flGotLog(){ let L=store.get('fl.gotLog',null); if(!Array.isArray(L)){ L=(store.get(KEY_FLGOT,[])||[]).map(flLogOf); store.set('fl.gotLog',L); } return L; }
+function flGotLogAdd(nu){ const L=flGotLog(), ids=new Set(L.map(x=>x.id)); (nu||[]).forEach(g=>{ const x=flLogOf(g); if(x.id&&ids.has(x.id)) return; ids.add(x.id); L.push(x); }); const cut=Date.now()-40*864e5; store.set('fl.gotLog',L.filter(x=>x.t>cut).slice(-800)); }
+// 記録＋いま残っている届いたお花（ほかの端末から同期された分も）を、同じものは1つに
+function flGotAll(){ const M=new Map(); flGotLog().forEach(x=>M.set(x.id||('t'+x.t+x.f),x)); (store.get(KEY_FLGOT,[])||[]).forEach(g=>{ const x=flLogOf(g); if(!M.has(x.id)) M.set(x.id,x); }); return [...M.values()]; }
+const FL_PER=[3,7,10,14]; let _flPer=3;
+function flPerHTML(){ try{ const A=flGotAll(), now=new Date(), d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(); const md=t=>{ const d=new Date(t); return `${d.getMonth()+1}月${d.getDate()}日`; };
+  const P=FL_PER.map(n=>{ const st=d0-(n-1)*864e5, L=A.filter(x=>x.t>=st&&x.t<=now.getTime()+6e4); const W=new Map(); L.forEach(x=>{ const w=W.get(x.f)||{ by:x.by, b:0, o:0, t:0 }; if(x.t>=w.t){ w.by=x.by; w.t=x.t; } if(x.o) w.o++; else w.b++; W.set(x.f,w); });
+    return { n, st, b:L.filter(x=>!x.o).length, o:L.filter(x=>x.o).length, w:[...W.values()].sort((a,b)=>(b.b+b.o)-(a.b+a.o)||b.t-a.t) }; });
+  if(!FL_PER.includes(_flPer)) _flPer=3;
+  return `<section class="fl-per"><h4 class="fl-per-h">📅 この何日間に、どのくらい届いた？</h4><p class="fl-per-s">数字を押すと、だれから届いたかが見られます（今日をふくめて数えます）</p><div class="fl-per-b">${P.map(p=>`<button type="button" class="fl-per-t${p.n===_flPer?' on':''}" data-flper="${p.n}" aria-pressed="${p.n===_flPer}"><span>この${p.n}日間</span><b>${p.b}</b><small>💐 花束${p.o?`<br>🌷 一輪 ${p.o}`:''}</small></button>`).join('')}</div>${P.map(p=>`<div class="fl-per-w" data-flperw="${p.n}"${p.n===_flPer?'':' hidden'}><p class="fl-per-d">${md(p.st)}〜${md(now)}（${p.n}日間）　花束 <b>${p.b}</b>${p.o?`・一輪 <b>${p.o}</b>`:''}</p>${p.w.length?`<ul class="fl-per-l">${p.w.map(w=>`<li><span class="fl-per-nm">${esc(w.by)}さん</span><span class="fl-per-c">${w.b?`💐 ${w.b}`:''}${w.b&&w.o?'　':''}${w.o?`🌷 ${w.o}`:''}</span><span class="fl-per-lt">さいご ${esc(flWhen(w.t))}</span></li>`).join('')}</ul>`:'<p class="tiny muted">この期間に届いたお花は、まだありません。</p>'}</div>`).join('')}</section>`; }catch(e){ return ''; } }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-flper]'); if(!b) return; e.preventDefault(); const n=+b.dataset.flper, box=b.closest('.fl-per'); if(!box) return; _flPer=n;
+  box.querySelectorAll('[data-flper]').forEach(x=>{ const on=+x.dataset.flper===n; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); }); box.querySelectorAll('[data-flperw]').forEach(x=>{ x.hidden=+x.dataset.flperw!==n; }); });
+try{ document.head.insertAdjacentHTML('beforeend',`<style>
+.fl-when{ white-space:nowrap; }
+.fl-per{ background:#FFF8FA; border:1px solid #F8D5E0; border-radius:14px; padding:10px 12px; margin:8px 0 10px; }
+.fl-per-h{ margin:0; font-size:15px; color:#6A4A58; } .fl-per-s{ margin:2px 0 8px; font-size:12px; color:#8A7A84; }
+.fl-per-b{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.fl-per-t{ min-height:76px; border:2px solid #F4C6D4; background:#fff; color:#C2476B; border-radius:14px; padding:6px 2px; font:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; line-height:1.2; -webkit-tap-highlight-color:transparent; }
+.fl-per-t span{ font-size:12px; white-space:nowrap; } .fl-per-t b{ font-size:24px; line-height:1.1; } .fl-per-t small{ font-size:11px; color:#A0707F; text-align:center; }
+.fl-per-t.on{ background:linear-gradient(135deg,#FF8FAB,#E86A88); border-color:#E86A88; color:#fff; box-shadow:0 2px 8px rgba(232,106,136,.3); } .fl-per-t.on small{ color:#fff; }
+.fl-per-w{ margin-top:8px; } .fl-per-d{ margin:0 0 6px; font-size:13px; color:#6A4A58; }
+.fl-per-l{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; } .fl-per-l li{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; background:#fff; border-radius:10px; padding:7px 10px; font-size:14px; }
+.fl-per-nm{ font-weight:700; color:#4A3A44; } .fl-per-c{ color:#C2476B; font-weight:700; } .fl-per-lt{ margin-left:auto; font-size:11px; color:#8A7A84; white-space:nowrap; }
+@media (max-width:380px){ .fl-per{ padding:8px; } .fl-per-b{ gap:4px; } .fl-per-t span{ font-size:11px; } .fl-per-t b{ font-size:21px; } }
+</style>`); }catch(_){}
 function flGotHTML(){ const got=store.get(KEY_FLGOT,[]); if(got.some(g=>!g.seen)){ got.forEach(g=>g.seen=1); store.set(KEY_FLGOT,got); }
   if(!got.length) return '<p class="tiny muted">まだ届いたお花はありません。友だちから花束や一輪のお花が届くと、ここに残ります。</p>';
-  return flGotCountHTML()+flBigPickHTML()+`<ul class="fl-got">${got.slice().reverse().map((g,i)=>{ const b=flDecode(g.b); const j=got.length-1-i; return `<li><div class="fl-got-art">${flArt(b.items,b.ves,'',b.wr)}</div><div><p class="fl-got-by"><b>${esc(g.by)}さん</b>から・${esc(g.o||'')}・${esc(new Date(g.t).getMonth()+1+'月'+new Date(g.t).getDate()+'日')}</p><p class="fl-haiku">${(g.h||'').split('／').map(esc).join('<br>')}</p><p class="tiny muted">${esc(flNames(b.items))}</p><div class="fl-act">${flStateBtn('roomgot',j,g)}${flStateBtn('shgot',j,g)}${flThxBtn(g)}</div></div></li>`; }).join('')}</ul>`; }
+  return flGotCountHTML()+flPerHTML()+flBigPickHTML()+`<ul class="fl-got">${got.slice().reverse().map((g,i)=>{ const b=flDecode(g.b); const j=got.length-1-i; return `<li><div class="fl-got-art">${flArt(b.items,b.ves,'',b.wr)}</div><div><p class="fl-got-by"><b>${esc(g.by)}さん</b>から・${esc(g.o||'')}・<span class="fl-when">${esc(flWhen(g.t))}</span></p><p class="fl-haiku">${(g.h||'').split('／').map(esc).join('<br>')}</p><p class="tiny muted">${esc(flNames(b.items))}</p><div class="fl-act">${flStateBtn('roomgot',j,g)}${flStateBtn('shgot',j,g)}${flThxBtn(g)}</div></div></li>`; }).join('')}</ul>`; }
 // v175.13: 届いたお花から、送ってくれた人に すぐお礼のお花を贈る
 function flGotFrom(g){ const m=/^(.+)_\d{8}_\d+$/.exec(String(g&&g.id||'')); if(!m) return null; return flFriends().find(f=>f.id===m[1])||null; }
 function flThxBtn(g){ const f=flGotFrom(g); if(!f) return ''; return `<button type="button" class="mp-btn fl-thx" data-fl-thx="${esc(f.id)}">💌 ${esc(f.by||g.by||'友だち')}さんに お礼のお花を贈る</button>`; }
@@ -21626,7 +21654,7 @@ function gwRecv(docId,x){ try{ const seen=store.get(GW_SEEN,[]); if(!seen.includ
 // お花のアルバムに「Gateway の写真」をならべる
 if(typeof flAlbumHTML==='function'){ const A=flAlbumHTML; flAlbumHTML=function(){ let h=A.apply(this,arguments); try{
   const G=(store.get(GW_GOT,[])||[]).slice().reverse(), M=gwAlbum().slice(0,12);
-  if(G.length) h+=`<p class="fl-lb">🌊 友だちから届いた Gateway の写真（${G.length}枚）</p><ul class="fl-alb">${G.map(g=>`<li><figure>${gwPhHTML('g:'+g.id)}<figcaption><b>${esc(g.fromBy)}さん</b>から・${typeof flPhDate==='function'?flPhDate(g.t):''}</figcaption></figure>${g.rec&&g.rec.s&&g.rec.s.length?'<button type="button" class="mp-btn fl-b2 fl-phbtn" data-gwmovie="li">📤 SNS にシェア・保存</button>':'<button type="button" class="mp-btn fl-b2 fl-phbtn" data-lbshare="li">📤 SNS にシェア</button>'}</li>`).join('')}</ul>`;
+  if(G.length) h+=`<p class="fl-lb">🌊 友だちから届いた Gateway の写真（${G.length}枚）</p><ul class="fl-alb">${G.map(g=>`<li><figure>${gwPhHTML('g:'+g.id)}<figcaption><b>${esc(g.fromBy)}さん</b>から・${typeof flWhen==='function'?flWhen(g.t):''}</figcaption></figure>${g.rec&&g.rec.s&&g.rec.s.length?'<button type="button" class="mp-btn fl-b2 fl-phbtn" data-gwmovie="li">📤 SNS にシェア・保存</button>':'<button type="button" class="mp-btn fl-b2 fl-phbtn" data-lbshare="li">📤 SNS にシェア</button>'}</li>`).join('')}</ul>`;
   if(M.length) h+=`<p class="fl-lb">🌊 わたしの Gateway の写真</p><ul class="fl-alb">${M.map(r=>`<li><figure>${gwPhHTML('a:'+r.t)}<figcaption>${typeof flPhDate==='function'?flPhDate(r.t):''}</figcaption></figure><button type="button" class="mp-btn fl-b2 fl-phbtn" data-gwsend="${esc(String(r.t))}">💌 Higher Self に送る</button>${r.s&&r.s.length?'<button type="button" class="mp-btn fl-b2 fl-phbtn" data-gwmovie="li">📤 SNS にシェア・保存</button>':'<button type="button" class="mp-btn fl-b2 fl-phbtn" data-lbshare="li">📤 SNS にシェア</button>'}</li>`).join('')}</ul>`;
   if(G.length||M.length) setTimeout(()=>gwFill(document.getElementById('flDlg')),0); }catch(e){} try{ store.set('fl.phViewedT',Date.now()); if(typeof mqBadgeSync==='function') setTimeout(mqBadgeSync,0); }catch(e){} return h; }; }
 (function(){ const s=document.createElement('style'); s.textContent='.gw-ph{ min-height:60px; border-radius:12px; overflow:hidden; background:#EAF6FB; } .gw-ph svg,.gw-ph img,.gw-ph canvas{ display:block; width:100%; height:auto; } .gw-ph .tiny{ margin:0; padding:18px 10px; text-align:center; } .gw-send .gw-ph{ margin:6px 0 10px; } .gw-tos{ display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 6px; } .gw-msg{ margin:10px 0 4px; padding:8px 12px; border-radius:12px; background:#FFF3D6; color:#8A5A10; font-weight:700; font-size:14px; }'; document.head.appendChild(s); })();
