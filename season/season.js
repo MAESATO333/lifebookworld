@@ -126,8 +126,8 @@
       '<path d="M5 18 Q4 9 12 9 Q17 9 16 18 Z" fill="#8A6A4E"/><circle cx="23" cy="12" r="4.2" fill="#F4CFAE"/><path d="M19 14 Q23 21 27 14 Z" fill="#FFFFFF"/><path d="M19 11 Q22 3 29 7 L26 10 Z" fill="#E8303B"/><circle cx="29" cy="7" r="1.5" fill="#fff"/><rect x="18.5" y="10" width="9" height="2" rx="1" fill="#fff"/><path d="M18 18 L28 18 L29 22 L17 22 Z" fill="#E8303B"/>'+
       deer(66,0)+deer(97,1)+'</svg>'; }
   function deco(host,o){ if(!E||!host) return; o=o||{}; if(host.querySelector(':scope > .sea-layer')) return;
-    try{ if(getComputedStyle(host).position==='static') host.style.position='relative'; }catch(e){}
-    var W=host.clientWidth||360, H=host.clientHeight||200, L=document.createElement('div'); L.className='sea-layer'; L.setAttribute('aria-hidden','true'); var h='';
+    try{ if((o.pos!=null?o.pos:getComputedStyle(host).position)==='static') host.style.position='relative'; }catch(e){} /* v178.220：先にはかった大きさを使う */
+    var W=(o.W!=null?o.W:host.clientWidth)||360, H=(o.H!=null?o.H:host.clientHeight)||200, L=document.createElement('div'); L.className='sea-layer'; L.setAttribute('aria-hidden','true'); var h='';
     if(o.gar!==false) h+=garland(Math.max(200,Math.round(W)));
     if(o.side) h+='<span class="sea-side l">'+E.side[0]+'</span><span class="sea-side r">'+E.side[1]+'</span>';
     var n=o.parts===false?0:(o.n||(W<480?7:10));

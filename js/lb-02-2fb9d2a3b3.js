@@ -634,14 +634,20 @@ function hmiBuild(){
   const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let x=0, last=0; const speed=reduce?20:32;
   // 軽くする：見えている時だけ動かす。島の幅は毎フレーム測らず、覚えておく（携帯で重くならないように）
-  let vis=true; try{ new IntersectionObserver(es=>{ vis=es[es.length-1].isIntersecting; }).observe(wrap); }catch(e){}
-  let fw=0;
-  const step=t=>{ const dt=last?Math.min(.1,(t-last)/1000):0; last=t;
-    if(wrap.isConnected&&vis&&!document.hidden){ x-=speed*dt; const first=track.firstElementChild;
-      if(first){ if(!fw) fw=first.offsetWidth; if(fw&&-x>=fw){ x+=fw; track.appendChild(first); fill(first); fw=0; } }
-      track.style.transform='translate3d('+x.toFixed(2)+'px,0,0)'; }
-    requestAnimationFrame(step); };
-  requestAnimationFrame(step);
+  /* v178.220 速さ：動きはスマホの絵の部品（GPU）にまかせる（形と速さは前と同じ）。島1つ分 進んだら、先頭の島をうしろへ回して次へ */
+  let vis=true, anim=null, fw=0;
+  const hmiRun=()=>{ try{ if(anim&&anim.play&&anim.playState==='paused'){ if(vis&&!document.hidden) anim.play(); return; } if(anim||!vis||document.hidden) return; const first=track.firstElementChild; if(!first) return;
+      if(!fw) fw=first.offsetWidth; if(!fw){ setTimeout(hmiRun,700); return; }
+      if(-x>=fw){ x+=fw; track.appendChild(first); fill(first); fw=0; track.style.transform='translate3d('+x.toFixed(2)+'px,0,0)'; hmiRun(); return; }
+      const to=-fw, dur=Math.max(50,(x-to)/speed*1000);
+      if(!track.animate){ /* 古いブラウザ：前と同じ毎コマの動き */ let last=0; const step=t=>{ const dt=last?Math.min(.1,(t-last)/1000):0; last=t; if(vis&&!document.hidden){ x-=speed*dt; if(-x>=fw){ x+=fw; track.appendChild(track.firstElementChild); fill(track.lastElementChild); fw=track.firstElementChild?track.firstElementChild.offsetWidth:0; } track.style.transform='translate3d('+x.toFixed(2)+'px,0,0)'; } requestAnimationFrame(step); }; anim={}; requestAnimationFrame(step); return; }
+      const a=track.animate([{ transform:'translate3d('+x.toFixed(2)+'px,0,0)' },{ transform:'translate3d('+to+'px,0,0)' }],{ duration:dur, easing:'linear', fill:'forwards' }); anim=a;
+      a.onfinish=()=>{ if(anim!==a) return; x=0; track.appendChild(first); fill(first); fw=0; track.style.transform='translate3d(0px,0,0)'; anim=null; try{ a.cancel(); }catch(_){} hmiRun(); };
+    }catch(e){ anim=null; } };
+  const hmiHold=()=>{ try{ if(anim&&anim.pause&&anim.playState==='running') anim.pause(); }catch(e){} };
+  try{ new IntersectionObserver(es=>{ vis=es[es.length-1].isIntersecting; if(vis) hmiRun(); else hmiHold(); }).observe(wrap); }catch(e){}
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) hmiHold(); else hmiRun(); });
+  setTimeout(hmiRun,0);
   return wrap;
 }
 function hmiPlace(){ try{ const app=document.getElementById('app'); if(!app) return;

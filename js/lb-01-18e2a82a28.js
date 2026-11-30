@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.219';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.220';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -19558,7 +19558,7 @@ function ssClockDetail(){}
   return SP(S2,x,z,id,pose); }; }
 
 // v152: ページを開いた直後の一回目の表示は、ペットなどの仕組みが読みこまれる前に出ることがある。全部読みこんだあとで、もう一度かき直す
-try{ if(typeof render==='function'&&typeof page!=='undefined'&&page==='home'){ const y=window.scrollY; render(); window.scrollTo(0,y); } }catch(e){}
+try{ if(typeof render==='function'&&typeof page!=='undefined'&&page==='home'&&!(window.__lbRP&&document.readyState==='loading')){ /* v178.220 速さ：読みこみ中は、最後の1回にまとめる */ const y=window.scrollY; render(); window.scrollTo(0,y); } }catch(e){}
 // v159: 部屋の中を、もっと飾る（見ていて楽しい部屋に）。かべのステッカー・ライト・つるした飾り・風船・ペットのコーナー
 function rdCss(){ try{ if(typeof document==='undefined'||document.getElementById('rdCss')) return; document.head.insertAdjacentHTML('beforeend',`<style id="rdCss">
 @keyframes rdTw{ 0%,100%{ opacity:1 } 50%{ opacity:.25 } } .rd-tw{ animation:rdTw 1.6s ease-in-out infinite; }
@@ -19692,7 +19692,7 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style id="vehCss">
 @keyframes bkTrain{ 0%,15%{ transform:translate(0,0) } 55%,70%{ transform:translate(-45px,-22px) } 100%{ transform:translate(0,0) } } .bk-train{ animation:bkTrain 14s ease-in-out infinite; }
 @keyframes bkBoat{ 0%,100%{ transform:translate(0,0) rotate(0) } 50%{ transform:translate(4px,2px) } } .bk-boat{ animation:bkBoat 5s ease-in-out infinite; }
 </style>`); }catch(e){}
-try{ if(typeof render==='function'&&typeof page!=='undefined'&&page==='home'){ const y=window.scrollY; render(); window.scrollTo(0,y); } }catch(e){}
+try{ if(typeof render==='function'&&typeof page!=='undefined'&&page==='home'&&!(window.__lbRP&&document.readyState==='loading')){ /* v178.220 速さ：読みこみ中は、最後の1回にまとめる */ const y=window.scrollY; render(); window.scrollTo(0,y); } }catch(e){}
 // v168: 寝ている Channel は、ベッド・布団・ベビーベッドで寝る（床のまんなかや、変な場所では寝ない）
 var _slp=false, _slpJp=false, _slpSt='', _slpN=0, _slpSet='room';
 const SLP_RE=/眠って|眠り|眠る|寝て|寝る|寝た|寝息|お昼寝|ねんね|布団の中|すやすや|うとうと|ぐっすり/;
@@ -21442,7 +21442,7 @@ body.lb-lite .pr-p:nth-of-type(2n){ display:none!important; }
 body.lb-lite .mbx-isle img, body.lb-lite .hmi-isle img{ animation:none!important; }`;
   document.head.appendChild(st);
   // ---- 1) 画面の外は止める（カード・帯の単位）----
-  const SEL='.hmi-slot, .lbst, .pr-w, .hm-hero, .hm-daily, .hm-pair, .hm-grid, .hm-tile, .life-art, .gsz-art, .pa-art';
+  const SEL='.hmi-slot, .lbst, .pr-w, .hm-hero, .hm-daily, .hm-pair, .hm-grid, .hm-tile, .life-art, .gsz-art, .pa-art, .masthead, .hm-hint'; /* v178.220：ロゴの島・Over Soul も */
   let io=null; const seen=new WeakSet();
   function setOff(el,off){ if(el.classList.contains('lb-off')===off) return; el.classList.toggle('lb-off',off);
     if(el.querySelectorAll) el.querySelectorAll('svg').forEach(s=>{ try{ if(s.pauseAnimations) off?s.pauseAnimations():s.unpauseAnimations(); }catch(_){} }); }
@@ -21477,9 +21477,9 @@ body.lb-lite .mbx-isle img, body.lb-lite .hmi-isle img{ animation:none!important
   try{ new PerformanceObserver(l=>{ const now=Date.now(); l.getEntries().forEach(e=>{ if(e.duration>=400) marks.push(now); }); marks=marks.filter(t=>now-t<20000); if(marks.length>=4&&document.visibilityState==='visible') goLite(); }).observe({ type:'longtask', buffered:false }); }catch(_){}
   // 画面が止まった（1.5秒以上 描けなかった）ことが続いたら、かるい表示
   let last=performance.now(), stalls=[];
-  function tick(t){ const gap=t-last; last=t; if(gap>1500&&document.visibilityState==='visible'&&!document.hidden){ const now=Date.now(); stalls.push(now); stalls=stalls.filter(x=>now-x<60000); if(stalls.length>=2) goLite(); } requestAnimationFrame(tick); }
+  function tick(){ /* v178.220 速さ：1秒に1回だけ見る（前は毎コマ）。1.5秒以上 止まったら気づく */ const t=performance.now(), gap=t-last; last=t; if(gap>2500&&document.visibilityState==='visible'&&!document.hidden){ const now=Date.now(); stalls.push(now); stalls=stalls.filter(x=>now-x<60000); if(stalls.length>=2) goLite(); } }
   document.addEventListener('visibilitychange',()=>{ last=performance.now(); });
-  requestAnimationFrame(tick);
+  setInterval(tick,1000);
   window.lbLite=function(on){ if(on) goLite(); else { document.body.classList.remove('lb-lite'); try{ sessionStorage.removeItem(LITE_KEY); }catch(_){} } };
 })();
 // v178.3: ペットの魂。Channel が亡くなると、ペットもいっしょに旅立つ。旅立ったあと、希望すれば同じ魂のまま、次の動物に生まれ変われる。
