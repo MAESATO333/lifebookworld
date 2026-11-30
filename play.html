@@ -68,7 +68,7 @@ function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelec
   addEventListener('load',function(){ setTimeout(full,1200); }); setTimeout(full,6000); })();
 </script>
 <style id="lbLzCss">/* v178.188 まだ作っていない所も、暗い空白に見えないように */ .lb-lz{ background:linear-gradient(135deg,rgba(255,143,171,.10),rgba(140,170,255,.10)); border-radius:14px; }</style>
-<meta name="lifebook-version" content="v178.217">
+<meta name="lifebook-version" content="v178.218">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -1019,8 +1019,8 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-97ecf1b8fc.js" charset="utf-8" data-lbsplit="01"></script>
-<script src="js/lb-02-ee329a9543.js" charset="utf-8" data-lbsplit="02"></script>
+<script src="js/lb-01-c34be7a639.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-02-99e867019f.js" charset="utf-8" data-lbsplit="02"></script>
 <script src="js/lb-03-a9fcfce310.js" charset="utf-8" data-lbsplit="03"></script>
 <script src="js/lb-04-2842f6f913.js" charset="utf-8" data-lbsplit="04"></script>
 <script>
@@ -1908,6 +1908,37 @@ function bookBtn(P,L){ var app=document.getElementById('app'); if(!app||app.quer
       if(typeof page!=='undefined'&&page==='home'&&typeof lbnRefresh==='function') lbnRefresh(); }catch(e){} }
   setInterval(frqSync,2000); setTimeout(frqSync,900);
   try{ document.head.insertAdjacentHTML('beforeend','<style>.masthead .mast-r .fr-open{ position:relative; } .masthead .fr-open .frq-n{ top:-9px; right:-6px; } .lbn-me.lbn-frq{ background:#FFE3EC; } .lbn-me.lbn-frq .lbn-t{ flex:1 1 0; min-width:9em; } .lbn-me.lbn-frq .lbn-who{ flex:1 1 100%; }</style>'); }catch(e){}
+})();
+</script>
+<script>/* frq-alias v1 */
+// （MITSUさん 2026-11-30「新しく友だち申請が来たのに、友だちのボタンやニュースに新着がない」）
+// 人生をそろえて番号が変わった人は、友だちの友だちから「前の番号」あてに申請が届く → 前の番号の受け箱も見て、FB_REQS に入れる。
+// つながる：前の番号から相手の受け箱に書く（ルールは今のままで OK：前の番号の持ち主として）。今はしない：前の番号の申請を消す。
+var _frqAl={}, _frqAlU={};
+function frqAlMerge(L){ const main=(L||[]).filter(x=>!x.al), have=new Set(main.map(x=>x.from)), me=myId(), fr=new Set(fbFriends().map(f=>String(f.id))), al=new Set(Object.keys(_frqAl));
+  Object.keys(_frqAl).forEach(a=>(_frqAl[a]||[]).forEach(x=>{ if(have.has(x.from)||x.from===me||al.has(x.from)||fr.has(x.from)) return; have.add(x.from); main.push(x); })); return main; }
+function frqAlListen(){ try{ if(typeof FB==='undefined'||!FB||!FB.uid||FB_ST!=='ok'||typeof fbAliases!=='function') return; const { collection, onSnapshot }=FB.D;
+  for(const a of fbAliases()){ const tag=a.i+'|'+FB.uid; if(_frqAlU[a.i]===tag) continue; if(typeof _fbAl!=='undefined'&&_fbAl[a.i]!==tag) continue; // 前の番号の持ち主になってから
+    _frqAlU[a.i]=tag;
+    try{ onSnapshot(collection(FB.db,'ids',a.i,'req'),snap=>{ const fr=new Set(fbFriends().map(f=>String(f.id))), L=[];
+        snap.forEach(d=>{ const x=d.data(); if(!x||!x.from||typeof x.s!=='number') return; const f=String(x.from);
+          if(fr.has(f)){ try{ FB.D.deleteDoc(FB.D.doc(FB.db,'ids',a.i,'req',f)); }catch(_){} return; } L.push(Object.assign({},x,{ from:f, al:a.i })); });
+        _frqAl[a.i]=L; FB_REQS=frqAlMerge(FB_REQS);
+        const seen=store.get(KEY_REQSEEN,[]), nu=L.filter(x=>FB_REQS.includes(x)&&!seen.includes(x.from+'|'+x.t));
+        if(nu.length){ store.set(KEY_REQSEEN,seen.concat(nu.map(x=>x.from+'|'+x.t)).slice(-100)); const x=nu[nu.length-1];
+          try{ alertFriend(`${x.by||'だれか'}さん（${fbViaName(x.via)}さんの友だち）から、「つながりたい」と届きました。下で「つながる」を押すと、つながります。`); }catch(_){ try{ fbDlgRefresh(); }catch(__){} } }
+        else { try{ fbDlgRefresh(); }catch(_){} }
+      },e=>{ delete _frqAlU[a.i]; try{ console.warn('[frq] 前の番号の申請を読めませんでした',e&&e.code||e); }catch(_){} }); }catch(_){ delete _frqAlU[a.i]; } } }catch(e){} }
+setInterval(frqAlListen,5000); setTimeout(frqAlListen,2500);
+(function(){
+  const _acc=fbAccept; fbAccept=async function(from){ const x=FB_REQS.find(r=>r.from===from); if(!x||!x.al) return _acc.apply(this,arguments); if(!FB) return false;
+    const o={ id:from, by:x.by||'', s:x.s, c:x.c||null, f:x.f||null, ch:x.ch||null, t:x.t||Date.now() }; const r=receiveFriend(o); if(r==='self') return false; try{ _fhCache=null; }catch(_){}
+    const h=myHero(); if(!h) return false; const by=String(store.get(KEY_ME,'')||'').slice(0,20);
+    try{ await FB.D.setDoc(FB.D.doc(FB.db,'ids',from,'inbox',x.al),{ from:x.al, by, s:h.s, c:h.c||null, f:h.f||null, ch:h.ch||null, t:Date.now() }); }
+    catch(e){ try{ console.warn('[frq] 前の番号から、つながれませんでした',e&&e.code||e); }catch(_){} return false; }
+    try{ await FB.D.deleteDoc(FB.D.doc(FB.db,'ids',x.al,'req',from)); }catch(_){}
+    _frqAl[x.al]=(_frqAl[x.al]||[]).filter(r=>r.from!==from); FB_REQS=FB_REQS.filter(r=>r.from!==from); try{ fbPush(); }catch(_){} return true; };
+  const _del=fbDelReq; fbDelReq=async function(from){ const x=FB_REQS.find(r=>r.from===from&&r.al); if(x){ try{ await FB.D.deleteDoc(FB.D.doc(FB.db,'ids',x.al,'req',from)); }catch(e){} _frqAl[x.al]=(_frqAl[x.al]||[]).filter(r=>r.from!==from); return; } return _del.apply(this,arguments); };
 })();
 </script>
 </body></html>

@@ -140,7 +140,7 @@ function frAnnounce(id){ const a=store.get('hitotsu.frAnn',[])||[]; if(!a.includ
 let _fbLr={ id:'', u:null }; function fbListenReq(){ const { collection, onSnapshot }=FB.D; const _me=myId(); if(_fbLr.u&&_fbLr.id===_me) return; try{ if(_fbLr.u) _fbLr.u(); }catch(_){} _fbLr.id=_me;
   _fbLr.u=onSnapshot(collection(FB.db,'ids',_me,'req'),snap=>{
     const fr=new Set(fbFriends().map(f=>f.id)); FB_REQS=[];
-    snap.forEach(d=>{ const x=d.data(); if(!x||!x.from||typeof x.s!=='number') return; if(fr.has(String(x.from))){ fbDelReq(String(x.from)); return; } FB_REQS.push(Object.assign({},x,{ from:String(x.from) })); });
+    snap.forEach(d=>{ const x=d.data(); if(!x||!x.from||typeof x.s!=='number') return; if(fr.has(String(x.from))){ fbDelReq(String(x.from)); return; } FB_REQS.push(Object.assign({},x,{ from:String(x.from) })); }); try{ if(typeof frqAlMerge==='function') FB_REQS=frqAlMerge(FB_REQS); }catch(_){}
     // v178.26（MITSUさん）：こちらも「つながる」を押していた人から申請が来た＝ふたりとも押した → そのまま、つながる（「申しこみました」も消える）
     const askd=new Set(store.get(KEY_FOFASK,[]).concat(store.get('fof.askq',[]))), both=FB_REQS.filter(x=>askd.has(x.from));
     if(both.length){ FB_REQS=FB_REQS.filter(x=>!askd.has(x.from)); fbMutual(both); }
