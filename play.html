@@ -68,7 +68,7 @@ function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelec
   addEventListener('load',function(){ setTimeout(full,1200); }); setTimeout(full,6000); })();
 </script>
 <style id="lbLzCss">/* v178.188 まだ作っていない所も、暗い空白に見えないように */ .lb-lz{ background:linear-gradient(135deg,rgba(255,143,171,.10),rgba(140,170,255,.10)); border-radius:14px; }</style>
-<meta name="lifebook-version" content="v178.220">
+<meta name="lifebook-version" content="v178.221">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -1020,7 +1020,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-18e2a82a28.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-01-589fee84ba.js" charset="utf-8" data-lbsplit="01"></script>
 <script src="js/lb-02-2fb9d2a3b3.js" charset="utf-8" data-lbsplit="02"></script>
 <script src="js/lb-03-a9fcfce310.js" charset="utf-8" data-lbsplit="03"></script>
 <script src="js/lb-04-2842f6f913.js" charset="utf-8" data-lbsplit="04"></script>
@@ -1944,6 +1944,113 @@ setInterval(frqAlListen,5000); setTimeout(frqAlListen,2500);
     try{ await FB.D.deleteDoc(FB.D.doc(FB.db,'ids',x.al,'req',from)); }catch(_){}
     _frqAl[x.al]=(_frqAl[x.al]||[]).filter(r=>r.from!==from); FB_REQS=FB_REQS.filter(r=>r.from!==from); try{ fbPush(); }catch(_){} return true; };
   const _del=fbDelReq; fbDelReq=async function(from){ const x=FB_REQS.find(r=>r.from===from&&r.al); if(x){ try{ await FB.D.deleteDoc(FB.D.doc(FB.db,'ids',x.al,'req',from)); }catch(e){} _frqAl[x.al]=(_frqAl[x.al]||[]).filter(r=>r.from!==from); return; } return _del.apply(this,arguments); };
+})();
+</script>
+<script>
+// ===== 続けてもらう工夫（MITSUさん 2026-11-30「毎日開く理由を人生そのものに」）=====
+// 1) 🌅 きょうの〇〇：Life Home のいちばん上。現実のきょう1日に起きた出来事を1つ。節目（誕生日・入学・卒業・就職・結婚・家族がふえた・生まれた日）は特別なカード
+//    病気・つらい出来事は、飾りなしで静かに出す。早送りはしない（もう起きたことだけ）。端末の中だけ（サーバー代0円）
+// 2) うちのペットのおしゃべりに、Channel に本当に起きた出来事をひとこと（うれしいこと・ふつうのことだけ。つらいことは話さない）。友だちには送らない
+// 3) 生まれてから 1/2/3/7/14/30/60/90/180 日目に開いたかを1回ずつ数える（ev、名前などは入れない）。2026-11-30 より後に生まれた人生だけ
+(function(){
+const KC_DAY=864e5;
+const KC_BIG=[[/赤ちゃんが生まれ|弟が生まれ|妹が生まれ|娘が生まれ|息子が生まれ|子どもが生まれ|子供が生まれ/,'👶','家族がふえた日','baby'],[/結婚|式を挙げ/,'💍','結婚の日','marry'],[/卒業/,'🎓','卒業の日','grad'],[/入学|小学校に通い|中学校に進|高校に進|大学に進|進学/,'🎒','入学の日','school'],[/就職|会社に入|働き始/,'💼','はじめて働く日','job']];
+const KC_SOFT=/亡くな|息を引き取|お葬式|葬儀|入院|手術|病気|病で|病院に運|診断|けが|怪我|骨折|熱|寝込|別々に暮らす|離婚|別れ|いじめ|失業|仕事を失|クビ|倒産|声を荒|家を出ていく|つらい|泣い/;
+const KC_PETCAT=[[/引っ越|移り住|新しい町/,'move'],[/友だちができ|仲良くなっ|親友と呼べる/,'friend']];
+function kcE(s){ return typeof esc==='function'?esc(s):String(s); }
+function kcShort(t){ const ss=String(t||'').replace(/^\d+歳。/,'').split('。').filter(Boolean); let o=ss[0]||''; for(let i=1;i<ss.length&&o.length<18;i++) o+='。'+ss[i]; if(o.length>56) o=o.slice(0,55)+'…'; return o+(o.endsWith('…')?'':'。'); }
+function kcOk(){ return typeof cur!=='undefined'&&cur&&cur.P&&cur.L&&typeof st!=='undefined'&&st&&typeof clock==='function'; }
+// 現実の「n日」のあいだに起きた出来事（もう起きたものだけ）
+function kcEvents(days){ const c=clock(); const {P,L}=cur; const a1=c.ageF||c.age; const span=days*KC_DAY/(c.mpy||1); const a0=Math.max(0,a1-span); const out=[];
+  L.years.forEach(y=>{ if(y.age<Math.floor(a0)||y.age>c.age) return; let ev=y.events; try{ ev=revealEv(y,c); }catch(e){}
+    ev.forEach((e,i)=>{ if(!e||!e.text||e.kind==='pattern'||e.kind==='branch'||e.kind==='death') return; const t=y.age+(e._t||0); if(t<a0||(t===a0&&a0>0)||t>a1+1e-9) return;
+      let big=null; if(e.kind==='birth') big=['🍼','生まれた日','born']; else for(const [re,ic,lb,k] of KC_BIG) if(re.test(e.text)){ big=[ic,lb,k]; break; }
+      const soft=e.kind!=='birth'&&KC_SOFT.test(e.text); if(soft) big=null;
+      let w=null; try{ w=typeof wfCat==='function'?wfCat(e):null; }catch(_){}
+      out.push({ id:P.seed+'|'+y.age+'|'+i, age:y.age, t, e, big, soft, ic:big?big[0]:(w&&w.ic)||'🌱', pr:(big?20:0)+(w?w.pr:0)+(soft?1:0) }); }); });
+  return { c, P, L, a1, span, list:out }; }
+function kcToday(){ if(!kcOk()) return null; const D=kcEvents(1); const {c,P,a1,span,list}=D; if(c.dead) return null;
+  const age=Math.floor(a1); const bday=age>=1&&age>a1-span; // 現実のきょう、誕生日をむかえた
+  let pick=null; if(list.length){ pick=list.slice().sort((a,b)=>b.pr-a.pr||b.t-a.t)[0]; }
+  // 誕生日：節目の年齢（1・3・5・7・10・12・15・18・20・30…・60・70・77・80・88・90・99・100）だけ特別なカード。ほかの年は小さく「〇歳になりました」
+  const KC_BAGE=[1,3,5,7,10,12,15,18,20,30,40,50,60,70,77,80,88,90,99,100];
+  const big=(pick&&pick.big)||(bday&&KC_BAGE.includes(age)?['🎂',age+'歳の誕生日','bday']:null);
+  const sub=bday&&!(big&&big[2]==='bday')?`🎂 きょう、${age}歳になりました`:'';
+  let next=''; if(!c.pending) try{ const tz=typeof teaser==='function'?teaser(P,cur.L,c):null; if(tz) next='🔮 あしたは… '+tz; }catch(_){}
+  if(c.pending) next='⏸ いま、大切な場面で 人生が少し止まっています';
+  if(!next){ const n=Math.max(1,Math.ceil((age+1-a1)*(c.mpy||2.5*KC_DAY)/KC_DAY)); next=n<=1?`🎂 あした、${age+1}歳の誕生日です`:`🎂 ${age+1}歳の誕生日まで、あと${n}日`; }
+  let line, ic; if(pick){ line=pick.e.kind==='birth'?`きょう、${P.given}が生まれました。`:kcShort(pick.e.text); ic=pick.ic; }
+  else { ic='🍃'; try{ const d=nowDoing(P,age); line=`きょうは おだやかな一日。いまは、${d.text}ところ。`; }catch(_){ line='きょうは、おだやかな一日。'; } }
+  return { P, age, big, sub, soft:!big&&pick&&pick.soft, ic, line, next }; }
+function kcHTML(){ const T=kcToday(); if(!T) return ''; const {P}=T; let cf='';
+  if(T.big){ const k='lb.kc.cf', v=P.seed+'|'+(typeof dayKey==='function'?dayKey():'')+'|'+T.big[2]; let seen=''; try{ seen=localStorage.getItem(k)||''; }catch(_){}
+    if(seen!==v){ try{ localStorage.setItem(k,v); }catch(_){} const C=['#FF8FB1','#FFD36E','#8FD3FF','#B79CFF','#7FE0B0']; cf='<span class="kc-cf" aria-hidden="true">'+Array.from({length:18},(_,i)=>`<i style="left:${(i*37+11)%100}%;background:${C[i%5]};animation-delay:${(i%6)*0.08}s"></i>`).join('')+'</span>'; } }
+  return `<section class="kc${T.big?' kc-big':''}${T.soft?' kc-soft':''}" aria-label="きょうの${kcE(P.given)}">${cf}
+    <p class="kc-h">🌅 きょうの${kcE(P.given)}<span class="kc-age">${kcE(T.age)}歳</span></p>
+    ${T.big?`<p class="kc-m"><span aria-hidden="true">${T.big[0]}</span> ${kcE(T.big[1])}</p>`:''}
+    ${T.sub?`<p class="kc-s">${kcE(T.sub)}</p>`:''}
+    <p class="kc-e"><span class="kc-ic" aria-hidden="true">${T.ic}</span><span>${kcE(T.line)}</span></p>
+    <p class="kc-n">${kcE(T.next)}</p>
+    <button type="button" class="kc-go">Life Record で読む</button></section>`; }
+function kcPlace(){ try{ const app=document.getElementById('app'); if(!app||typeof page==='undefined'||page!=='home'||app.querySelector('.kc')) return; const home=app.querySelector('.home'); if(!home) return; const html=kcHTML(); if(!html) return;
+  const box=document.createElement('div'); box.innerHTML=html; const el=box.firstElementChild; home.prepend(el);
+  const g=el.querySelector('.kc-go'); if(g) g.addEventListener('click',()=>{ try{ goLife(); }catch(_){} });
+  try{ if(typeof rubyApply==='function') rubyApply(el,cur.P,cur.L); }catch(_){} }catch(e){ try{ console.warn('[kc]',e); }catch(_){} } }
+if(typeof render1==='function'){ const _r=render1; render1=function(){ const r=_r.apply(this,arguments); kcPlace(); return r; }; }
+setTimeout(kcPlace,0);
+
+// ---- 2) うちのペットが、Channel の本当の出来事をひとこと ----
+const KC_PL={
+  bday:['{when}、{c}が{n}歳になったよ。おめでとう、{c}！','{c}、{n}歳の誕生日おめでとう。{I}、なんだかうれしいな','{when}は{c}の誕生日。{n}歳の{c}も、{I}は大好きだよ'],
+  school:['{when}、{c}が新しい学校に入ったんだって。どんな毎日になるかな','{c}、{when}から新しい学校だね。{I}、おうえんしてるよ','{when}は{c}の入学の日。ちょっと大人になった気がするね'],
+  grad:['{when}、{c}が卒業したんだって。がんばったね、{c}','{c}の卒業、{I}もうれしい。{when}は、とくべつな日だね'],
+  job:['{when}から、{c}は新しい仕事をはじめたよ。{I}、おうえんしてる','{c}、{when}から働きはじめたんだって。むりしないでね'],
+  marry:['{when}、{c}が結婚したんだって！{I}も、胸がいっぱい','{c}、結婚おめでとう。{when}は、{I}にとってもうれしい日'],
+  baby:['{when}、{c}の家族に赤ちゃんがふえたよ。ちいさくて、かわいいだろうな','{c}の家族が、{when}ひとりふえたんだって。{I}も、なかよくなれるかな'],
+  move:['{when}、{c}が引っ越したんだって。新しい場所で、元気にすごせるといいな','{c}、{when}から新しい町だね。いいところだといいな'],
+  friend:['{when}、{c}に新しい友だちができたんだって。よかったね','{c}、{when}は友だちと仲よくなった日。{I}もうれしい'],
+  dream:['{c}、{when}はふしぎな夢を見たんだって。どんな夢だったのかな','{when}、{c}がふしぎな夢を見たんだって。{I}も、夢の中に出てたらいいな']
+};
+function kcPet(){ if(!kcOk()||typeof pcPets!=='function') return null; const me=pcPets().find(p=>p.mine); if(!me) return null;
+  const D=kcEvents(3); if(D.c.dead) return null; const {P,a1,c}=D; const mpy=c.mpy||2.5*KC_DAY; const F=[];
+  const age=Math.floor(a1); if(age>=1){ const tb=age; if(tb>a1-3*KC_DAY/mpy) F.push({ id:P.seed+'|bd|'+age, k:'bday', n:age, t:tb }); }
+  D.list.forEach(x=>{ if(x.soft) return; let k=x.big&&x.big[2]!=='born'?x.big[2]:null; if(!k&&x.e.kind==='dream') k='dream'; if(!k) for(const [re,kk] of KC_PETCAT) if(re.test(x.e.text)){ k=kk; break; } if(k) F.push({ id:x.id, k, t:x.t }); });
+  { const by={}; F.forEach(f=>{ if(!by[f.k]||f.t>by[f.k].t) by[f.k]=f; }); F.length=0; Object.values(by).forEach(f=>F.push(f)); } // 同じ種類は、いちばん新しい1つだけ
+  if(!F.length) return null; let u={}; try{ u=store.get('kc.petN',{})||{}; }catch(_){}
+  const cand=F.filter(f=>(u[f.id]||0)<2); if(!cand.length) return null; const f=cand[Math.floor(Math.random()*cand.length)]; u[f.id]=(u[f.id]||0)+1; const ks=Object.keys(u); if(ks.length>200) delete u[ks[0]]; try{ store.set('kc.petN',u); }catch(_){}
+  const T=KC_PL[f.k]; const h=typeof pcH==='function'?pcH(f.id):0; const tx=T[(u[f.id]+h)%T.length]; const I=(typeof pcH==='function'?pcH(me.n):0)%2?'ぼく':'わたし';
+  const when=typeof pcWhen==='function'?pcWhen(Date.now()-Math.max(0,a1-f.t)*mpy):'きょう';
+  return { p:me, t:tx.replace(/\{when\}/g,when).replace(/\{c\}/g,P.given).replace(/\{n\}/g,f.n||'').replace(/\{I\}/g,I) }; }
+try{ window.lbKc={ today:kcToday, pet:kcPet }; }catch(_){}
+if(typeof pcNext==='function'){ const _n=pcNext; pcNext=function(){ try{ if(Math.random()<.25){ const x=kcPet(); if(x) return x; } }catch(_){} return _n.apply(this,arguments); }; }
+
+// ---- 3) 何日目まで続いているか（管理者ページ用。ev t:'s' q:'kc_dN'、ルール変更なし） ----
+const KC_RET=[1,2,3,7,14,30,60,90,180], KC_START=Date.UTC(2026,10,29,15,0); // 2026-11-30 0:00 JST より後に生まれた人生だけ
+function kcRet(){ try{ if(!kcOk()||!(st.birthTime>=KC_START)||typeof stQ!=='function') return; const d=Math.floor((Date.now()-st.birthTime)/KC_DAY)+1; const s=String(st.seed)+'|'+st.birthTime;
+  let m={}; try{ m=JSON.parse(localStorage.getItem('lb.kc.ret')||'{}')||{}; }catch(_){} const got=m.s===s&&Array.isArray(m.d)?m.d:[]; let ch=0;
+  KC_RET.forEach(n=>{ if(n<=d&&!got.includes(n)){ got.push(n); stQ({ t:'s', q:'kc_d'+n }); ch=1; } });
+  if(ch) try{ localStorage.setItem('lb.kc.ret',JSON.stringify({ s, d:got })); }catch(_){} }catch(e){} }
+setTimeout(kcRet,4000); setInterval(kcRet,30*60e3);
+
+try{ document.head.insertAdjacentHTML('beforeend',`<style>
+.kc{ position:relative; overflow:hidden; margin:10px 0 12px; padding:12px 16px 8px; border-radius:18px; background:#FFF7FA; border:2px solid #F7C6D6; color:#3A3A5A; }
+.kc-h{ margin:0 0 4px; font-size:15px; font-weight:700; color:#C2476B; display:flex; align-items:baseline; gap:10px; }
+.kc-age{ font-size:13px; font-weight:600; color:#8A7A90; }
+.kc-m{ margin:2px 0 6px; font-size:19px; font-weight:800; color:#B0306A; }
+.kc-s{ margin:0 0 2px; font-size:14px; font-weight:700; color:#B0306A; }
+.kc-e{ margin:4px 0; font-size:16px; line-height:1.7; display:flex; gap:8px; align-items:flex-start; }
+.kc-ic{ font-size:20px; line-height:1.4; flex:0 0 auto; }
+.kc-n{ margin:6px 0 0; padding-top:6px; border-top:1px dashed #F2C2D2; font-size:14px; color:#6A5A9A; }
+.kc-go{ display:inline-block; min-height:40px; font-size:13px; color:#C2476B; background:none; border:0; padding:8px 0; cursor:pointer; text-decoration:underline; font-family:inherit; }
+.kc-big{ background:linear-gradient(135deg,#FFF0F6,#FFF8E1); border-color:#FFB3CF; box-shadow:0 4px 14px rgba(255,120,170,.18); }
+.kc-soft{ background:#F4F6FA; border-color:#D5DCE8; }
+.kc-soft .kc-h{ color:#5A6A8A; }
+.kc-cf{ position:absolute; inset:0; pointer-events:none; }
+.kc-cf i{ position:absolute; top:-10px; width:7px; height:11px; border-radius:2px; opacity:0; animation:kcFall 1.8s ease-in forwards; }
+@keyframes kcFall{ 0%{ transform:translateY(0) rotate(0); opacity:1; } 100%{ transform:translateY(190px) rotate(320deg); opacity:0; } }
+@media (prefers-reduced-motion:reduce){ .kc-cf{ display:none; } }
+@media (min-width:641px){ .kc{ padding:14px 22px 10px; } }
+</style>`); }catch(e){}
 })();
 </script>
 </body></html>
