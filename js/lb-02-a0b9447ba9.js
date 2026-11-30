@@ -503,14 +503,15 @@ function lbVerNewer(a,b){ /* v178.159：version.json が古いまま（公開で
   function chk(){ try{ var a=document.activeElement; if(busy||document.hidden||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return; busy=true; fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ busy=false; if(j&&j.v&&j.v!==CUR&&lbVerNewer(j.v,CUR)) go(j.v); }).catch(function(){ busy=false; }); }catch(e){ busy=false; } }
   setTimeout(chk,1200); document.addEventListener('visibilitychange',function(){ if(!document.hidden) chk(); }); window.addEventListener('pageshow',chk); window.addEventListener('focus',chk); }catch(e){} })();
 const PWA_MACSAFARI=/Macintosh/.test(navigator.userAgent||'')&&!PWA_IOS&&/Safari\//.test(navigator.userAgent||'')&&!/Chrome|Chromium|CriOS|Edg|OPR|Firefox/.test(navigator.userAgent||'');
-const PWA_DEV=PWA_IOS?'ios':/Android/.test(navigator.userAgent||'')?'android':PWA_MACSAFARI?'macsafari':/Chrome|Edg/.test(navigator.userAgent||'')?'chrome':'other';
+const PWA_DEV=PWA_IOS?'ios':/SamsungBrowser/.test(navigator.userAgent||'')?'samsung':/Android/.test(navigator.userAgent||'')?'android':PWA_MACSAFARI?'macsafari':/Chrome|Edg/.test(navigator.userAgent||'')?'chrome':'other';
 function pwaRefresh(){ if(typeof page!=='undefined'&&page==='home'&&typeof render==='function'&&document.querySelector('.pwa-note,.hm-hint')) render(); else bindPwa(); }
 // 人生のヒントの下の注意書き：いつも同じ自分で入る方法（端末ごと）。一度設定したら（アイコンから開いた／インストールした）、ページのいちばん下へ小さくたたんで移す
 function pwaNoteHTML(pos){ if(typeof IN_APP!=='undefined'&&IN_APP) return ''; const set=pwaIsSet(); if(pos==='bottom'?!set:set) return '';
   const rows=[['chrome','パソコンの Chrome','右上の <b>︙</b> →「キャスト、保存、共有」→「<b>インストール</b>」'],
     ['macsafari','Mac の Safari','上のメニューの「ファイル」→「<b>Dockに追加</b>」'],
     ['ios','iPhone・iPad',`共有ボタン <span class="pwa-ic" aria-label="四角から上向きの矢印">${pwaShareSVG()}</span> →「<b>ホーム画面に追加</b>」`],
-    ['android','Android','右上の <b>︙</b> →「<b>ホーム画面に追加</b>」']];
+    ['android','Android の Chrome','右上の <b>︙</b> →「<b>ホーム画面に追加</b>」（または「<b>アプリをインストール</b>」）'],
+    ['samsung','Galaxy の Samsung Internet','画面の下の <b>≡</b> →「<b>ページを追加</b>」→「<b>ホーム画面</b>」']];
   const carry=(PWA_DEV==='ios'||PWA_DEV==='macsafari')&&typeof st!=='undefined'&&st;
   const inner=`
     <p class="pwa-nl">検索から入ると、別の人として始まってしまうことがあります。一度だけ、下のやり方で LIFE BOOK のアイコンを作ってください。そのあとは、<b>そのアイコンから入れば、毎回同じ自分</b>です。</p>

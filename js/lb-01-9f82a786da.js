@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.218';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.219';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -11214,7 +11214,9 @@ function msApply(){ const g=document.querySelector('.hm-grid'); if(!g||g.dataset
 function msRebalance(){ const g=document.querySelector('.hm-grid.hm-cols'); if(!g) return; const all=[...g.querySelectorAll(':scope > .hm-col > *, :scope > .hm-tile')].sort((a,b)=>a.dataset.mi-b.dataset.mi);
   g.innerHTML=''; all.forEach(t=>g.appendChild(t)); g.classList.remove('hm-cols'); delete g.dataset.ms; msApply(); }
 (function(){ if(typeof render!=='function') return; const _r=render; render=function(){ const r=_r.apply(this,arguments); try{ msApply(); }catch(_){} return r; }; })();
-window.addEventListener('resize',()=>{ clearTimeout(window._msT); window._msT=setTimeout(()=>{ try{ if(typeof render==='function'&&typeof page!=='undefined'&&page==='home'&&!document.querySelector('.frd:not([hidden]),.mt-ov')) render(); }catch(_){} },300); });
+/* v178.219 Android：キーボードやアドレスバーで高さだけ変わった時は描きなおさない（入力中の文字が消える・スクロール中に重くなるのを防ぐ） */
+window._msW=window.innerWidth;
+window.addEventListener('resize',()=>{ clearTimeout(window._msT); window._msT=setTimeout(()=>{ try{ if(window.innerWidth===window._msW) return; window._msW=window.innerWidth; if(typeof render==='function'&&typeof page!=='undefined'&&page==='home'&&!document.querySelector('.frd:not([hidden]),.mt-ov')) render(); }catch(_){} },300); });
 (function(){ const c=document.createElement('style'); c.textContent=`.hm-grid.hm-cols{ display:flex; flex-wrap:wrap; align-items:flex-start; gap:14px; }
 .hm-grid.hm-cols > .hm-col{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:14px; }
 .hm-grid.hm-cols > .hm-tile{ flex:1 1 100%; }
@@ -21285,7 +21287,7 @@ function prKf(){ const X=100/_prF, P=v=>(v*X/100).toFixed(2)+'%'; const r=docume
 @keyframes prNapA{ 0%{ visibility:visible } ${P(40)}{ visibility:hidden } ${P(60)}{ visibility:visible } 100%{ visibility:visible } }
 @keyframes prNapZ{ 0%{ opacity:0 } ${P(40)}{ opacity:1 } ${P(60)}{ opacity:0 } 100%{ opacity:0 } }`; }
 function prSetW(){ document.querySelectorAll('.pr-run').forEach(r=>r.style.setProperty('--prW',(r.clientWidth||360)+'px')); }
-window.addEventListener('resize',()=>{ prSetW(); try{ if(document.querySelector('.pr-run')) prKf(); }catch(e){} });
+window._prW=window.innerWidth; window.addEventListener('resize',()=>{ if(window.innerWidth===window._prW) return; window._prW=window.innerWidth; /* v178.219 Android：高さだけの変化では、ペットの動きを最初からにしない */ prSetW(); try{ if(document.querySelector('.pr-run')) prKf(); }catch(e){} });
 // v175d：Life Home は30秒ごとに描きなおされる。そのたびに動きが最初にもどって「止まった」ように見えないよう、
 // 同じ絵はそのまま使い、動きの時間を、最初に出した時からの続きに合わせる
 function lbAnimSync(root,t0){ const el=(performance.now()-t0)/1000; root.querySelectorAll('[style*="animation-delay"]').forEach(e=>{ try{ if(e.dataset.d0==null){ const m=/animation-delay:\s*(-?[\d.]+)s/.exec(e.getAttribute('style')||''); if(!m) return; e.dataset.d0=m[1]; } e.style.animationDelay=(+e.dataset.d0-el).toFixed(2)+'s'; }catch(_){} }); }

@@ -68,7 +68,7 @@ function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelec
   addEventListener('load',function(){ setTimeout(full,1200); }); setTimeout(full,6000); })();
 </script>
 <style id="lbLzCss">/* v178.188 まだ作っていない所も、暗い空白に見えないように */ .lb-lz{ background:linear-gradient(135deg,rgba(255,143,171,.10),rgba(140,170,255,.10)); border-radius:14px; }</style>
-<meta name="lifebook-version" content="v178.218">
+<meta name="lifebook-version" content="v178.219">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -190,7 +190,7 @@ html.hk-open,html.hk-open body{ overflow:hidden; }
 .hsr-h{ margin:0 0 6px; font-size:1.15rem; line-height:1.5; color:#5a3a46; }
 .hsr-s{ margin:0 0 12px; font-size:.85rem; color:#7a6670; }
 .hsr-row{ display:flex; gap:8px; max-width:420px; margin:0 auto; }
-.hsr-row input{ flex:1; min-width:0; font-size:16px; padding:12px 14px; border:2px solid #FFC2D2; border-radius:12px; background:#fff; color:#333; }
+.hsr-row input{ flex:1; min-width:0; width:0; /* v178.219 Android：幅360の機種で、カードが右にはみ出さないように */ font-size:16px; padding:12px 14px; border:2px solid #FFC2D2; border-radius:12px; background:#fff; color:#333; }
 .hsr-row input:focus{ outline:none; border-color:#FF8FAB; }
 .hsr-btn{ flex:none; min-height:48px; padding:0 18px; border:0; border-radius:999px; background:#FF8FAB; color:#fff; font-size:1rem; font-weight:700; cursor:pointer; }
 .hsr-msg{ margin:8px 0 0; font-size:.85rem; color:#d0587a; }
@@ -383,6 +383,7 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-
 
 /* はじまり */
 .intro{ padding-block:56px 40px; display:grid; gap:28px; }
+.intro > *{ min-width:0; } /* v178.219 Android（幅360）：中身が広くても、画面の幅におさめる */
 .intro-hero{ display:grid; gap:22px; }
 .ih-text{ display:grid; gap:14px; align-content:center; }
 .intro .ih-text .lead{ margin-top:6px; }
@@ -841,7 +842,7 @@ a.nav-b{ text-decoration:none; }
 .hm-scene{ --tc:#FFC98A; background:#FFFBF2; } .hm-stamp{ --tc:#A6DC8E; } .hm-world{ --tc:#7EC8E8; } .hm-zukan{ --tc:#C9B6F2; }
 .hm-ono{ margin:0 0 2px; font-size:22px; font-family:var(--serif); color:#C27A2C; } .hm-scene p{ margin:0 0 8px; line-height:1.8; }
 .hm-near{ list-style:none; padding:10px 0 0; margin:8px 0 6px; border-top:1px dashed var(--line); display:grid; gap:6px; font-size:13.5px; line-height:1.7; }
-.stp-row{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:8px; }
+.stp-row{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); /* v178.219 Android（幅360）で7日目（今日）が切れないように */ gap:5px; margin-bottom:8px; }
 .stp{ display:flex; flex-direction:column; align-items:center; justify-content:center; aspect-ratio:1; border-radius:8px; border:2px dashed var(--line); font-size:11px; color:var(--muted); }
 .stp small{ font-size:9px; } .stp.on{ border:2px solid #7CC36A; background:#E6F7DE; } .stp.on i{ width:14px; height:14px; background:#7CC36A; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 6' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 6' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z'/%3E%3C/svg%3E") center/contain no-repeat; }
 .stp.today{ outline:2px solid #E86A88; outline-offset:1px; }
@@ -1019,8 +1020,8 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-c34be7a639.js" charset="utf-8" data-lbsplit="01"></script>
-<script src="js/lb-02-99e867019f.js" charset="utf-8" data-lbsplit="02"></script>
+<script src="js/lb-01-9f82a786da.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-02-a0b9447ba9.js" charset="utf-8" data-lbsplit="02"></script>
 <script src="js/lb-03-a9fcfce310.js" charset="utf-8" data-lbsplit="03"></script>
 <script src="js/lb-04-2842f6f913.js" charset="utf-8" data-lbsplit="04"></script>
 <script>
