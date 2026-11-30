@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.223';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.224';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -19561,7 +19561,7 @@ function ssClockDetail(){}
 try{ if(typeof render==='function'&&typeof page!=='undefined'&&page==='home'&&!(window.__lbRP&&document.readyState==='loading')){ /* v178.220 速さ：読みこみ中は、最後の1回にまとめる */ const y=window.scrollY; render(); window.scrollTo(0,y); } }catch(e){}
 // v159: 部屋の中を、もっと飾る（見ていて楽しい部屋に）。かべのステッカー・ライト・つるした飾り・風船・ペットのコーナー
 function rdCss(){ try{ if(typeof document==='undefined'||document.getElementById('rdCss')) return; document.head.insertAdjacentHTML('beforeend',`<style id="rdCss">
-@keyframes rdTw{ 0%,100%{ opacity:1 } 50%{ opacity:.25 } } .rd-tw{ animation:rdTw 1.6s ease-in-out infinite; }
+@keyframes rdTw{ 0%,100%{ opacity:1 } 50%{ opacity:.25 } } .rd-tw{ animation:rdTw 1.6s steps(8) infinite; } /* v178.224 きらめき */
 @keyframes rdSway{ 0%,100%{ transform:rotate(-6deg) } 50%{ transform:rotate(6deg) } } .rd-sway{ transform-box:view-box; animation:rdSway 4s ease-in-out infinite; }
 @keyframes rdBob{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-4px) } } .rd-bob{ animation:rdBob 3.2s ease-in-out infinite; }
 @keyframes rdSpin{ 0%,100%{ transform:scaleX(1) } 50%{ transform:scaleX(-1) } } .rd-spin{ transform-box:fill-box; transform-origin:center; animation:rdSpin 5s ease-in-out infinite; }
@@ -20703,13 +20703,14 @@ function flAlbumHTML(){ const L=store.get(KEY_FLALB,[]); const rm=store.get(KEY_
   return top+`<p class="fl-lb">📖 わたしの写真（${L.length}枚）</p><ul class="fl-alb">${L.map((ph,i)=>({ ph,i })).reverse().map(({ ph,i })=>`<li><figure>${flPhotoSVG(ph)}<figcaption>${flPhDate(ph.t)}${ph.by?`・${esc(ph.by)}さんのお花`:''}<br><span class="tiny muted">${esc(flPhCap(ph))}</span></figcaption></figure>${_flPhSend===i?flPhSendForm(ph):`<button type="button" class="mp-btn fl-b2 fl-phbtn" data-fl-phsend="${i}">💌 この写真を送る</button>`}<button type="button" class="mp-btn fl-b2 fl-phbtn" data-lbshare="li">📤 SNS にシェア</button><button type="button" class="linkish fl-alb-x" data-fl-phdel="${i}">この写真を消す</button></li>`).join('')}</ul>`+got; }
 // --- ダイアログ ---
 var _flDone=null, _flLastTab=''; function flGk(g){ return String(g&&(g.id||g.t)||''); }
-function flOpen(tab){ if(tab) _flTab=tab; let d=document.getElementById('flDlg'); const keepY=d&&!d.hidden&&_flLastTab===_flTab&&d.querySelector('.fl-in')?d.querySelector('.fl-in').scrollTop:0; if(_flLastTab!==_flTab) _flDone=null; _flLastTab=_flTab; if(!d){ d=document.createElement('div'); d.id='flDlg'; d.className='pa-ov fl-ov'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','お花'); document.body.appendChild(d);
+function flOpen(tab){ if(tab) _flTab=tab; let d=document.getElementById('flDlg'); const keepY=d&&!d.hidden&&_flLastTab===_flTab&&d.querySelector('.fl-in')?d.querySelector('.fl-in').scrollTop:0; if(_flLastTab!==_flTab) _flDone=null; if(_flLastTab!==_flTab||!(d&&!d.hidden)) window._flShown=0; _flLastTab=_flTab; window._flRestArr=null; /* v178.224 */ if(!d){ d=document.createElement('div'); d.id='flDlg'; d.className='pa-ov fl-ov'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','お花'); document.body.appendChild(d);
     d.addEventListener('click',flClick); d.addEventListener('input',flInput); d.addEventListener('change',flInput); }
   d.innerHTML=`<div class="pa-in fl-in"><button type="button" class="pa-x" data-fl-x="1" aria-label="戻る">← 戻る</button><h3 class="fl-h">💐 お花</h3>
    <div class="fl-tabs" role="tablist">${[['pick','えらぶ・飾る'],['send','贈る'],['got','届いたお花'],['shelf','🪴 棚'],['album','📷 写真']].map(([k,t])=>`<button type="button" role="tab" aria-selected="${_flTab===k}" class="fl-tab${_flTab===k?' on':''}" data-fl-tab="${k}">${t}</button>`).join('')}</div>
    <div class="fl-body">${_flTab==='send'?flSendHTML():_flTab==='got'?flGotHTML():_flTab==='phsend'?flPhSendOnlyHTML():_flTab==='album'?flPhotoTabHTML():_flTab==='shelf'?flShelfHTML():flPickHTML()}</div>
    ${_flMsg?`<p class="fl-msg" role="status">${esc(_flMsg)}</p>`:''}<button type="button" class="pa-x pa-back" data-fl-x="1">← 戻る</button></div>`;
   if(keepY) try{ d.querySelector('.fl-in').scrollTop=keepY; }catch(e){}
+  flMore(d); /* v178.224 のこりのお花 */
   d.hidden=false; document.body.classList.add('gsz-open'); }
 function flClose(){ const d=document.getElementById('flDlg'); if(d){ d.hidden=true; d.innerHTML=''; } document.body.classList.remove('gsz-open'); _flMsg=''; flRefreshTile(); try{ if(typeof lbnRefresh==='function') lbnRefresh(); }catch(e){} }
 const FL_BK_MAX=30; let _flBkN='', _flBkAll=false;
@@ -20770,7 +20771,15 @@ function flSelHTML(){ const pk=flPick(); const its=pk.items;
 function flGreenHTML(pk){ return `<div class="fl-gr"><p class="fl-gr-h">🌿 枝・葉を そえる（5本まで）<span class="fl-gr-s">横にすべらせてね →</span></p><div class="fl-gr-l">${FL.filter(f=>flG(f.s)).map(f=>f.c.map(c=>{ const on=pk.items.some(x=>x.f===f.i&&x.c===c); return `<button type="button" class="fl-gc${on?' on':''}" data-fl-add="${f.i}.${c}" aria-label="${esc(f.n)}・${esc(FL_PAL[c][1])}"><svg viewBox="0 0 40 40" width="44" height="44">${flHead(f.s,flC(c),20,19,13)}</svg><span>${esc(f.n.replace('（銀葉アカシア）',''))}${f.c.length>1?`<br><i>${esc(FL_PAL[c][1])}</i>`:''}</span></button>`; }).join('')).join('')}</div></div>`; }
 function flPickHTML(){ const q=_flQ.trim(); const list=FL.filter(f=>{ const g=flG(f.s); return (_flShape==='G'?g:_flShape?f.s===_flShape:(!g||!!q))&&(!q||f.n.includes(q)); }); const pk=flPick();
   return `${flSelHTML()}${flBkNoteHTML()}${flAdmBkHTML()}${flBkListHTML()}${flGreenHTML(pk)}<div class="fl-find"><input type="search" class="fl-q" id="flQ" placeholder="お花の名前でさがす" value="${esc(_flQ)}" aria-label="お花の名前でさがす"><select id="flShape" aria-label="花の形">${Object.entries(FL_SHN).map(([k,t])=>`<option value="${k}"${_flShape===k?' selected':''}>${t}</option>`).join('')}</select></div>
-   <ul class="fl-list">${list.map(f=>`<li><b>${esc(f.n)}</b><span class="fl-cs">${f.c.map(c=>{ const on=pk.items.some(x=>x.f===f.i&&x.c===c); return `<button type="button" class="fl-c${on?' on':''}" data-fl-add="${f.i}.${c}" title="${esc(FL_PAL[c][1])}" aria-label="${esc(f.n)}・${esc(FL_PAL[c][1])}"><svg viewBox="0 0 30 30" width="30" height="30">${flHead(f.s,flC(c),15,15,11)}</svg></button>`; }).join('')}</span></li>`).join('')||'<li class="tiny muted">見つかりませんでした</li>'}</ul>`; }
+   <ul class="fl-list">${flSplit(list.map(f=>`<li><b>${esc(f.n)}</b><span class="fl-cs">${f.c.map(c=>{ const on=pk.items.some(x=>x.f===f.i&&x.c===c); return `<button type="button" class="fl-c${on?' on':''}" data-fl-add="${f.i}.${c}" title="${esc(FL_PAL[c][1])}" aria-label="${esc(f.n)}・${esc(FL_PAL[c][1])}"><svg viewBox="0 0 30 30" width="30" height="30">${flHead(f.s,flC(c),15,15,11)}</svg></button>`; }).join('')}</span></li>`))||'<li class="tiny muted">見つかりませんでした</li>'}</ul>`; }
+function flSplit(a){ /* v178.224：お花の一覧は、近づいたら足す */ const n=Math.max(16,window._flShown||0); if(a.length<=n){ window._flShown=a.length; return a.join(''); } window._flRestArr=a.slice(n); window._flShown=n; return a.slice(0,n).join('')+'<li class="fl-rest" aria-hidden="true" style="min-height:'+(a.length-n)*44+'px;list-style:none"></li>'; }
+function flMore(d){ const ph=d&&d.querySelector('.fl-rest'); if(!ph) return; const box=ph.parentElement; let io=null;
+  const C=()=>Math.max(1,Math.floor((box.clientWidth||300)/226)); const H=n=>{ ph.style.minHeight=Math.ceil(n/C())*44+'px'; };
+  const add=()=>{ const A=window._flRestArr||[]; if(!ph.isConnected){ if(io) io.disconnect(); return; } if(!A.length){ ph.remove(); if(io) io.disconnect(); return; }
+    const k=24*C(); ph.insertAdjacentHTML('beforebegin',A.splice(0,k).join('')); window._flShown=(window._flShown||0)+k; if(!A.length){ ph.remove(); if(io) io.disconnect(); return; } H(A.length);
+    requestAnimationFrame(()=>{ if(!ph.isConnected) return; const r=ph.getBoundingClientRect(), b=box.getBoundingClientRect(); if(r.top<Math.min(b.bottom,innerHeight)+900) add(); }); };
+  ph.style.gridColumn='1/-1'; H((window._flRestArr||[]).length);
+  try{ io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)) add(); },{ root:box, rootMargin:'900px 0px' }); io.observe(ph); }catch(e){ add(); } }
 function flFriends(){ try{ return (typeof fbFriends==='function'?fbFriends():store.get(KEY_FRIEND,[])).filter(f=>f&&f.id); }catch(e){ return []; } }
 const FL_HK_MAX=50; let _flHkN='';
 function flHkList(){ const L=store.get('fl.hkeep',[]); return Array.isArray(L)?L.filter(h=>Array.isArray(h)&&h.length===3):[]; }
@@ -21436,7 +21445,7 @@ setInterval(lbHsTripBtn,1000); setTimeout(lbHsTripBtn,300);
 (function(){
   if(window._lbPerf) return; window._lbPerf=true;
   const st=document.createElement('style'); st.id='lbPerfCss';
-  st.textContent=`.lb-off *, .lb-gone *{ animation-play-state:paused!important; } /* v177.8：見えない物を「かくす」のはやめた（Safari で浮かぶ島が消えたため）。動きを止めるだけ */
+  st.textContent=`.lb-off *, .lb-gone *, svg.lb-off{ animation-play-state:paused!important; } .lb-heart{ will-change:transform; } /* v178.224 ハート */ /* v177.8：見えない物を「かくす」のはやめた（Safari で浮かぶ島が消えたため）。動きを止めるだけ */
 .mbx-isle img, .mbx-isle svg, .hmi-isle img, .hmi-pet svg{ animation:none!important; } /* v177.4 浮かぶ街：島のふわふわを止めて、帯の流れだけにする（MITSUさん案A） */
 html.lb-cv .home > .hm-pair, html.lb-cv .home > .hm-grid, html.lb-cv .home > .hm-tile, html.lb-cv .home > section.hm-tile{ content-visibility:auto; contain-intrinsic-size:auto 520px; } /* v178.188：開いた直後だけ */
 body.lb-lite .pr-p:nth-of-type(2n){ display:none!important; }
@@ -21458,6 +21467,7 @@ body.lb-lite .mbx-isle img, body.lb-lite .hmi-isle img{ animation:none!important
       else { const h=stash.get(el); if(h!=null&&!el.firstElementChild){ el.innerHTML=h; stash.delete(el); } } } }
   function boxIO(box){ let o=ios.get(box); if(o) return o; try{ o=new IntersectionObserver(es=>es.forEach(e=>moverOff(e.target,!e.isIntersecting)),{ root:box, rootMargin:box.classList.contains('pr-run')?'0px -3px 0px -3px':'0px 160px 0px 160px' }); }catch(_){ o=null; } if(o) ios.set(box,o); return o; }
   function scan(){ try{ if(io) document.querySelectorAll(SEL).forEach(el=>{ if(!seen.has(el)){ seen.add(el); io.observe(el); } });
+    if(io) document.querySelectorAll('svg').forEach(sv=>{ if(seen.has(sv)) return; seen.add(sv); if(sv.parentElement&&sv.parentElement.closest('svg')) return; io.observe(sv); }); /* v178.224：絵1枚ごと */
     document.querySelectorAll(MOV).forEach(el=>{ if(seen.has(el)) return; const box=el.parentElement&&el.parentElement.closest(BOX); if(!box) return; const o=boxIO(box); if(!o) return; seen.add(el); o.observe(el); }); }catch(_){} }
   let qd=0; function later(){ if(qd) return; qd=setTimeout(()=>{ qd=0; scan(); },200); }
   try{ new MutationObserver(later).observe(document.body,{ childList:true, subtree:true }); }catch(_){}

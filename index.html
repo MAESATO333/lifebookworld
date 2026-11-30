@@ -509,11 +509,19 @@ function step(t){
   if(!last) last=t; var dt=Math.min(.1,(t-last)/1000); last=t;
   x-=speed*dt;
   var first=track.firstElementChild;
-  if(first){ var w=first.getBoundingClientRect().width; if(-x>=w){ x+=w; track.appendChild(first); fill(first); } }
+  if(first){ if(!fw) fw=first.offsetWidth; if(fw&&-x>=fw){ x+=fw; track.appendChild(first); fill(first); fw=0; } } /* v178.224：はばは島が入れかわる時だけ測る */
   track.style.transform='translateX('+x.toFixed(2)+'px)';
-  requestAnimationFrame(step);
+  rq=0; if(on&&!document.hidden) rq=requestAnimationFrame(step);
 }
-requestAnimationFrame(step);
+var fw=0, on=true, rq=0; function resume(){ if(!rq&&on&&!document.hidden){ last=0; rq=requestAnimationFrame(step); } }
+try{ new IntersectionObserver(function(es){ on=es[es.length-1].isIntersecting; resume(); },{rootMargin:'100px 0px'}).observe(track.parentElement||track); }catch(e){} /* v178.224：見えない時は帯を止める */
+document.addEventListener('visibilitychange',resume);
+/* v178.224：帯の流れは GPU にまかせる（1コマごとにプログラムで動かさない）。見た目・速さは同じ */
+var wa=null; if(track.animate&&!window.__lbNoWA){ resume=function(){ if(wa){ (on&&!document.hidden)?wa.play():wa.pause(); } };
+  var run=function(){ var first=track.firstElementChild; if(!first) return; var w=first.offsetWidth; if(!w){ setTimeout(run,400); return; }
+    wa=track.animate([{transform:'translateX(0px)'},{transform:'translateX('+(-w)+'px)'}],{duration:w/speed*1000,easing:'linear'});
+    wa.onfinish=function(){ track.appendChild(first); fill(first); track.style.transform='translateX(0px)'; run(); }; resume(); };
+  run(); } else rq=requestAnimationFrame(step);
 })();
 </script>
     <div class="parade" aria-label="街を走る乗り物">
@@ -1168,11 +1176,19 @@ function step(t){
   if(!last) last=t; var dt=Math.min(.1,(t-last)/1000); last=t;
   x-=speed*dt;
   var first=track.firstElementChild;
-  if(first){ var w=first.getBoundingClientRect().width; if(-x>=w){ x+=w; track.appendChild(first); fill(first); } }
+  if(first){ if(!fw) fw=first.offsetWidth; if(fw&&-x>=fw){ x+=fw; track.appendChild(first); fill(first); fw=0; } } /* v178.224：はばは島が入れかわる時だけ測る */
   track.style.transform='translateX('+x.toFixed(2)+'px)';
-  requestAnimationFrame(step);
+  rq=0; if(on&&!document.hidden) rq=requestAnimationFrame(step);
 }
-requestAnimationFrame(step);
+var fw=0, on=true, rq=0; function resume(){ if(!rq&&on&&!document.hidden){ last=0; rq=requestAnimationFrame(step); } }
+try{ new IntersectionObserver(function(es){ on=es[es.length-1].isIntersecting; resume(); },{rootMargin:'100px 0px'}).observe(track.parentElement||track); }catch(e){} /* v178.224：見えない時は帯を止める */
+document.addEventListener('visibilitychange',resume);
+/* v178.224：帯の流れは GPU にまかせる（1コマごとにプログラムで動かさない）。見た目・速さは同じ */
+var wa=null; if(track.animate&&!window.__lbNoWA){ resume=function(){ if(wa){ (on&&!document.hidden)?wa.play():wa.pause(); } };
+  var run=function(){ var first=track.firstElementChild; if(!first) return; var w=first.offsetWidth; if(!w){ setTimeout(run,400); return; }
+    wa=track.animate([{transform:'translateX(0px)'},{transform:'translateX('+(-w)+'px)'}],{duration:w/speed*1000,easing:'linear'});
+    wa.onfinish=function(){ track.appendChild(first); fill(first); track.style.transform='translateX(0px)'; run(); }; resume(); };
+  run(); } else rq=requestAnimationFrame(step);
 
 })();
 </script>
@@ -1198,7 +1214,7 @@ document.querySelectorAll('[data-go]').forEach(a => { a.href = GAME_URL + a.data
   const P0=8.30e9, T0=Date.UTC(2026,6,1);
   const t0=Date.now(); const eB=document.getElementById('wnBirth'), eD=document.getElementById('wnDeath'), eP=document.getElementById('wnPop');
   if(!eB) return; const f=n=>Math.floor(n).toLocaleString('ja-JP'); let lb=0, ld=0;
-  const bump=(el)=>{ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); };
+  const bump=(el)=>{ el.classList.remove('pop'); requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('pop'))); }; /* v178.224：数字のぴょんで毎回ページを測り直さない */
   function tick(){ const now=Date.now(), dt=now-t0; const b=Math.floor(dt*BR), d=Math.floor(dt*DR);
     if(b!==lb){ eB.textContent=f(b); bump(eB); lb=b; } if(d!==ld){ eD.textContent=f(d); bump(eD); ld=d; }
     eP.textContent=f(P0+(now-T0)*(BR-DR)); }
