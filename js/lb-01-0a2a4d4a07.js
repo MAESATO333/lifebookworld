@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.230';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.231';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -8340,6 +8340,70 @@ function fortuneOf(year,month,day,hour,minute,gender,strongMode){
   return { sun:SIGNS[sunI], sunEl:SIGN_EL[sunI], moon:SIGNS[moonI], moonEl:SIGN_EL[moonI], asc:SIGNS[ascI], ascEl:SIGN_EL[ascI],
     pillars:pillars.map(([s,b])=>STEMS[s]+BRANCHES[b]), dayMaster:STEMS[dS], me, cnt, strong, good, bad, dayun, kuu:kuu.map(b=>BRANCHES[b]), kuuB:kuu, b5, fwd, start };
 }
+// ===== 🔢⭐🌌 数秘術・九星気学・算命学（v178.231、MITSUさん 2026-11-30「算命学と、数秘術、九星気学を追加して組み込んでほしい」） =====
+// ・公開のあとに生まれた人生（seed が 2^33 以上＝「新しい3つの占い」のしるし）だけ、性格と出来事に効かせる。今までの人生は、そのまま（MITSUさんの選択）。
+// ・ここは「占いの読み」。研究で確かめられた関係ではない。占いが性格の土台をつくり、経験から生まれた思いでずれていく（MITSUさんの考え）。
+// ・本（uranai/uranai.js）も、ここの計算を使う。
+const F3_SEED=8589934592;
+function f3Red(n,keep){ while(n>9&&!(keep&&(n===11||n===22||n===33))){ n=String(n).split('').reduce((a,b)=>a+(+b||0),0); } return n; }
+function f3Dsum(s){ return String(s).split('').reduce((a,b)=>a+(+b||0),0); }
+function f3LP(y,m,d){ return f3Red(f3Dsum(''+y+m+d),true); }
+// 九星：立春（2月4日ごろ）で年が変わる
+function f3StarOfYear(Y){ let n=11-(((Y%9)+9)%9); if(n>9) n-=9; return n; }
+function f3Honmei(y,m,d){ return f3StarOfYear((m<2||(m===2&&d<4))?y-1:y); }
+function f3MonthStar(h,m,d){ let mk=m-2; if(d<SETSU[m-1]) mk--; mk=(mk+12)%12; const st=[1,4,7].includes(h)?8:[3,6,9].includes(h)?5:2; return ((st-1-mk)%9+9)%9+1; }
+// その年、本命星が年盤のどこ（宮）にいるか：1北 2南西 3東 4南東 5中央 6北西 7西 8北東 9南
+function f3Palace(star,Y){ const c=f3StarOfYear(Y); return [5,6,7,8,9,1,2,3,4][((star-c)%9+9)%9]; }
+const F3_STAR=['','一白水星','二黒土星','三碧木星','四緑木星','五黄土星','六白金星','七赤金星','八白土星','九紫火星'];
+const F3_STAR_EL=['','水','土','木','木','土','金','金','土','火'];
+// 算命学
+const F3_TS=['比肩','劫財','食神','傷官','偏財','正財','偏官','正官','偏印','印綬'];
+const F3_SHU=['貫索星','石門星','鳳閣星','調舒星','禄存星','司禄星','車騎星','牽牛星','龍高星','玉堂星'];
+const F3_ZOKAN=[9,5,0,1,4,2,3,5,6,7,4,8]; // 子〜亥の本元（いちばん強い蔵干）
+const F3_CHOSEI=[11,6,2,9,2,9,5,0,8,3]; // 甲〜癸の長生の支
+const F3_JUNI=['天貴星','天恍星','天南星','天禄星','天将星','天堂星','天胡星','天極星','天庫星','天馳星','天報星','天印星'];
+function f3Ts(dS,oS){ const G=['木','火','土','金','水']; const a=G.indexOf(STEM_GOGYO[dS]), b=G.indexOf(STEM_GOGYO[oS]); const rel=((b-a)%5+5)%5; return rel*2+((dS%2)===(oS%2)?0:1); }
+function f3Juni(dS,b){ const c=F3_CHOSEI[dS]; return dS%2===0?((b-c)%12+12)%12:((c-b)%12+12)%12; }
+function f3Calc(year,month,day,hour,minute,gender){ const F=fortuneOf(year,month,day,hour,minute,gender,false);
+  const S=F.pillars.map(p=>STEMS.indexOf(p[0])), B=F.pillars.map(p=>BRANCHES.indexOf(p[1])), ds=S[2];
+  const sh=i=>f3Ts(ds,i); const h=f3Honmei(year,month,day);
+  return { lp:f3LP(year,month,day), honmei:h, mstar:f3MonthStar(h,month,day),
+    san:{ n:sh(S[0]), s:sh(S[1]), e:sh(F3_ZOKAN[B[0]]), c:sh(F3_ZOKAN[B[1]]), w:sh(F3_ZOKAN[B[2]]) },
+    juni:[f3Juni(ds,B[0]),f3Juni(ds,B[1]),f3Juni(ds,B[2])] }; }
+function f3Of(P){ if(!P._f3) P._f3=f3Calc(P.year,P.month,P.day,P.hour,P.minute,P.gender); return P._f3; }
+function f3On(P){ return !!P&&P.seed>=F3_SEED; }
+// 性格の傾き（新しい人生だけ。星座・四柱推命・音霊の効き目は、そのまま残す）
+const F3_LP_B5={1:{E:3,O:2},2:{A:4},3:{E:4,O:2},4:{C:4},5:{O:4,C:-2},6:{A:3,C:2},7:{O:3,E:-2},8:{C:3,E:2},9:{A:3,O:2},11:{O:3,N:2},22:{C:3,O:2},33:{A:4,N:1}};
+const F3_SHU_B5=[{C:2,A:-1},{E:2,A:1},{O:1,A:1,N:-1},{O:2,N:2},{A:2,E:1},{C:2},{E:2,C:1},{C:3},{O:3},{O:1,C:1}];
+function f3B5(year,month,day,hour,minute,gender){ const X=f3Calc(year,month,day,hour,minute,gender), b={O:0,C:0,E:0,A:0,N:0}; const add=(o,w)=>{ for(const k in o) b[k]+=o[k]*w; };
+  add(F3_LP_B5[X.lp]||{},1); add(FORT_GOGYO_B5[F3_STAR_EL[X.honmei]]||{},1.2); add(F3_SHU_B5[X.san.c]||{},1.5); return b; }
+// 出来事（物語に、そっと書き足す。乱数は使わない＝人生の流れは変わらない）
+const F3_LP_KID={1:'みんなの先頭に立って、遊びを考えるのが好きな子だった',2:'友だちのけんかを、そっと仲直りさせる子だった',3:'歌ったり、おどけたりして、みんなを笑わせる子だった',4:'ブロックや工作を、最後までていねいに仕上げる子だった',5:'知らない道を見つけると、すぐ歩いてみたくなる子だった',6:'小さな子や動物の世話を、よく焼く子だった',7:'ひとりで図鑑をながめて、何時間でもすごせる子だった',8:'「いつか大きなことをする」と、こっそり決めている子だった',9:'泣いている子がいると、だれよりも先にかけよる子だった',11:'ふしぎな夢や予感を、よく口にする子だった',22:'大きなお城や町の絵を、何枚もかく子だった',33:'だれにでもやさしく、まわりの大人をほっとさせる子だった'};
+const F3_LP_WORK={1:'新しいことを始めて、人の先頭に立つ',2:'人を支え、人と人をつなぐ',3:'楽しさや感動を、人に届ける',4:'しっかりした仕組みや形をつくる',5:'新しい風を運び、世界を広げる',6:'人を守り、育てる',7:'知恵を深め、それを人に伝える',8:'力を合わせて、大きなことを形にする',9:'人のために、思いやりを広げる',11:'人の心に、気づきの光をともす',22:'たくさんの人のための、大きなものをつくる',33:'まわりの人を、まるごとつつみこむ'};
+const F3_KY={ 5:[['身のまわりが、あわただしく変わった年だった。引っこしや仕事のことを、真剣に考えた。',-1],['いろいろなことが、一度に動き出した。立ち止まって、自分の真ん中を確かめた。',0]],
+  9:[['人から注目される出来事があった。がんばってきたことに、光が当たった。',3],['頭の中が、すっきりとさえわたる一年だった。',2]],
+  3:[['新しい出会いがあり、心がはずんだ。',3],['何か新しいことを始めたくて、うずうずした。',2]],
+  6:[['仕事やつとめが、ぐんと忙しくなった。たよられることがふえた。',1],['責任のある役わりを、まかされた。',1]],
+  7:[['楽しい集まりや、おいしいごちそうに恵まれた年だった。',3],['人との会話の中で、思いがけないうれしいことがあった。',2]],
+  1:[['静かに力をためる一年だった。ひとりで考える時間がふえた。',0],['表には出ないところで、少しずつ準備を進めた。',0]],
+  4:[['人とのご縁がつながって、話がまとまっていった。',2],['遠くの人から、うれしい知らせが届いた。',2]],
+  8:[['生活の流れが、ふと曲がり角をむかえた。転職や引っこしの話が、頭をよぎった。',-1],['これまでのやり方を見直して、新しく積み直した。',0]],
+  2:[['足もとを固める一年だった。毎日の積み重ねを大切にした。',1],['家族や身近な人のために、こつこつ動いた。',1]] };
+const F3_SHU_PPL=['自分のペースを大切にしながら、仲間と肩を並べてすごした','いろいろな人と、分けへだてなく仲よくなった','人といっしょに、おいしいものや楽しい時間を分かち合った','感じたことを、自分のことばで伝えようとした','気前よく人の世話を焼き、たくさんの人に好かれた','身近な人を大切に、こつこつ信頼を積み重ねた','困っている人がいると、まっ先に動いた','礼儀を大切にして、まわりから信頼された','人とちがう考え方で、まわりをおどろかせた','人から教わったことを、だれかに伝えるのが好きだった'];
+const F3_JUNI_EV=['まわりから大事にされ、のびのびと育った','好奇心のまま、いろいろなことに夢中になった','負けずぎらいで、何でもやってみた','落ち着いて、まわりを見られるようになった','まわりを引っぱる、大きな力が出てきた','人の気持ちを、ゆったり受け止められるようになった','やさしい想像の世界を、心の中に広げた','ひとつのことを、深く見つめるようになった','大切なものを、しっかり守り、残そうとした','あちこちを動きまわり、いそがしくすごした','ふしぎなほど、いろいろな役わりをこなせた','おだやかに、人に甘えることができた'];
+function f3H(P,k){ let h=2166136261; const s=String(P.seed)+'|f3|'+k; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function f3Apply(P,L){ if(!f3On(P)||!L||!L.years||L._f3) return; L._f3=1; const X=f3Of(P), nm=P.given||'';
+  const add=(age,text,d,k)=>{ if(age>=P.deathAge) return; const y=L.years.find(y=>y.age===age); if(!y) return; y.events.splice(f3H(P,'p'+k)%(y.events.length+1),0,{ kind:'life', text, feel:'', inner:null, d:d||1, season:f3H(P,'s'+k)%4 }); };
+  if(F3_LP_KID[X.lp]) add(7,`${nm}は、${F3_LP_KID[X.lp]}。`,2,'kid');
+  if(F3_LP_WORK[X.lp]) add(24+f3H(P,'wa')%4,`毎日の中で、「${F3_LP_WORK[X.lp]}」ことに、いちばんのやりがいを感じた。`,2,'work');
+  add(15,`${nm}は、${F3_SHU_PPL[X.san.c]}。`,1,'shu');
+  [[9,0],[35,1],[66,2]].forEach(([a,i])=>add(a+f3H(P,'j'+i)%3,`このころの${nm}は、${F3_JUNI_EV[X.juni[i]]}。`,1,'j'+i));
+  let n=0; for(const y of L.years){ if(y.age<16||y.age>=P.deathAge) continue; const pal=f3Palace(X.honmei,P.year+y.age), T=F3_KY[pal]; if(!T) continue;
+    const pr=pal===5?45:pal===9||pal===3?30:20; if(f3H(P,'k'+y.age)%100>=pr) continue; const t=T[f3H(P,'kt'+y.age)%T.length]; add(y.age,t[0],t[1],'k'+y.age); n++; }
+  for(const y of L.years){ if(y.age<20||y.age>70||y.age>=P.deathAge) continue; const py=f3Red(f3Red(P.month)+f3Red(P.day)+f3Red(f3Dsum(''+(P.year+y.age))));
+    if(py===1&&f3H(P,'py'+y.age)%100<30) add(y.age,'新しいことを始めたい気持ちが、むくむくとわいてきた。',2,'py'+y.age);
+    if(py===9&&f3H(P,'py'+y.age)%100<25) add(y.age,'いらなくなったものを、思いきって手ばなした。心が軽くなった。',1,'py'+y.age); } }
+(function(){ if(typeof fort2Apply!=='function') return; const o=fort2Apply; fort2Apply=function(P,L){ o.apply(this,arguments); try{ f3Apply(P,L); }catch(e){} }; })();
 function fortunePlan(P){ if(!P._fort) P._fort=fortuneOf(P.year,P.month,P.day,P.hour,P.minute,P.gender,!!P.fv2); return P._fort; }
 // その年の巡り（-1〜+1）
 function fortuneLuck(P,age){ const F=fortunePlan(P); const y=P.year+age; let L=0; const du=F.dayun.find(d=>age>=d.from&&age<=d.to); if(du) L+=du.q*.6;
@@ -9963,6 +10027,7 @@ function makeBirth(seed, opt){
   const V2=seed>=4294967296; // 2026-11-15 以降に生まれた人生：星と家系が、性格に強く効く（それより前の人生は、そのまま）
   for(const k of ['O','C','E','A','N']){ let x=r.normal(50,12); if(V2) x=50+(x-50)*.6; big5[k]=x+(nudge[k]||0)*(V2?2:1); }
   { const fz=fortuneOf(year,month,day,hour,minute,gender,V2); for(const k in fz.b5) big5[k]+=fz.b5[k]; }
+  if(seed>=8589934592&&typeof f3B5==='function'){ const f3=f3B5(year,month,day,hour,minute,gender); for(const k in f3) big5[k]+=f3[k]; } // v178.231：算命学・数秘術・九星気学（公開後に生まれた人生だけ）
   // 家系の遺伝（V2）：父と母の気質を種から決め、子はその平均に寄る。性格の個人差の約4割は遺伝で説明される（Vukasović & Bratko, 2015, Psychological Bulletin のメタ分析）。乱数は使わない。
   let her=null; if(V2){ const hh=s=>{ let h=2166136261; s=String(seed)+'|her|'+s; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0)/4294967296; };
     her={ father:{}, mother:{} }; for(const k of ['O','C','E','A','N']){ for(const w of ['father','mother']){ her[w][k]=Math.round(clamp(50+(hh(w+k+1)+hh(w+k+2)+hh(w+k+3)-1.5)*24,10,90)); } big5[k]+=((her.father[k]+her.mother[k])/2-50)*.55; } }
@@ -12111,7 +12176,7 @@ function dailyTopHTML(P,L,age,c){ if(c.dead) return ''; const gs=growthSignHTML(
   </div>`; }
 // ===== 🔮 Channelの占い（v178.227、MITSUさん 2026-11-30・全部無料）：入口のカードだけ。本の中身は uranai/uranai.js（押した時だけ読みこむ・サーバー代0円） =====
 function urnTileHTML(P,c){ try{ const F=fortunePlan(P); const nm=esc(P.given||'');
-  return `<section class="hm-tile hm-urn"><h3>🔮 Channelの占い</h3><div class="hm-body"><p class="urn-in">${nm}は<b>${esc(F.sun)}</b>、四柱推命の日主は<b>${esc(F.dayMaster)}</b>。星座占い・西洋占星術・四柱推命・音霊で、${nm}だけの占いの本が読めます。</p><button type="button" class="urn-open" data-urn-open="1">📖 占いの本をひらく</button></div></section>`; }catch(e){ return ''; } }
+  return `<section class="hm-tile hm-urn"><h3>🔮 Channelの占い</h3><div class="hm-body"><p class="urn-in">${nm}は<b>${esc(F.sun)}</b>、四柱推命の日主は<b>${esc(F.dayMaster)}</b>。星座占い・西洋占星術・四柱推命・算命学・数秘術・九星気学・音霊で、${nm}だけの占いの本が読めます。</p><button type="button" class="urn-open" data-urn-open="1">📖 占いの本をひらく</button></div></section>`; }catch(e){ return ''; } }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-urn-open]'); if(!b||!cur) return; e.preventDefault();
   const open=()=>{ try{ window.LBURN.open(cur.P,cur.L,clock()); }catch(err){ console.warn(err); } };
   if(window.LBURN&&window.LBURN.open) return open();
@@ -16401,7 +16466,7 @@ function tiltCountry(){ const T=LB_BIRTH_TILT; if(!T||Date.now()>=T.until) retur
   const tot=COUNTRIES.reduce((a,c)=>a+w(c),0); let x=Math.random()*tot; for(const c of COUNTRIES){ x-=w(c); if(x<0) return c.id; } }catch(e){} return null; }
 function born(country,force){
   if(!country&&!force) country=tiltCountry();
-  const seed=((Math.random()*2**31)>>>0)+2147483648+4294967296; // +2^32：乱数は前と同じ並び。2^32以上は「星と家系が強く効く」新しい人生のしるし
+  const seed=((Math.random()*2**31)>>>0)+2147483648+4294967296+8589934592; /* v178.231：+2^33＝算命学・数秘術・九星気学も効く人生のしるし（乱数の並びは同じ） */ // +2^32：乱数は前と同じ並び。2^32以上は「星と家系が強く効く」新しい人生のしるし
   st={ spd:3, force:force||null, seed, country:country||null, birthTime:Date.now(), shift:0, choice:'~', pause:0, lastSeen:-1, stage:'life', bsNew:1 };
   save(); load(); sinceAge=-1; viewing=null; page='life'; render();
   window.scrollTo(0,0);
@@ -21075,6 +21140,7 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 // v166: Life Home の上のほうに「✨ LIFE BOOKのニュース」。新しい機能・更新のお知らせ。
 // ゲームに入っているお知らせ（LBN_BUILTIN）＋ 管理者が Firebase の os/news に書いたお知らせ（{ n:[{ i, d:ミリ秒, t:題, b:説明 }] }）。新しい順に3つ、のこりは「これまでのお知らせ」。
 const LBN_BUILTIN=[
+  { i:'v178-uranai3', d:Date.UTC(2026,10,30,17,0), t:'🔮 Channelの占いに「数秘術・九星気学・算命学」が加わりました', b:'Life Home の「🔮 Channelの占い」に、3冊の本がふえました（すべて無料）。\n\n🔢 数秘術：ライフパス数・使命と向いている仕事・人生の4つの山・今年の数\n🌟 九星気学：本命星・月命星・相性・これからの9年の運\n🌌 算命学：人体星図・中心星・人生の3つの時期のエネルギー\n\nこれから生まれる Channel は、この3つの占いも、性格や人生の出来事に組みこまれます（今の Channel の人生は、そのままです）。' },
   { i:'v178-uranai', d:Date.UTC(2026,10,30,15,10), t:'🔮 「Channelの占い」ができました', b:'Life Home の「🔮 Channelの占い」で、「📖 占いの本をひらく」を押すと、Channel だけの占いの本が読めます（すべて無料）。\n\n⭐ 星座占い（5ページ）\n🪐 西洋占星術（13ページ・生まれた時の星の地図つき）\n🀄 四柱推命（17ページ・命式・大運・今年の運）\n🎵 音霊（名前の一音ずつの働き）\n🌈 占いと、実際の人生（占いどおりだったか、経験から生まれた思いでずれたかを、これまでの出来事でくらべます）\n\n「今年」のページは、物語の中の年が進むと変わります。また読みに来てくださいね。' },
   { i:'v178-petshoes', d:Date.UTC(2026,10,28,12,30), t:'👟 うちのペットに、靴とくつ下をはかせられます', b:'うちのペットのページの「👟 靴・くつ下」から、靴12種類・くつ下8種類を、50色・150の模様と組み合わせて、15万通りの中から選べます。\n\n服といっしょにはけます。公園やペットの家、写真、友だちの画面でも、はいた姿で見られます。\n\n※ 足が見える動物（犬・猫・パンダ・白熊・ヤギ・羊・ライオン・チーター・キリン・アルパカ・レッサーパンダ・コアラ・ラッコ）がはけます。' },
   { i:'v178-minna-xmas', d:Date.UTC(2026,10,28,11,0), t:'🎄 みんなの街が、クリスマス模様になりました', b:'Gateway の「みんなの街」が、12月25日までクリスマス模様です。\n\n🛷 空を、サンタのソリとトナカイが飛んでいます。\n🎄 歩道には、クリスマスツリーと雪だるま。\n🚗 車には、屋根のプレゼントやツリー、トナカイのつの、電飾。\n✈️ 飛行機にはサンタの帽子、🚢 船には電飾も。\n\n歩いている人たちも、クリスマスの話をしています。📷 写真もぜひ！' },

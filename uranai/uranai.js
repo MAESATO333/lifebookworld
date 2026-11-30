@@ -476,38 +476,6 @@ U.addBook({ id:'oto', ic:'🎵', name:'音霊', make:function(P,L,c){
   pages.push({ t:'名前を呼ぶということ', h:'<p>音霊の考え方では、名前を呼ぶことは、その人の「よい働き」を呼び出すことでもあります。</p><p class="urn-box">Higher Self のあなたが、心の中で「'+nm+'」と呼ぶたびに、'+nm+'のよい響きが目をさまします。</p><p>今日の日記を読んだら、名前を呼んで「愛だね！」を押してあげてください。</p>' });
   return pages; } });
 })();
-// ===== 🌈 占いと、実際の人生（MITSUさんの考え：占いが性格と人生を形づくり、経験から生まれた思い・感情で、ずれていく） =====
-// 今の年齢より前の出来事だけを使う（先のことは見せない）
-(function(){
-var U=window.LBURN, e=U.esc;
-var KN={ O:'好奇心', C:'まじめさ', E:'明るさ・人なつっこさ', A:'やさしさ', N:'繊細さ' };
-function lv(v){ return v>=65?'とても強い':v>=55?'強め':v>45?'ふつうくらい':v>35?'ひかえめ':'とてもひかえめ'; }
-U.addBook({ id:'jissai', ic:'🌈', name:'占いと、実際の人生', make:function(P,L,c){
-  var C=U.chart(P), F=C.F, nm=U.nm(P), age=c.age|0, pages=[], si=C.si, w=SIGN_B5[si]||{}, B=P.big5||{};
-  var keys=Object.keys(w).sort(function(a,b){ return Math.abs(w[b])-Math.abs(w[a]); }).slice(0,3);
-  var same=0, rows=keys.map(function(k){ var want=w[k]>0, v=Math.round(B[k]||50), ok=want?v>=55:v<=45, mid=v>45&&v<55; if(ok) same++; else if(mid) same+=.5;
-    return '<tr><th>'+KN[k]+'</th><td>'+(want?'強め':'ひかえめ')+'</td><td>'+lv(v)+'</td><td>'+(ok?'⭕ 占いどおり':mid?'△ 半分くらい':'🔀 ちがった')+'</td></tr>'; }).join('');
-  pages.push({ t:'星の性格と、本当の性格', h:'<p>'+e(SIGNS[si])+'の占いで言われる性格と、'+nm+'の本当の性格をくらべました。</p><table class="urn-tb urn-cmp"><tr><th></th><th>占い</th><th>'+nm+'</th><th></th></tr>'+rows+'</table>'
-    +'<p class="urn-box">'+(same===keys.length?nm+'は、星の性格を、まっすぐに受けついでいます。':same===0?nm+'は、星の性格とは、ずいぶんちがう心を持っています。生まれた家や、育った場所、親から受けついだものが、強く働いたのかもしれません。':nm+'は、星の性格を土台にしながら、'+nm+'だけの心を持っています。')+'</p>' });
-  var bel=[]; try{ bel=Object.values(L.beliefs||{}).filter(function(b){ return b&&b.age!=null&&b.age<age&&(b.core||b.text); }).sort(function(a,b){ return a.age-b.age; }); }catch(_){}
-  var neg=bel.filter(function(b){ return typeof BELIEFS!=='undefined'&&BELIEFS[b.id]&&BELIEFS[b.id].kind==='neg'; }), pos=bel.filter(function(b){ return neg.indexOf(b)<0; });
-  var show=neg.slice(0,2).concat(pos.slice(0,1));
-  pages.push({ t:'経験から生まれた思い', h:'<p>占いの性格は、人生の土台です。そこに、毎日の出来事から生まれた「思い（観念）」が重なって、気持ちや選び方が変わっていきます。</p>'
-    +(show.length?'<ul class="urn-tl">'+show.map(function(b){ return '<li><b>'+b.age+'歳</b> 「'+e(b.core||b.text)+'」</li>'; }).join('')+'</ul><p class="urn-box">'+(neg.length?'「'+e(neg[0].core||neg[0].text)+'」という思いは、'+e(SIGNS[si])+'らしい心に、そっとふたをすることがあります。でも、思いは変えることができます。気づいたその時から、星のよさは、また表に出てきます。':nm+'の思いは、星の性格を、さらに伸ばす方向に育っています。')+'</p>'
-      :'<p class="urn-box">'+nm+'の心には、まだ強く残る思いは生まれていません。これからの出来事で、ここが書きたされていきます。</p>') });
-  var ys=(L.years||[]).filter(function(y){ return y.age<age; });
-  var past=F.dayun.filter(function(d){ return d.from<age; }), drows=past.map(function(d){ var v=ys.filter(function(y){ return y.age>=d.from&&y.age<=d.to; }).map(function(y){ return y.h; }).filter(function(h){ return typeof h==='number'; });
-    if(v.length<3) return ''; var avg=Math.round(v.reduce(function(a,b){ return a+b; },0)/v.length); var mk=d.q>=.3?'☀ 追い風':d.q<=-.3?'☁ 向かい風':'🌤 おだやか';
-    var real=avg>=60?'満たされていた':avg<=45?'つらいことも多かった':'ふつうの毎日';
-    var ok=(d.q>=.3&&avg>=55)||(d.q<=-.3&&avg<=50)||(d.q>-.3&&d.q<.3&&avg>45&&avg<65);
-    return '<tr><td>'+d.from+'〜'+Math.min(d.to,age-1)+'歳</td><td>'+mk+'</td><td>'+real+'</td><td>'+(ok?'⭕':'🔀')+'</td></tr>'; }).join('');
-  var kuuNeg=0, allNeg=0, kuuN=0; ys.forEach(function(y){ if(y.age<13) return; var k=F.kuuB.indexOf(((P.year+y.age-4)%12+12)%12)>=0; if(k) kuuN++; (y.events||[]).forEach(function(ev){ if((ev.d||0)<=-4){ allNeg++; if(k) kuuNeg++; } }); });
-  pages.push({ t:'星のめぐりと、実際の毎日', h:drows?'<p>大運（10年ごとのめぐり）の占いと、'+nm+'の実際の心の満たされ方をくらべました。</p><table class="urn-tb urn-cmp"><tr><th>年齢</th><th>占い</th><th>実際</th><th></th></tr>'+drows+'</table>'
-      +(kuuN&&allNeg?'<p>天中殺の年は、これまで'+kuuN+'回。つらい出来事の'+Math.round(kuuNeg/allNeg*100)+'%が、その年に重なっていました。</p>':'')
-      +'<p class="urn-box">⭕は占いどおり、🔀は占いとちがった時期です。🔀の時期には、'+nm+'自身の思いや、まわりの人とのつながりが、星のめぐりより強く働いていました。</p>'
-    :'<p class="urn-box">'+nm+'の人生は、まだ始まったばかり。最初の大運が終わるころ、ここに「占い」と「実際」のくらべが出てきます。</p><p>これからの'+nm+'が、星のとおりに進むのか、自分だけの道を見つけるのか。Higher Self のあなたが、そばで見守ってください。</p>' });
-  return pages; } });
-})();
 // ===== 本のようにめくる画面（スマホ1画面＝1ページ。閉じるボタンは「← 戻る」だけ） =====
 (function(){
 var U=window.LBURN, e=U.esc;
@@ -533,7 +501,7 @@ var CSS='#urnDlg{position:fixed;inset:0;z-index:2147483000;background:linear-gra
 +'.urn-tl{list-style:none;padding:0;margin:10px 0}.urn-tl li{padding:8px 10px;border-radius:10px;margin:4px 0;background:#faf6f8}'
 +'.urn-wheel{display:block;width:100%;max-width:300px;margin:0 auto}.urn-legend{font-size:13px;color:#8a6f7c;text-align:center}'
 +'.urn-keys{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.urn-keys span{display:flex;flex-direction:column;align-items:center;background:#fff6f9;border-radius:12px;padding:6px 10px;min-width:48px}.urn-keys b{font-size:24px;color:#7a5a8c}.urn-keys small{font-size:13px}'
-+'.urn-oto+.urn-oto{border-top:2px dashed #ffd3e0;margin-top:18px;padding-top:10px}'
++'.urn-sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:330px;margin:10px auto}.urn-sm{background:#fff6f9;border:1.5px solid #ffd3e0;border-radius:12px;padding:8px 4px;text-align:center;display:flex;flex-direction:column}.urn-sm small{font-size:11px;color:#9a8790}.urn-sm b{font-size:15px;color:#7a5a8c}.urn-sm-c{background:#ffe3ec;border-color:#ff9fbd}'+'.urn-oto+.urn-oto{border-top:2px dashed #ffd3e0;margin-top:18px;padding-top:10px}'
 +'.urn-ft{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid #ffd3e0;flex:0 0 auto}'
 +'.urn-nav{border:0;border-radius:999px;background:#ff6f9a;color:#fff;font-weight:700;font-size:16px;padding:10px 18px;min-height:46px;cursor:pointer;flex:0 0 auto}.urn-nav:disabled{background:#f1d5df;color:#fff;cursor:default}'
 +'.urn-prog{flex:1;min-width:0;text-align:center;font-size:13px;color:#9a8790}.urn-prog i{display:block;height:6px;border-radius:3px;background:#f6e3ea;margin-top:4px;overflow:hidden}.urn-prog i b{display:block;height:100%;background:#ff9fbd;border-radius:3px}'
@@ -541,7 +509,7 @@ var CSS='#urnDlg{position:fixed;inset:0;z-index:2147483000;background:linear-gra
 +'.urn-card .urn-ci{font-size:32px;flex:0 0 auto}.urn-card .urn-cn{font-weight:700;font-size:17px;color:#c2416b}.urn-card small{display:block;color:#9a8790;font-size:13px}.urn-card .urn-cg{margin-left:auto;color:#ff6f9a;font-weight:700;flex:0 0 auto}'
 +'.urn-free{display:inline-block;background:#e9f7e4;color:#3d7a2c;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}'
 +'@media (min-width:700px){.urn-page{padding:24px 28px}.urn-page h2{font-size:21px}}';
-var SUB={ seiza:'性格・好きなこと・相性・ラッキー・今年', seiyo:'太陽・月・上昇宮・5つの星・いまの流れ', shichu:'命式・日主・五行・大運・今年の運', oto:'名前の一音ずつの働き', jissai:'占いどおり？ それとも…' };
+var SUB={ seiza:'性格・好きなこと・相性・ラッキー・今年', seiyo:'太陽・月・上昇宮・5つの星・いまの流れ', shichu:'命式・日主・五行・大運・今年の運', oto:'名前の一音ずつの働き', suhi:'ライフパス数・使命と仕事・今年の数', kyusei:'本命星・月命星・相性・9年の運', sanmei:'人体星図・中心星・人生のエネルギー', jissai:'占いどおり？ それとも…' };
 var st=null; // { P,L,c, book, page, cache }
 function key(){ return 'hitotsu.urn.'+(st&&st.P?st.P.seed:''); }
 function save(){ try{ localStorage.setItem(key(),JSON.stringify({ b:st.book, p:st.page })); }catch(_){} }
@@ -577,4 +545,156 @@ U.open=function(P,L,c){ if(!P||!L) return; if(!document.getElementById('urnCss')
   document.addEventListener('keydown',function kd(ev){ if(!st){ document.removeEventListener('keydown',kd); return; } if(ev.key==='Escape'){ if(st.book){ st.book=null; render(); } else close(); } else if(st.book&&ev.key==='ArrowRight') go(1); else if(st.book&&ev.key==='ArrowLeft') go(-1); });
   render(); };
 U.close=close;
+})();
+// ===== 🔢 数秘術（7ページ）。生年月日の数字を足して、1けた（11・22・33はそのまま）にする =====
+(function(){
+var U=window.LBURN, e=U.esc;
+function red(n,keep){ while(n>9&&!(keep&&(n===11||n===22||n===33))){ n=String(n).split('').reduce(function(a,b){ return a+(+b); },0); } return n; }
+function dsum(s){ return String(s).split('').reduce(function(a,b){ return a+(+b||0); },0); }
+U.suhiLP=function(P){ return red(dsum(''+P.year+P.month+P.day),true); };
+var LP={
+ 1:['はじまりの数','自分の力で道を切りひらく、リーダーの数です。新しいことを始めるのが得意で、迷うより先に動きます。','人の先頭に立ち、新しいものを生み出すこと。','会社をおこす人、チームのまとめ役、新しい商品やサービスを考える仕事'],
+ 2:['つなぐ数','人と人のあいだに立って、やさしく調和をつくる数です。相手の気持ちに、だれよりも早く気づきます。','人を支え、ささえ合う関係をつくること。','相談にのる仕事、チームを支える仕事、保育や看護、通訳や調整役'],
+ 3:['よろこびの数','明るく、表現する力にあふれた数です。そこにいるだけで、場が楽しくなります。','楽しさや感動を、人に届けること。','話す・書く・歌う・描く仕事、イベントや広告、子どもとかかわる仕事'],
+ 4:['土台の数','まじめで、こつこつ積み上げる数です。決めたことを守り、たしかな形にします。','人が安心できる、しっかりした仕組みをつくること。','ものづくり、建てる仕事、お金や数字をあつかう仕事、事務や管理'],
+ 5:['自由の数','好奇心いっぱいで、変化を楽しむ数です。新しい場所や人に出会うほど、輝きます。','世界を広げ、新しい風を運ぶこと。','旅や外国にかかわる仕事、営業、メディア、いろいろな場所を動く仕事'],
+ 6:['愛の数','家族や仲間を大切にし、人を育てる数です。責任感が強く、たよりにされます。','人を守り、育て、ととのえること。','教える仕事、料理や暮らしの仕事、地域や家族を支える仕事、美しいものをつくる仕事'],
+ 7:['探究の数','ものごとを深く考え、本当のことを知りたい数です。ひとりの時間に、すばらしい答えを見つけます。','知恵を深め、人に伝えること。','研究、専門の技術、学ぶことを教える仕事、ことばや本にかかわる仕事'],
+ 8:['実りの数','大きな目標をかなえる、力強い数です。人やお金を動かして、ものごとを形にします。','力を使って、たくさんの人の役に立つこと。','経営、お金や不動産の仕事、組織をまとめる仕事、大きなプロジェクト'],
+ 9:['しあげの数','心が広く、だれにでもやさしい数です。人の痛みがわかり、手をさしのべます。','人のため、世界のために、思いやりを広げること。','人を助ける仕事、国や文化をこえる仕事、芸術、ボランティアや福祉'],
+ 11:['ひらめきの数','直感がするどく、目に見えないものを感じとる、特別な数です。人の心に光をともします。','気づきやインスピレーションを、人に伝えること。','人の心にかかわる仕事、表現する仕事、教える仕事、人をはげます仕事'],
+ 22:['夢をかたちにする数','大きな夢と、それを現実にする力をあわせ持つ、特別な数です。','たくさんの人のための、大きなものをつくること。','大きな組織や仕組みをつくる仕事、社会を変える仕事、建てる仕事'],
+ 33:['大きな愛の数','見返りを求めない、大きなやさしさを持つ、とても特別な数です。','まわりの人を、まるごとつつみ、いやすこと。','人をいやす仕事、育てる仕事、芸術、人と人をつなぐ仕事']
+};
+var W={ 1:'始める力',2:'協力する力',3:'表現する力',4:'積み上げる力',5:'変化を楽しむ力',6:'愛し育てる力',7:'深く考える力',8:'形にする力',9:'思いやる力',11:'ひらめく力',22:'夢を形にする力',33:'大きな愛の力' };
+var PY={
+ 1:'9年のめぐりの、はじまりの年。新しいことを始めるのにぴったりです。',2:'種に水をやる年。人との協力や、待つことが大切です。',3:'花がひらく年。楽しいこと、表現することが運を呼びます。',
+ 4:'土台を固める年。こつこつ取り組んだことが、しっかり残ります。',5:'変化の年。引っこしや新しい出会いなど、動きが多くなります。',6:'愛と責任の年。家族や身近な人との時間が大切になります。',
+ 7:'立ち止まって考える年。学びや、ひとりの時間が実りをくれます。',8:'実りの年。がんばってきたことが、形になって返ってきます。',9:'しあげの年。いらないものを手ばなして、次の9年の準備をします。'
+};
+U.addBook({ id:'suhi', ic:'🔢', name:'数秘術', make:function(P,L,c){
+  var nm=U.nm(P), pages=[], d=''+P.year+P.month+P.day, s1=dsum(d), lp=U.suhiLP(P), T=LP[lp], bd=red(P.day,true), age=c.age|0;
+  pages.push({ t:'数秘術とは', h:'<p>数秘術は、生まれた日の数字に、その人の性質と人生のテーマがあらわれると考える占いです。</p><div class="urn-box urn-c">'+P.year+'年'+P.month+'月'+P.day+'日<br><small>'+d.split('').join(' + ')+' = '+s1+(s1!==lp?' → '+lp:'')+'</small></div><p>'+nm+'の数字は<b>「'+lp+'」</b>です。</p>' });
+  pages.push({ t:'ライフパス数 '+lp+'：'+T[0], h:'<div class="urn-big">'+lp+'</div><p class="urn-c"><b class="urn-sign">'+T[0]+'</b></p><p>'+T[1]+'</p><p class="urn-box">'+nm+'の宝物は、<b>'+W[lp]+'</b>です。</p>' });
+  pages.push({ t:'使命と、向いている仕事', h:'<p>'+lp+'の人の使命は、</p><p class="urn-box">'+T[2]+'</p><p>向いていると言われる仕事：</p><p class="urn-tags">'+T[3].split('、').map(function(x){ return '<span>💼 '+x+'</span>'; }).join('')+'</p>' });
+  pages.push({ t:'誕生日数 '+bd, h:'<p>生まれた日（'+P.day+'日）の数字は、'+nm+'が生まれつき持っている「得意なこと」を表します。</p><div class="urn-big">'+bd+'</div><p class="urn-box">'+nm+'は、<b>'+W[bd]+'</b>を、生まれた時から持っています。</p>' });
+  var lp1=lp>9?red(lp):lp, e1=36-lp1, mo=red(P.month), dy=red(P.day), yr=red(dsum(''+P.year));
+  var pk=[red(mo+dy,true),red(dy+yr,true)]; pk.push(red(pk[0]+pk[1],true)); pk.push(red(mo+yr,true));
+  var rng=[[0,e1],[e1+1,e1+9],[e1+10,e1+18],[e1+19,null]];
+  pages.push({ t:'人生の4つの山', h:'<p>数秘術では、人生を4つの「山（ピナクル）」に分けて、その時期のテーマを読みます。</p><ul class="urn-tl">'+pk.map(function(n,i){ var r=rng[i], now=age>=r[0]&&(r[1]==null||age<=r[1]); return '<li class="'+(now?'now':(r[1]!=null&&r[1]<age)?'past':'')+'"><b>'+r[0]+'歳〜'+(r[1]==null?'':r[1]+'歳')+'</b>　山の数「'+n+'」'+(now?' いま！':'')+'<br><small>'+W[n]+'を育てる時期</small></li>'; }).join('')+'</ul>' });
+  var N=U.now(P,c), py=red(mo+dy+red(dsum(''+N.y)));
+  pages.push({ t:'今年の数（個人年）', h:'<p class="urn-c"><small>物語の中の '+N.y+'年</small></p><div class="urn-big">'+py+'</div><p class="urn-box">'+PY[py]+'</p><ul class="urn-tl">'+[1,2,3].map(function(k){ var p2=red(mo+dy+red(dsum(''+(N.y+k)))); return '<li><b>'+(N.y+k)+'年</b> 「'+p2+'」 <small>'+PY[p2].split('。')[0]+'。</small></li>'; }).join('')+'</ul>' });
+  pages.push({ t:'まとめ', h:'<ul class="urn-ul"><li>ライフパス数は<b>'+lp+'（'+T[0]+'）</b>。</li><li>使命は、'+T[2]+'</li><li>誕生日数は<b>'+bd+'</b>。'+W[bd]+'の人。</li><li>今年は「'+py+'」の年。</li></ul>'+(P.seed>=F3_SEED?'<p>この数字は、'+nm+'の性格と人生の出来事に、本当に組みこまれています。</p>':'') });
+  return pages; } });
+})();
+// ===== ⭐ 九星気学（7ページ） =====
+(function(){
+var U=window.LBURN, e=U.esc;
+var ST={
+ 1:['水','冬の夜の、静かな水','やわらかく、どんな形にもなじむ人。人の話をよく聞き、深く考えます。苦労をしても、しなやかに乗りこえる強さがあります。'],
+ 2:['土','たねを育てる、大地','まじめで、面倒見のよい人。こつこつ努力して、人を支えることに喜びを感じます。あとから大きく実る、大器晩成タイプです。'],
+ 3:['木','春の雷と、芽吹き','明るく、元気いっぱいの人。思い立ったらすぐ行動し、新しいことを始めるのが得意です。ことばに勢いがあります。'],
+ 4:['木','そよ風','人当たりがやわらかく、だれとでも仲よくなれる人。人と人とをつなぐ、ご縁の星です。'],
+ 5:['土','すべての真ん中','九つの星の中心にある、力強い星。人をまとめ、大きなことを動かす力があります。面倒見がよく、たよられます。'],
+ 6:['金','天と空','正義感が強く、志の高い人。リーダーとして、まわりを引っぱります。完ぺきを目指す、がんばり屋さんです。'],
+ 7:['金','実りの秋の、沢','明るく社交的で、話し上手な人。楽しいことやおいしいものが大好きで、人を楽しませるのが得意です。'],
+ 8:['土','どっしりした山','ねばり強く、こつこつ積み上げる人。変化の中で、ここぞという時に力を発揮します。家族を大切にします。'],
+ 9:['火','太陽と、炎','華やかで、感性のするどい人。美しいものが好きで、直感でものごとを見ぬきます。人の目をひく魅力があります。']
+};
+var MS={1:'心の中は、静かで思慮深い',2:'心の中は、やさしく、つくすタイプ',3:'心の中は、すなおで、せっかち',4:'心の中は、人に合わせるやさしさがある',5:'心の中は、負けずぎらいで、芯が強い',6:'心の中は、プライドが高く、まっすぐ',7:'心の中は、さびしがりやで、楽しいことが好き',8:'心の中は、こだわりが強く、がまん強い',9:'心の中は、感じやすく、熱い'};
+var PAL={
+ 1:['北','冬の時期','静かに力をためる年。むりに動くより、学びや準備に向いています。'],
+ 2:['南西','土台づくり','毎日をこつこつ積み重ねる年。家族や身近な人との時間が実を結びます。'],
+ 3:['東','芽吹き','新しいことを始めるのに、ぴったりの年。出会いや、うれしい知らせがあります。'],
+ 4:['南東','ご縁','人とのご縁がつながる年。話がまとまり、遠くからよい知らせも届きます。'],
+ 5:['中央','変化のとき','九年に一度、星の真ん中に入る年。身のまわりが大きく動きます。自分の真ん中を大切に。'],
+ 6:['北西','活躍','いそがしく活躍する年。責任ある役わりを、まかされます。'],
+ 7:['西','実り','楽しいことや、おいしいものに恵まれる年。人との会話から、喜びが生まれます。'],
+ 8:['北東','曲がり角','生活の流れが変わる年。これまでを見直して、新しく積み直すのに向いています。'],
+ 9:['南','頂上','九年のめぐりの、てっぺんの年。注目され、がんばってきたことに光が当たります。']
+};
+var GOOD={ 水:['金','木'], 木:['水','火'], 火:['木','土'], 土:['火','金'], 金:['土','水'] };
+U.addBook({ id:'kyusei', ic:'🌟', name:'九星気学', make:function(P,L,c){
+  var nm=U.nm(P), pages=[], h=f3Honmei(P.year,P.month,P.day), ms=f3MonthStar(h,P.month,P.day), el=F3_STAR_EL[h], S=ST[h];
+  pages.push({ t:'九星気学とは', h:'<p>九星気学は、生まれた年と月の「九つの星」から、その人の性質と、年ごとの運のめぐりを読む占いです。</p><p>星は、一白水星から九紫火星まで。毎年ひとつずつ、星の場所が変わっていきます。</p><p class="urn-box">'+nm+'の本命星（生まれ年の星）は、<b>'+F3_STAR[h]+'</b>です。<br><small>※ 年は立春（2月4日ごろ）で切りかわります。</small></p>' });
+  pages.push({ t:'本命星：'+F3_STAR[h], h:'<div class="urn-big">'+'〇一二三四五六七八九'.charAt(h)+'</div><p class="urn-c"><b class="urn-sign">'+F3_STAR[h]+'</b><br><small>'+S[1]+'</small></p><p>'+S[2]+'</p>' });
+  pages.push({ t:'月命星：心の中の星', h:'<p>生まれ月の星（月命星）は、'+nm+'の心の中や、子どものころの性質を表します。</p><p class="urn-c"><b class="urn-sign">'+F3_STAR[ms]+'</b></p><p class="urn-box">'+MS[ms]+'人です。外から見える'+F3_STAR[h]+'の顔と、心の中の'+F3_STAR[ms]+'。両方で'+nm+'ができています。</p>' });
+  var g=GOOD[el], good=[]; for(var i=1;i<=9;i++){ if(g.indexOf(F3_STAR_EL[i])>=0||(F3_STAR_EL[i]===el&&i!==h)) good.push(F3_STAR[i]); }
+  pages.push({ t:'相性のよい星', h:'<p>'+F3_STAR[h]+'は、五行の「'+el+'」の星。'+el+'を助ける星や、'+el+'が助ける星とは、自然となかよくなれると言われます。</p><p class="urn-tags">'+good.map(function(x){ return '<span>💗 '+x+'</span>'; }).join('')+'</p>' });
+  var N=U.now(P,c), pal=f3Palace(h,N.y), T=PAL[pal];
+  pages.push({ t:'今年の運', h:'<p class="urn-c"><small>物語の中の '+N.y+'年（'+F3_STAR[f3StarOfYear(N.y)]+'の年）</small></p><p>今年、'+F3_STAR[h]+'は<b>'+T[0]+'</b>の場所にいます。</p><p class="urn-c"><b class="urn-sign">「'+T[1]+'」の年</b></p><p class="urn-box">'+T[2]+'</p>' });
+  var rows=''; for(var k=0;k<9;k++){ var y=N.y+k, p2=f3Palace(h,y), t2=PAL[p2]; rows+='<li class="'+(k===0?'now':'')+'"><b>'+y+'年</b>（'+(y-P.year)+'歳）「'+t2[1]+'」</li>'; }
+  pages.push({ t:'これからの9年', h:'<p>九星気学の運は、9年でひとめぐりします。</p><ul class="urn-tl">'+rows+'</ul>' });
+  pages.push({ t:'まとめ', h:'<ul class="urn-ul"><li>本命星は<b>'+F3_STAR[h]+'</b>（'+S[1]+'）。</li><li>月命星は<b>'+F3_STAR[ms]+'</b>。'+MS[ms]+'。</li><li>今年は「'+T[1]+'」の年。</li></ul>'+(P.seed>=F3_SEED?'<p>この星の運のめぐりは、'+nm+'の人生の出来事に、本当に組みこまれています。</p>':'') });
+  return pages; } });
+})();
+// ===== 🌌 算命学（7ページ）。四柱推命と同じ暦から、「人体星図」と「十二大従星」で読む =====
+(function(){
+var U=window.LBURN, e=U.esc;
+var SHU=[
+ ['自分を守る星','マイペースで、ゆずれない芯を持つ人。自分のやり方をつらぬく、がまん強さがあります。'],
+ ['仲間の星','だれとでも仲よくなれる、社交の人。人の輪をつくり、みんなで力を合わせます。'],
+ ['楽しむ星','おおらかで、のんびりした人。自然体で、まわりをほっとさせます。'],
+ ['感性の星','感受性がするどく、さびしがりや。自分だけの表現で、人の心を動かします。'],
+ ['愛を広げる星','気前がよく、人の世話を焼く人。人に好かれ、人を引きつけます。'],
+ ['家庭の星','まじめで、こつこつ積み上げる人。家や身近な人を、大切に守ります。'],
+ ['行動の星','まっすぐで、すぐ動く人。正義感が強く、だれかのために全力でがんばります。'],
+ ['誇りの星','礼儀正しく、責任感の強い人。まわりからの信頼を、何より大切にします。'],
+ ['冒険と知恵の星','自由で、人とちがう考えを持つ人。旅や学びで、どんどん世界を広げます。'],
+ ['学びの星','知ることが好きで、伝統を大切にする人。人に教えるのが上手です。']
+];
+var POS={ c:['真ん中','本当の自分'], n:['上（北）','目上の人・親とのかかわり'], s:['下（南）','年下の人・子どもや未来へのかかわり'], e:['右（東）','友だち・仕事の仲間とのかかわり'], w:['左（西）','家族・いちばん大切な人とのかかわり'] };
+var JU=[
+ ['天貴星','子どものような、すなおさと気品','まわりから大切にされ、まじめに育つエネルギー。'],['天恍星','あこがれと、夢見る心','好奇心のまま、外の世界へ飛び出すエネルギー。'],
+ ['天南星','若者の、まっすぐな勢い','負けずぎらいで、はっきりものを言うエネルギー。'],['天禄星','大人の、落ち着いた力','まわりをよく見て、しっかり判断するエネルギー。'],
+ ['天将星','いちばん大きな力','人を引っぱり、大きなことを動かす、最強のエネルギー。'],['天堂星','おだやかな年長者','人の気持ちを受け止め、見守るエネルギー。'],
+ ['天胡星','やさしい夢の世界','感性が豊かで、想像する力にあふれたエネルギー。'],['天極星','すみきった心','ひとつのことを、深く見つめるエネルギー。'],
+ ['天庫星','守り、残す力','大切なものを守り、受けつぐエネルギー。'],['天馳星','すばやい動き','あちこちを動きまわる、スピードのエネルギー。'],
+ ['天報星','いろいろな可能性','いくつもの才能と、変化を楽しむエネルギー。'],['天印星','赤ちゃんのような愛らしさ','人に愛され、かわいがられるエネルギー。']
+];
+var JN=[3,10,11,10,12,8,4,2,5,1,3,7]; // 十二大従星のエネルギーの大きさ（目安）
+function box(k,i){ var x=SHU[i]; return '<div class="urn-sm urn-sm-'+k+'"><small>'+POS[k][0]+'</small><b>'+F3_SHU[i]+'</b></div>'; }
+U.addBook({ id:'sanmei', ic:'🌌', name:'算命学', make:function(P,L,c){
+  var nm=U.nm(P), X=f3Of(P), s=X.san, j=X.juni, pages=[], age=c.age|0;
+  pages.push({ t:'算命学とは', h:'<p>算命学は、中国で生まれた占いです。四柱推命と同じ暦（干支）を使いますが、読み方がちがいます。</p><p>人の体の形に星をならべた「<b>人体星図</b>」で、心の性質と、人とのかかわり方を読みます。さらに「<b>十二大従星</b>」で、人生の時期ごとのエネルギーを読みます。</p>' });
+  pages.push({ t:'人体星図', h:'<div class="urn-sgrid">'+'<span></span>'+box('n',s.n)+'<span></span>'+box('w',s.w)+box('c',s.c)+box('e',s.e)+'<span></span>'+box('s',s.s)+'<span></span></div><p>5つの星は、'+nm+'の心の5つの面を表します。真ん中の星が、いちばん大切な「本当の自分」です。</p>' });
+  pages.push({ t:'中心星：'+F3_SHU[s.c], h:'<p class="urn-c"><b class="urn-sign">'+F3_SHU[s.c]+'</b><br><small>'+SHU[s.c][0]+'</small></p><p class="urn-box">'+SHU[s.c][1]+'</p><p>どんな時も、'+nm+'の心の真ん中には、この星があります。</p>' });
+  pages.push({ t:'人とのかかわり方（左右）', h:['e','w'].map(function(k){ return '<div class="urn-box"><b>'+POS[k][1]+'：'+F3_SHU[s[k]]+'</b><br>'+SHU[s[k]][1]+'</div>'; }).join('') });
+  pages.push({ t:'人とのかかわり方（上下）', h:['n','s'].map(function(k){ return '<div class="urn-box"><b>'+POS[k][1]+'：'+F3_SHU[s[k]]+'</b><br>'+SHU[s[k]][1]+'</div>'; }).join('') });
+  var st=[['子どものころ（〜30歳ごろ）',0,30],['大人のころ（30〜60歳ごろ）',1,60],['年を重ねてから（60歳〜）',2,999]], tot=JN[j[0]]+JN[j[1]]+JN[j[2]];
+  pages.push({ t:'十二大従星：人生のエネルギー', h:'<p>人生を3つの時期に分けて、それぞれのエネルギーを読みます。</p><ul class="urn-tl">'+st.map(function(x,i){ var J=JU[j[x[1]]], now=age<x[2]&&(i===0||age>=st[i-1][2]); return '<li class="'+(now?'now':'')+'"><b>'+x[0]+'</b>'+(now?' いま！':'')+'<br>'+J[0]+'（'+J[1]+'）<br><small>'+J[2]+'</small></li>'; }).join('')+'</ul><p class="urn-note">3つのエネルギーの合計は '+tot+'（目安は3〜36）。'+(tot>=25?'エネルギーの大きい人です。':tot<=12?'おだやかで、しなやかなエネルギーの人です。':'ちょうどよいバランスのエネルギーです。')+'</p>' });
+  pages.push({ t:'まとめ', h:'<ul class="urn-ul"><li>中心星は<b>'+F3_SHU[s.c]+'</b>（'+SHU[s.c][0]+'）。</li><li>友だち・仲間とは<b>'+F3_SHU[s.e]+'</b>、家族・大切な人とは<b>'+F3_SHU[s.w]+'</b>のかかわり方。</li><li>いまのエネルギーは<b>'+JU[j[age<30?0:age<60?1:2]][0]+'</b>。</li></ul>'+(P.seed>=F3_SEED?'<p>この星は、'+nm+'の性格と、人とのかかわり方に、本当に組みこまれています。</p>':'') });
+  return pages; } });
+})();
+// ===== 🌈 占いと、実際の人生（MITSUさんの考え：占いが性格と人生を形づくり、経験から生まれた思い・感情で、ずれていく） =====
+// 今の年齢より前の出来事だけを使う（先のことは見せない）
+(function(){
+var U=window.LBURN, e=U.esc;
+var KN={ O:'好奇心', C:'まじめさ', E:'明るさ・人なつっこさ', A:'やさしさ', N:'繊細さ' };
+function lv(v){ return v>=65?'とても強い':v>=55?'強め':v>45?'ふつうくらい':v>35?'ひかえめ':'とてもひかえめ'; }
+U.addBook({ id:'jissai', ic:'🌈', name:'占いと、実際の人生', make:function(P,L,c){
+  var C=U.chart(P), F=C.F, nm=U.nm(P), age=c.age|0, pages=[], si=C.si, w=SIGN_B5[si]||{}, B=P.big5||{};
+  var keys=Object.keys(w).sort(function(a,b){ return Math.abs(w[b])-Math.abs(w[a]); }).slice(0,3);
+  var same=0, rows=keys.map(function(k){ var want=w[k]>0, v=Math.round(B[k]||50), ok=want?v>=55:v<=45, mid=v>45&&v<55; if(ok) same++; else if(mid) same+=.5;
+    return '<tr><th>'+KN[k]+'</th><td>'+(want?'強め':'ひかえめ')+'</td><td>'+lv(v)+'</td><td>'+(ok?'⭕ 占いどおり':mid?'△ 半分くらい':'🔀 ちがった')+'</td></tr>'; }).join('');
+  pages.push({ t:'星の性格と、本当の性格', h:'<p>'+e(SIGNS[si])+'の占いで言われる性格と、'+nm+'の本当の性格をくらべました。</p><table class="urn-tb urn-cmp"><tr><th></th><th>占い</th><th>'+nm+'</th><th></th></tr>'+rows+'</table>'
+    +'<p class="urn-box">'+(same===keys.length?nm+'は、星の性格を、まっすぐに受けついでいます。':same===0?nm+'は、星の性格とは、ずいぶんちがう心を持っています。生まれた家や、育った場所、親から受けついだものが、強く働いたのかもしれません。':nm+'は、星の性格を土台にしながら、'+nm+'だけの心を持っています。')+'</p>' });
+  var bel=[]; try{ bel=Object.values(L.beliefs||{}).filter(function(b){ return b&&b.age!=null&&b.age<age&&(b.core||b.text); }).sort(function(a,b){ return a.age-b.age; }); }catch(_){}
+  var neg=bel.filter(function(b){ return typeof BELIEFS!=='undefined'&&BELIEFS[b.id]&&BELIEFS[b.id].kind==='neg'; }), pos=bel.filter(function(b){ return neg.indexOf(b)<0; });
+  var show=neg.slice(0,2).concat(pos.slice(0,1));
+  pages.push({ t:'経験から生まれた思い', h:'<p>占いの性格は、人生の土台です。そこに、毎日の出来事から生まれた「思い（観念）」が重なって、気持ちや選び方が変わっていきます。</p>'
+    +(show.length?'<ul class="urn-tl">'+show.map(function(b){ return '<li><b>'+b.age+'歳</b> 「'+e(b.core||b.text)+'」</li>'; }).join('')+'</ul><p class="urn-box">'+(neg.length?'「'+e(neg[0].core||neg[0].text)+'」という思いは、'+e(SIGNS[si])+'らしい心に、そっとふたをすることがあります。でも、思いは変えることができます。気づいたその時から、星のよさは、また表に出てきます。':nm+'の思いは、星の性格を、さらに伸ばす方向に育っています。')+'</p>'
+      :'<p class="urn-box">'+nm+'の心には、まだ強く残る思いは生まれていません。これからの出来事で、ここが書きたされていきます。</p>') });
+  var ys=(L.years||[]).filter(function(y){ return y.age<age; });
+  var past=F.dayun.filter(function(d){ return d.from<age; }), drows=past.map(function(d){ var v=ys.filter(function(y){ return y.age>=d.from&&y.age<=d.to; }).map(function(y){ return y.h; }).filter(function(h){ return typeof h==='number'; });
+    if(v.length<3) return ''; var avg=Math.round(v.reduce(function(a,b){ return a+b; },0)/v.length); var mk=d.q>=.3?'☀ 追い風':d.q<=-.3?'☁ 向かい風':'🌤 おだやか';
+    var real=avg>=60?'満たされていた':avg<=45?'つらいことも多かった':'ふつうの毎日';
+    var ok=(d.q>=.3&&avg>=55)||(d.q<=-.3&&avg<=50)||(d.q>-.3&&d.q<.3&&avg>45&&avg<65);
+    return '<tr><td>'+d.from+'〜'+Math.min(d.to,age-1)+'歳</td><td>'+mk+'</td><td>'+real+'</td><td>'+(ok?'⭕':'🔀')+'</td></tr>'; }).join('');
+  var kuuNeg=0, allNeg=0, kuuN=0; ys.forEach(function(y){ if(y.age<13) return; var k=F.kuuB.indexOf(((P.year+y.age-4)%12+12)%12)>=0; if(k) kuuN++; (y.events||[]).forEach(function(ev){ if((ev.d||0)<=-4){ allNeg++; if(k) kuuNeg++; } }); });
+  pages.push({ t:'星のめぐりと、実際の毎日', h:drows?'<p>大運（10年ごとのめぐり）の占いと、'+nm+'の実際の心の満たされ方をくらべました。</p><table class="urn-tb urn-cmp"><tr><th>年齢</th><th>占い</th><th>実際</th><th></th></tr>'+drows+'</table>'
+      +(kuuN&&allNeg?'<p>天中殺の年は、これまで'+kuuN+'回。つらい出来事の'+Math.round(kuuNeg/allNeg*100)+'%が、その年に重なっていました。</p>':'')
+      +'<p class="urn-box">⭕は占いどおり、🔀は占いとちがった時期です。🔀の時期には、'+nm+'自身の思いや、まわりの人とのつながりが、星のめぐりより強く働いていました。</p>'
+    :'<p class="urn-box">'+nm+'の人生は、まだ始まったばかり。最初の大運が終わるころ、ここに「占い」と「実際」のくらべが出てきます。</p><p>これからの'+nm+'が、星のとおりに進むのか、自分だけの道を見つけるのか。Higher Self のあなたが、そばで見守ってください。</p>' });
+  return pages; } });
 })();
