@@ -8,6 +8,8 @@
 var U = window.LBURN = window.LBURN || {};
 var esc2 = function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
 U.esc = esc2;
+// 名前：日本語・中国語・ローマ字はそのまま。ほかの文字（インド・タイ・アラビアなど）は、読めるようにカタカナで
+U.nm = function(P){ var g=String(P.given||''); if(/^[\u3040-\u30ff\u3400-\u9fffA-Za-z\u00c0-\u024f\s・ー'\-\.]+$/.test(g)) return esc2(g); var k=(P.oto&&P.oto.kana)||''; return esc2(k||g); };
 // 人ごとに決まる、くり返しても同じ選び方（乱数は使わない）
 function hh(s){ var h=2166136261; s=String(s); for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
 U.pick = function(P,k,arr){ return arr[hh(P.seed+'|urn|'+k)%arr.length]; };
@@ -138,7 +140,7 @@ var YEAR_H=[
 ];
 U.YEAR_H=YEAR_H;
 U.addBook({ id:'seiza', ic:'⭐', name:'星座占い', make:function(P,L,c){
-  var C=U.chart(P), si=C.si, nm=e(P.given), el=SIGN_EL[si];
+  var C=U.chart(P), si=C.si, nm=U.nm(P), el=SIGN_EL[si];
   var pages=[];
   pages.push({ t:'あなたの星座', h:'<div class="urn-big">'+GL[si]+'</div><p class="urn-c"><b class="urn-sign">'+e(SIGNS[si])+'</b><br><small>'+PERIOD[si]+'生まれ・'+el+'の星座</small></p>'
     +'<p>'+nm+'は、'+P.month+'月'+P.day+'日に生まれた<b>'+e(SIGNS[si])+'</b>。'+SUN[si][0]+'</p><p>'+SUN[si][1]+'</p>' });
@@ -296,7 +298,7 @@ function wheelSVG(C){ var R=132, cx=140, cy=140, s='';
   return '<svg class="urn-wheel" viewBox="0 0 280 280" role="img" aria-label="生まれた時の星の地図">'+s+'</svg>'; }
 function pg(name,sign,txt,lead){ return '<p class="urn-c"><b class="urn-sign">'+U.GL[sign]+' '+e(SIGNS[sign])+'</b></p>'+(lead?'<p class="urn-lead">'+lead+'</p>':'')+'<p>'+txt+'</p>'; }
 U.addBook({ id:'seiyo', ic:'🪐', name:'西洋占星術', make:function(P,L,c){
-  var C=U.chart(P), nm=e(P.given), pages=[];
+  var C=U.chart(P), nm=U.nm(P), pages=[];
   pages.push({ t:'生まれた時の星の地図', h:wheelSVG(C)+'<p>'+nm+'が生まれた'+P.year+'年'+P.month+'月'+P.day+'日、空の星はこんな場所にありました。西洋占星術では、太陽・月・星たちが、それぞれちがう「心の役わり」を持つと考えます。</p>'
     +'<p class="urn-legend">☉太陽 ☽月 ASC上昇宮 ☿水星 ♀金星 ♂火星 ♃木星 ♄土星</p>' });
   pages.push({ t:'☉ 太陽：生き方のテーマ', h:pg('太陽',C.si,SUN[C.si],'太陽は、'+nm+'の「外に向かう顔」と、人生で大切にしたいことを表します。') });
@@ -407,7 +409,7 @@ var KUU={
 };
 function ts(F,s){ return U.tsuhen(U.stemIdx(F.dayMaster),U.stemIdx(s)); }
 U.addBook({ id:'shichu', ic:'🀄', name:'四柱推命', make:function(P,L,c){
-  var F=fortunePlan(P), nm=e(P.given), pages=[], ds=U.stemIdx(F.dayMaster), age=c.age|0;
+  var F=fortunePlan(P), nm=U.nm(P), pages=[], ds=U.stemIdx(F.dayMaster), age=c.age|0;
   var cols=['年柱','月柱','日柱','時柱'], tsl=F.pillars.map(function(p,i){ return i===2?'（自分）':ts(F,p[0]); });
   pages.push({ t:'命式（4つの柱）', h:'<p>四柱推命は、生まれた年・月・日・時を、それぞれ2つの文字（干と支）で表します。この8つの文字が「命式」です。</p>'
     +'<table class="urn-ms"><tr>'+cols.map(function(x){ return '<th>'+x+'</th>'; }).join('')+'</tr><tr>'+F.pillars.map(function(p){ return '<td class="big">'+p[0]+'</td>'; }).join('')+'</tr><tr>'+F.pillars.map(function(p){ return '<td class="big">'+p[1]+'</td>'; }).join('')+'</tr>'
@@ -456,7 +458,7 @@ U.addBook({ id:'shichu', ic:'🀄', name:'四柱推命', make:function(P,L,c){
 (function(){
 var U=window.LBURN, e=U.esc;
 U.addBook({ id:'oto', ic:'🎵', name:'音霊', make:function(P,L,c){
-  var nm=e(P.given), O=P.oto; if(!O||!O.sounds){ try{ O=analyzeName(P.oto&&P.oto.kana||''); }catch(_){ O=null; } }
+  var nm=U.nm(P), O=P.oto; if(!O||!O.sounds){ try{ O=analyzeName(P.oto&&P.oto.kana||''); }catch(_){ O=null; } }
   var pages=[]; if(!O||!O.sounds||!O.sounds.length){ return [{ t:'音霊', h:'<p>'+nm+'の名前の音を、まだ読みとれませんでした。</p>' }]; }
   var S=O.sounds, kana=e(toHira(O.kana||''));
   pages.push({ t:'名前の音のちから', h:'<div class="urn-big urn-kana">'+kana+'</div><p>音霊（おとだま）は、ことばの一つひとつの音に、それぞれの働きがあるという考え方です。</p><p>'+nm+'という名前は、<b>'+S.length+'つの音</b>でできています。毎日だれかに名前を呼ばれるたびに、その音の働きが'+nm+'に届いている、と考えます。</p>' });
@@ -481,7 +483,7 @@ var U=window.LBURN, e=U.esc;
 var KN={ O:'好奇心', C:'まじめさ', E:'明るさ・人なつっこさ', A:'やさしさ', N:'繊細さ' };
 function lv(v){ return v>=65?'とても強い':v>=55?'強め':v>45?'ふつうくらい':v>35?'ひかえめ':'とてもひかえめ'; }
 U.addBook({ id:'jissai', ic:'🌈', name:'占いと、実際の人生', make:function(P,L,c){
-  var C=U.chart(P), F=C.F, nm=e(P.given), age=c.age|0, pages=[], si=C.si, w=SIGN_B5[si]||{}, B=P.big5||{};
+  var C=U.chart(P), F=C.F, nm=U.nm(P), age=c.age|0, pages=[], si=C.si, w=SIGN_B5[si]||{}, B=P.big5||{};
   var keys=Object.keys(w).sort(function(a,b){ return Math.abs(w[b])-Math.abs(w[a]); }).slice(0,3);
   var same=0, rows=keys.map(function(k){ var want=w[k]>0, v=Math.round(B[k]||50), ok=want?v>=50:v<=50; if(ok) same++;
     return '<tr><th>'+KN[k]+'</th><td>'+(want?'強め':'ひかえめ')+'</td><td>'+lv(v)+'</td><td>'+(ok?'⭕ 占いどおり':'🔀 ちがった')+'</td></tr>'; }).join('');
@@ -525,7 +527,7 @@ var CSS='#urnDlg{position:fixed;inset:0;z-index:2147483000;background:linear-gra
 +'.urn-ul{margin:6px 0;padding-left:1.2em}.urn-ul li{margin:4px 0}'
 +'.urn-tags{display:flex;flex-wrap:wrap;gap:6px}.urn-tags span{background:#fff0f5;border-radius:999px;padding:4px 10px;font-size:14px}'
 +'.urn-tb{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}.urn-tb th,.urn-tb td{border-bottom:1px solid #f3e3ea;padding:8px 6px;text-align:left;vertical-align:top}.urn-tb th{color:#c2416b;white-space:nowrap;font-weight:700}'
-+'.urn-dy td,.urn-cmp td{font-size:14px}.urn-dy tr.now td,.urn-tl li.now{background:#fff0c8;font-weight:700}.urn-dy tr.past td,.urn-tl li.past{color:#a89aa1}'
++'.urn-cmp{table-layout:fixed}.urn-cmp th,.urn-cmp td{white-space:normal;word-break:break-all;font-size:14px;padding:8px 3px}.urn-dy td{font-size:14px}.urn-dy tr.now td,.urn-tl li.now{background:#fff0c8;font-weight:700}.urn-dy tr.past td,.urn-tl li.past{color:#a89aa1}'
 +'.urn-ms{width:100%;border-collapse:separate;border-spacing:4px;text-align:center;margin:10px 0}.urn-ms th{font-size:13px;color:#9a8790;font-weight:700}.urn-ms td{background:#fff6f9;border-radius:8px;padding:4px 2px}.urn-ms td.big{font-size:28px;color:#7a5a8c;font-weight:700}'
 +'.urn-bars{margin:10px 0}.urn-bar{display:flex;align-items:center;gap:8px;margin:6px 0}.urn-bar span{width:64px;flex:0 0 auto;font-weight:700;font-size:15px}.urn-bar i{display:block;height:14px;border-radius:7px;background:#ff9fbd;min-width:4px}.urn-bar b{font-size:14px}'
 +'.urn-tl{list-style:none;padding:0;margin:10px 0}.urn-tl li{padding:8px 10px;border-radius:10px;margin:4px 0;background:#faf6f8}'
@@ -545,7 +547,7 @@ function key(){ return 'hitotsu.urn.'+(st&&st.P?st.P.seed:''); }
 function save(){ try{ localStorage.setItem(key(),JSON.stringify({ b:st.book, p:st.page })); }catch(_){} }
 function pagesOf(id){ if(!st.cache[id]){ var b=U.books.filter(function(x){ return x.id===id; })[0]; var ps=[]; try{ ps=b.make(st.P,st.L,st.c)||[]; }catch(err){ console.warn(err); ps=[{ t:b.name, h:'<p>うまく読みこめませんでした。もう一度ひらいてください。</p>' }]; } st.cache[id]=ps; } return st.cache[id]; }
 function counts(){ return U.books.map(function(b){ return pagesOf(b.id).length; }); }
-function render(){ var d=document.getElementById('urnDlg'); if(!d) return; var nm=e(st.P.given);
+function render(){ var d=document.getElementById('urnDlg'); if(!d) return; var nm=U.nm(st.P);
   if(!st.book){ var n=counts();
     d.innerHTML='<div class="urn-hd"><button type="button" class="urn-back" data-urn="close">← 戻る</button><div class="urn-ttl">🔮 '+nm+'の占い</div></div>'
       +'<div class="urn-main"><div class="urn-menu"><p class="urn-intro">'+nm+'が生まれた日の星・命式・名前の響きから読んだ、'+nm+'だけの占いの本です。<br><span class="urn-free">すべて無料</span></p>'
