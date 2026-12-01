@@ -68,7 +68,7 @@ function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelec
   addEventListener('load',function(){ setTimeout(full,1200); }); setTimeout(full,6000); })();
 </script>
 <style id="lbLzCss">/* v178.188 まだ作っていない所も、暗い空白に見えないように */ .lb-lz{ background:linear-gradient(135deg,rgba(255,143,171,.10),rgba(140,170,255,.10)); border-radius:14px; }</style>
-<meta name="lifebook-version" content="v178.233">
+<meta name="lifebook-version" content="v178.234">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -1022,7 +1022,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-e44826c012.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-01-e0ea96e443.js" charset="utf-8" data-lbsplit="01"></script>
 <script src="js/lb-02-6a9d954aa4.js" charset="utf-8" data-lbsplit="02"></script>
 <script src="js/lb-03-a9fcfce310.js" charset="utf-8" data-lbsplit="03"></script>
 <script src="js/lb-04-2842f6f913.js" charset="utf-8" data-lbsplit="04"></script>
@@ -1416,8 +1416,8 @@ if(typeof fbPush==='function'){ const _fp=fbPush; fbPush=async function(){ const
 (function(){ try{ let last=''; setInterval(()=>{ try{ if(document.hidden||typeof osmList!=='function') return; const L=osmList(), k=L.length+':'+(L[0]?L[0].i:''); if(last&&k!==last&&typeof osmPlace==='function') osmPlace(); last=k; }catch(e){} },60000); }catch(e){} })();
 </script>
 <script src="js/lb-06-1bfc9e215c.js" charset="utf-8" data-lbsplit="06"></script>
-<script src="alien/alien.js?v=v178.233" defer></script>
-<script src="season/season.js?v=v178.233" defer></script>
+<script src="alien/alien.js?v=v178.234" defer></script>
+<script src="season/season.js?v=v178.234" defer></script>
 <script>
 /* v178.142（MITSUさん 2026-11-23「季節のイベント、すぐ実装してほしい」）：お正月・節分・ひな祭り・こどもの日・七夕・ハロウィン・クリスマスの期間だけ、
    Life Home に小さなお知らせ、空と街にかざり、ペットに季節の帽子。行事は Channel の生まれた国と家族の宗教で決まる（MITSUさん「生まれた地域に合わせて」）。絵と動きは season/season.js（別ファイル）。期間でない日は何もしない */
@@ -2093,6 +2093,120 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
   setInterval(sync,1500); setTimeout(sync,1000);
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-frqtop]'); if(!b) return; e.preventDefault(); open(); });
   try{ document.head.insertAdjacentHTML('beforeend','<style>.frq-top{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:10px 0; padding:12px 14px; border-radius:16px; background:#FFE3EC; border:2px solid #FF8FAB; color:#6A2A44; } .frq-top-t{ font-size:16px; } .frq-top-w{ flex:1 1 auto; font-size:13px; color:#9A6A7E; } .frq-top-go{ margin-left:auto; min-height:40px; padding:0 18px; border:0; border-radius:999px; background:#FF8FAB; color:#fff; font:inherit; font-weight:700; cursor:pointer; box-shadow:0 3px 0 #D85878; } .lb-landbtn{ position:relative; } .lb-landbtn .frq-lb{ position:absolute; top:-9px; right:-6px; min-width:18px; height:18px; box-sizing:border-box; padding:0 5px; border-radius:999px; background:#fff; color:#D9467A; border:1.5px solid #E86A88; font-style:normal; font-size:11px; font-weight:700; line-height:15px; white-space:nowrap; box-shadow:0 1px 4px rgba(0,0,0,.25); } .lb-landbtn .frq-lb ~ .lbb-dot{ display:none; }</style>'); }catch(e){}
+})();
+</script>
+<script id="v178near">
+/* near-people v1 */
+// ===== 近くで見守っている人（MITSUさん 2026-12-01「ひとりで入った時に、活動している人がどこら辺にいるか見えるように。知っているなら友達申請」） =====
+// ・自分で「のせる」を選んだ人だけ。出すのは 呼び名・都道府県（海外は国）・最近いつ来たか だけ（MITSUさん「都道府県までで大丈夫」）
+// ・Firestore near/{myId} = { by, p, m:'p|yyyymm', t:yyyymmdd }。見るのは「見る」を押した時だけ（1回 最大50人）。書くのは1日1回。
+// ・「つながりたい」は、今の友だちの友だちと同じ req（via:'~near'）。相手がOKするとつながる。1日10件まで。
+(function(){
+if(typeof FB_REQS==='undefined'||typeof friendDialogHTML!=='function') return;
+const NK='lb.near', DK='lb.nearDay', AK='lb.nearAsk', LK='lb.nearLook', VIA='~near', MAX=30, SHOW=8;
+// MITSUさん「なるべく全員を見せる感じにはしたくない」：自分の都道府県だけ・1日に1回だけ読む・その中から日がわりで8人だけ
+const PREF=['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];
+const ABR=[['us','アメリカ'],['ca','カナダ'],['br','ブラジル'],['mx','メキシコ'],['gb','イギリス'],['fr','フランス'],['de','ドイツ'],['it','イタリア'],['es','スペイン'],['nl','オランダ'],['ch','スイス'],['kr','韓国'],['tw','台湾'],['cn','中国'],['hk','香港'],['th','タイ'],['vn','ベトナム'],['ph','フィリピン'],['id','インドネシア'],['my','マレーシア'],['sg','シンガポール'],['in','インド'],['au','オーストラリア'],['nz','ニュージーランド'],['ae','アラブ首長国連邦'],['zz','そのほかの国']];
+function pName(p){ p=String(p||''); if(/^\d+$/.test(p)){ return PREF[+p-1]||''; } const a=ABR.find(x=>x[0]===p); return a?a[1]:''; }
+function pOK(p){ return !!pName(p); }
+const L={ g:(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, s:(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
+function ymd(d){ d=d||new Date(); return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); }
+function ym(d){ d=d||new Date(); return String(d.getFullYear()*100+d.getMonth()+1); }
+function prevYm(){ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-1); return ym(d); }
+function isReg(){ try{ if(typeof acIn==='function'&&acIn()) return true; }catch(e){} try{ return localStorage.getItem('lb.acIn')==='1'; }catch(e){ return false; } }
+function on(){ const c=L.g(NK,null); return c&&c.on&&pOK(c.p)?c:null; }
+function fbOkNow(){ try{ return typeof fbOnline==='function'&&fbOnline()&&typeof FB_ST!=='undefined'&&FB_ST==='ok'; }catch(e){ return false; } }
+function nm(){ return String(store.get(KEY_ME,'')||'').trim().slice(0,20); }
+// ---- のせる・1日1回の更新・やめる ----
+async function put(force){ const c=on(); if(!c||!fbOkNow()||!isReg()||!nm()) return false; const day=ymd(), me=String(myId());
+  const tag=me+'|'+c.p+'|'+nm()+'|'+day; if(!force&&L.g(DK,'')===tag) return true;
+  try{ await FB.D.setDoc(FB.D.doc(FB.db,'near',me),{ by:nm(), p:String(c.p), m:String(c.p)+'|'+ym(), t:day }); L.s(DK,tag); return true; }catch(e){ try{ console.warn('[near] のせられませんでした',e&&e.code||e); }catch(_){} return false; } }
+async function del(){ if(!fbOkNow()) return false; try{ await FB.D.deleteDoc(FB.D.doc(FB.db,'near',String(myId()))); L.s(DK,''); return true; }catch(e){ return false; } }
+setInterval(()=>{ try{ if(on()) put(false); }catch(_){} },20000);
+// ---- 見る（押した時だけ） ----
+let LIST=(function(){ const c=L.g(LK,null); return c&&c.d===ymd()&&Array.isArray(c.L)?{ p:c.p, at:0, L:c.L, st:'ok' }:{ p:'', at:0, L:[], st:'' }; })(); let _msg=null;
+function hs(t){ let h=2166136261>>>0; t=String(t); for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h; }
+async function look(p){ if(!fbOkNow()){ LIST={ p, at:Date.now(), L:[], st:'off' }; return; } LIST={ p, at:Date.now(), L:[], st:'wait' }; redraw();
+  const { collection, query, where, limit, getDocs, orderBy, startAt, documentId }=FB.D; const me=String(myId()), seen={}, out=[];
+  // 毎日ちがう所から読む（番号は 0-9a-z のばらばら）→ 人数が多い県でも、いつも同じ人ばかりにならない
+  const r='0123456789abcdefghijklmnopqrstuvwxyz'[hs(me+'|'+ymd())%36];
+  try{ for(const m of [ym(),prevYm()]){ for(const from of [r,null]){ if(out.length>=SHOW*2) break; const W=where('m','==',String(p)+'|'+m);
+        const q=from?query(collection(FB.db,'near'),W,orderBy(documentId()),startAt(from),limit(MAX)):query(collection(FB.db,'near'),W,limit(MAX));
+        const s=await getDocs(q); s.forEach(d=>{ const x=d.data()||{}; const id=d.id; if(id===me||seen[id]||out.length>=MAX) return; seen[id]=1; out.push({ id, by:String(x.by||'').slice(0,20), t:+x.t||0 }); }); } }
+    const k=String(myId())+'|'+ymd(); const pick=out.sort((a,b)=>hs(k+a.id)-hs(k+b.id)).slice(0,SHOW).sort((a,b)=>b.t-a.t);
+    LIST={ p, at:Date.now(), L:pick, st:'ok' }; L.s(LK,{ d:ymd(), p, L:pick });
+  }catch(e){ LIST={ p, at:Date.now(), L:[], st:'ng' }; try{ console.warn('[near] 読めませんでした',e&&e.code||e); }catch(_){} }
+  redraw(); }
+function when(t){ if(!t) return ''; const td=ymd(); if(t===td) return '今日'; const d=new Date(); d.setDate(d.getDate()-7); return t>=ymd(d)?'今週':'今月'; }
+// ---- つながりたい ----
+function askCount(){ const a=L.g(AK,{ d:0, n:0 }); return a.d===ymd()?a.n:0; }
+async function ask(id,by){ const h=myHero(); if(!fbOkNow()||!h||!on()) return 'off'; if(askCount()>=10) return 'max';
+  if(FB_REQS.some(r=>r.from===id)){ try{ return (await fbAccept(id))?'acc':'ng'; }catch(e){ return 'ng'; } }
+  const me=String(myId());
+  try{ await put(false); await FB.D.setDoc(FB.D.doc(FB.db,'ids',id,'req',me),{ from:me, by:nm(), via:VIA, s:h.s, c:h.c||null, f:h.f||null, ch:h.ch||null, t:Date.now() });
+    const a=store.get(KEY_FOFASK,[]); if(!a.includes(id)) store.set(KEY_FOFASK,a.concat([id]).slice(-50)); L.s(AK,{ d:ymd(), n:askCount()+1 }); return 'ok';
+  }catch(e){ try{ console.warn('[near] 送れませんでした',e&&e.code||e); }catch(_){} return 'ng'; } }
+// ---- 届いた申請の「〇〇さんの友だち」を「近くで見守っている人」に ----
+const NV='⁣NEAR⁣';
+const _vn=fbViaName; fbViaName=function(id){ return id===VIA?NV:_vn.apply(this,arguments); };
+const fixT=s=>String(s).split(NV+'さんの友だち').join('近くで見守っている人').split(NV).join('近くで見守っている人');
+const _al=alertFriend; alertFriend=function(t){ return _al.call(this,fixT(t)); };
+function esc2(x){ return typeof esc==='function'?esc(x):String(x).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function opts(sel){ return '<optgroup label="日本">'+PREF.map((n,i)=>`<option value="${i+1}"${String(sel)===String(i+1)?' selected':''}>${n}</option>`).join('')+'</optgroup><optgroup label="海外">'+ABR.map(a=>`<option value="${a[0]}"${String(sel)===a[0]?' selected':''}>${a[1]}</option>`).join('')+'</optgroup>'; }
+function html(){ const c=on(), reg=isReg(), ok=fbOkNow(), fr=fbFriends(), mine=new Set(fr.map(f=>String(f.id))), asked=store.get(KEY_FOFASK,[]);
+  let h='<div class="near" id="nearBox"><h3 class="near-h">🗾 近くで見守っている人</h3>';
+  // 友だちがまだいない人：届いた「つながりたい」はここに出す（友だちの友だちの欄が出ないため）
+  if(!fr.length&&ok&&FB_REQS.length) h+=`<p class="near-in">💌 あなたに「つながりたい」が届いています</p><ul class="fof-l">${FB_REQS.map(x=>`<li><span class="fof-n"><b>${esc2(x.by||'だれか')}さん</b><small>${x.via===VIA?'近くで見守っている人':esc2(_vn(x.via))+'さんの友だち'}</small></span><span class="fof-b"><button type="button" class="fof-ok" data-acc="${esc2(x.from)}">つながる</button><button type="button" class="fof-no" data-dec="${esc2(x.from)}">今はしない</button></span></li>`).join('')}</ul>`;
+  h+='<p class="tiny muted">「のせる」を選んだ人のうち、あなたと同じ都道府県の人が、日がわりで何人かだけ出ます。見えるのは、呼び名・都道府県（海外は国）・最近来た日（今日／今週／今月）だけです。知っている人がいたら「つながりたい」を押してください。相手がOKを押すと、つながります。</p>';
+  if(!reg){ h+='<p class="near-note">登録した人だけが使えます。（友だちに届くものは、登録した人だけです）</p></div>'; return h; }
+  if(!c){ const pv=(L.g(NK,null)||{}).p||'';
+    h+=`<div class="near-set"><label class="near-lb">あなたの住んでいる都道府県<select id="nearP">${'<option value="">えらんでください</option>'+opts(pv)}</select></label>
+    <p class="near-warn">のせると、呼び名「${esc2(nm()||'（まだありません）')}」と都道府県が、ほかの参加者に見えます。<b>本名はおすすめしません。</b></p>
+    <button type="button" class="near-on" id="nearOn"${nm()?'':' disabled'}>のせて、近くの人を見る</button>${nm()?'':'<p class="tiny muted">上で呼び名を入れてから押してください。</p>'}</div>`; }
+  else { h+=`<p class="near-me">✓ <b>${esc2(pName(c.p))}</b> で のせています（呼び名「${esc2(nm())}」）<button type="button" class="linkish" id="nearOff">のせるのをやめる</button></p>
+    ${LIST.st==='ok'&&LIST.p===c.p?'':`<div class="near-look"><button type="button" class="near-go near-go-w" id="nearGo">きょうの${esc2(pName(c.p))}の人を見る</button></div>`}`;
+    if(LIST.st==='wait') h+='<p class="tiny muted">さがしています…</p>';
+    else if(LIST.st==='off'||(!ok&&LIST.st)) h+='<p class="tiny muted">いま、サーバーにつないでいます。少しあとで、もう一度押してください。</p>';
+    else if(LIST.st==='ng') h+='<p class="tiny muted">うまく読めませんでした。通信のよいところで、もう一度押してください。</p>';
+    else if(LIST.st==='ok'){ const L2=LIST.L;
+      h+=L2.length?`<p class="near-cnt">きょうの ${esc2(pName(LIST.p))}の人（日がわりで、何人かだけ出ます。あしたは、ちがう人が出ることがあります）</p><ul class="fof-l">${L2.map(x=>{ const f=mine.has(x.id), a=asked.includes(x.id), r=FB_REQS.some(q=>q.from===x.id);
+        return `<li><span class="fof-n"><b>${esc2(x.by||'だれか')}さん</b><small>${esc2(pName(LIST.p))}・${when(x.t)}</small></span><span class="fof-b">${f?'<span class="fof-wait">もう友だちです</span>':a?'<span class="fof-wait">申しこみました<small>相手がOKすると、つながります</small></span>':`<button type="button" class="fof-ok" data-near="${esc2(x.id)}" data-nby="${esc2(x.by)}"${myHero()?'':' disabled'}>${r?'つながる':'つながりたい'}</button>`}</span></li>${_msg&&_msg.id===x.id&&Date.now()-_msg.at<120000?`<li class="fof-res ${_msg.ok?'is-ok':'is-ng'}" role="status">${esc2(_msg.t)}</li>`:''}`; }).join('')}</ul>${myHero()?'':'<p class="tiny muted">「生まれる」を押したあとに、申しこめます。</p>'}`
+        :`<p class="tiny muted">いまは、${esc2(pName(LIST.p))}で のせている人はいません。また、あした見てみてください。</p>`; } }
+  return h+'</div>'; }
+function redraw(){ try{ if(typeof fbDlgRefresh==='function') fbDlgRefresh(); }catch(_){} }
+const _dh=friendDialogHTML; friendDialogHTML=function(){ let h=_dh.apply(this,arguments); let add=''; try{ add=html(); }catch(e){ return h; } const i=h.lastIndexOf('</div>'); h=i<0?h+add:h.slice(0,i)+add+h.slice(i);
+  if(!/data-fofgo/.test(h)){ const btn='<button type="button" class="fof-go" data-neargo="1"><span class="fof-go-i" aria-hidden="true">🗾</span><span class="fof-go-t">近くで見守っている人<small>知っている人がいたら、つながれます</small></span></button>'; const j=h.indexOf('<div class="frd-name">'); if(j>=0) h=h.slice(0,j)+btn+h.slice(j); }
+  return fixT(h); };
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-neargo]'); if(!b) return; const t=document.getElementById('nearBox'); if(t) try{ t.scrollIntoView({ block:'start', behavior:'smooth' }); }catch(_){} });
+const _bf=bindFriend; bindFriend=function(){ const r=_bf.apply(this,arguments); const d=document.getElementById('frDlg'); if(!d||d.hidden) return r;
+  const o=d.querySelector('#nearOn'); if(o) o.onclick=async()=>{ const p=(d.querySelector('#nearP')||{}).value||''; if(!pOK(p)){ const s=d.querySelector('#nearP'); if(s){ s.focus(); s.classList.add('near-need'); } return; }
+    o.disabled=true; o.textContent='つないでいます…'; L.s(NK,{ on:1, p }); try{ if(typeof stQ==='function') stQ({ t:'s', q:'near_on' }); }catch(_){}
+    if(typeof fbWaitOn==='function') await fbWaitOn(8000); await put(true); await look(p); };
+  const f=d.querySelector('#nearOff'); if(f) f.onclick=async()=>{ const c=L.g(NK,{}); L.s(NK,{ on:0, p:c.p||'' }); LIST={ p:'', at:0, L:[], st:'' }; L.s(LK,null); await del(); redraw(); };
+  const g=d.querySelector('#nearGo'); if(g) g.onclick=()=>{ const c=on(); if(c){ g.disabled=true; look(c.p); } };
+  d.querySelectorAll('[data-near]').forEach(b=>{ b.onclick=async()=>{ if(b.disabled) return; b.disabled=true; b.textContent='送っています…'; const id=b.dataset.near, by=b.dataset.nby||'相手';
+    const r2=await ask(id,by);
+    _msg={ id, at:Date.now(), ok:r2==='ok'||r2==='acc', t:r2==='ok'?`${by}さんに「つながりたい」を送りました！ ${by}さんがOKを押すと、つながります。`:r2==='acc'?`${by}さんと、つながりました！`:r2==='max'?'「つながりたい」は、1日10人までです。また明日、送ってください。':'送れませんでした。通信のよいところで、もう一度押してください。' };
+    redraw(); }; });
+  return r; };
+document.head.insertAdjacentHTML('beforeend',`<style>
+#frDlg .near{ margin-top:14px; padding-top:12px; border-top:2px dashed #F6C9D4; text-align:left; }
+#frDlg .near-h{ display:inline-block; background:#FF8FAA; color:#fff; border-radius:999px; padding:6px 16px; font-size:16px; margin:8px 0 6px; box-shadow:0 3px 0 #D85878; }
+#frDlg .near-in{ background:#FFE3EC; border-radius:12px; padding:8px 10px; font-weight:800; color:#C2476B; margin:8px 0 6px; }
+#frDlg .near-set,#frDlg .near-look{ background:#FFF6F9; border:1.5px solid #F6C9D4; border-radius:14px; padding:12px; margin:8px 0; }
+#frDlg .near-look{ display:flex; gap:8px; align-items:center; }
+#frDlg .near-lb{ display:flex; flex-direction:column; gap:6px; font-weight:700; font-size:14px; color:#6A4A58; }
+#frDlg .near-set select,#frDlg .near-look select{ font:inherit; font-size:16px; min-height:44px; border-radius:12px; border:1.5px solid #E7A9BB; padding:6px 10px; background:#fff; color:#3A2A30; max-width:100%; }
+#frDlg .near-look select{ flex:1; min-width:0; }
+#frDlg .near-need{ outline:3px solid #E04A7A; }
+#frDlg .near-warn{ font-size:13px; color:#6A4A58; margin:8px 0; line-height:1.6; }
+#frDlg .near-on,#frDlg .near-go{ font:inherit; font-weight:800; font-size:15px; min-height:44px; padding:8px 18px; border-radius:999px; border:0; background:#FF7FA0; color:#fff; box-shadow:0 3px 0 #D85878; cursor:pointer; }
+#frDlg .near-on{ width:100%; } #frDlg .near-on:disabled,#frDlg .near-go:disabled{ opacity:.6; }
+#frDlg .near-go-w{ width:100%; }
+#frDlg .near-me{ font-size:14px; color:#6A4A58; margin:8px 0; line-height:1.7; } #frDlg .near-me .linkish{ margin-left:8px; font-size:13px; }
+#frDlg .near-cnt{ font-size:13.5px; font-weight:700; color:#C2476B; margin:10px 0 4px; }
+#frDlg .near-note{ font-size:13px; color:#8A6A78; background:#FFF6F9; border-radius:12px; padding:8px 10px; }
+</style>`);
 })();
 </script>
 </body></html>
