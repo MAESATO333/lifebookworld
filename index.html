@@ -68,6 +68,7 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
+<script>/* hitori-kai：?kai=合言葉 を覚える（ゲームの「近いころに生まれた仲間」で使う。30日間） */(function(){ try{ var m=/[?&#]kai=([^&#]+)/.exec(location.href); if(!m) return; var c=decodeURIComponent(m[1]).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,function(x){ return String.fromCharCode(x.charCodeAt(0)-0x60); }).replace(/[^0-9a-zぁ-ゖァ-ヺー一-龯]/g,'').slice(0,16); if(c) localStorage.setItem('lb.kai',JSON.stringify({c:c,at:Date.now()})); }catch(e){} })();</script>
 <script>/* 入り口：初めての人は、まず紹介と登録のページへ */
 (function(){ try{ if(window.__lbExt||location.hash||/[?&](gw|lbmove)=/.test(location.search)) return; var L=localStorage;
   if(L.getItem('lb.welcomed')||L.getItem('lb.acIn')==='1') return;
@@ -714,7 +715,8 @@ function ls(k){ try{ var v=localStorage.getItem(k); if(v==null) return null; try
   try{ Object.keys(fof).forEach(function(a){ var o=fof[a]; if(ids[a]==null||!o||!Array.isArray(o.fr)) return; o.fr.forEach(function(y){ if(y&&ids[y.i]!=null) link(ids[a],ids[y.i]); }); }); }catch(e){} })();
 var LOCAL=N.length>0;
 // 2) 本当の友だちのつながり（運営者ページが os/parade に、Higher Self名と「だれとだれが友だちか」だけを書く）
-if(!LOCAL) try{ fetch('https://firestore.googleapis.com/v1/projects/lifebook-dcae9/databases/(default)/documents/os/parade').then(function(r){ return r.ok?r.json():null; }).then(function(d){ try{ var j=JSON.parse(d.fields.j.stringValue); if(N.length||!j.n||!j.e) return; var n=j.n.map(function(x){ return String(x).slice(0,20); }); var f=n.map(function(){ return {}; }); N=n; F=f; j.e.forEach(function(q){ if(N[q[0]]!=null&&N[q[1]]!=null) link(q[0],q[1]); }); }catch(er){} }).catch(function(){}); }catch(er){}
+/* hitori-gw v1 */ var LONE=LOCAL&&N.length<=1; /* 2026-12-01 MITSUさん「ひとりぼっちにならないように」：友だちがまだいない人の街にも、みんなの名前が出る（自分の名前も残す） */
+if(!LOCAL||LONE) try{ fetch('https://firestore.googleapis.com/v1/projects/lifebook-dcae9/databases/(default)/documents/os/parade').then(function(r){ return r.ok?r.json():null; }).then(function(d){ try{ var j=JSON.parse(d.fields.j.stringValue); if((N.length&&!LONE)||!j.n||!j.e||N.length>1) return; var base=N.length, mi={}; var n=[]; j.n.forEach(function(x,i){ x=String(x).slice(0,20); if(ME>=0&&x===N[ME]){ mi[i]=ME; return; } mi[i]=base+n.length; n.push(x); }); N=N.concat(n); F=F.concat(n.map(function(){ return {}; })); LOCAL=false; j.e.forEach(function(q){ var a=mi[q[0]], b=mi[q[1]]; if(a!=null&&b!=null&&N[a]!=null&&N[b]!=null) link(a,b); }); }catch(er){} }).catch(function(){}); }catch(er){}
 function group(k){ if(!N.length) return null;
   if(LOCAL){ // 自分ひとり・友だちひとり・自分と友だち・友だち同士
     var others=[]; for(var i=0;i<N.length;i++) if(i!==ME&&free(i)) others.push(i); var meOk=ME>=0&&free(ME);
@@ -723,7 +725,7 @@ function group(k){ if(!N.length) return null;
     var m=[]; if(meOk&&R()<.55) m.push(ME); var a=pk(others); if(m.indexOf(a)<0) m.push(a);
     shuffle(fr(a).filter(function(b){ return b!==ME&&free(b); })).forEach(function(b){ if(m.length<k&&m.indexOf(b)<0) m.push(b); });
     shuffle(others).forEach(function(b){ if(m.length<k&&m.indexOf(b)<0&&R()<.5) m.push(b); }); return shuffle(m); }
-  var c=[]; for(var i2=0;i2<N.length;i2++) if(Object.keys(F[i2]).length&&free(i2)) c.push(i2); if(!c.length) return null; var a2=pk(c);
+  var c=[]; for(var i2=0;i2<N.length;i2++) if((Object.keys(F[i2]).length||i2===ME)&&free(i2)) c.push(i2); if(!c.length) return null; var a2=pk(c);
   if(k<=1) return [a2]; if(R()<.3){ var o2=fof(a2); if(o2.length) return [a2,pk(o2)]; } var m2=[a2]; shuffle(fr(a2)).forEach(function(b){ if(m2.length<k&&free(b)&&m2.every(function(x){ return F[x][b]; })) m2.push(b); });
   if(m2.length<k) shuffle(fr(a2)).forEach(function(b){ if(m2.length<k&&free(b)&&m2.indexOf(b)<0) m2.push(b); }); return m2; }
 var NS='http://www.w3.org/2000/svg';
@@ -837,7 +839,7 @@ var BGS=Math.floor(Math.random()*1e6), SANPO=[]; var NS='http://www.w3.org/2000/
 var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches; var SLOW=reduce?.5:1;
 function rnd(a,b){ return a+Math.random()*(b-a); }
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
-function build(){ var wide=(window.innerWidth||1000)>=600; if(wide===wideNow) return; wideNow=wide; lanes.forEach(function(l){ l.cars.forEach(function(c){ hsFree(c.e); }); }); TK=[]; SANPO=D.spr.filter(function(s){ return s.name==='散歩'; }); var bg=wide?D.bgW:D.bgN; var vb=bg.vb.split(' ').map(Number); X0=vb[0]; W=vb[2];
+function build(){ var wide=(window.innerWidth||1000)>=600; if(wide===wideNow) return; wideNow=wide; lanes.forEach(function(l){ l.cars.forEach(function(c){ hsFree(c.e); }); }); TK=[]; SANPO=D.spr.filter(function(s){ return s.name==='散歩'; }); BABY=D.spr.filter(function(s){ return s.name==='ベビーカーを押す人'; }); var bg=wide?D.bgW:D.bgN; var vb=bg.vb.split(' ').map(Number); X0=vb[0]; W=vb[2];
   box.className='pd-view'+(wide?'':' n'); box.innerHTML='<svg xmlns="'+NS+'" viewBox="'+bg.vb+'" preserveAspectRatio="xMidYMid slice" role="img" aria-label="街の中を、乗り物が走る絵">'+PDEFS+'<g>'+PP(bg.inner,BGS)+'</g></svg>'; S=box.firstChild; try{ if(window.lbXmasV) lbXmasV.gwTrees(S); }catch(er){} /* クリスマスの期間だけ、歩道にツリー */
   // 道・線路・海・空のレーン（y は地面の高さ。dir 1 は右へ、-1 は左へ）
   var L=[ {lane:'sky',y:[26,64],dir:0,sp:[16,22],gap:[60,220]}, {lane:'sky',y:[40,80],dir:0,sp:[14,20],gap:[120,320]},
@@ -848,7 +850,7 @@ function build(){ var wide=(window.innerWidth||1000)>=600; if(wide===wideNow) re
   lanes=L.map(function(o){ var g=document.createElementNS(NS,'g'); S.appendChild(g);
     if(o.lane==='rail'){ var v='<rect x="'+X0+'" y="118" width="'+W+'" height="4" fill="#9AA3AE"/>'; for(var px=X0+14;px<X0+W;px+=46) v+='<rect x="'+px+'" y="122" width="5" height="48" fill="#B4BCC6" opacity=".85"/>'; g.innerHTML=v; var tg=document.createElementNS(NS,'g'); S.appendChild(tg); g=tg; } return {o:o,g:g,list:D.spr.filter(function(s){ return s.lane===o.lane; }),cars:[],wait:rnd(0,2)}; }); BUSY={}; ACT=[]; }
 function mk(l,s,dir,y,sp,x,want,k){ var e=document.createElementNS(NS,'g'); var sd=Math.floor(Math.random()*1e6); var sg=PP(s.g,sd); if(window.lbXmasV) sg=lbXmasV.gw(s,sg); /* クリスマスの期間だけ、一部の車・飛行機・船にかざり（season/xmas-v.js） */ e.innerHTML=bodyWrap(sg,s.w,dir);
-  l.g.appendChild(e); try{ HS(e,wideNow?4.4:6.6,null,want); }catch(er){} var c={e:e,x:x,y:y,w:s.w*(k||1),sw:s.w,dir:dir,sp:sp,si:s._i,seed:sd,k:k||0,st:0}; l.cars.push(c); place(c); return c; }
+  l.g.appendChild(e); try{ HS(e,wideNow?4.4:6.6,want&&want.f?want.f:null,want&&want.f?null:want); }catch(er){} var c={e:e,x:x,y:y,w:s.w*(k||1),sw:s.w,dir:dir,sp:sp,si:s._i,seed:sd,k:k||0,st:0}; l.cars.push(c); place(c); return c; }
 
 /* 2026-11-22 LIFE BOOK レンタル：自分と友だちが借りている乗り物が、ときどき持ち主の名前（🔑）を乗せて走る・飛ぶ・浮かぶ。
    ゲームが 'hitotsu.gwRides' に [{o:持ち主のHigher Self名, n:乗り物の名前, l:'road'|'lane2'|'sea'|'sky'}] だけを入れる（最大10）。絵は parade.json の同じ名前の乗り物。ふつうの乗り物と入れかわるだけなので、数はふえない */
@@ -860,7 +862,22 @@ function gwRide(l){ var A=gwRides(); if(!A.length||l.o.lane==='walk'||l.o.lane==
   return {s:sl[Math.floor(Math.random()*sl.length)], o:r.o, n:r.n, i:i, k:r.o+'|'+r.n, pet:l.o.lane==='road'&&Math.random()<.5}; }
 function gwKey(e,R){ RON[R.k]=1; e._rk=R.k; var t=e.querySelector('.hs-tag'); if(!t) return; var tx=t.querySelector('text'), rc=t.querySelector('rect'); if(!tx||!rc) return;
   tx.textContent='🔑 '+tx.textContent; var w=+rc.getAttribute('width'), fs=+tx.getAttribute('font-size'), add=fs*1.15; rc.setAttribute('width',(w+add).toFixed(1)); rc.setAttribute('x',(+rc.getAttribute('x')-add/2).toFixed(1)); rc.setAttribute('fill','#FFF4C2'); rc.setAttribute('stroke','#E0A21A'); }
-function spawn(l){ var wk=l.o.lane==='walk', s=pick(l.list); if(!s) return; var RR=gwRide(l); if(RR){ s=RR.s; } var dir=l.o.dir||(Math.random()<.5?1:-1); var y=rnd(l.o.y[0],l.o.y[1]); var sp=rnd(l.o.sp[0],l.o.sp[1])*SLOW;
+
+/* hitori-gw v1：生まれて14日までの Channel が、みんなの街に出る（ゲームが 'hitotsu.gwNew' に 名前・年齢・生まれた時刻だけを入れる）。
+   3歳まではベビーカー（家族が押す）、それより大きい子は小さめの姿。前を歩く街の人がふり返って「ようこそ」と声をかける。最初は開いてすぐ、あとは約75秒ごと */
+var BABY=null, NB=null; try{ var nbo=JSON.parse(localStorage.getItem('hitotsu.gwNew')||'null'); if(nbo&&nbo.n&&nbo.b&&Date.now()-nbo.b<14*864e5&&Date.now()>=nbo.b) NB={n:String(nbo.n).slice(0,12),a:Math.max(0,+nbo.a||0),at:0,k:0}; }catch(er){}
+function nbDue(){ return !!(NB&&D&&Date.now()-NB.at>(NB.k?75000:1500)); }
+function nbSpawn(l){ var baby=NB.a<3, sb=baby?pick(BABY||[]):pick(SANPO); if(!sb) return false; var dir=Math.random()<.5?1:-1, y=rnd(l.o.y[0],l.o.y[1]), sp=rnd(l.o.sp[0],l.o.sp[1])*SLOW*.9;
+  var sa=pick(SANPO)||pick(l.list), ka=+rnd(.88,1.08).toFixed(2), kb=baby?+rnd(.94,1.04).toFixed(2):+(NB.a<7?rnd(.6,.66):NB.a<13?rnd(.72,.8):rnd(.88,1)).toFixed(2);
+  var x=dir>0?X0-sa.w*ka-40:X0+W+40, a=mk(l,sa,dir,y,sp,x,null,ka), wb=sb.w*kb, nm=NB.n, lab=(baby?'🍼 ':'🐣 ')+nm;
+  var b=mk(l,sb,dir,y,sp,dir>0?x-wb-9:x+a.w+9,{f:[0,[lab],0]},kb);
+  try{ [].slice.call(a.e.querySelectorAll('text')).forEach(function(t){ if(t.textContent==='♡ 友だち') t.remove(); }); if(a.e._tag) a.e._tag[2]=0; var t1=a.e.querySelector('.hs-tag'), t2=b.e.querySelector('.hs-tag'); if(t1&&t2){ var b1=t1.getBoundingClientRect(), b2=t2.getBoundingClientRect(); if(b1.right>b2.left-2&&b2.right>b1.left-2) t2.setAttribute('transform','translate(0 '+(-(wideNow?4.4:6.6)*1.75)+')'); } }catch(er){}
+  var an=a.e._tag&&a.e._tag[1]&&a.e._tag[1][0]||'', c=baby?nm+'ちゃん':nm;
+  var fx=baby?['あら、赤ちゃん！',nm+'っていいます。','はじめまして、'+c+'！','生まれたばかりなんです。','ようこそ、みんなの街へ！','また会いましょうね。']
+             :['こんにちは！',nm+'です。こんにちは！','はじめて見る顔だね。','この街に来たばかりなの。','ようこそ、みんなの街へ！','うん！ また会おうね。'];
+  TK.push({k:++TKn,a:a,b:b,n:[an||'街の人',baby?nm+'の家族':nm],lb:0,lines:null,fx:fx,i:-1,tm:0,bub:null,mode:'stop',ph:'go'});
+  NB.at=Date.now(); NB.k++; l.wait=(a.w+wb+9+rnd(l.o.gap[0],l.o.gap[1]))/sp*1.35; return true; }
+function spawn(l){ if(l.o.lane==='walk'&&nbDue()&&nbSpawn(l)) return; var wk=l.o.lane==='walk', s=pick(l.list); if(!s) return; var RR=gwRide(l); if(RR){ s=RR.s; } var dir=l.o.dir||(Math.random()<.5?1:-1); var y=rnd(l.o.y[0],l.o.y[1]); var sp=rnd(l.o.sp[0],l.o.sp[1])*SLOW;
   var p=null, ex=0, run=false, wp=null; if(wk){ var r0=Math.random(); if(r0<.65&&HS.pair) try{ p=HS.pair(); }catch(er){} if(!p&&r0>.86) run=true; var an=!p&&!run&&r0<.6&&Math.random()<.5; if(p||run||an) s=pick(SANPO)||s; if(!p&&!run&&!an&&HS.pets&&Math.random()<.4){ var WL=HS.pets(); if(WL.length){ wp=WL[Math.floor(Math.random()*WL.length)]; s=pick(SANPO)||s; } } }
   var x=dir>0?X0-s.w-40:X0+W+40;
   var K=function(){ return wk?+(Math.random()<.1&&!p&&!run&&!wp?rnd(.6,.72):rnd(.84,1.12)).toFixed(2):0; }, k1=K(); /* 背の高さもいろいろ（たまに子ども） */
@@ -894,14 +911,14 @@ function onScr(c){ return c.x>X0+6&&c.x+c.w<X0+W-6; }
 function talkTick(dt){ for(var i=TK.length-1;i>=0;i--){ var t=TK[i], A=t.a, B=t.b; if(A.gone||B.gone){ if(t.on){ t.on=0; ACT.splice(ACT.indexOf(t),1); } if(t.bx!=null) delete BUSY[t.bx]; TK.splice(i,1); continue; }
     var lead=A, dir=A.dir, cx=lead.x+lead.w/2;
     if(t.ph==='go'){ if(t.done||!onScr(A)||!onScr(B)||ACT.length>=3||ACT.some(function(o){ return Math.abs(o.a.x-cx)<160; })) continue;
-      if(t.mode==='walk'){ t.ph='talk'; ACT.push(t); t.on=1; t.lines=convo(); t.i=-1; t.tm=.3; continue; }
-      if(t.mode==='stop'&&cx>X0+W*.2&&cx<X0+W*.78){ halt(t); pdPose(lead.e,lead.sw,-dir,0); lead.st=1; lead.bb=null; t.ph='talk'; ACT.push(t); t.on=1; t.lines=convo(); t.i=-1; t.tm=.8; continue; }
+      if(t.mode==='walk'){ t.ph='talk'; ACT.push(t); t.on=1; t.lines=t.fx?t.fx.slice():convo(); t.i=-1; t.tm=.3; continue; }
+      if(t.mode==='stop'&&cx>X0+W*.2&&cx<X0+W*.78){ halt(t); pdPose(lead.e,lead.sw,-dir,0); lead.st=1; lead.bb=null; t.ph='talk'; ACT.push(t); t.on=1; t.lines=t.fx?t.fx.slice():convo(); t.i=-1; t.tm=.8; continue; }
       if(t.mode==='bench'&&((dir>0&&cx>X0+W*.88)||(dir<0&&cx<X0+W*.12))){ t.mode='walk'; continue; } /* 前にベンチがない時は、歩きながら話す */
       if(t.mode==='bench'){ var bs=benches(); for(var j=0;j<bs.length;j++){ var bx=bs[j], bc=bx+9; if(BUSY[bx]||bc<X0+W*.12||bc>X0+W*.88) continue; if((dir>0&&cx>=bc&&cx<bc+3)||(dir<0&&cx<=bc&&cx>bc-3)){ BUSY[bx]=1; t.bx=bx; halt(t); ACT.push(t); t.on=1; t.ph='sitdown'; t.tm=0;
             var L1=dir>0?B:A, R1=dir>0?A:B; t.mv=[[L1,L1.x,L1.y,bx+0.5-L1.w/2,216.6+6*(L1.k||1)],[R1,R1.x,R1.y,bx+17.5-R1.w/2,216.6+6*(R1.k||1)]]; t.L1=L1; t.R1=R1; break; } } }
       continue; }
     if(t.ph==='sitdown'||t.ph==='standup'){ t.tm+=dt; var f=Math.min(1,t.tm/1.1), e2=f*f*(3-2*f), u=t.ph==='sitdown'; t.mv.forEach(function(m){ var c=m[0]; c.x=u?m[1]+(m[3]-m[1])*e2:m[3]+(m[1]-m[3])*e2; c.y=u?m[2]+(m[4]-m[2])*e2:m[4]+(m[2]-m[4])*e2; place(c); });
-      if(f>=1){ if(u){ pdPose(t.L1.e,t.L1.sw,1,1); pdPose(t.R1.e,t.R1.sw,-1,1); t.L1.st=(t.L1.dir>0?0:1)|2; t.R1.st=(t.R1.dir<0?0:1)|2; t.L1.bb=t.R1.bb=null; t.ph='talk'; t.lines=convo(); t.i=-1; t.tm=.6; }
+      if(f>=1){ if(u){ pdPose(t.L1.e,t.L1.sw,1,1); pdPose(t.R1.e,t.R1.sw,-1,1); t.L1.st=(t.L1.dir>0?0:1)|2; t.R1.st=(t.R1.dir<0?0:1)|2; t.L1.bb=t.R1.bb=null; t.ph='talk'; t.lines=t.fx?t.fx.slice():convo(); t.i=-1; t.tm=.6; }
         else { resume(t); delete BUSY[t.bx]; t.bx=null; t.ph='go'; } }
       continue; }
     if(t.ph==='talk'){ t.tm-=dt; if(t.tm>0) continue;

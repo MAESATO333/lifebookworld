@@ -2222,4 +2222,291 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 })();
 </script>
+<script id="v178hitori">
+/* hitori v1 */
+// ===== はじめての人が、ひとりぼっちにならないように（MITSUさん 2026-12-01「最初に入るときに、あまりにもひとりぼっちにならないようにしたい」「１、２、３、全て設定して！」） =====
+// ① 生まれて少しすると「LIFE BOOK のミツ」から、ようこそのお花と俳句が届く（この端末の中だけで作る・サーバー代0円・1端末1回だけ）
+// ② 🐣 近いころに生まれた仲間：自分で「のせる」を選んだ人だけ。生まれた日が7日以内の人どうし＋🌸 会の合言葉（ミニワーク）の人どうし。ルール v204 が必要
+// ③ みんなの街（Gateway）に、生まれて14日までの Channel が出る：localStorage 'hitotsu.gwNew' = { n:名前, a:年齢, b:生まれた時刻 }（名前と年齢だけ）
+// ④ Life Home のいちばん上に「🌱 ようこそ」カード（生まれて7日まで）
+// ⑤ 🤝 友だちの輪（掲示板）：「友だちになれたら嬉しい！」を自分で貼る・見た人が申しこめる。ルール v204
+(function(){
+if(typeof store==='undefined'||typeof KEY_FLGOT==='undefined') return;
+const DAY=864e5, START=Date.UTC(2026,11,1,12,0); // 2026-12-01 21:00 JST より後に生まれた人生だけ（今までの人には出さない）
+const L={ g:(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, s:(k,v)=>{ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
+const E=x=>typeof esc==='function'?esc(x):String(x).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+function ok(){ return typeof st!=='undefined'&&st&&st.birthTime&&typeof cur!=='undefined'&&cur&&cur.P&&!(typeof viewing!=='undefined'&&viewing); }
+function ageDays(){ return ok()?(Date.now()-st.birthTime)/DAY:1e9; }
+function isNew(){ return ok()&&st.birthTime>=START; }
+function ymd(d){ d=d||new Date(); return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); }
+
+// ---------- ① ようこそのお花 ----------
+const FK='lb.hitori.fl', FROM='LIFE BOOK のミツ';
+function flIdx(n){ try{ return FL.findIndex(x=>x.n===n); }catch(e){ return -1; } }
+function welcomeFlower(){ try{ if(!isNew()||ageDays()>7||L.g(FK,0)) return; if(Date.now()-st.birthTime<8000) return; // 生まれて8秒くらいで届く
+  const it=[['バラ','p'],['ガーベラ','y'],['カーネーション','p'],['マーガレット','w'],['チューリップ','p'],['カスミソウ','w']].map(([n,c])=>({ f:flIdx(n), c })).filter(x=>x.f>=0&&FL[x.f].c.includes(x.c));
+  if(!it.length||typeof flCode!=='function') return;
+  const d=ymd(), g={ id:'lbwelcome_'+d+'_1', by:FROM, b:flCode(it,'wrap'), o:'ようこそ', h:'ようこそと／うまれたことに／ありがとう', t:Date.now() };
+  L.s(FK,{ t:Date.now(), s:String(st.seed) });
+  const got=store.get(KEY_FLGOT,[]); if(got.some(x=>x&&x.id===g.id)) return;
+  try{ const c=flGotCount(); if(flIsOne(g)) c.o++; else c.b++; store.set('fl.gotN',c); }catch(_){} // 数は、入れる前に数えてから1つ足す（2つにならないように）
+  store.set(KEY_FLGOT,got.concat([g]).slice(-60));
+  try{ if(typeof flGotLogAdd==='function') flGotLogAdd([g]); }catch(_){}
+  try{ if(typeof stQ==='function') stQ({ t:'s', q:'hitori_fl' }); }catch(_){}
+  try{ if(typeof pgToast==='function') pgToast('💐 LIFE BOOK のミツから、ようこそのお花が届きました'); }catch(_){}
+  try{ if(typeof flRefreshTile==='function') flRefreshTile(); }catch(_){} try{ if(typeof lbnRefresh==='function') lbnRefresh(); }catch(_){} try{ place(true); }catch(_){}
+}catch(e){ try{ console.warn('[hitori] flower',e); }catch(_){} } }
+setInterval(welcomeFlower,3000); setTimeout(welcomeFlower,1500);
+
+// ---------- ③ みんなの街に出る（名前と年齢だけを Gateway に渡す） ----------
+function gwNew(){ try{ if(!ok()||ageDays()>14||(typeof clock==='function'&&clock().dead)){ if(localStorage.getItem('hitotsu.gwNew')) L.s('hitotsu.gwNew',null); return; }
+  const a=typeof clock==='function'?clock().age:0; const v={ n:String(cur.P.given||'').slice(0,12), a:a|0, b:st.birthTime }; if(!v.n) return;
+  const o=L.g('hitotsu.gwNew',null); if(!o||o.n!==v.n||o.a!==v.a||o.b!==v.b) L.s('hitotsu.gwNew',v); }catch(e){} }
+setInterval(gwNew,15000); setTimeout(gwNew,2000);
+
+// ---------- ② 🐣 近いころに生まれた仲間（v2：MITSUさん 2026-12-01「最近7日間で生まれた人は、その人同士でも分かるように」「ミニワーク参加した方々は、その日か3日以内に入るので分かるように」） ----------
+// ・生まれた日が、自分と7日以内の人（自分で「のせる」を選んだ人だけ）。日がわりで8人まで
+// ・🌸 会の合言葉：ミニワークなどで配るリンク（https://lifebookworld.com/?kai=合言葉）から入った人、または合言葉を入れた人どうし（のせた人だけ・12人まで・30日間）
+// ・Firestore doki/{myId} = { by, w:'yyyymmdd'（Channel が生まれた日・日本時間）, t:yyyymmdd（最近来た日）, g:合言葉（あれば） }。ルール v204
+const NK='lb.doki', DK='lb.dokiDay', AK='lb.dokiAsk', LK='lb.dokiLook', KK='lb.kai', VIA='~doki', MAX=30, SHOW=8, GSHOW=12, GDAYS=30;
+function dk(t){ const d=new Date(t+9*3600e3); return String(d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate()); }
+function dAdd(w,n){ const x=new Date(Date.UTC(+w.slice(0,4),+w.slice(4,6)-1,+w.slice(6,8)+n)); return String(x.getUTCFullYear()*10000+(x.getUTCMonth()+1)*100+x.getUTCDate()); }
+function dLabel(w){ return `${+w.slice(4,6)}月${+w.slice(6,8)}日`; }
+function dDiff(a,b){ const f=w=>Date.UTC(+w.slice(0,4),+w.slice(4,6)-1,+w.slice(6,8)); return Math.round((f(a)-f(b))/DAY); }
+function myWk(){ return ok()?dk(st.birthTime):''; }
+function wk(t){ return dk(t); }
+// 会の合言葉（ひらがな・カタカナ・英数字 16字まで）。リンクの ?kai= は play.html でも Gateway でも拾う
+function kNorm(s){ return String(s||'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[^0-9a-zぁ-ゖァ-ヺー一-龯]/g,'').slice(0,16); }
+(function(){ try{ const m=/[?&#]kai=([^&#]+)/.exec(location.href); if(m){ const c=kNorm(decodeURIComponent(m[1])); if(c) L.s(KK,{ c, at:Date.now() }); } }catch(e){} })();
+function kai(){ const k=L.g(KK,null); return k&&k.c&&Date.now()-(+k.at||0)<GDAYS*DAY?k.c:''; }
+function isReg(){ try{ if(typeof acIn==='function'&&acIn()) return true; }catch(e){} try{ return localStorage.getItem('lb.acIn')==='1'; }catch(e){ return false; } }
+function on(){ const c=L.g(NK,null); return c&&c.on?c:null; }
+function fbOkNow(){ try{ return typeof fbOnline==='function'&&fbOnline()&&typeof FB_ST!=='undefined'&&FB_ST==='ok'; }catch(e){ return false; } }
+function nm(){ return String(store.get(KEY_ME,'')||'').trim().slice(0,20); }
+async function put(force){ if(!on()||!fbOkNow()||!isReg()||!nm()) return false; const w=myWk(); if(!w) return false; const day=ymd(), me=String(myId()), g=kai();
+  const tag=me+'|'+w+'|'+nm()+'|'+day+'|'+g; if(!force&&L.g(DK,'')===tag) return true;
+  try{ const o={ by:nm(), w, t:day }; if(g) o.g=g; await FB.D.setDoc(FB.D.doc(FB.db,'doki',me),o); L.s(DK,tag); return true; }catch(e){ try{ console.warn('[doki] のせられませんでした',e&&e.code||e); }catch(_){} return false; } }
+async function del(){ if(!fbOkNow()) return false; try{ await FB.D.deleteDoc(FB.D.doc(FB.db,'doki',String(myId()))); L.s(DK,''); return true; }catch(e){ return false; } }
+setInterval(()=>{ try{ if(on()) put(false); }catch(_){} },20000);
+let LIST=(function(){ const c=L.g(LK,null); return c&&c.d===ymd()&&Array.isArray(c.L)?{ w:c.w, g:c.g||'', L:c.L, G:c.G||[], st:'ok' }:{ w:'', g:'', L:[], G:[], st:'' }; })(); let _msg=null;
+function hs(t){ let h=2166136261>>>0; t=String(t); for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h; }
+// 読み方は「近くで見守っている人」v2 と同じ：ふつうの読み方が8秒で返らない時は REST で読む（Safari で止まらないように）
+const TO=(pr,ms)=>Promise.race([pr,new Promise((_,rj)=>setTimeout(()=>rj({ code:'timeout' }),ms))]);
+async function read1(field,vals,from){
+  try{ const { collection, query, where, limit, getDocs, orderBy, startAt, documentId }=FB.D; const W=vals.length>1?where(field,'in',vals):where(field,'==',vals[0]);
+    const q=from?query(collection(FB.db,'doki'),W,orderBy(documentId()),startAt(from),limit(MAX)):query(collection(FB.db,'doki'),W,limit(MAX));
+    const s=await TO(getDocs(q),8000); const R=[]; s.forEach(d=>R.push(Object.assign({ id:d.id },d.data()||{}))); return R;
+  }catch(e){ try{ console.warn('[doki] ふつうの読み方が止まったので、RESTで読みます',e&&e.code||e); }catch(_){} }
+  const tok=await TO(FB.auth.currentUser.getIdToken(),8000); const P='projects/lifebook-dcae9/databases/(default)/documents';
+  const sv=v=>({ stringValue:v }); const sq={ from:[{ collectionId:'doki' }], where:{ fieldFilter:vals.length>1?{ field:{ fieldPath:field }, op:'IN', value:{ arrayValue:{ values:vals.map(sv) } } }:{ field:{ fieldPath:field }, op:'EQUAL', value:sv(vals[0]) } }, limit:MAX };
+  if(from){ sq.orderBy=[{ field:{ fieldPath:'__name__' }, direction:'ASCENDING' }]; sq.startAt={ values:[{ referenceValue:P+'/doki/'+from }], before:true }; }
+  const res=await TO(fetch('https://firestore.googleapis.com/v1/'+P+':runQuery',{ method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+tok }, body:JSON.stringify({ structuredQuery:sq }) }),10000);
+  if(!res.ok) throw { code:'rest'+res.status }; const J=await res.json(); const R=[];
+  (J||[]).forEach(x=>{ const d=x&&x.document; if(!d) return; const f=d.fields||{}; R.push({ id:d.name.split('/').pop(), by:(f.by&&f.by.stringValue)||'', w:(f.w&&f.w.stringValue)||'', g:(f.g&&f.g.stringValue)||'', t:+((f.t&&(f.t.integerValue||f.t.doubleValue))||0) }); });
+  return R; }
+async function look(){ const w=myWk(); if(!w) return; const g=kai(); if(!fbOkNow()){ LIST={ w, g, L:[], G:[], st:'off' }; redraw(); return; } LIST={ w, g, L:[], G:[], st:'wait' }; redraw();
+  const me=String(myId()), today=dk(Date.now()), days=[]; for(let i=-7;i<=7;i++){ const x=dAdd(w,i); if(x<=today) days.push(x); }
+  const r='0123456789abcdefghijklmnopqrstuvwxyz'[hs(me+'|'+ymd())%36]; // 毎日ちがう所から読む → 人数が多くても、いつも同じ人ばかりにならない
+  const mk=x=>({ id:x.id, by:String(x.by||'').slice(0,20), w:String(x.w||''), t:+x.t||0 });
+  try{ const seen={}, out=[]; for(const from of [r,null]){ if(out.length>=SHOW*2) break; (await read1('w',days,from)).forEach(x=>{ if(x.id===me||seen[x.id]||out.length>=MAX) return; seen[x.id]=1; out.push(mk(x)); }); }
+    const k=me+'|'+ymd(); const pick=out.sort((a,b)=>hs(k+a.id)-hs(k+b.id)).slice(0,SHOW).sort((a,b)=>Math.abs(dDiff(a.w,w))-Math.abs(dDiff(b.w,w))||b.t-a.t);
+    let G=[]; if(g){ const gs={}; (await read1('g',[g],null)).forEach(x=>{ if(x.id===me||gs[x.id]) return; gs[x.id]=1; G.push(mk(x)); }); G=G.sort((a,b)=>hs(k+a.id)-hs(k+b.id)).slice(0,GSHOW).sort((a,b)=>b.t-a.t); }
+    LIST={ w, g, L:pick, G, st:'ok' }; L.s(LK,{ d:ymd(), w, g, L:pick, G });
+  }catch(e){ LIST={ w, g, L:[], G:[], st:'ng' }; try{ console.warn('[doki] 読めませんでした',e&&e.code||e); }catch(_){} }
+  redraw(); }
+function askCount(){ const a=L.g(AK,{ d:0, n:0 }); return a.d===ymd()?a.n:0; }
+async function ask(id){ const h=myHero(); if(!fbOkNow()||!h||!on()) return 'off'; if(askCount()>=10) return 'max';
+  if(FB_REQS.some(r=>r.from===id)){ try{ return (await fbAccept(id))?'acc':'ng'; }catch(e){ return 'ng'; } }
+  const me=String(myId());
+  try{ await put(false); await FB.D.setDoc(FB.D.doc(FB.db,'ids',id,'req',me),{ from:me, by:nm(), via:VIA, s:h.s, c:h.c||null, f:h.f||null, ch:h.ch||null, t:Date.now() });
+    const a=store.get(KEY_FOFASK,[]); if(!a.includes(id)) store.set(KEY_FOFASK,a.concat([id]).slice(-50)); L.s(AK,{ d:ymd(), n:askCount()+1 }); return 'ok';
+  }catch(e){ try{ console.warn('[doki] 送れませんでした',e&&e.code||e); }catch(_){} return 'ng'; } }
+// 届いた申請の「〇〇さんの友だち」を「近いころに生まれた仲間」に
+const DV='⁣DOKI⁣', DVN='近いころに生まれた仲間';
+if(typeof fbViaName==='function'){ const _vn=fbViaName; fbViaName=function(id){ return id===VIA?DV:_vn.apply(this,arguments); }; }
+const fixT=s=>String(s).split(DV+'さんの友だち').join(DVN).split(DV).join(DVN);
+if(typeof alertFriend==='function'){ const _al=alertFriend; alertFriend=function(t){ return _al.call(this,fixT(t)); }; }
+function rowsHTML(Lx,w,mine,asked,sub){ return `<ul class="fof-l">${Lx.map(x=>{ const f=mine.has(x.id), a=asked.includes(x.id), r=FB_REQS.some(q=>q.from===x.id);
+  return `<li><span class="fof-n"><b>${E(x.by||'だれか')}さん</b><small>${E(sub(x))}</small></span><span class="fof-b">${f?'<span class="fof-wait">もう友だちです</span>':a?'<span class="fof-wait">申しこみました<small>相手がOKすると、つながります</small></span>':`<button type="button" class="fof-ok" data-doki="${E(x.id)}" data-dby="${E(x.by)}"${myHero()?'':' disabled'}>${r?'つながる':'つながりたい'}</button>`}</span></li>${_msg&&_msg.id===x.id&&Date.now()-_msg.at<120000?`<li class="fof-res ${_msg.ok?'is-ok':'is-ng'}" role="status">${E(_msg.t)}</li>`:''}`; }).join('')}</ul>`; }
+function dSub(w){ return x=>{ const n=dDiff(x.w,w); return n===0?'同じ日に生まれた':Math.abs(n)<=7?`${Math.abs(n)}日${n<0?'前':'あと'}に生まれた`:'近いころに生まれた'; }; }
+function html(){ const c=on(), reg=isReg(), okk=fbOkNow(), w=myWk(); if(!w) return ''; const fr=typeof fbFriends==='function'?fbFriends():[], mine=new Set(fr.map(f=>String(f.id))), asked=store.get(KEY_FOFASK,[]), g=kai();
+  let h=`<div class="doki" id="dokiBox"><h3 class="doki-h">🐣 近いころに生まれた仲間</h3>
+  <p class="tiny muted">「のせる」を選んだ人のうち、あなたの Channel（${E(dLabel(w))}生まれ）と、生まれた日が7日以内の人が、日がわりで何人かだけ出ます。見えるのは、呼び名と生まれた日だけです。気になる人がいたら「つながりたい」を押してください。相手がOKを押すと、つながります。</p>`;
+  if(!reg) return h+'<p class="doki-note">登録した人だけが使えます。（友だちに届くものは、登録した人だけです）</p></div>';
+  const kbox=`<div class="doki-kai"><p class="doki-kh">🌸 会の合言葉</p>${g?`<p class="doki-kn">合言葉「<b>${E(g)}</b>」で入っています。同じ合言葉の人（のせた人だけ）が下に出ます。<button type="button" class="linkish" id="dokiKOff">合言葉をはずす</button></p>`:`<p class="tiny muted">ミニワークなどで合言葉をもらった人は、ここに入れると、同じ会から来た人どうしで見えます。</p><div class="doki-kin"><input id="dokiK" type="text" maxlength="16" inputmode="text" autocomplete="off" placeholder="合言葉（なければ空のまま）"><button type="button" class="doki-ks" id="dokiKSet">入れる</button></div>`}</div>`;
+  if(!c){ h+=`<div class="doki-set"><p class="doki-warn">のせると、呼び名「${E(nm()||'（まだありません）')}」と、Channel が生まれた日${g?'・会の合言葉':''}が、ほかの参加者に見えます。<b>本名はおすすめしません。</b></p>
+    <button type="button" class="doki-on" id="dokiOn"${nm()?'':' disabled'}>のせて、仲間を見る</button>${nm()?'':'<p class="tiny muted">上で呼び名を入れてから押してください。</p>'}</div>`+kbox; return h+'</div>'; }
+  h+=`<p class="doki-me">✓ のせています（呼び名「${E(nm())}」）<button type="button" class="linkish" id="dokiOff">のせるのをやめる</button></p>`;
+  const fresh=LIST.st==='ok'&&LIST.w===w&&LIST.g===g;
+  if(!fresh&&LIST.st!=='wait') h+='<div class="doki-look"><button type="button" class="doki-go" id="dokiGo">きょうの仲間を見る</button></div>';
+  if(LIST.st==='wait') h+='<p class="tiny muted">さがしています…</p>';
+  else if(LIST.st==='off'||(!okk&&LIST.st)) h+='<p class="tiny muted">いま、サーバーにつないでいます。少しあとで、もう一度押してください。</p>';
+  else if(LIST.st==='ng') h+='<p class="tiny muted">うまく読めませんでした。通信のよいところで、もう一度押してください。</p>';
+  else if(fresh){
+    if(g) h+=`<p class="doki-cnt doki-gc">🌸 同じ会（合言葉「${E(g)}」）から来た人</p>`+(LIST.G.length?rowsHTML(LIST.G,w,mine,asked,x=>x.w?`${dLabel(x.w)}生まれ`:'同じ会'):'<p class="tiny muted">まだ、同じ合言葉で のせている人はいません。あとから来た人には、あなたが見えます。</p>');
+    h+=LIST.L.length?`<p class="doki-cnt">きょうの、近いころに生まれた仲間（日がわりで、何人かだけ出ます）</p>`+rowsHTML(LIST.L,w,mine,asked,dSub(w))
+      :'<p class="tiny muted">いまは、近いころに生まれて のせている人は、まだいません。あしたまた見てみてください。（あなたがのせたので、あとから来た人には、あなたが見えます）</p>'; }
+  return h+kbox+'</div>'; }
+function redraw(){ try{ if(typeof fbDlgRefresh==='function') fbDlgRefresh(); }catch(_){} }
+if(typeof friendDialogHTML==='function'){ const _dh=friendDialogHTML; friendDialogHTML=function(){ let h=_dh.apply(this,arguments); let add=''; try{ add=html(); }catch(e){ return h; } if(!add) return h; const i=h.lastIndexOf('</div>'); h=i<0?h+add:h.slice(0,i)+add+h.slice(i); return fixT(h); }; }
+if(typeof bindFriend==='function'){ const _bf=bindFriend; bindFriend=function(){ const r=_bf.apply(this,arguments); const d=document.getElementById('frDlg'); if(!d||d.hidden) return r;
+  const o=d.querySelector('#dokiOn'); if(o) o.onclick=async()=>{ o.disabled=true; o.textContent='つないでいます…'; L.s(NK,{ on:1 }); try{ if(typeof stQ==='function') stQ({ t:'s', q:'doki_on' }); }catch(_){}
+    if(typeof fbWaitOn==='function') await fbWaitOn(8000); await put(true); await look(); };
+  const f=d.querySelector('#dokiOff'); if(f) f.onclick=async()=>{ L.s(NK,{ on:0 }); LIST={ w:'', g:'', L:[], G:[], st:'' }; L.s(LK,null); await del(); redraw(); };
+  const g=d.querySelector('#dokiGo'); if(g) g.onclick=()=>{ g.disabled=true; look(); };
+  const ks=d.querySelector('#dokiKSet'); if(ks) ks.onclick=async()=>{ const c=kNorm((d.querySelector('#dokiK')||{}).value||''); if(!c){ const i=d.querySelector('#dokiK'); if(i){ i.focus(); i.classList.add('doki-need'); } return; }
+    L.s(KK,{ c, at:Date.now() }); try{ if(typeof stQ==='function') stQ({ t:'s', q:'doki_kai' }); }catch(_){} if(on()){ await put(true); await look(); } else redraw(); };
+  const ko=d.querySelector('#dokiKOff'); if(ko) ko.onclick=async()=>{ L.s(KK,null); if(on()){ await put(true); await look(); } else redraw(); };
+  d.querySelectorAll('[data-doki]').forEach(b=>{ b.onclick=async()=>{ if(b.disabled) return; b.disabled=true; b.textContent='送っています…'; const id=b.dataset.doki, by=b.dataset.dby||'相手';
+    const r2=await ask(id);
+    _msg={ id, at:Date.now(), ok:r2==='ok'||r2==='acc', t:r2==='ok'?`${by}さんに「つながりたい」を送りました！ ${by}さんがOKを押すと、つながります。`:r2==='acc'?`${by}さんと、つながりました！`:r2==='max'?'「つながりたい」は、1日10人までです。また明日、送ってください。':'送れませんでした。通信のよいところで、もう一度押してください。' };
+    redraw(); }; });
+  return r; }; }
+function openDoki(){ try{ openFriend(); }catch(e){ return; } setTimeout(()=>{ const t=document.getElementById('dokiBox'); if(t) try{ t.scrollIntoView({ block:'start', behavior:'smooth' }); }catch(_){} },350); }
+
+// ---------- ⑤ 🤝 友だちの輪（掲示板）（MITSUさん 2026-12-01「友だちの輪って、掲示板作りましょう。そのなかで、友だちになれたら嬉しい！を、貼り付けておくような場所を」） ----------
+// ・自分で「貼る」を押した人だけがのる。いつでも「はがす」で消える。のせるのは 呼び名・えらんだひとこと（10こから3つまで・自由な文なし）・最近来た日だけ
+// ・見る人には、日がわりで12人まで（1日1回読む）。「つながりたい」は1日10人まで（仲間と別に数える）。貼った人に申しこめる（自分は貼っていなくてもよい）
+// ・Firestore wa/{myId} = { by, k:'013'（ひとことの番号）, t:yyyymmdd }。申しこみは req via '~wa'（相手が貼っている時だけ）。ルール v204
+const WK='lb.wa', WDK='lb.waDay', WAK='lb.waAsk', WLK='lb.waLook', WVIA='~wa', WSHOW=12;
+const WTAG=['はじめたばかりです','ペットが好き','お花を贈りあいたい','占いが好き','ゆっくり見守っています','気軽にどうぞ','同じくらいの年代の人と','ミニワークに参加しました','日本から','海外から'];
+function waOn(){ const c=L.g(WK,null); return c&&c.on?c:null; }
+function waK(){ const c=L.g(WK,null); return String(c&&c.k||'').replace(/[^0-9]/g,'').slice(0,3); }
+async function waPut(force){ if(!waOn()||!fbOkNow()||!isReg()||!nm()) return false; const day=ymd(), me=String(myId()), k=waK();
+  const tag=me+'|'+nm()+'|'+day+'|'+k; if(!force&&L.g(WDK,'')===tag) return true;
+  try{ await FB.D.setDoc(FB.D.doc(FB.db,'wa',me),{ by:nm(), k, t:day }); L.s(WDK,tag); return true; }catch(e){ try{ console.warn('[wa] 貼れませんでした',e&&e.code||e); }catch(_){} return false; } }
+async function waDel(){ if(!fbOkNow()) return false; try{ await FB.D.deleteDoc(FB.D.doc(FB.db,'wa',String(myId()))); L.s(WDK,''); return true; }catch(e){ return false; } }
+setInterval(()=>{ try{ if(waOn()) waPut(false); }catch(_){} },20000);
+let WL=(function(){ const c=L.g(WLK,null); return c&&c.d===ymd()&&Array.isArray(c.L)?{ L:c.L, st:'ok' }:{ L:[], st:'' }; })(); let _wmsg=null;
+async function waRead(from){
+  try{ const { collection, query, limit, getDocs, orderBy, startAt, documentId }=FB.D;
+    const q=from?query(collection(FB.db,'wa'),orderBy(documentId()),startAt(from),limit(MAX)):query(collection(FB.db,'wa'),limit(MAX));
+    const s=await TO(getDocs(q),8000); const R=[]; s.forEach(d=>R.push(Object.assign({ id:d.id },d.data()||{}))); return R;
+  }catch(e){ try{ console.warn('[wa] ふつうの読み方が止まったので、RESTで読みます',e&&e.code||e); }catch(_){} }
+  const tok=await TO(FB.auth.currentUser.getIdToken(),8000); const P='projects/lifebook-dcae9/databases/(default)/documents';
+  const sq={ from:[{ collectionId:'wa' }], limit:MAX }; if(from){ sq.orderBy=[{ field:{ fieldPath:'__name__' }, direction:'ASCENDING' }]; sq.startAt={ values:[{ referenceValue:P+'/wa/'+from }], before:true }; }
+  const res=await TO(fetch('https://firestore.googleapis.com/v1/'+P+':runQuery',{ method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+tok }, body:JSON.stringify({ structuredQuery:sq }) }),10000);
+  if(!res.ok) throw { code:'rest'+res.status }; const J=await res.json(); const R=[];
+  (J||[]).forEach(x=>{ const d=x&&x.document; if(!d) return; const f=d.fields||{}; R.push({ id:d.name.split('/').pop(), by:(f.by&&f.by.stringValue)||'', k:(f.k&&f.k.stringValue)||'', t:+((f.t&&(f.t.integerValue||f.t.doubleValue))||0) }); });
+  return R; }
+async function waLook(){ if(!fbOkNow()){ WL={ L:[], st:'off' }; redraw(); return; } WL={ L:[], st:'wait' }; redraw();
+  const me=String(myId()), seen={}, out=[], old=(()=>{ const d=new Date(); d.setDate(d.getDate()-30); return ymd(d); })();
+  const r='0123456789abcdefghijklmnopqrstuvwxyz'[hs(me+'|wa|'+ymd())%36];
+  try{ for(const from of [r,null]){ if(out.length>=WSHOW*2) break; (await waRead(from)).forEach(x=>{ if(x.id===me||seen[x.id]||out.length>=MAX||(+x.t||0)<old) return; seen[x.id]=1; out.push({ id:x.id, by:String(x.by||'').slice(0,20), k:String(x.k||'').replace(/[^0-9]/g,'').slice(0,3), t:+x.t||0 }); }); }
+    const kk=me+'|wa|'+ymd(); const pick=out.sort((a,b)=>hs(kk+a.id)-hs(kk+b.id)).slice(0,WSHOW).sort((a,b)=>b.t-a.t);
+    WL={ L:pick, st:'ok' }; L.s(WLK,{ d:ymd(), L:pick });
+  }catch(e){ WL={ L:[], st:'ng' }; try{ console.warn('[wa] 読めませんでした',e&&e.code||e); }catch(_){} }
+  redraw(); }
+function waAskN(){ const a=L.g(WAK,{ d:0, n:0 }); return a.d===ymd()?a.n:0; }
+async function waAsk(id){ const h=myHero(); if(!fbOkNow()||!h||!isReg()||!nm()) return 'off'; if(waAskN()>=10) return 'max';
+  if(FB_REQS.some(r=>r.from===id)){ try{ return (await fbAccept(id))?'acc':'ng'; }catch(e){ return 'ng'; } }
+  const me=String(myId());
+  try{ await FB.D.setDoc(FB.D.doc(FB.db,'ids',id,'req',me),{ from:me, by:nm(), via:WVIA, s:h.s, c:h.c||null, f:h.f||null, ch:h.ch||null, t:Date.now() });
+    const a=store.get(KEY_FOFASK,[]); if(!a.includes(id)) store.set(KEY_FOFASK,a.concat([id]).slice(-50)); L.s(WAK,{ d:ymd(), n:waAskN()+1 }); return 'ok';
+  }catch(e){ try{ console.warn('[wa] 送れませんでした',e&&e.code||e); }catch(_){} return 'ng'; } }
+const WV='⁣WA⁣', WVN='友だちの輪（掲示板）';
+if(typeof fbViaName==='function'){ const _vn2=fbViaName; fbViaName=function(id){ return id===WVIA?WV:_vn2.apply(this,arguments); }; }
+const fixW=s=>String(s).split(WV+'さんの友だち').join(WVN).split(WV).join(WVN);
+if(typeof alertFriend==='function'){ const _al2=alertFriend; alertFriend=function(t){ return _al2.call(this,fixW(t)); }; }
+function waWhen(t){ if(!t) return ''; if(t===ymd()) return '今日来ました'; const d=new Date(); d.setDate(d.getDate()-7); return t>=ymd(d)?'今週来ました':'今月来ました'; }
+function waTags(k){ return String(k||'').split('').map(i=>WTAG[+i]).filter(Boolean); }
+function waHTML(){ const c=waOn(), reg=isReg(), okk=fbOkNow(), fr=typeof fbFriends==='function'?fbFriends():[], mine=new Set(fr.map(f=>String(f.id))), asked=store.get(KEY_FOFASK,[]), sel=waK();
+  let h=`<div class="wa" id="waBox"><h3 class="wa-h">🤝 友だちの輪</h3><p class="wa-sub">「友だちになれたら嬉しい！」の掲示板</p>
+  <p class="tiny muted">友だちがほしい人が、自分で名前を貼っておく場所です。貼った人のうち、日がわりで何人かだけ出ます。見えるのは、呼び名と、えらんだひとことと、最近来た日だけです。気になる人がいたら「つながりたい」を押してください。相手がOKを押すと、つながります。</p>`;
+  if(!reg) return h+'<p class="wa-note">登録した人だけが使えます。（友だちに届くものは、登録した人だけです）</p></div>';
+  // 自分を貼る
+  const tg=`<div class="wa-tags" role="group" aria-label="ひとことをえらぶ（3つまで）">${WTAG.map((t,i)=>`<button type="button" class="wa-tag${sel.includes(String(i))?' on':''}" data-watag="${i}" aria-pressed="${sel.includes(String(i))}">${E(t)}</button>`).join('')}</div>`;
+  if(!c) h+=`<div class="wa-set"><p class="wa-q">💌 あなたも「友だちになれたら嬉しい！」を貼りますか？</p><p class="tiny muted">ひとことを3つまでえらべます（えらばなくても貼れます）</p>${tg}
+    <p class="wa-warn">貼ると、呼び名「${E(nm()||'（まだありません）')}」とひとことが、ほかの参加者に見えます。<b>本名はおすすめしません。</b>知らない人から「つながりたい」が届くことがあります（「今はしない」で断れます）。</p>
+    <button type="button" class="wa-on" id="waOn"${nm()?'':' disabled'}>💌 友だちになれたら嬉しい！を貼る</button>${nm()?'':'<p class="tiny muted">上で呼び名を入れてから押してください。</p>'}</div>`;
+  else h+=`<div class="wa-set wa-mine"><p class="wa-q">📌 貼っています：<b>${E(nm())}さん</b>「友だちになれたら嬉しい！」</p>${tg}<p class="tiny muted">ひとことを押すと、貼り直します。</p><button type="button" class="linkish" id="waOff">はがす（掲示板から消す）</button></div>`;
+  // 掲示板を見る
+  if(WL.st!=='ok'&&WL.st!=='wait') h+='<div class="wa-look"><button type="button" class="wa-go" id="waGo">きょうの掲示板を見る</button></div>';
+  if(WL.st==='wait') h+='<p class="tiny muted">さがしています…</p>';
+  else if(WL.st==='off'||(!okk&&WL.st)) h+='<p class="tiny muted">いま、サーバーにつないでいます。少しあとで、もう一度押してください。</p>';
+  else if(WL.st==='ng') h+='<p class="tiny muted">うまく読めませんでした。通信のよいところで、もう一度押してください。</p>';
+  else if(WL.st==='ok') h+=WL.L.length?`<p class="wa-cnt">きょうの掲示板（日がわりで、何人かだけ出ます）</p><ul class="wa-l">${WL.L.map(x=>{ const f=mine.has(x.id), a=asked.includes(x.id), r=FB_REQS.some(q=>q.from===x.id), T=waTags(x.k);
+      return `<li class="wa-card"><p class="wa-n">📌 <b>${E(x.by||'だれか')}さん</b><small>${E(waWhen(x.t))}</small></p><p class="wa-msg">友だちになれたら嬉しい！</p>${T.length?`<p class="wa-t">${T.map(t=>`<span>${E(t)}</span>`).join('')}</p>`:''}<div class="wa-b">${f?'<span class="fof-wait">もう友だちです</span>':a?'<span class="fof-wait">申しこみました<small>相手がOKすると、つながります</small></span>':`<button type="button" class="fof-ok" data-wa="${E(x.id)}" data-wby="${E(x.by)}"${myHero()?'':' disabled'}>${r?'つながる':'つながりたい'}</button>`}</div>${_wmsg&&_wmsg.id===x.id&&Date.now()-_wmsg.at<120000?`<p class="fof-res ${_wmsg.ok?'is-ok':'is-ng'}" role="status">${E(_wmsg.t)}</p>`:''}</li>`; }).join('')}</ul>`
+      :'<p class="tiny muted">まだ、だれも貼っていません。あなたが最初に貼ってみませんか？</p>';
+  return h+'</div>'; }
+if(typeof friendDialogHTML==='function'){ const _dh2=friendDialogHTML; friendDialogHTML=function(){ let h=_dh2.apply(this,arguments); let add=''; try{ add=waHTML(); }catch(e){ return h; }
+  // 友だちの輪は、仲間の上（いちばん目につく所）に
+  const j=h.indexOf('<div class="doki" id="dokiBox">'); if(j>=0) h=h.slice(0,j)+add+h.slice(j); else { const i=h.lastIndexOf('</div>'); h=i<0?h+add:h.slice(0,i)+add+h.slice(i); }
+  if(!/data-wago/.test(h)){ const btn='<button type="button" class="fof-go" data-wago="1"><span class="fof-go-i" aria-hidden="true">🤝</span><span class="fof-go-t">友だちの輪（掲示板）<small>友だちになれたら嬉しい！を貼る・見る</small></span></button>'; const k=h.indexOf('<div class="frd-name">'); if(k>=0) h=h.slice(0,k)+btn+h.slice(k); }
+  return fixW(h); }; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-wago]'); if(!b) return; const t=document.getElementById('waBox'); if(t) try{ t.scrollIntoView({ block:'start', behavior:'smooth' }); }catch(_){} });
+if(typeof bindFriend==='function'){ const _bf2=bindFriend; bindFriend=function(){ const r=_bf2.apply(this,arguments); const d=document.getElementById('frDlg'); if(!d||d.hidden) return r;
+  d.querySelectorAll('[data-watag]').forEach(b=>{ b.onclick=async()=>{ const i=b.dataset.watag; let k=waK(); k=k.includes(i)?k.replace(i,''):(k.length>=3?k.slice(1)+i:k+i); const c=L.g(WK,{})||{}; L.s(WK,Object.assign({},c,{ k })); if(waOn()) await waPut(true); redraw(); }; });
+  const o=d.querySelector('#waOn'); if(o) o.onclick=async()=>{ o.disabled=true; o.textContent='貼っています…'; const c=L.g(WK,{})||{}; L.s(WK,Object.assign({},c,{ on:1 })); try{ if(typeof stQ==='function') stQ({ t:'s', q:'wa_on' }); }catch(_){}
+    if(typeof fbWaitOn==='function') await fbWaitOn(8000); const ok2=await waPut(true); if(!ok2){ const c2=L.g(WK,{})||{}; L.s(WK,Object.assign({},c2,{ on:0 })); } redraw(); };
+  const f=d.querySelector('#waOff'); if(f) f.onclick=async()=>{ const c=L.g(WK,{})||{}; L.s(WK,Object.assign({},c,{ on:0 })); await waDel(); redraw(); };
+  const g=d.querySelector('#waGo'); if(g) g.onclick=()=>{ g.disabled=true; waLook(); };
+  d.querySelectorAll('[data-wa]').forEach(b=>{ b.onclick=async()=>{ if(b.disabled) return; b.disabled=true; b.textContent='送っています…'; const id=b.dataset.wa, by=b.dataset.wby||'相手';
+    const r2=await waAsk(id);
+    _wmsg={ id, at:Date.now(), ok:r2==='ok'||r2==='acc', t:r2==='ok'?`${by}さんに「つながりたい」を送りました！ ${by}さんがOKを押すと、つながります。`:r2==='acc'?`${by}さんと、つながりました！`:r2==='max'?'掲示板からの「つながりたい」は、1日10人までです。また明日、送ってください。':'送れませんでした。通信のよいところで、もう一度押してください。' };
+    redraw(); }; });
+  return r; }; }
+function openWa(){ try{ openFriend(); }catch(e){ return; } setTimeout(()=>{ const t=document.getElementById('waBox'); if(t) try{ t.scrollIntoView({ block:'start', behavior:'smooth' }); }catch(_){} },350); }
+
+// ---------- ④ Life Home の「🌱 ようこそ」カード（生まれて7日まで） ----------
+function cardHTML(){ if(!isNew()||ageDays()>7) return ''; const P=cur.P, fl=L.g(FK,0), c=on();
+  return `<section class="htr" aria-label="ようこそ"><p class="htr-h">🌱 ようこそ、LIFE BOOK へ</p>
+  <p class="htr-t">ここには、いっしょに人生を見守っている仲間がいます。</p>
+  <ul class="htr-l">
+   <li><span aria-hidden="true">💐</span><span>${fl?'LIFE BOOK のミツから、ようこその お花が届いています。':'もうすぐ、LIFE BOOK のミツから お花が届きます。'}</span>${fl?'<button type="button" class="htr-b" data-htr="fl">お花を見る</button>':''}</li>
+   <li><span aria-hidden="true">🐣</span><span>${c?'近いころ（7日以内）に生まれた仲間を、きょうも見られます。':'近いころ（7日以内）に生まれた仲間がいます。のせた人どうしだけ見えます。'}${kai()?`（🌸 合言葉「${E(kai())}」の会の人も）`:''}</span><button type="button" class="htr-b" data-htr="doki">仲間を見る</button></li>
+   <li><span aria-hidden="true">🤝</span><span>「友だちの輪」の掲示板に、友だちになれたら嬉しい！を貼っている人がいます。</span><button type="button" class="htr-b" data-htr="wa">掲示板を見る</button></li>
+   <li><span aria-hidden="true">🏙</span><span>${E(P.given)}が、Gateway の「みんなの街」に${(typeof clock==='function'&&clock().age<3)?'ベビーカーで':''}出かけています。</span><a class="htr-b" href="index.html#gwTown">街を見る</a></li>
+  </ul></section>`; }
+function place(force){ try{ const app=document.getElementById('app'); if(!app||typeof page==='undefined'||page!=='home') return; const old=app.querySelector('.htr'); if(old&&!force) return; const home=app.querySelector('.home'); if(!home) return;
+  const html2=cardHTML(); if(old) old.remove(); if(!html2) return; const box=document.createElement('div'); box.innerHTML=html2; const el=box.firstElementChild;
+  const kc=home.querySelector('.kc'); if(kc) kc.after(el); else home.prepend(el);
+  el.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-htr]'); if(!b) return; if(b.dataset.htr==='fl'){ try{ flOpen('got'); }catch(_){} } else if(b.dataset.htr==='wa') openWa(); else openDoki(); }); }catch(e){ try{ console.warn('[hitori]',e); }catch(_){} } }
+if(typeof render1==='function'){ const _r=render1; render1=function(){ const r=_r.apply(this,arguments); place(); try{ gwNew(); }catch(_){} return r; }; }
+setTimeout(place,0);
+try{ window.lbHitori={ flower:welcomeFlower, gw:gwNew, doki:openDoki, wa:openWa, wk }; }catch(_){}
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+.htr{ margin:10px 0 12px; padding:12px 16px 10px; border-radius:18px; background:linear-gradient(135deg,#F0FAF3,#FFF7FA); border:2px solid #BFE6CB; color:#3A3A5A; }
+.htr-h{ margin:0 0 2px; font-size:16px; font-weight:800; color:#2F8A55; }
+.htr-t{ margin:0 0 6px; font-size:14px; color:#4A5A58; }
+.htr-l{ list-style:none; margin:0; padding:0; }
+.htr-l li{ display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px dashed #D2EBDA; font-size:14.5px; line-height:1.55; }
+.htr-l li>span:first-child{ font-size:20px; flex:0 0 auto; }
+.htr-l li>span:nth-child(2){ flex:1; min-width:0; }
+.htr-b{ flex:0 0 auto; font:inherit; font-size:13.5px; font-weight:800; min-height:40px; padding:6px 14px; border-radius:999px; border:0; background:#FF7FA0; color:#fff; box-shadow:0 2px 0 #D85878; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; line-height:1.2; box-sizing:border-box; height:40px; }
+@media (min-width:641px){ .htr{ padding:14px 22px 10px; } }
+#frDlg .wa{ margin-top:14px; padding-top:12px; border-top:2px dashed #F6C9D4; text-align:left; }
+#frDlg .wa-h{ display:inline-block; background:#F59A3A; color:#fff; border-radius:999px; padding:6px 16px; font-size:16px; margin:8px 0 2px; box-shadow:0 3px 0 #C9771F; }
+#frDlg .wa-sub{ margin:2px 0 6px; font-weight:800; color:#C9771F; font-size:14px; }
+#frDlg .wa-set{ background:#FFF8EE; border:1.5px solid #F5D2A6; border-radius:14px; padding:12px; margin:8px 0; } #frDlg .wa-mine{ background:#FFF3E0; }
+#frDlg .wa-q{ margin:0 0 4px; font-weight:800; color:#8A5A1F; font-size:14.5px; line-height:1.6; }
+#frDlg .wa-tags{ display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; } #frDlg .wa-tag{ font:inherit; font-size:13.5px; min-height:40px; padding:6px 12px; border-radius:999px; border:1.5px solid #F5C28A; background:#fff; color:#8A5A1F; cursor:pointer; } #frDlg .wa-tag.on{ background:#F59A3A; border-color:#F59A3A; color:#fff; font-weight:800; }
+#frDlg .wa-warn{ font-size:13px; color:#6A4A38; margin:8px 0; line-height:1.6; }
+#frDlg .wa-on,#frDlg .wa-go{ width:100%; font:inherit; font-weight:800; font-size:15px; min-height:44px; padding:8px 18px; border-radius:999px; border:0; background:#FF7FA0; color:#fff; box-shadow:0 3px 0 #D85878; cursor:pointer; } #frDlg .wa-on:disabled,#frDlg .wa-go:disabled{ opacity:.6; }
+#frDlg .wa-look{ margin:8px 0; } #frDlg .wa-cnt{ font-size:13.5px; font-weight:700; color:#C9771F; margin:10px 0 4px; }
+#frDlg .wa-l{ list-style:none; margin:0; padding:0; display:grid; gap:10px; } @media (min-width:641px){ #frDlg .wa-l{ grid-template-columns:1fr 1fr; } }
+#frDlg .wa-card{ position:relative; background:#FFFDF6; border:1.5px solid #F2DDB4; border-radius:6px 16px 16px 16px; padding:12px 12px 10px; box-shadow:0 3px 8px rgba(200,150,80,.15); }
+#frDlg .wa-n{ margin:0; font-size:15px; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; } #frDlg .wa-n small{ font-size:12px; color:#8A7A6A; }
+#frDlg .wa-msg{ margin:4px 0; font-weight:800; color:#E0457B; font-size:15px; } #frDlg .wa-t{ margin:4px 0; display:flex; flex-wrap:wrap; gap:4px; } #frDlg .wa-t span{ font-size:12px; background:#FFEFD9; color:#8A5A1F; border-radius:999px; padding:3px 9px; }
+#frDlg .wa-b{ margin-top:6px; } #frDlg .wa-b .fof-ok{ width:100%; }
+#frDlg .wa-note{ font-size:13px; color:#8A6A58; background:#FFF8EE; border-radius:12px; padding:8px 10px; }
+#frDlg .doki{ margin-top:14px; padding-top:12px; border-top:2px dashed #CDEBD6; text-align:left; }
+#frDlg .doki-h{ display:inline-block; background:#5CBF86; color:#fff; border-radius:999px; padding:6px 16px; font-size:16px; margin:8px 0 6px; box-shadow:0 3px 0 #3F9A66; }
+#frDlg .doki-set,#frDlg .doki-look{ background:#F4FBF6; border:1.5px solid #CDEBD6; border-radius:14px; padding:12px; margin:8px 0; }
+#frDlg .doki-warn{ font-size:13px; color:#4A5A58; margin:0 0 8px; line-height:1.6; }
+#frDlg .doki-on,#frDlg .doki-go{ width:100%; font:inherit; font-weight:800; font-size:15px; min-height:44px; padding:8px 18px; border-radius:999px; border:0; background:#FF7FA0; color:#fff; box-shadow:0 3px 0 #D85878; cursor:pointer; }
+#frDlg .doki-on:disabled,#frDlg .doki-go:disabled{ opacity:.6; }
+#frDlg .doki-me{ font-size:14px; color:#4A5A58; margin:8px 0; line-height:1.7; } #frDlg .doki-me .linkish{ margin-left:8px; font-size:13px; }
+#frDlg .doki-cnt{ font-size:13.5px; font-weight:700; color:#2F8A55; margin:10px 0 4px; }
+#frDlg .doki-kai{ background:#FFF6F9; border:1.5px solid #F6C9D4; border-radius:14px; padding:10px 12px; margin:10px 0 4px; }
+#frDlg .doki-kh{ margin:0 0 4px; font-weight:800; color:#C2476B; font-size:14.5px; }
+#frDlg .doki-kn{ font-size:13.5px; color:#6A4A58; margin:0; line-height:1.7; } #frDlg .doki-kn .linkish{ margin-left:6px; font-size:13px; }
+#frDlg .doki-kin{ display:flex; gap:8px; margin-top:6px; } #frDlg .doki-kin input{ flex:1; min-width:0; font:inherit; font-size:16px; min-height:44px; border-radius:12px; border:1.5px solid #E7A9BB; padding:6px 10px; }
+#frDlg .doki-ks{ font:inherit; font-weight:800; font-size:15px; min-height:44px; padding:6px 16px; border-radius:999px; border:0; background:#FF7FA0; color:#fff; box-shadow:0 3px 0 #D85878; cursor:pointer; }
+#frDlg .doki-need{ outline:3px solid #E04A7A; } #frDlg .doki-gc{ color:#C2476B; }
+#frDlg .doki-note{ font-size:13px; color:#5A6A68; background:#F4FBF6; border-radius:12px; padding:8px 10px; }
+</style>`);
+})();
+</script>
 </body></html>
