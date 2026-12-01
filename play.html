@@ -68,7 +68,7 @@ function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelec
   addEventListener('load',function(){ setTimeout(full,1200); }); setTimeout(full,6000); })();
 </script>
 <style id="lbLzCss">/* v178.188 まだ作っていない所も、暗い空白に見えないように */ .lb-lz{ background:linear-gradient(135deg,rgba(255,143,171,.10),rgba(140,170,255,.10)); border-radius:14px; }</style>
-<meta name="lifebook-version" content="v178.236">
+<meta name="lifebook-version" content="v178.237">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -1022,7 +1022,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-c859dc58b3.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-01-6b6f7e133b.js" charset="utf-8" data-lbsplit="01"></script>
 <script src="js/lb-02-6a9d954aa4.js" charset="utf-8" data-lbsplit="02"></script>
 <script src="js/lb-03-a9fcfce310.js" charset="utf-8" data-lbsplit="03"></script>
 <script src="js/lb-04-2842f6f913.js" charset="utf-8" data-lbsplit="04"></script>
@@ -1416,8 +1416,8 @@ if(typeof fbPush==='function'){ const _fp=fbPush; fbPush=async function(){ const
 (function(){ try{ let last=''; setInterval(()=>{ try{ if(document.hidden||typeof osmList!=='function') return; const L=osmList(), k=L.length+':'+(L[0]?L[0].i:''); if(last&&k!==last&&typeof osmPlace==='function') osmPlace(); last=k; }catch(e){} },60000); }catch(e){} })();
 </script>
 <script src="js/lb-06-1bfc9e215c.js" charset="utf-8" data-lbsplit="06"></script>
-<script src="alien/alien.js?v=v178.236" defer></script>
-<script src="season/season.js?v=v178.236" defer></script>
+<script src="alien/alien.js?v=v178.237" defer></script>
+<script src="season/season.js?v=v178.237" defer></script>
 <script>
 /* v178.142（MITSUさん 2026-11-23「季節のイベント、すぐ実装してほしい」）：お正月・節分・ひな祭り・こどもの日・七夕・ハロウィン・クリスマスの期間だけ、
    Life Home に小さなお知らせ、空と街にかざり、ペットに季節の帽子。行事は Channel の生まれた国と家族の宗教で決まる（MITSUさん「生まれた地域に合わせて」）。絵と動きは season/season.js（別ファイル）。期間でない日は何もしない */
@@ -2096,7 +2096,7 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 })();
 </script>
 <script id="v178near">
-/* near-people v1 */
+/* near-people v1 */ /* near-v2 */
 // ===== 近くで見守っている人（MITSUさん 2026-12-01「ひとりで入った時に、活動している人がどこら辺にいるか見えるように。知っているなら友達申請」） =====
 // ・自分で「のせる」を選んだ人だけ。出すのは 呼び名・都道府県（海外は国）・最近いつ来たか だけ（MITSUさん「都道府県までで大丈夫」）
 // ・Firestore near/{myId} = { by, p, m:'p|yyyymm', t:yyyymmdd }。見るのは「見る」を押した時だけ（1回 最大50人）。書くのは1日1回。
@@ -2126,17 +2126,30 @@ setInterval(()=>{ try{ if(on()) put(false); }catch(_){} },20000);
 // ---- 見る（押した時だけ） ----
 let LIST=(function(){ const c=L.g(LK,null); return c&&c.d===ymd()&&Array.isArray(c.L)?{ p:c.p, at:0, L:c.L, st:'ok' }:{ p:'', at:0, L:[], st:'' }; })(); let _msg=null;
 function hs(t){ let h=2166136261>>>0; t=String(t); for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h; }
-async function look(p){ if(!fbOkNow()){ LIST={ p, at:Date.now(), L:[], st:'off' }; return; } LIST={ p, at:Date.now(), L:[], st:'wait' }; redraw();
-  const { collection, query, where, limit, getDocs, orderBy, startAt, documentId }=FB.D; const me=String(myId()), seen={}, out=[];
+async function look(p){ if(!fbOkNow()){ LIST={ p, at:Date.now(), L:[], st:'off' }; redraw(); return; } LIST={ p, at:Date.now(), L:[], st:'wait' }; redraw();
+  const me=String(myId()), seen={}, out=[];
   // 毎日ちがう所から読む（番号は 0-9a-z のばらばら）→ 人数が多い県でも、いつも同じ人ばかりにならない
   const r='0123456789abcdefghijklmnopqrstuvwxyz'[hs(me+'|'+ymd())%36];
-  try{ for(const m of [ym(),prevYm()]){ for(const from of [r,null]){ if(out.length>=SHOW*2) break; const W=where('m','==',String(p)+'|'+m);
-        const q=from?query(collection(FB.db,'near'),W,orderBy(documentId()),startAt(from),limit(MAX)):query(collection(FB.db,'near'),W,limit(MAX));
-        const s=await getDocs(q); s.forEach(d=>{ const x=d.data()||{}; const id=d.id; if(id===me||seen[id]||out.length>=MAX) return; seen[id]=1; out.push({ id, by:String(x.by||'').slice(0,20), t:+x.t||0 }); }); } }
-    const k=String(myId())+'|'+ymd(); const pick=out.sort((a,b)=>hs(k+a.id)-hs(k+b.id)).slice(0,SHOW).sort((a,b)=>b.t-a.t);
+  const add=(id,x)=>{ if(id===me||seen[id]||out.length>=MAX) return; seen[id]=1; out.push({ id, by:String(x.by||'').slice(0,20), t:+x.t||0 }); };
+  try{ for(const m of [ym(),prevYm()]){ for(const from of [r,null]){ if(out.length>=SHOW*2) break; const R=await read1(String(p)+'|'+m,from); R.forEach(z=>add(z.id,z)); } }
+    const k=me+'|'+ymd(); const pick=out.sort((a,b)=>hs(k+a.id)-hs(k+b.id)).slice(0,SHOW).sort((a,b)=>b.t-a.t);
     LIST={ p, at:Date.now(), L:pick, st:'ok' }; L.s(LK,{ d:ymd(), p, L:pick });
   }catch(e){ LIST={ p, at:Date.now(), L:[], st:'ng' }; try{ console.warn('[near] 読めませんでした',e&&e.code||e); }catch(_){} }
   redraw(); }
+// v2（MITSUさん 2026-12-01 Mac Safari「さがしています…」のまま止まった）：ふつうの読み方が8秒で返らない時は、REST（ふつうの通信）で読む。どちらも止まらないように時間を切る
+const TO=(pr,ms)=>Promise.race([pr,new Promise((_,rj)=>setTimeout(()=>rj({ code:'timeout' }),ms))]);
+async function read1(m,from){
+  try{ const { collection, query, where, limit, getDocs, orderBy, startAt, documentId }=FB.D; const W=where('m','==',m);
+    const q=from?query(collection(FB.db,'near'),W,orderBy(documentId()),startAt(from),limit(MAX)):query(collection(FB.db,'near'),W,limit(MAX));
+    const s=await TO(getDocs(q),8000); const R=[]; s.forEach(d=>R.push(Object.assign({ id:d.id },d.data()||{}))); return R;
+  }catch(e){ try{ console.warn('[near] ふつうの読み方が止まったので、RESTで読みます',e&&e.code||e); }catch(_){} }
+  const tok=await TO(FB.auth.currentUser.getIdToken(),8000); const P='projects/lifebook-dcae9/databases/(default)/documents';
+  const sq={ from:[{ collectionId:'near' }], where:{ fieldFilter:{ field:{ fieldPath:'m' }, op:'EQUAL', value:{ stringValue:m } } }, limit:MAX };
+  if(from){ sq.orderBy=[{ field:{ fieldPath:'__name__' }, direction:'ASCENDING' }]; sq.startAt={ values:[{ referenceValue:P+'/near/'+from }], before:true }; }
+  const res=await TO(fetch('https://firestore.googleapis.com/v1/'+P+':runQuery',{ method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+tok }, body:JSON.stringify({ structuredQuery:sq }) }),10000);
+  if(!res.ok) throw { code:'rest'+res.status }; const J=await res.json(); const R=[];
+  (J||[]).forEach(x=>{ const d=x&&x.document; if(!d) return; const f=d.fields||{}; R.push({ id:d.name.split('/').pop(), by:(f.by&&f.by.stringValue)||'', t:+((f.t&&(f.t.integerValue||f.t.doubleValue))||0) }); });
+  return R; }
 function when(t){ if(!t) return ''; const td=ymd(); if(t===td) return '今日'; const d=new Date(); d.setDate(d.getDate()-7); return t>=ymd(d)?'今週':'今月'; }
 // ---- つながりたい ----
 function askCount(){ const a=L.g(AK,{ d:0, n:0 }); return a.d===ymd()?a.n:0; }
