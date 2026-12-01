@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.234';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.235';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -12176,7 +12176,7 @@ function dailyTopHTML(P,L,age,c){ if(c.dead) return ''; const gs=growthSignHTML(
   </div>`; }
 // ===== 🔮 Channelの占い（v178.227、MITSUさん 2026-11-30・全部無料）：入口のカードだけ。本の中身は uranai/uranai.js（押した時だけ読みこむ・サーバー代0円） =====
 function urnTileHTML(P,c){ try{ const F=fortunePlan(P); const nm=esc(P.given||'');
-  return `<section class="hm-tile hm-urn"><h3>🔮 Channelの占い</h3><div class="hm-body"><p class="urn-in">${nm}は<b>${esc(F.sun)}</b>、四柱推命の日主は<b>${esc(F.dayMaster)}</b>。星座占い・西洋占星術・四柱推命・算命学・数秘術・九星気学・音霊で、${nm}だけの占いの本が読めます。</p><button type="button" class="urn-open" data-urn-open="1">📖 占いの本をひらく</button></div></section>`; }catch(e){ return ''; } }
+  return `<section class="hm-tile hm-urn"><h3>🔮 Channelの占い</h3><div class="hm-body"><p class="urn-in">${nm}は<b>${esc(F.sun)}</b>、四柱推命の日主は<b>${esc(F.dayMaster)}</b>。星座占い・西洋占星術・四柱推命・算命学・数秘術・九星気学・音霊の7つの占いで読み解いた、${nm}だけの一冊「占い大辞典」が読めます。</p><button type="button" class="urn-open" data-urn-open="1">📖 占い大辞典をひらく</button></div></section>`; }catch(e){ return ''; } }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-urn-open]'); if(!b||!cur) return; e.preventDefault();
   const open=()=>{ try{ window.LBURN.open(cur.P,cur.L,clock()); }catch(err){ console.warn(err); } };
   if(window.LBURN&&window.LBURN.open) return open();
@@ -12186,7 +12186,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
   sc.onerror=()=>{ b.textContent='通信のよい所で、もう一度押してください'; delete b.dataset.busy; sc.remove(); setTimeout(()=>{ b.textContent=t0; },3000); };
   document.head.appendChild(sc); });
 // ===== 📜 前世レポート 第8章「占いと、一生の照らし合わせ」（v178.232、MITSUさん 2026-11-30「最も深掘りした価値の高い死後のレポートに」）。中身は uranai/uranai.js（開いた時だけ読みこむ・0円） =====
-function urnRepHTML(P,L){ if(!L||L.deathAge==null) return ''; return `<section class="chap urn-rep"><div class="no">第8章</div><h2>占いと、一生の照らし合わせ</h2><div class="urn-rep-in"><p class="tiny muted">星と暦から、一生を読み解いています…</p></div><button type="button" class="urn-rep-open">📖 ${esc(P.given||'')}の占いの本をひらく</button></section>`; }
+function urnRepHTML(P,L){ if(!L||L.deathAge==null) return ''; return `<section class="chap urn-rep"><div class="no">第8章</div><h2>占いと、一生の照らし合わせ</h2><div class="urn-rep-in"><p class="tiny muted">星と暦から、一生を読み解いています…</p></div><button type="button" class="urn-rep-open">📖 ${esc(P.given||'')}の占い大辞典をひらく</button></section>`; }
 function urnLoad(cb,fail){ if(window.LBURN&&window.LBURN.report) return cb(); const sc=document.createElement('script'); sc.src='uranai/uranai.js?v='+encodeURIComponent((document.querySelector('meta[name="lifebook-version"]')||{}).content||''); sc.onload=cb; sc.onerror=()=>{ sc.remove(); if(fail) fail(); }; document.head.appendChild(sc); }
 (function(){ if(typeof bindReport!=='function') return; const o=bindReport; bindReport=function(P,L){ o.apply(this,arguments); try{ const box=document.querySelector('#app .urn-rep .urn-rep-in'); if(!box) return;
   const fill=()=>{ try{ box.innerHTML=window.LBURN.report(P,L); try{ if(typeof rubyApply==='function') rubyApply(box,P,L); }catch(_){} }catch(e){ console.warn(e); box.innerHTML='<p class="tiny muted">うまく読みこめませんでした。</p>'; } };
@@ -21148,6 +21148,7 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 // v166: Life Home の上のほうに「✨ LIFE BOOKのニュース」。新しい機能・更新のお知らせ。
 // ゲームに入っているお知らせ（LBN_BUILTIN）＋ 管理者が Firebase の os/news に書いたお知らせ（{ n:[{ i, d:ミリ秒, t:題, b:説明 }] }）。新しい順に3つ、のこりは「これまでのお知らせ」。
 const LBN_BUILTIN=[
+  { i:'v178-daijiten', d:Date.UTC(2026,11,1,12,30), t:'📖 Channelの占いが「占い大辞典」になりました', b:'Life Home の「🔮 Channelの占い」が、Channel の名前のついた一冊の本「（名前） 占い大辞典」になりました（すべて無料）。\n\n第一章 星座占い から 第七章 算命学 まで、7つの占いを章ごとに読めます。全部で約120ページです。\n\n・どの占いも、ページと文章が大きくふえました\n・星座の神話、陰陽五行、易の八卦など「学び」のページ\n・恋、仕事とお金、心と体のページ\n・各章の終わりに「Higher Self のあなたへ」\n・7つの占いがそろって伝えていること\n・最後に、占いのことばをすべて説明した「用語の説明」\n\n一生を終えた Channel の前世レポートにも、占いの答え合わせがたっぷり入ります。' },
   { i:'v178-uranai3', d:Date.UTC(2026,10,30,17,0), t:'🔮 Channelの占いに「数秘術・九星気学・算命学」が加わりました', b:'Life Home の「🔮 Channelの占い」に、3冊の本がふえました（すべて無料）。\n\n🔢 数秘術：ライフパス数・使命と向いている仕事・人生の4つの山・今年の数\n🌟 九星気学：本命星・月命星・相性・これからの9年の運\n🌌 算命学：人体星図・中心星・人生の3つの時期のエネルギー\n\nこれから生まれる Channel は、この3つの占いも、性格や人生の出来事に組みこまれます（今の Channel の人生は、そのままです）。' },
   { i:'v178-uranai', d:Date.UTC(2026,10,30,15,10), t:'🔮 「Channelの占い」ができました', b:'Life Home の「🔮 Channelの占い」で、「📖 占いの本をひらく」を押すと、Channel だけの占いの本が読めます（すべて無料）。\n\n⭐ 星座占い（5ページ）\n🪐 西洋占星術（13ページ・生まれた時の星の地図つき）\n🀄 四柱推命（17ページ・命式・大運・今年の運）\n🎵 音霊（名前の一音ずつの働き）\n🌈 占いと、実際の人生（占いどおりだったか、経験から生まれた思いでずれたかを、これまでの出来事でくらべます）\n\n「今年」のページは、物語の中の年が進むと変わります。また読みに来てくださいね。' },
   { i:'v178-petshoes', d:Date.UTC(2026,10,28,12,30), t:'👟 うちのペットに、靴とくつ下をはかせられます', b:'うちのペットのページの「👟 靴・くつ下」から、靴12種類・くつ下8種類を、50色・150の模様と組み合わせて、15万通りの中から選べます。\n\n服といっしょにはけます。公園やペットの家、写真、友だちの画面でも、はいた姿で見られます。\n\n※ 足が見える動物（犬・猫・パンダ・白熊・ヤギ・羊・ライオン・チーター・キリン・アルパカ・レッサーパンダ・コアラ・ラッコ）がはけます。' },
