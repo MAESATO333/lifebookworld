@@ -68,7 +68,7 @@ function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelec
   addEventListener('load',function(){ setTimeout(full,1200); }); setTimeout(full,6000); })();
 </script>
 <style id="lbLzCss">/* v178.188 まだ作っていない所も、暗い空白に見えないように */ .lb-lz{ background:linear-gradient(135deg,rgba(255,143,171,.10),rgba(140,170,255,.10)); border-radius:14px; }</style>
-<meta name="lifebook-version" content="v178.232">
+<meta name="lifebook-version" content="v178.233">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -1022,7 +1022,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-ac8dd3cc17.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-01-e44826c012.js" charset="utf-8" data-lbsplit="01"></script>
 <script src="js/lb-02-6a9d954aa4.js" charset="utf-8" data-lbsplit="02"></script>
 <script src="js/lb-03-a9fcfce310.js" charset="utf-8" data-lbsplit="03"></script>
 <script src="js/lb-04-2842f6f913.js" charset="utf-8" data-lbsplit="04"></script>
@@ -1416,8 +1416,8 @@ if(typeof fbPush==='function'){ const _fp=fbPush; fbPush=async function(){ const
 (function(){ try{ let last=''; setInterval(()=>{ try{ if(document.hidden||typeof osmList!=='function') return; const L=osmList(), k=L.length+':'+(L[0]?L[0].i:''); if(last&&k!==last&&typeof osmPlace==='function') osmPlace(); last=k; }catch(e){} },60000); }catch(e){} })();
 </script>
 <script src="js/lb-06-1bfc9e215c.js" charset="utf-8" data-lbsplit="06"></script>
-<script src="alien/alien.js?v=v178.232" defer></script>
-<script src="season/season.js?v=v178.232" defer></script>
+<script src="alien/alien.js?v=v178.233" defer></script>
+<script src="season/season.js?v=v178.233" defer></script>
 <script>
 /* v178.142（MITSUさん 2026-11-23「季節のイベント、すぐ実装してほしい」）：お正月・節分・ひな祭り・こどもの日・七夕・ハロウィン・クリスマスの期間だけ、
    Life Home に小さなお知らせ、空と街にかざり、ペットに季節の帽子。行事は Channel の生まれた国と家族の宗教で決まる（MITSUさん「生まれた地域に合わせて」）。絵と動きは season/season.js（別ファイル）。期間でない日は何もしない */
@@ -2069,6 +2069,30 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 @media (prefers-reduced-motion:reduce){ .kc-cf{ display:none; } }
 @media (min-width:641px){ .kc{ padding:14px 22px 10px; } }
 </style>`); }catch(e){}
+})();
+</script>
+<script>/* frq-visible v1 */
+// （MITSUさん 2026-11-30「友だち申請が来たのに、友だちのボタンやニュースに新着がない」→ PC はボタンが隠れていて、ニュースも下のほう）
+(function(){
+  function L(){ try{ return (typeof FB_REQS!=='undefined'&&Array.isArray(FB_REQS))?FB_REQS:[]; }catch(e){ return []; } }
+  function who(R){ const a=[...new Set(R.map(x=>x&&x.by).filter(Boolean))]; return a.slice(0,2).map(n=>esc(String(n).slice(0,20))+'さん').join('、')+(a.length>2?' ほか':''); }
+  function open(){ try{ openFriend(''); }catch(_){} setTimeout(()=>{ const t=document.querySelector('#frDlg .fof-h-in')||document.querySelector('#frDlg .fof'); if(t) try{ t.scrollIntoView({ block:'start', behavior:'smooth' }); }catch(_){} },260); }
+  let sig='';
+  function sync(){ try{ const R=L(), n=R.length;
+      // ① Life Home のいちばん上
+      const app=document.getElementById('app'), home=app&&app.querySelector('.home'), ok=n&&home&&typeof page!=='undefined'&&page==='home'&&!(typeof viewing!=='undefined'&&viewing);
+      let c=app&&app.querySelector('.frq-top'); const s2=R.map(x=>x.from).join(',');
+      if(!ok){ if(c) c.remove(); }
+      else if(!c||sig!==s2){ if(c) c.remove(); const w=who(R); c=document.createElement('div'); c.className='frq-top'; c.setAttribute('role','status');
+        c.innerHTML=`<b class="frq-top-t">💌 友だち希望が届いてます。</b><span class="frq-top-w">${w?w+'から':''}${n>1?'（'+n+'件）':''}</span><button type="button" class="frq-top-go" data-frqtop="1">見てみる</button>`; home.prepend(c); }
+      sig=s2;
+      // ② 「☰ ボタンを出す」に 💌数（ボタンが隠れている時だけ）
+      const b=document.querySelector('.lb-landbtn'); if(b){ const hid=!document.body.classList.contains('lb-land-show'); let i=b.querySelector('.frq-lb');
+        if(!n||!hid){ if(i) i.remove(); } else { if(!i){ i=document.createElement('i'); i.className='frq-lb'; i.setAttribute('aria-hidden','true'); b.appendChild(i); } const t='💌'+(n>99?'99+':n); if(i.textContent!==t) i.textContent=t; } }
+    }catch(e){} }
+  setInterval(sync,1500); setTimeout(sync,1000);
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-frqtop]'); if(!b) return; e.preventDefault(); open(); });
+  try{ document.head.insertAdjacentHTML('beforeend','<style>.frq-top{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:10px 0; padding:12px 14px; border-radius:16px; background:#FFE3EC; border:2px solid #FF8FAB; color:#6A2A44; } .frq-top-t{ font-size:16px; } .frq-top-w{ flex:1 1 auto; font-size:13px; color:#9A6A7E; } .frq-top-go{ margin-left:auto; min-height:40px; padding:0 18px; border:0; border-radius:999px; background:#FF8FAB; color:#fff; font:inherit; font-weight:700; cursor:pointer; box-shadow:0 3px 0 #D85878; } .lb-landbtn{ position:relative; } .lb-landbtn .frq-lb{ position:absolute; top:-9px; right:-6px; min-width:18px; height:18px; box-sizing:border-box; padding:0 5px; border-radius:999px; background:#fff; color:#D9467A; border:1.5px solid #E86A88; font-style:normal; font-size:11px; font-weight:700; line-height:15px; white-space:nowrap; box-shadow:0 1px 4px rgba(0,0,0,.25); } .lb-landbtn .frq-lb ~ .lbb-dot{ display:none; }</style>'); }catch(e){}
 })();
 </script>
 </body></html>
