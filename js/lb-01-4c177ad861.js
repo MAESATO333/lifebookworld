@@ -13193,8 +13193,8 @@ function zkBelDetailHTML(P,L,af){ const I=zkItems(P), z=zkStr(P,L,af), H=zkHeld(
   return `<p class="tiny muted">${esc(P.given)}の心にある観念の数です。％は、その観念をどれくらい強く信じているか（強度）です。出来事のたびに、強まったり弱まったりします。</p>
    <ul class="zk-list"><li>観念パターン　<b>${H.length.toLocaleString()}こ</b></li><li>根幹の観念 ${rt}こ・中間の観念 ${md}こ・派生などの観念 ${(H.length-rt-md).toLocaleString()}こ</li>${cf?`<li>心の中でぶつかっている観念（葛藤）　${cf}こ</li>`:''}</ul>
    <p class="tiny"><b>20の領域の数</b>　${ZK_DOMS.map((n,d)=>by[d]?`${esc(n)} ${by[d]}こ`:'').filter(Boolean).join('・')}</p>
-   <p class="tiny"><b>今、強い観念（${top.length}こ）</b></p><ul class="zk-list">${top.map(it=>`<li><span class="zk-pc ${it.sg<0?'neg':it.sg>0?'pos':''}">${Math.round(z.s[it.i])}%</span>「${esc(zkTxOf(it))}」<span class="tiny muted">（${esc(ZK_DOMS[it.d])}）</span></li>`).join('')}</ul>`; }
-document.addEventListener('toggle',ev=>{ const t=ev.target; if(!t||!t.matches||!t.matches('details.zk-dom')||!t.open) return; const b=t.querySelector('.zk-domb'); if(!b||b.dataset.done) return;
+   <p class="tiny"><b>今、強い観念（${H.length.toLocaleString()}このうち、${top.length}こ）</b></p><ul class="zk-list">${top.map(it=>`<li><span class="zk-pc ${it.sg<0?'neg':it.sg>0?'pos':''}">${Math.round(z.s[it.i])}%</span>「${esc(zkTxOf(it))}」<span class="tiny muted">（${esc(ZK_DOMS[it.d])}）</span></li>`).join('')}</ul>`; }
+document.addEventListener('toggle',ev=>{ const t=ev.target; if(!t||!t.matches||!t.matches('details.zk-dom:not(.zr-dom)')||!t.open) return; const b=t.querySelector('.zk-domb'); if(!b||b.dataset.done) return;
   try{ const P=window.__zkP, L=window.__zkL; const x=zkAge(L,window.__zkA,window.__zkF); b.innerHTML=zkDomHTML(P,L,x,+t.dataset.zkdom); b.dataset.done=1; }catch(e){} },true);
 // 何歳から、どの学校に通ったか（物語の出来事から読む。人生の中身は変えない）
 function zkSchool(L){ if(L._zkS) return L._zkS; const at=a=>(L.years.find(y=>y.age===a)||{events:[]}).events.map(e=>e.text||'').join('');
@@ -13249,7 +13249,14 @@ function zkRepKn(P,L){ const A=L.deathAge, z=zkStr(P,L,A), H=zkHeld(P,L,A).filte
   const li=it=>`<li><span class="zk-pc ${it.sg<0?'neg':it.sg>0?'pos':''}">${Math.round(z.s[it.i])}%</span>「${esc(zkTxOf(it))}」<span class="tiny muted">（${esc(ZK_DOMS[it.d])}・${ZK_LVN[it.lv]||''}）</span></li>`;
   return `<p class="tiny"><b>最後まで強く持っていた観念</b></p><ul class="zk-list">${top.map(li).join('')}</ul>
   ${cf.length?`<p class="tiny"><b>心の中でぶつかっていた観念（葛藤）</b></p><ul class="zk-list">${cf.map(c=>`<li><b>${esc(ZK_DOMS[c.d])}</b>　「${esc(zkTxOf(c.p))}」${Math.round(c.sp)}% と 「${esc(zkTxOf(c.n))}」${Math.round(c.sn)}%</li>`).join('')}</ul>`:''}
-  ${chg.length?`<p class="tiny"><b>一生の中で変わった観念</b></p><ul class="zk-list">${chg.map(([a,xs])=>`<li><b>${a}歳のころから</b>　${xs.map(([it,d])=>`「${esc(zkTxOf(it))}」${d>0?'が強まった':'が弱まった'}（${d>0?'+':''}${Math.round(d)}）`).join('、')}</li>`).join('')}</ul>`:''}`; }
+  ${chg.length?`<p class="tiny"><b>一生の中で変わった観念</b></p><ul class="zk-list">${chg.map(([a,xs])=>`<li><b>${a}歳のころから</b>　${xs.map(([it,d])=>`「${esc(zkTxOf(it))}」${d>0?'が強まった':'が弱まった'}（${d>0?'+':''}${Math.round(d)}）`).join('、')}</li>`).join('')}</ul>`:''}
+  ${zkRepAllHTML(P,L)}`; }
+// 前世レポート：心にあった観念の3分の1まで（MITSUさん 2026-12-02）。領域ごとに畳み、開いた時だけ作る
+function zkRepAllHTML(P,L){ const A=L.deathAge, H=zkHeld(P,L,A); const by=Array.from({length:20},()=>0); H.forEach(it=>by[it.d]++); const cap=by.map(n=>Math.ceil(n/3)); const tot=cap.reduce((s,n)=>s+n,0);
+  return `<p class="tiny"><b>心にあった観念（全体の3分の1、${tot.toLocaleString()}こ）</b>　領域を押すと、強かった順に見られます。</p>${ZK_DOMS.map((n,d)=>by[d]?`<details class="zk-dom zr-dom" data-zrdom="${d}"><summary>${esc(n)}（${cap[d]}こ／${by[d]}こ）</summary><div class="zk-domb"></div></details>`:'').join('')}`; }
+document.addEventListener('toggle',ev=>{ const t=ev.target; if(!t||!t.matches||!t.matches('details.zr-dom')||!t.open) return; const b=t.querySelector('.zk-domb'); if(!b||b.dataset.done) return;
+  try{ const P=window.__zrP, L=window.__zrL, A=L.deathAge, d=+t.dataset.zrdom, z=zkStr(P,L,A); const H=zkHeld(P,L,A).filter(it=>it.d===d).sort((x,y)=>z.s[y.i]-z.s[x.i]); const cap=Math.ceil(H.length/3);
+    b.innerHTML=`<ul class="zk-list">${H.slice(0,cap).map(it=>`<li class="zk-l${it.lv}"><span class="zk-pc ${it.sg<0?'neg':it.sg>0?'pos':''}">${Math.round(z.s[it.i])}%</span>「${esc(zkTxOf(it))}」<span class="tiny muted">（${ZK_LVN[it.lv]||''}・${Math.round(it.a)}歳から）</span></li>`).join('')}</ul>`; b.dataset.done=1; }catch(e){} },true);
 function zkRepFill(){ document.querySelectorAll('.zr-kn').forEach(b=>{ try{ b.innerHTML=zkRepKn(window.__zrP,window.__zrL); }catch(e){ b.innerHTML=''; } }); }
 // 前世レポート：観念パターン（出来事 → 観念 → 思考 → 感情 → 行動・選択 → 新しい現実）で見た一生
 function zkRepHTML(P,L){ try{ const A=L.deathAge; if(A==null) return ''; const nm=esc(P.given); const fx=s=>String(s||'').replace(/\{名\}/g,P.given).replace(/\{([^}]*)\}/g,'$1');
