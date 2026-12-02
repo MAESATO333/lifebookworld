@@ -543,7 +543,7 @@ function rvCar(c,o,R){ const L=o.L, x0=120-L/2, x1=x0+L, r=o.r||13; const Y=h=>G
   const glassPts=[ga,gb,gc,gd]; const glassId=rvId('rvgc');
   let ride='';
   if(o.open){ // オープンカー：ほろはたたんで、うしろに
-    if(R) ride=R('d',cc-6,Y(o.belt)+18,{ pose:'sit', hand:[cc+6,belt-6], lean:8 })+R('p',b+8,Y(o.belt)+18,{ pose:'sit', hand:[b+18,belt-4] });
+    if(R){ const ocl=rvId('rvoc'); ride=`<clipPath id="${ocl}"><rect x="-60" y="-200" width="400" height="${F(sill-3+200)}"/></clipPath><g clip-path="url(#${ocl})">`+R('d',cc-6,Y(o.belt)+18,{ pose:'head', hand:[cc+6,belt-6], lean:8 })+R('p',b+8,Y(o.belt)+18,{ pose:'head', hand:[b+18,belt-4] })+'</g>'; } /* v178.255：乗っている人の脚を車の下に出さない */
     s+=ride+rvRect(b-2,belt-9,7,10,'#3A3340',3)+rvRect(cc-12,belt-9,7,10,'#3A3340',3)+rvRect(a-6,belt-4,16,5,'#4A4450',2.5);
     s+=`<path d="${body}" fill="url(#${gid})"/>`;
     s+=`<path d="M${F(d-2)} ${F(belt+1)} L${F(d+6)} ${F(belt-16)}" stroke="${RV_TRIM}" stroke-width="2.6" stroke-linecap="round"/>`+rvPoly([[d-1,belt],[d+6.5,belt-15],[d+9,belt-14],[d+3,belt]],'#BFE4F7',' opacity=".7"');
