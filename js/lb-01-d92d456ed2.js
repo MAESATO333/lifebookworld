@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.238';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.239';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -12130,7 +12130,7 @@ function giftShelfHTML(P){ const mine=giftList().filter(x=>x.seed===P.seed); if(
     <p class="tiny muted">誕生日や、季節の行事の日にひらくと、1枚ずつふえていきます。</p>`; }
 // --- 6. 成長のしるし（前に見た日からの変化） ---
 function snapNow(P,L,c){ const age=c.age; const g=typeof growthAt==='function'&&age<18?growthAt(P,L,Math.min(c.ageF||age,L.deathAge)):null;
-  const ppl=(L.persons||[]).filter(p=>p.metAge!=null&&p.metAge<=age).length; const bel=Object.values(L.beliefs||{}).filter(b=>b.age<=age).length;
+  const zx=zkAge(L,age,c.ageF); const ppl=zkPeople(P,L,zx).total; const zb=zkBel(P,L,zx); const bel=zb.big.length+zb.small.length;
   let ev=0; for(const y of L.years) if(y.age<age) ev+=y.events.length; return { seed:P.seed, day:dayKey(), t:Date.now(), age, af:c.ageF||age, h:g&&g.h?+(+g.h).toFixed(1):null, w:g&&g.w?+(+g.w).toFixed(1):null, ppl, bel, ev }; }
 function growthSignHTML(P,L,c){ const now=snapNow(P,L,c); let s=d2Get(KEY_SNAP,null); let base=d2Get(KEY_SNAP+'.base',null);
   if(!s||s.seed!==P.seed){ d2Set(KEY_SNAP,now); d2Set(KEY_SNAP+'.base',null); return ''; }
@@ -13056,11 +13056,119 @@ function nearNow(P,L,age){ const k=dayKey(); const roleOf=p=>/father/.test(p.rol
 function worldNow(P,year){ const k=dayKey(); const ids=Object.keys(WSTAT).filter(c=>c!==P.countryId&&WSTAT[c].lex);
   const picks=[...ids].sort((a,b)=>dHash(k,a)-dHash(k,b)).slice(0,3); const f=(v,d)=>v==null?'—':(+v).toFixed(d);
   return picks.map(c=>{ const W=WSTAT[c]; return { name:W.n, lex:f(wsAt(W.lex,year),1), tfr:f(wsAt(W.tfr,year),1), cell:wsAt(W.cell,year), net:wsAt(W.net,year), urb:f(wsAt(W.urb,year),0) }; }); }
+// ==== v178.239 図鑑の数を、年齢と人間の発達に合わせる（表示だけ。人生の中身・乱数は変えない） ====
+// 出会った人：家族・親せき・病院・近所・保育園/幼稚園・学校・仕事…の「顔と名前を知っている人」を、年齢と通った学校から数える（日ごとにふえる）
+// 感情：発達心理学の順（生まれてすぐ→快・不快、半年→喜び・怒り・悲しみ・驚き・恐れ、2〜3歳→照れ・誇り・罪悪感…）に、ことばの数で
+// 観念：物語の観念（大きな思い込み）＋ 毎日のくらしで自然に身につく小さな思い込み
+const ZK_EMO=`0:心地よさ,不快,満足,興奮,苦しさ,安らぎ,喜び,興味,驚き,悲しみ,怒り,嫌悪
+0.5:恐れ,心細さ,楽しさ,嬉しさ,寂しさ,安心,うっとり,おもしろさ,ご機嫌,ぐずぐずした気持ち,びっくり,怖さ,甘えたい気持ち,人見知りの不安
+1:好き,嫌い,わくわく,どきどき,得意な気持ち,照れ,やきもち,満ち足りた気持ち,退屈,じれったさ,いとしさ,不安
+1.5:恥ずかしさ,うらやましさ,共感,思いやり,反発,すねる気持ち,ふてくされ,はしゃぐ気持ち,夢中,ほっとする気持ち,くすぐったさ,いやいや
+2:誇らしさ,悔しさ,がっかり,イライラ,期待,待ち遠しさ,気まずさ,罪悪感,申し訳なさ,得意げ,満足感,心配,むかむか,もどかしさ
+2.5:照れくささ,負けん気,意地,張り切る気持ち,安堵,感動,ときめき,同情,おびえ,あせり,緊張,不満,しょんぼり,うんざり
+3:ありがたさ,やさしい気持ち,いたずら心,はにかみ,ねたみ,憧れ,尊敬,感謝,後悔,意外,好奇心,冒険心,ためらい,迷い
+4:自信,恐怖,孤独感,失望,不公平への怒り,気がかり,遠慮,心残り,名残惜しさ,すがすがしさ,誇り,愛情,達成感,充実感
+5:うしろめたさ,嫉妬,照れ隠し,胸の高鳴り,責任感,劣等感,優越感,友情,仲間意識,仲間はずれの悲しさ,もの足りなさ,あきらめ,苦手意識,プレッシャー
+6:期待外れ,解放感,高揚感,わだかまり,自尊心,恥じらい,気後れ,懐かしさ,物悲しさ,心苦しさ,気恥ずかしさ,不信感,反省,好意
+7:愛着,こだわり,向上心,競争心,不機嫌,意欲,畏れ,神秘的な気持ち,心強さ,頼もしさ,疑い,警戒心,軽蔑,哀れみ
+8:自己嫌悪,ばつの悪さ,感心,気負い,心の余裕,正義感,義憤,もやもや,反抗心,恋しさ,気だるさ,やるせなさ,ほのぼのした気持ち,爽快感
+9:憂うつ,屈辱,気疲れ,不本意,不安定な気持ち,取り残される焦り,勇気,覚悟,感傷,しみじみした気持ち,照れ笑い,傷ついたプライド
+10:自意識,片思いの切なさ,切なさ,むなしさ,孤立感,反感,憤り,けだるさ,ほろ苦さ,感慨,開放感,気まずい沈黙,気兼ね,心の痛み
+11:葛藤,屈託,後ろ髪をひかれる気持ち,疎外感,絶望,焦燥感,背伸びしたい気持ち,秘密を持つどきどき,大人へのいら立ち,自分への期待
+12:恋心,失恋の痛み,嫉妬の苦しさ,劣等感の痛み,憂い,哀しみ,虚無感,自己肯定感,自己否定,羨望,憧憬,情熱,熱意,心酔
+13:陶酔,悲壮感,反骨心,不条理への怒り,自由への渇き,将来への不安,恍惚,感無量,胸のつかえ,息苦しさ,未練,ひそかな誇り
+14:ノスタルジー,自己陶酔,倦怠感,諦観,打ちのめされた気持ち,嘆き,失意,気概,闘志,使命感,信念,連帯感
+15:挫折感,無力感,喪失感,虚脱感,自己不信,開き直り,すさんだ気持ち,ひがみ,いじらしさ,健気な気持ち,意気込み,気高さ
+16:恋の不安,安らぎの愛,思慕,敬愛,慈しみ,憐憫,寛容,許す気持ち,許せない気持ち,恨み
+18:責任の重さ,孤高,独立心,野心,向上への渇望,自負,自嘲,皮肉な気持ち,冷めた気持ち,秘めた喜び,背徳感,寂寥感,憂愁,哀愁
+20:郷愁,望郷の念,感慨深さ,畏敬,敬意,恩義,義務感,重圧,憔悴,疲弊,充足感,幸福感
+23:慈愛,わが子へのいとしさ,子を思う心配,親への感謝の深まり,悲嘆,哀惜,無常感,惜別,感謝の涙,安寧,満ち足りた静けさ,達観
+27:円熟した喜び,穏やかな誇り,人生への感謝,働く誇り,中年の焦り,迷いの深さ,自責,悔恨,和解の喜び,赦し
+35:老いへの不安,過ぎた日のいとしさ,もののあはれ,わびしさ,さびしさの味わい,人生の手ごたえ,感謝の深さ,穏やかさ
+45:枯淡,悟り,感謝の祈り,別れを受け入れる心,残された日のいとしさ,静かな喜び,天寿への安らぎ,受容
+60:晩年のぬくもり,孫へのいとしさ,ふりかえる幸せ,なつかしさの涙,命へのありがたさ,満ち足りた別れ`;
+const ZK_BEL=`1:泣いたら、だれかが来てくれる,だっこされると、安心できる,夜は、ねむる時間
+2:あついものは、さわってはいけない,ごはんは、みんなで食べるもの,暗いところは、こわい,おうちは、安全な場所,大人は、大きくて強い,ないしょ話は、ひみつ
+3:『ありがとう』は言うもの,『ごめんなさい』を言えば、ゆるしてもらえる,おもちゃは、じゅんばんに使う,外から帰ったら、手をあらう,うそをつくと、ばれる,大きい子は、強い,道路は、あぶない,知らない人には、ついていかない,ねる前には、歯をみがく,食べものを、残すのはもったいない,いい子にしていると、ほめられる,おばけは、いるかもしれない
+4:男の子と女の子は、ちがう,友だちとは、なかよくするもの,けんかしたら、仲直りするもの,あいさつは、大事,早く起きるのは、えらい,泣くのは、はずかしいこともある,お兄さん・お姉さんは、がまんするもの,ほしいものは、すぐには手に入らない,約束は、守るもの,動物には、やさしくする,先生の言うことは、聞くもの,ひとりで出来ると、うれしい
+5:じょうずな子と、そうでない子がいる,ずるは、いけない,自分の家は、ふつうの家だ,ほかの家には、ほかの決まりがある,大人も、まちがえることがある,お金がないと、ものは買えない,ひとりぼっちは、さびしい,みんなと同じだと、安心,一番になると、うれしい,こわい夢は、本当じゃない,死んだら、もう会えない
+6:勉強は、大事,宿題は、やるもの,遅刻は、いけない,テストの点で、ほめられたりしかられたりする,クラスには、決まりがある,足が速い子は、人気がある,おもしろい子は、好かれる,まちがえるのは、はずかしい,先生にも、好ききらいがある,がんばれば、できるようになる,人の悪口は、言ってはいけない,大人の世界には、むずかしいことがある
+7:時間は、守るもの,本を読むと、かしこくなる,いじわるな子もいる,ほんとうの友だちは、少しでいい,家の人の機嫌には、波がある,お金持ちと、そうでない家がある,ルールを守らない人は、しかられる,人それぞれ、得意なことがちがう,自分の気持ちは、言わないと伝わらない,運のいい日と、わるい日がある
+8:みんなの前で話すのは、こわい,人の目は、気になる,努力は、むくわれる,世の中には、不公平がある,ニュースの世界は、遠いようで近い,大人になったら、働くもの,好きなことは、時間を忘れる
+9:友だちのグループには、入りたい,ひみつを守れる人は、信用される,先生にも、言えないことがある,自分には、自分のペースがある,からだを動かすと、気分が晴れる,ことばは、人を傷つけることがある
+10:見た目は、気になる,本音と建前がある,大人は、いつも正しいわけではない,自分のことは、自分で決めたい,好きな人には、気づかれたくない,失敗しても、やり直せる
+11:人とくらべると、苦しくなる,ほめられると、また頑張れる,自分らしさは、大事,仲間には、合わせたほうがいい,ことばより、態度に本音が出る
+12:将来は、自分で選ぶもの,恋は、特別なもの,大人の言う『普通』は、ひとつじゃない,夢は、言うとはずかしい,勉強の先に、仕事がある,ひとりの時間も、大切
+13:世の中は、思っていたより広い,正しいことを言っても、通じないことがある,自分の部屋は、自分の場所,本当のことを言える人は、少ない
+14:努力しても、届かないことはある,友だちは、人生の宝物,家族とは、ぶつかっても家族,だれにでも、つらい時期はある
+15:お金は、大事,自由には、責任がついてくる,働くことは、だれかの役に立つこと,好きなことを仕事にできたら、幸せ
+16:人生は、思いどおりにいかない,人は、ひとりでは生きられない,自分を信じることが、力になる
+18:社会には、ルールと例外がある,ひとり立ちは、自分で生活すること,時間は、お金より大事なときがある,ほんとうの大人は、人のせいにしない
+20:信用は、少しずつ積み上げるもの,人間関係は、仕事を左右する,健康は、失ってから気づく,選ばなかった道も、自分の一部
+23:家族を持つかどうかは、自分で決める,仕事は、人生の一部で、全部ではない,人の親切は、めぐってくる
+27:子育ては、自分も育てる,年をとるほど、時間が早い,人は、変われる
+35:ほどほどが、ちょうどいい,ゆるすと、自分が楽になる,からだの声を聞くことが大事
+45:ありがとうは、言えるうちに言う,失ったものより、あるものを数える
+60:人生は、出会いでできている,今日という日は、二度と来ない`;
+function zkList(src){ const out=[]; const seen=new Set(); src.split('\n').forEach(l=>{ const i=l.indexOf(':'); if(i<0) return; const a=+l.slice(0,i); l.slice(i+1).split(',').map(s=>s.trim()).filter(Boolean).forEach(w=>{ if(!seen.has(w)){ seen.add(w); out.push([a,w]); } }); }); return out; }
+let _zkE=null,_zkB=null;
+function zkEmoAll(){ return _zkE||(_zkE=zkList(ZK_EMO)); }
+function zkBelAll(){ return _zkB||(_zkB=zkList(ZK_BEL)); }
+// 人ごとに、少し早い・少し遅い（±15%、6か月より前はほぼ同じ）。気持ちに敏感な人・人と関わる人は、少し早い
+function zkOn(P,a,w,k){ if(a<=0) return 0; const h=(dHash(P.seed,k,w)%1000)/1000; const b5=P.big5||{}; const s=1+(h-.5)*.3-((b5.N||50)-50)*.0015-((b5.E||50)-50)*.001; return a<1?a*(1+(h-.5)*.2):a*s; }
+function zkEmo(P,L,af){
+  return zkEmoAll().filter(([a,w])=>zkOn(P,a,w,'ze')<=af).map(x=>x[1]); }
+function zkBel(P,L,af){ const big=Object.values(L.beliefs||{}).filter(b=>b.age!=null&&b.age<=af).map(b=>b.core||b.text||'').filter(Boolean);
+  const small=zkBelAll().filter(([a,w])=>zkOn(P,a,w,'zb')<=af).map(x=>x[1]); return { big, small }; }
+// 何歳から、どの学校に通ったか（物語の出来事から読む。人生の中身は変えない）
+function zkSchool(L){ if(L._zkS) return L._zkS; const at=a=>(L.years.find(y=>y.age===a)||{events:[]}).events.map(e=>e.text||'').join('');
+  const e6=at(6), e12=at(12), e15=at(15); const fl=L.flags||{};
+  const r={ elem:!/通えたり、通えなかったり/.test(e6), mid:/に進んだ/.test(e12), high:/に進学した/.test(e15), col:!!L.college, work:!!L.job };
+  if(L.years.length<13) r.mid=null; if(L.years.length<16) r.high=null; return (L._zkS=r); }
+// 1年あたり（またはその時期のはじめに）知り合う人の数。顔と名前を知っている人（家族・親せき・先生・同級生・近所・お店・仕事の人など）
+function zkPeopleAt(P,L,af){ const S=zkSchool(L); const C=(typeof COUNTRIES!=='undefined'&&COUNTRIES.find(c=>c.id===P.countryId))||{}; const W=(typeof WSTAT!=='undefined'&&WSTAT[P.countryId])||null;
+  const urb=W&&W.urb?Math.min(100,Math.max(10,+wsAt(W.urb,P.year+Math.floor(af))||50)):55; const rich=P.econ==null?1:P.econ;
+  const pre=(C.u5||30)<25||rich>=1; // 保育園・幼稚園に通う
+  const b5=P.big5||{}; const soc=1+((b5.E||50)-50)*.006+((dHash(P.seed,'zp')%100)/100-.5)*.2; const town=.85+urb/100*.3;
+  const seg=[]; // [開始年齢, 終わり, その間にふえる人数, はじめに一度にふえる人数, 種類]
+  seg.push([0,1,22,0,'fam']);                       // 家族・親せき・病院の人
+  seg.push([0,1,6,0,'near']);                        // 近所の人
+  seg.push([1,3,12,0,'near']); seg.push([1,3,6,0,'fam']);
+  if(pre){ seg.push([3,6,30,40,'school']); } else seg.push([3,6,24,0,'near']);
+  seg.push([3,6,9,0,'fam']); seg.push([3,6,12,0,'near']);
+  if(S.elem){ seg.push([6,12,190,70,'school']); } else seg.push([6,12,60,0,'near']);
+  seg.push([6,12,40,0,'near']);
+  if(S.mid!==false){ seg.push([12,15,120,90,'school']); } else seg.push([12,15,90,0,'work']);
+  seg.push([12,15,24,0,'near']);
+  if(S.high===true||S.high===null&&S.mid!==false){ seg.push([15,18,130,100,'school']); } else seg.push([15,18,120,0,'work']);
+  seg.push([15,18,24,0,'near']);
+  if(S.col){ seg.push([18,22,260,150,'school']); seg.push([22,30,420,60,'work']); } else seg.push([18,30,560,60,'work']);
+  seg.push([18,30,90,0,'near']); seg.push([18,40,60,0,'fam']);
+  seg.push([30,45,600,0,'work']); seg.push([30,45,120,0,'near']);
+  seg.push([45,65,500,0,'work']); seg.push([45,65,140,0,'near']);
+  seg.push([65,90,160,0,'near']); seg.push([65,90,60,0,'fam']);
+  const out={ fam:0, school:0, near:0, work:0 };
+  for(const [a,b,n,j,k] of seg){ if(af<=a) continue; const t=Math.min(af,b)-a; const jj=j?j*Math.min(1,t/.15):0; out[k]+=(jj+n*t/(b-a))*(k==='near'?soc*town:k==='fam'?1:soc); }
+  for(const k in out) out[k]=Math.floor(out[k]); return out; }
+function zkPeople(P,L,af){ af=Math.min(af,L.deathAge!=null?L.deathAge:af); const named=(L.persons||[]).filter(p=>p.metAge!=null&&p.metAge<=af);
+  const famR=['father','mother','sibling','partner','child','grandma','grandpa']; const nf=named.filter(p=>famR.includes(p.role)).length;
+  const b=zkPeopleAt(P,L,af); b.fam=Math.max(b.fam,nf); const total=Math.max(named.length,b.fam+b.school+b.near+b.work); return { total, b, named:named.length }; }
+function zkAge(L,age,af){ let x=af!=null?af:age; if(x<age) x=age; if(x>=age+1) x=age+.999; if(L.deathAge!=null) x=Math.min(x,L.deathAge); return x; }
+// 図鑑の「詳しく見る」（押した時だけ作る）
+function zkDetailHTML(P,L,age,af,kind){ const x=zkAge(L,age,af);
+  if(kind==='emo'){ const e=zkEmo(P,L,x); return `<p class="tiny muted">${esc(P.given)}が、これまでに感じた感情（${e.length}こ）。年齢とともに、少しずつふえていきます。</p><div class="hm-chips">${e.map(w=>`<span class="hm-chip">${esc(w)}</span>`).join('')}</div>`; }
+  if(kind==='bel'){ const b=zkBel(P,L,x); return `<p class="tiny muted">心に生まれた観念（${b.big.length+b.small.length}こ）。毎日のくらしの中で、自然に身についたものもふくみます。</p>${b.big.length?`<p class="tiny"><b>人生を形づくる観念</b></p><ul class="zk-list">${b.big.map(t=>`<li>「${esc(t)}」</li>`).join('')}</ul>`:''}<p class="tiny"><b>くらしの中で身についた観念</b></p><ul class="zk-list">${b.small.map(t=>`<li>「${esc(t)}」</li>`).join('')}</ul>`; }
+  if(kind==='ppl'){ const p=zkPeople(P,L,x); const r=[['家族・親せき・病院の人',p.b.fam],['保育園・幼稚園・学校の先生と友だち',p.b.school],['近所・町・習いごとの人',p.b.near],['仕事やくらしで出会った人',p.b.work]].filter(z=>z[1]>0);
+    return `<p class="tiny muted">顔と名前を知っている人の数です。毎日のくらしの中で、少しずつふえていきます。</p><ul class="zk-list">${r.map(z=>`<li>${esc(z[0])}　<b>${z[1].toLocaleString()}人</b></li>`).join('')}</ul>`; }
+  return ''; }
+document.addEventListener('click',ev=>{ const t=ev.target.closest&&ev.target.closest('[data-zkd]'); if(!t) return; const box=document.getElementById('zkDet'); if(!box) return;
+  const k=t.getAttribute('data-zkd'); if(box.dataset.k===k&&!box.hidden){ box.hidden=true; box.dataset.k=''; return; }
+  try{ const P=window.__zkP, L=window.__zkL; if(!P||!L) return; box.innerHTML=zkDetailHTML(P,L,window.__zkA,window.__zkF,k); box.hidden=false; box.dataset.k=k; }catch(e){} });
 // --- 図鑑（あつめたもの） ---
-function zukan(P,L,age){ const arc=store.get(KEY_ARC,[]); const cs=new Set([P.countryId]); const bel=new Set(Object.values(L.beliefs||{}).filter(b=>b.age<=age).map(b=>b.id)); let met=(L.persons||[]).filter(p=>p.metAge!=null&&p.metAge<=age).length;
+function zukan(P,L,age,af){ const arc=store.get(KEY_ARC,[]); const cs=new Set([P.countryId]); const zx=zkAge(L,age,af); window.__zkP=P; window.__zkL=L; window.__zkA=age; window.__zkF=af; const zb=zkBel(P,L,zx); const bel={ size:zb.big.length+zb.small.length }; let met=zkPeople(P,L,zx).total;
   for(const a of arc.slice(0,30)){ try{ const Q=makeBirth(a.seed,{country:a.country||null,force:a.force||null}); cs.add(Q.countryId); } catch(e){} }
-  const egsSeen=new Set(L.years.filter(y=>y.age<=age&&y.egs).map(y=>y.egs));
-  return [['生まれた国',cs.size,(typeof COUNTRIES!=='undefined'&&COUNTRIES.length)||189,'か国'],['この人生の観念',bel.size,Object.keys(BELIEFS).length,'こ'],['感じた感情',egsSeen.size,22,'こ'],['出会った人',met,null,'人'],['本棚の本',arc.length,null,'冊']].concat(typeof pbMetAll==='function'?[['出会ったペットの種類',pbMetAll(L,age).size,PB_COUNT,'種']]:[]); }
+  const egsSeen={ size:zkEmo(P,L,zx).length };
+  return [['生まれた国',cs.size,(typeof COUNTRIES!=='undefined'&&COUNTRIES.length)||189,'か国'],['この人生の観念',bel.size,null,'こ','bel'],['感じた感情',egsSeen.size,null,'こ','emo'],['出会った人',met,null,'人','ppl'],['本棚の本',arc.length,null,'冊']].concat(typeof pbMetAll==='function'?[['出会ったペットの種類',pbMetAll(L,age).size,PB_COUNT,'種']]:[]); }
 // --- 見守りスタンプ（ホームをひらいた日に、ひとつ押される） ---
 function stampToday(){ const s=store.get(KEY_STAMP,[]); const k=dayKey(); if(!s.includes(k)){ s.push(k); store.set(KEY_STAMP,s.slice(-400)); } return s; }
 function stampHTML(){ const s=new Set(store.get(KEY_STAMP,[])); const days=[]; const d=new Date(); for(let i=13;i>=0;i--){ const x=new Date(d); x.setDate(d.getDate()-i); days.push(x); }
@@ -16157,7 +16265,7 @@ function homeHTML(){ if(!cur) return introHTML(); const c=clock(); const {P,L}=c
   // 紹介でつながった人と、出会い
   const fr=store.get(KEY_FRIEND,[]); const meets=[]; L.years.forEach(y=>y.events.forEach(e=>{ if(e.kind==='meet') meets.push({ age:y.age, fr:e.fr, name:e.frName }); }));
   const arc=store.get(KEY_ARC,[]); const photos=albumPhotos(P,L,age,30);
-  stampToday(); const hk=hitokoto(P,L,age); const scn=todayScene(P,L,age,egsNow); const near=nearNow(P,L,age); const sy=storyNow(P,c.ageF||age).y; const wn=worldNow(P,sy); const zk=zukan(P,L,age); const tod=todNow(P);
+  stampToday(); const hk=hitokoto(P,L,age); const scn=todayScene(P,L,age,egsNow); const near=nearNow(P,L,age); const sy=storyNow(P,c.ageF||age).y; const wn=worldNow(P,sy); const zk=zukan(P,L,age,c.ageF); const tod=todNow(P);
   const kana=P.fullKana&&P.fullKana!==P.full?`<div class="kana">${esc(P.fullKana)}</div>`:'';
   const hint=hintNow();
   return `<div class="home fade">
@@ -16185,7 +16293,7 @@ function homeHTML(){ if(!cur) return introHTML(); const c=clock(); const {P,L}=c
   <div class="hm-grid">
     ${homeTile('hm-recent','最近の出来事', recent.length?`<ul class="hm-list">${recent.map(r=>`<li class="${r.big?'big':''}"><span class="hm-a">${r.age}歳</span>${esc(r.t)}</li>`).join('')}</ul>`:'<p class="tiny muted">まだ出来事はありません。</p>', `<button class="linkish" type="button" data-go="life">続きを読む</button>`)}
     ${homeTile('hm-heart','心のうつりかわり', homeMoodSVG(L,age)+(egsNow?`<p class="hm-egs">いまの感情　<b>${esc(egsName(egsNow))}</b></p>`:''), '')}
-    ${homeTile('hm-people',`出会った人たち<span class="hm-n">${pplAll.length}人</span>`, ppl.length?`<p class="tiny muted">家族 ${pplAll.filter(p=>['father','mother','sibling','partner','child','grandma','grandpa'].includes(p.role)).length}人・家族のほか ${pplAll.filter(p=>!['father','mother','sibling','partner','child','grandma','grandpa'].includes(p.role)).length}人</p><div class="hm-chips">${ppl.map(p=>`<span class="hm-chip"><small>${esc(p.label||'')}</small>${esc(p.name)}</span>`).join('')}</div>`:'<p class="tiny muted">まだ、家族のほかに出会った人はいません。</p>')}
+    ${homeTile('hm-people',`出会った人たち<span class="hm-n">${zkPeople(P,L,zkAge(L,age,c.ageF)).total.toLocaleString()}人</span>`, ppl.length?`<p class="tiny muted">家族・親せき・先生・友だち・近所の人など。物語に名前で出てくる人は ${pplAll.length}人</p><div class="hm-chips">${ppl.map(p=>`<span class="hm-chip"><small>${esc(p.label||'')}</small>${esc(p.name)}</span>`).join('')}</div>`:'<p class="tiny muted">まだ、家族のほかに出会った人はいません。</p>')}
     ${typeof mdTileHTML==='function'?mdTileHTML(P,L,c):''}
     ${homeTile('hm-album',`思い出のアルバム<span class="hm-n">${photos.length}枚</span>`, photos.length?`<div class="hm-photos">${photos.slice(-3).map(ph=>photoHTML(P,L,ph,true)).join('')}</div>`:'<p class="tiny muted">まだ写真はありません。</p>', photos.length?`<button class="linkish" type="button" id="hmAlbum">アルバムをひらく</button>`:'')}
     ${homeTile('hm-belief','心に生まれた観念', bel.length?`<ul class="hm-list">${bel.map(b=>`<li><span class="hm-a">${b.age}歳</span>「${esc(b.core||b.text||'')}」</li>`).join('')}</ul>`:'<p class="tiny muted">まだ、心に残る思い込みは生まれていません。</p>', arc.length?`<button class="linkish" type="button" id="hmKmap">本棚の人生とくらべる（観念の地図）</button>`:'')}
@@ -16198,7 +16306,7 @@ function homeHTML(){ if(!cur) return introHTML(); const c=clock(); const {P,L}=c
     ${typeof relChartHTML==='function'?homeTile('hm-rel',`${esc(P.country.name)}の宗教の割合`,relChartHTML(P)):''}
     ${typeof newsHTML==='function'?homeTile('hm-news',`物語の${sy}年のNEWS<span class="nw-cntw" data-nwc="${sy}">${typeof nwCntHTML==='function'?nwCntHTML(sy):''}</span>`,newsHTML(P,sy)):''}
     ${homeTile('hm-world',`世界のいま　${new Date().getFullYear()}年`, (typeof spaceHTML==='function'?spaceHTML():'')+(typeof skyHTML==='function'?skyHTML():''))}
-    ${homeTile('hm-zukan','図鑑', `<div class="hm-zk">${zk.map(z=>`<div class="hm-z"><span class="tiny muted">${esc(z[0])}</span><b>${z[1]}<small>${z[3]}</small></b></div>`).join('')}</div>`)}
+    ${homeTile('hm-zukan','図鑑', `<div class="hm-zk">${zk.map(z=>z[4]?`<button type="button" class="hm-z zk-b" data-zkd="${z[4]}"><span class="tiny muted">${esc(z[0])}</span><b>${(+z[1]).toLocaleString()}<small>${z[3]}</small></b><span class="zk-more">くわしく見る ▾</span></button>`:`<div class="hm-z"><span class="tiny muted">${esc(z[0])}</span><b>${z[1]}<small>${z[3]}</small></b></div>`).join('')}</div><div id="zkDet" class="zk-det" hidden></div>`)}
   </div>
   ${typeof pwaNoteHTML==='function'?pwaNoteHTML('bottom'):''}
   </div>`; }
