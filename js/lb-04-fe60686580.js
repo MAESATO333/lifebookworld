@@ -1031,23 +1031,23 @@ const RV_CATS=[
  { id:'car', e:'🚗', n:'車', where:'land', cols:C10.car, draw:rvCar, types:[
   { id:'kei', g:'日本でよく見る車', n:'軽自動車（背の高いワゴン）', d:'日本生まれの小さな車。天井が高くて中が広い。', mode:'drive', age:18, o:{ L:112, r:11, sill:6, belt:34, roof:72, hood:30, trunk:36, cab:[.03,.08,.8,.93], wr:.17, wf:.83, pil:[.52], doors:[.52], fr:8, rr:5, spoke:8 } },
   { id:'keitruck', g:'日本でよく見る車', n:'軽トラック', d:'田んぼや畑、お店の配達で大活躍の小さなトラック。', mode:'drive', age:18, o:{ L:118, r:11, sill:6, belt:30, roof:64, hood:28, trunk:30, cab:[.6,.62,.9,.97], wr:.16, wf:.8, pil:[], doors:[.78], bed:1, deck:1, lamp:'square', steel:1, seats2:1, fr:3 } },
-  { id:'compact', g:'日本でよく見る車', n:'コンパクトカー', d:'うしろのドアが上にひらく、街で人気の形。', mode:'drive', age:18, o:{ L:138, r:12, belt:36, roof:60, hood:31, trunk:42, cab:[.04,.12,.62,.79], wr:.18, wf:.81, pil:[.5], doors:[.52,.3], spoke:6 } },
+  { id:'compact', g:'日本でよく見る車', n:'コンパクトカー', d:'後ろのドアが上に開く、街で人気の形。', mode:'drive', age:18, o:{ L:138, r:12, belt:36, roof:60, hood:31, trunk:42, cab:[.04,.12,.62,.79], wr:.18, wf:.81, pil:[.5], doors:[.52,.3], spoke:6 } },
   { id:'sedan', g:'日本でよく見る車', n:'セダン', d:'エンジン・人・荷物の3つに分かれた、昔からの形。', mode:'drive', age:18, o:{ L:174, r:13, belt:38, roof:57, hood:33, trunk:37, cab:[.22,.35,.6,.73], pil:[.5], doors:[.52,.33], ant:1, fuel:1 } },
   { id:'jtaxi', g:'日本でよく見る車', n:'タクシー', d:'屋根に「TAXI」の看板をのせた、日本の街のタクシー。運転手さんが目的地まで送ってくれます。', mode:'pass', o:{ L:176, r:13, belt:38, roof:58, hood:33, trunk:37, cab:[.22,.35,.6,.73], pil:[.5], doors:[.52,.33], sign:'#FFF6CF', andon:1, crew:1 } },
-  { id:'wagon', g:'日本でよく見る車', n:'ステーションワゴン', d:'屋根がうしろまでのびて、荷物がたくさん積めます。', mode:'drive', age:18, o:{ L:178, r:13, belt:38, roof:57, hood:33, trunk:46, cab:[.03,.07,.6,.73], pil:[.4,.74], doors:[.52,.33], rails:1 } },
+  { id:'wagon', g:'日本でよく見る車', n:'ステーションワゴン', d:'屋根が後ろまでのびて、荷物がたくさん積めます。', mode:'drive', age:18, o:{ L:178, r:13, belt:38, roof:57, hood:33, trunk:46, cab:[.03,.07,.6,.73], pil:[.4,.74], doors:[.52,.33], rails:1 } },
   { id:'minivan', g:'日本でよく見る車', n:'ミニバン', d:'3列シートで7〜8人乗り。家族旅行の定番。', mode:'drive', age:18, o:{ L:174, r:13, belt:38, roof:74, hood:33, trunk:44, cab:[.02,.05,.76,.9], pil:[.3,.62], doors:[.58], slide:1, spoke:10 } },
   { id:'suv', g:'日本でよく見る車', n:'SUV', d:'車高が高くて、山道もキャンプも得意。', mode:'drive', age:18, o:{ L:164, r:16, sill:11, belt:46, roof:70, hood:41, trunk:50, cab:[.04,.09,.62,.76], pil:[.45,.78], doors:[.53,.34], rails:1, spoke:6, flare:1 } },
   { id:'sports', g:'日本でよく見る車', n:'スポーツカー', d:'低くて速い2人乗り。', mode:'drive', age:18, o:{ L:178, r:13, belt:29, roof:44, hood:24, trunk:30, cab:[.3,.44,.6,.75], pil:[], doors:[.45], seats2:1, spoke:10, fr:11 } },
-  { id:'open', g:'日本でよく見る車', n:'オープンカー', d:'屋根がひらいて、風と空を感じられます。', mode:'drive', age:18, o:{ L:164, r:13, belt:31, roof:40, hood:27, trunk:31, cab:[.3,.36,.6,.7], open:1, doors:[.5], spoke:10, fr:10 } },
+  { id:'open', g:'日本でよく見る車', n:'オープンカー', d:'屋根が開いて、風と空を感じられます。', mode:'drive', age:18, o:{ L:164, r:13, belt:31, roof:40, hood:27, trunk:31, cab:[.3,.36,.6,.7], open:1, doors:[.5], spoke:10, fr:10 } },
   { id:'ev', g:'世界の車', n:'電気自動車', d:'ガソリンを使わず、電気で静かに走る車。', mode:'drive', age:18, o:{ L:172, r:13, belt:37, roof:56, hood:30, trunk:37, cab:[.18,.36,.62,.76], pil:[.5], doors:[.52,.34], aero:1, roofC:'#2E3138' } },
   { id:'robo', g:'世界の車', n:'自動運転の車', d:'屋根のセンサーで周りを見ながら、ハンドルを持たなくても目的地まで自動で走ります。', mode:'auto', o:{ L:150, r:13, sill:8, belt:34, roof:68, hood:24, trunk:30, cab:[.06,.12,.84,.95], wr:.2, wf:.8, pil:[.5], doors:[.5], aero:1, roofC:'#2E3138', lidar:1 } },
-  { id:'city', g:'世界の車', n:'2人乗りのシティカー', d:'とても短くて、ヨーロッパのせまい道でも止めやすい。', mode:'drive', age:18, o:{ L:96, r:11, sill:6, belt:32, roof:62, hood:28, trunk:42, cab:[.04,.1,.78,.93], wr:.2, wf:.8, pil:[], doors:[.55], seats2:1, roofC:'#2E3138', fr:9 } },
+  { id:'city', g:'世界の車', n:'2人乗りのシティカー', d:'とても短くて、ヨーロッパの狭い道でも止めやすい。', mode:'drive', age:18, o:{ L:96, r:11, sill:6, belt:32, roof:62, hood:28, trunk:42, cab:[.04,.1,.78,.93], wr:.2, wf:.8, pil:[], doors:[.55], seats2:1, roofC:'#2E3138', fr:9 } },
   { id:'classic', g:'世界の車', n:'クラシックカー', d:'丸いライトとメッキがかがやく、なつかしい形。', mode:'drive', age:18, o:{ L:158, r:12, belt:36, roof:58, hood:32, trunk:34, cab:[.26,.36,.58,.68], lamp:'round', chrome:1, bodyPil:1, white:1, steel:1, pil:[.5], doors:[.5] } },
-  { id:'fullpick', g:'アメリカの車', n:'フルサイズピックアップトラック', d:'アメリカでいちばん売れている形。大きな荷台で何でも運べます。', mode:'drive', age:18, o:{ L:198, r:16, sill:11, belt:50, roof:74, hood:48, trunk:50, cab:[.42,.45,.67,.76], wr:.17, wf:.82, bed:1, deck:1, pil:[], doors:[.58], lamp:'square', spoke:6, flare:1, fr:4 } },
+  { id:'fullpick', g:'アメリカの車', n:'フルサイズピックアップトラック', d:'アメリカで一番売れている形。大きな荷台で何でも運べます。', mode:'drive', age:18, o:{ L:198, r:16, sill:11, belt:50, roof:74, hood:48, trunk:50, cab:[.42,.45,.67,.76], wr:.17, wf:.82, bed:1, deck:1, pil:[], doors:[.58], lamp:'square', spoke:6, flare:1, fr:4 } },
   { id:'crewpick', g:'アメリカの車', n:'ダブルキャブ・ピックアップ', d:'ドアが4つで5人乗り。家族でも乗れるピックアップ。', mode:'drive', age:18, o:{ L:206, r:16, sill:11, belt:48, roof:72, hood:46, trunk:48, cab:[.32,.35,.67,.77], wr:.16, wf:.82, bed:1, deck:1, crew:1, pil:[.5], doors:[.55,.4], lamp:'square', spoke:6, tread:1, fr:4 } },
   { id:'fullsuv', g:'アメリカの車', n:'フルサイズSUV', d:'3列シートの大きなSUV。長い旅でもゆったり。', mode:'drive', age:18, o:{ L:198, r:16, sill:11, belt:50, roof:76, hood:47, trunk:54, cab:[.03,.06,.66,.77], wr:.17, wf:.82, pil:[.34,.68], doors:[.56,.38], rails:1, chrome:1, lamp:'square', spoke:6, fr:5 } },
   { id:'muscle', g:'アメリカの車', n:'マッスルカー', d:'大きなエンジンと長いボンネット。1960〜70年代に生まれた形。', mode:'drive', age:18, o:{ L:184, r:14, rR:15, belt:32, roof:48, hood:30, trunk:32, cab:[.26,.4,.58,.72], pil:[], doors:[.5], stripe:'#FFFFFF', scoop:1, spoke:5, fr:4 } },
-  { id:'fifties', g:'アメリカの車', n:'テールフィンのアメ車（1950年代）', d:'うしろに大きなひれ。メッキがかがやく、50年代のアメリカの車。', mode:'drive', age:18, o:{ L:198, r:12, belt:33, roof:52, hood:31, trunk:33, cab:[.3,.38,.58,.68], fin:1, chrome:1, white:1, steel:1, lamp:'round', bodyPil:1, pil:[], doors:[.5], roofC:'#F4F3EE' } },
+  { id:'fifties', g:'アメリカの車', n:'テールフィンのアメ車（1950年代）', d:'後ろに大きなひれ。メッキが輝く、50年代のアメリカの車。', mode:'drive', age:18, o:{ L:198, r:12, belt:33, roof:52, hood:31, trunk:33, cab:[.3,.38,.58,.68], fin:1, chrome:1, white:1, steel:1, lamp:'round', bodyPil:1, pil:[], doors:[.5], roofC:'#F4F3EE' } },
   { id:'woodie', g:'アメリカの車', n:'ウッディワゴン', d:'横に木の板。サーフボードを積んだ、むかしの海の車。', mode:'drive', age:18, o:{ L:182, r:13, belt:38, roof:60, hood:34, trunk:48, cab:[.03,.08,.6,.72], wood:1, chrome:1, white:1, steel:1, lamp:'round', bodyPil:1, pil:[.4,.74], rails:1 } },
   { id:'limo', g:'アメリカの車', n:'ストレッチリムジン', d:'とても長い、特別な日のための車。', mode:'drive', age:18, o:{ L:232, r:13, belt:36, roof:54, hood:31, trunk:35, cab:[.14,.22,.74,.83], wr:.13, wf:.87, pil:[.18,.4,.62,.84], doors:[.62,.26], chrome:1, crew:1 } },
   { id:'rv', g:'アメリカの車', n:'キャンピングカー', d:'ベッドとキッチン付き。泊まりながら旅ができます。', mode:'drive', age:18, f:rvMotorhome, o:{} },
@@ -1062,23 +1062,23 @@ const RV_CATS=[
   { id:'turbo', n:'ターボプロップ旅客機', d:'プロペラで飛ぶ70人乗りくらいの旅客機。島への便に多い形。', mode:'pass', range:1500, kmh:500, o:{ L:192, D:24, kind:'jet', high:1, eng:'prop', ttail:1 } },
   { id:'biz', n:'ビジネスジェット', d:'10人ほどが乗れる、小さくて速いジェット機。', mode:'pass', range:11000, kmh:850, o:{ L:162, D:22, kind:'jet', eng:'rear', ttail:1, tail:26 } },
   { id:'rj', n:'リージョナルジェット', d:'80〜100人乗り。近くの国や地方の空港を結びます。', mode:'pass', range:3000, kmh:800, o:{ L:192, D:24, kind:'jet', eng:'wing', tail:28 } },
-  { id:'narrow', n:'中型ジェット旅客機（通路1本）', d:'150〜200人乗り。世界でいちばん多く飛んでいる形。', mode:'pass', range:6000, kmh:830, o:{ L:212, D:28, kind:'jet', eng:'wing' } },
+  { id:'narrow', n:'中型ジェット旅客機（通路1本）', d:'150〜200人乗り。世界で一番多く飛んでいる形。', mode:'pass', range:6000, kmh:830, o:{ L:212, D:28, kind:'jet', eng:'wing' } },
   { id:'wide', n:'大型ジェット旅客機（通路2本）', d:'300人ほどが乗れて、海の向こうまで飛べます。', mode:'pass', range:14000, kmh:900, o:{ L:228, D:34, kind:'jet', eng:'wing', big:1, engC:1 } },
-  { id:'jumbo', n:'前が2階建てのジャンボ機', d:'エンジン4つ。頭の上がふくらんだ、空の女王とよばれた形。', mode:'pass', range:13000, kmh:910, o:{ L:230, D:34, kind:'jet', eng:'wing', big:1, four:1, hump:1 } },
+  { id:'jumbo', n:'前が2階建てのジャンボ機', d:'エンジン4つ。頭の上が膨らんだ、空の女王と呼ばれた形。', mode:'pass', range:13000, kmh:910, o:{ L:230, D:34, kind:'jet', eng:'wing', big:1, four:1, hump:1 } },
   { id:'a380', n:'総2階建ての超大型旅客機', d:'エンジン4つ、500人以上が乗れる世界最大級の旅客機。', mode:'pass', range:15000, kmh:900, o:{ L:232, D:42, kind:'jet', eng:'wing', big:1, four:1, deck:1, engC:1 } },
-  { id:'stealth', g:'軍用機', n:'ステルス戦闘機', d:'レーダーに映りにくい、角ばった形。今いちばん新しい世代の戦闘機。', mode:'pass', range:2900, kmh:1800, o:{ kind:'fighter', st:'stealth', no:'22' } },
+  { id:'stealth', g:'軍用機', n:'ステルス戦闘機', d:'レーダーに映りにくい、角ばった形。今一番新しい世代の戦闘機。', mode:'pass', range:2900, kmh:1800, o:{ kind:'fighter', st:'stealth', no:'22' } },
   { id:'twinf', g:'軍用機', n:'双発の大型戦闘機', d:'エンジン2つ、尾翼も2枚。日本の空も守っている力持ちの戦闘機。', mode:'pass', range:3900, kmh:1700, o:{ kind:'fighter', st:'twin', no:'15' } },
-  { id:'singlef', g:'軍用機', n:'単発の軽戦闘機', d:'エンジン1つで小回りがきく。世界中でいちばん多く飛んでいる戦闘機の形。', mode:'pass', range:3200, kmh:1500, o:{ kind:'fighter', st:'single', no:'16' } },
+  { id:'singlef', g:'軍用機', n:'単発の軽戦闘機', d:'エンジン1つで小回りがきく。世界中で一番多く飛んでいる戦闘機の形。', mode:'pass', range:3200, kmh:1500, o:{ kind:'fighter', st:'single', no:'16' } },
   { id:'stealth1', g:'軍用機', n:'エンジン1つのステルス戦闘機', d:'角ばった形でレーダーに映りにくい。世界の多くの国で使われている新しい戦闘機。', mode:'pass', range:2200, kmh:1900, o:{ kind:'fighter', st:'stealth', no:'35' } },
   { id:'stealthv', g:'軍用機', n:'垂直に着陸できるステルス戦闘機', d:'背中のふたを開けて、ヘリのように真下へ降りられます。小さな船からも飛べます。', mode:'pass', range:1600, kmh:1900, o:{ kind:'fighter', st:'stealth', lift:1, no:'36' } },
   { id:'navyf', g:'軍用機', n:'空母から飛ぶ艦上戦闘機', d:'おしりのフックで、空母の短い甲板にもピタッと止まれる戦闘機。', mode:'pass', range:3300, kmh:1900, o:{ kind:'fighter', st:'twin', hook:1, no:'18' } },
   { id:'delta', g:'軍用機', n:'カナード付きデルタ翼の戦闘機', d:'三角形の大きな翼と、前の小さな翼。くるっと素早く曲がれます。', mode:'pass', range:2900, kmh:2100, o:{ kind:'fighter', st:'single', wing:'delta', canard:1, no:'09' } },
-  { id:'vg', g:'軍用機', n:'翼の角度が変わる可変翼戦闘機', d:'速く飛ぶ時は翼をうしろにたたみ、ゆっくり飛ぶ時は広げます。', mode:'pass', range:2900, kmh:2400, o:{ kind:'fighter', st:'twin', wing:'vg', hook:1, no:'14' } },
+  { id:'vg', g:'軍用機', n:'翼の角度が変わる可変翼戦闘機', d:'速く飛ぶ時は翼を後ろにたたみ、ゆっくり飛ぶ時は広げます。', mode:'pass', range:2900, kmh:2400, o:{ kind:'fighter', st:'twin', wing:'vg', hook:1, no:'14' } },
   { id:'heavyf', g:'軍用機', n:'長い尾の大型双発戦闘機', d:'大きな体で遠くまで飛べる、力強い戦闘機。空中で宙返りのような技も。', mode:'pass', range:3500, kmh:2500, o:{ kind:'fighter', st:'twin', sting:1, L:206, no:'27' } },
-  { id:'seaf', g:'軍用機', n:'青い迷彩の支援戦闘機', d:'海の色にとけこむ青い迷彩。日本のまわりの海と空を守ります。', mode:'pass', range:2800, kmh:2000, o:{ kind:'fighter', st:'single', camo:2, no:'02' } },
+  { id:'seaf', g:'軍用機', n:'青い迷彩の支援戦闘機', d:'海の色にとけこむ青い迷彩。日本の周りの海と空を守ります。', mode:'pass', range:2800, kmh:2000, o:{ kind:'fighter', st:'single', camo:2, no:'02' } },
   { id:'attack', g:'軍用機', n:'まっすぐな翼の攻撃機', d:'エンジンが背中に2つ。低くゆっくり飛んで、地上の仲間を守ります。', mode:'pass', range:2500, kmh:700, o:{ kind:'fighter', st:'single', wing:'straight', pods:1, twinT:1, camo:1, no:'10' } },
   { id:'vetf', g:'軍用機', n:'長く活躍したベテラン戦闘機', d:'迷彩をまとった双発の戦闘機。50年以上も世界の空を飛んできた形。', mode:'pass', range:2600, kmh:2300, o:{ kind:'fighter', st:'twin', one:1, camo:1, no:'04' } },
-  { id:'fwdf', g:'軍用機', n:'前進翼の実験戦闘機', d:'翼の先が前を向いている、めずらしい形の実験機。ゆっくりでもよく曲がれます。', mode:'pass', range:2400, kmh:2000, o:{ kind:'fighter', st:'twin', one:1, wing:'fwd', canard:1, no:'47' } },
+  { id:'fwdf', g:'軍用機', n:'前進翼の実験戦闘機', d:'翼の先が前を向いている、珍しい形の実験機。ゆっくりでもよく曲がれます。', mode:'pass', range:2400, kmh:2000, o:{ kind:'fighter', st:'twin', one:1, wing:'fwd', canard:1, no:'47' } },
   { id:'acro', g:'軍用機', n:'アクロバット飛行の練習機', d:'白いスモークで空に絵をかく、航空ショーの人気者。', mode:'pass', range:1600, kmh:800, o:{ kind:'fighter', st:'acro', L:170, no:'04' } },
   { id:'cargo', g:'軍用機', n:'大型プロペラ輸送機', d:'プロペラ4つ。荷物や車も積めて、短い滑走路にも降りられます。', mode:'pass', range:3800, kmh:550, o:{ L:206, D:30, kind:'jet', high:1, eng:'prop', four:1, mil:1 } },
   { id:'tilt', g:'軍用機', n:'ティルトローター機', d:'プロペラを上に向けるとヘリのように浮かび、前に向けると飛行機のように速く飛べます。', mode:'pass', range:1600, kmh:450, o:{ kind:'tilt' } } ] },
@@ -1086,18 +1086,18 @@ const RV_CATS=[
   { id:'r2', n:'2人乗りの小型ヘリ', d:'まるいガラスの操縦席。練習用にも使われます。', mode:'drive', age:18, o:{ L:110, H:30, bubble:1, lattice:1 } },
   { id:'single', n:'単発タービンヘリ', d:'エンジン1つ。遊覧飛行でよく乗るヘリ。', mode:'drive', age:18, o:{ L:120, H:32 } },
   { id:'twin', n:'双発ヘリ', d:'エンジン2つ。ドクターヘリや報道ヘリにも使われる形。', mode:'drive', age:18, o:{ L:130, H:36, wheels:1 } },
-  { id:'tandem', n:'タンデムローター大型ヘリ', d:'前とうしろに大きなプロペラ。荷物も人もたくさん運べます。', mode:'pass', o:{ L:130, H:34, tandem:1, wheels:1 } },
-  { id:'drone', n:'人が乗れるドローン', d:'プロペラ4つ。行き先をえらぶと、操縦する人なしで自動で飛んでくれます。', mode:'auto', f:rvDrone, o:{} } ] },
+  { id:'tandem', n:'タンデムローター大型ヘリ', d:'前と後ろに大きなプロペラ。荷物も人もたくさん運べます。', mode:'pass', o:{ L:130, H:34, tandem:1, wheels:1 } },
+  { id:'drone', n:'人が乗れるドローン', d:'プロペラ4つ。行き先を選ぶと、操縦する人なしで自動で飛んでくれます。', mode:'auto', f:rvDrone, o:{} } ] },
  { id:'moto', e:'🏍️', n:'バイク', where:'land', cols:C10.moto, draw:rvMoto, types:[
   { id:'scooter', n:'スクーター', d:'足をそろえて乗れる、街乗りの定番。', mode:'drive', age:16, o:{ scoot:1, r:11, wb:66, seat:G-34, hx:12, hy:G-52 } },
   { id:'cub', n:'ビジネスバイク', d:'新聞や郵便の配達でも走る、じょうぶな形。', mode:'drive', age:16, o:{ cub:1, r:12, wb:70, seat:G-38, hy:G-54, round:1 } },
-  { id:'naked', n:'ネイキッド', d:'エンジンが見える、いちばん基本の形。', mode:'drive', age:16, o:{ round:1 } },
-  { id:'ss', n:'スーパースポーツ', d:'カウルにつつまれた、サーキット生まれの速い形。', mode:'drive', age:16, o:{ fair:1, lean:28, hy:G-46, hx:14, seat:G-40 } },
+  { id:'naked', n:'ネイキッド', d:'エンジンが見える、一番基本の形。', mode:'drive', age:16, o:{ round:1 } },
+  { id:'ss', n:'スーパースポーツ', d:'カウルに包まれた、サーキット生まれの速い形。', mode:'drive', age:16, o:{ fair:1, lean:28, hy:G-46, hx:14, seat:G-40 } },
   { id:'cruiser', n:'アメリカン（クルーザー）', d:'低いシートと高いハンドルで、のんびり長い道を。', mode:'drive', age:16, o:{ wb:86, seat:G-30, hy:G-56, hx:10, bar:9, barH:8, chrome:1, round:1 } },
   { id:'off', n:'オフロードバイク', d:'でこぼこのタイヤで、土の道や山も走れます。', mode:'drive', age:16, o:{ knob:1, highF:1, seat:G-46, hy:G-58, r:15 } },
   { id:'adv', n:'アドベンチャーバイク', d:'大きな荷物を積んで、国をこえる旅にも。', mode:'drive', age:16, o:{ screen:1, box:1, seat:G-44, r:15, knob:1 } },
   { id:'tour', n:'ツアラー', d:'風よけとトランク付き。長い旅でもつかれにくい。', mode:'drive', age:16, o:{ fair:1, screen:1, box:1, side:1, wb:80, lean:8 } },
-  { id:'sidecar', n:'サイドカー付き', d:'となりに1人乗れる小さな車が付いています。', mode:'drive', age:18, o:{ sidecar:1, round:1, chrome:1 } },
+  { id:'sidecar', n:'サイドカー付き', d:'隣に1人乗れる小さな車が付いています。', mode:'drive', age:18, o:{ sidecar:1, round:1, chrome:1 } },
   { id:'classic', n:'クラシックバイク', d:'まるいライトとメッキがかがやく、なつかしい形。', mode:'drive', age:16, o:{ round:1, chrome:1 } } ] },
  { id:'bike', e:'🚲', n:'自転車', where:'land', cols:C10.bike, draw:rvBike, types:[
   { id:'city', n:'シティサイクル（ママチャリ）', d:'かごと荷台付き。毎日の買い物や通学に。', mode:'pedal', age:6, o:{ step:1, basket:1, fender:1, rack:1 } },
@@ -1111,65 +1111,65 @@ const RV_CATS=[
   { id:'tandem', n:'タンデム自転車（2人乗り）', d:'前とうしろで、ふたりでこぐ自転車。', mode:'pedal', age:6, both:1, o:{ wb:100, tandem:1, sx:16 } },
   { id:'fat', n:'ファットバイク', d:'とても太いタイヤで、砂浜や雪の上も。', mode:'pedal', age:10, o:{ fat:1 } } ] },
  { id:'tri', e:'🛺', n:'三輪車', where:'land', cols:C10.bike, draw:null, types:[
-  { id:'kid', n:'子ども用三輪車', d:'はじめての乗り物。前の車輪のペダルをこぎます。', mode:'pedal', age:2, f:rvTrike, o:{} },
+  { id:'kid', n:'子ども用三輪車', d:'初めての乗り物。前の車輪のペダルをこぎます。', mode:'pedal', age:2, f:rvTrike, o:{} },
   { id:'adult', n:'大人用三輪自転車', d:'うしろが2輪で、止まってもたおれません。', mode:'pedal', age:6, f:rvThree, o:{ kind:'adult' } },
   { id:'scoot3', n:'前2輪の三輪スクーター', d:'前に車輪が2つあって、カーブも安定。', mode:'drive', age:16, f:rvThree, o:{ kind:'scoot3' } },
-  { id:'trikeM', n:'トライク', d:'うしろが2輪の、大きな三輪バイク。', mode:'drive', age:18, f:rvThree, o:{ kind:'trikeM' } },
+  { id:'trikeM', n:'トライク', d:'後ろが2輪の、大きな三輪バイク。', mode:'drive', age:18, f:rvThree, o:{ kind:'trikeM' } },
   { id:'auto', n:'オート三輪', d:'前が1輪の小さなトラック。昔の日本の街で大活躍。', mode:'drive', age:18, f:rvThree, o:{ kind:'auto' } },
   { id:'tuk', n:'トゥクトゥク', d:'タイなどアジアの街を走る、三輪のタクシー。', mode:'pass', f:rvThree, o:{ kind:'tuk' } },
-  { id:'rick', n:'サイクルリキシャ', d:'自転車でひっぱる、うしろに座る三輪タクシー。', mode:'pass', f:rvThree, o:{ kind:'rick' } } ] },
+  { id:'rick', n:'サイクルリキシャ', d:'自転車で引っ張る、後ろに座る三輪タクシー。', mode:'pass', f:rvThree, o:{ kind:'rick' } } ] },
  { id:'boat', e:'🚤', n:'ボート', where:'water', cols:C10.boat, draw:rvBoat, types:[
   { id:'row', n:'手こぎボート', d:'2本のオールでこぐ、湖や池の定番。', mode:'pedal', age:8, o:{ kind:'row' } },
-  { id:'canoe', n:'カヌー', d:'かいで水をかいて、川をくだります。', mode:'pedal', age:8, both:1, o:{ kind:'canoe' } },
+  { id:'canoe', n:'カヌー', d:'かいで水をかいて、川を下ります。', mode:'pedal', age:8, both:1, o:{ kind:'canoe' } },
   { id:'kayak', n:'カヤック', d:'足を中に入れて座り、両はしのかいでこぎます。', mode:'pedal', age:8, o:{ kind:'kayak' } },
   { id:'swan', n:'足こぎスワンボート', d:'白鳥の形。ペダルをこいで進みます。', mode:'pedal', age:6, o:{ kind:'swan' } },
-  { id:'motor', n:'モーターボート', d:'エンジンで水の上をすべるように走ります。', mode:'drive', age:16, o:{ kind:'motor' } },
+  { id:'motor', n:'モーターボート', d:'エンジンで水の上を滑るように走ります。', mode:'drive', age:16, o:{ kind:'motor' } },
   { id:'jet', n:'水上バイク', d:'水の上のバイク。しぶきを上げて走ります。', mode:'drive', age:16, o:{ kind:'jet' } },
-  { id:'rubber', n:'ゴムボート', d:'空気でふくらむ、軽くてじょうぶなボート。', mode:'drive', age:16, o:{ kind:'rubber' } },
+  { id:'rubber', n:'ゴムボート', d:'空気で膨らむ、軽くてじょうぶなボート。', mode:'drive', age:16, o:{ kind:'rubber' } },
   { id:'bass', n:'釣り用ボート', d:'低くて平らで、釣りがしやすい形。', mode:'drive', age:16, o:{ kind:'bass' } },
   { id:'pontoon', n:'ポンツーンボート', d:'2本のうきの上に広い床。みんなでのんびり。', mode:'drive', age:16, o:{ kind:'pontoon' } } ] },
  { id:'ship', e:'🛳️', n:'船', where:'water', cols:C10.ship, draw:rvShip, types:[
   { id:'ferry', n:'フェリー', d:'人も車も乗せて、島や港を結びます。', mode:'pass', o:{ kind:'ferry' } },
-  { id:'sight', n:'遊覧船', d:'景色を見ながら、ゆっくりめぐる船。', mode:'pass', o:{ kind:'sight' } },
-  { id:'yakata', n:'屋形船', d:'屋根とちょうちん。川の上でごはんを食べる日本の船。', mode:'pass', o:{ kind:'yakata' } },
+  { id:'sight', n:'遊覧船', d:'景色を見ながら、ゆっくり巡る船。', mode:'pass', o:{ kind:'sight' } },
+  { id:'yakata', n:'屋形船', d:'屋根とちょうちん。川の上でご飯を食べる日本の船。', mode:'pass', o:{ kind:'yakata' } },
   { id:'fish', n:'漁船', d:'旗をなびかせて、魚をとりに海へ出ます。', mode:'pass', o:{ kind:'fish' } },
   { id:'paddle', n:'外輪船', d:'大きな水車を回して進む、むかしの蒸気船の形。', mode:'pass', o:{ kind:'paddle' } },
-  { id:'cruise', n:'客船（クルーズ船）', d:'海の上のホテル。何日もかけて港をめぐります。', mode:'pass', o:{ kind:'cruise' } },
+  { id:'cruise', n:'客船（クルーズ船）', d:'海の上のホテル。何日もかけて港を巡ります。', mode:'pass', o:{ kind:'cruise' } },
   { id:'tall', n:'帆船', d:'3本のマストに白い帆。風の力で進みます。', mode:'pass', o:{ kind:'tall' } },
   { id:'foil', n:'水中翼船', d:'水の中の翼で船体をうかせて、速く走ります。', mode:'pass', o:{ kind:'foil' } },
   { id:'tug', n:'タグボート', d:'小さくて力持ち。大きな船をおして港へ。', mode:'pass', o:{ kind:'tug' } },
   { id:'subtour', n:'観光潜水艦', d:'まるい窓から、海の中の魚やサンゴを見られる潜水艦。', mode:'pass', f:rvSub, o:{ kind:'tour' } },
-  { id:'dd', g:'護衛艦・軍艦', n:'護衛艦', d:'レーダーと大砲をそなえ、日本のまわりの海を守る灰色の船。', mode:'pass', f:rvNavy, o:{ kind:'dd' } },
-  { id:'aegis', g:'護衛艦・軍艦', n:'イージス護衛艦', d:'艦橋のまわりに平たいレーダー板。遠くの空まで見はれる護衛艦。', mode:'pass', f:rvWar, o:{ kind:'aegis', no:'173' } },
+  { id:'dd', g:'護衛艦・軍艦', n:'護衛艦', d:'レーダーと大砲をそなえ、日本の周りの海を守る灰色の船。', mode:'pass', f:rvNavy, o:{ kind:'dd' } },
+  { id:'aegis', g:'護衛艦・軍艦', n:'イージス護衛艦', d:'艦橋の周りに平たいレーダー板。遠くの空まで見はれる護衛艦。', mode:'pass', f:rvWar, o:{ kind:'aegis', no:'173' } },
   { id:'ffm', g:'護衛艦・軍艦', n:'新しい小型の多機能護衛艦', d:'すっきりした塔のようなマスト。少ない人数で動かせる新しい形。', mode:'pass', f:rvWar, o:{ kind:'compact', no:'1' } },
   { id:'sdd', g:'護衛艦・軍艦', n:'角ばったステルス艦', d:'でこぼこを減らした角ばった形で、レーダーに映りにくい軍艦。', mode:'pass', f:rvWar, o:{ kind:'stealthdd', no:'1000', fb:12 } },
-  { id:'cg', g:'護衛艦・軍艦', n:'大型の巡洋艦', d:'前とうしろに大砲。たくさんのミサイルを積んだ大きな軍艦。', mode:'pass', f:rvWar, o:{ kind:'cruiser', x0:16, x1:210, no:'52' } },
+  { id:'cg', g:'護衛艦・軍艦', n:'大型の巡洋艦', d:'前と後ろに大砲。たくさんのミサイルを積んだ大きな軍艦。', mode:'pass', f:rvWar, o:{ kind:'cruiser', x0:16, x1:210, no:'52' } },
   { id:'pg', g:'護衛艦・軍艦', n:'小さくて速いミサイル艇', d:'小さな船体で、海の上をとても速く走ります。', mode:'pass', f:rvWar, o:{ kind:'missile', x0:56, x1:190, fb:10, deep:12, no:'821' } },
   { id:'msc', g:'護衛艦・軍艦', n:'掃海艦', d:'海にしずんだ機雷を見つけて、取りのぞく船。', mode:'pass', f:rvWar, o:{ kind:'mine', x0:30, x1:196, no:'304' } },
   { id:'aoe', g:'護衛艦・軍艦', n:'補給艦', d:'燃料や水、食料を、海の上でほかの船に渡します。', mode:'pass', f:rvWar, o:{ kind:'supply', x0:20, x1:210, fb:14, no:'425' } },
   { id:'bb', g:'護衛艦・軍艦', n:'むかしの戦艦', d:'大きな大砲がずらり。80年ほど前の海で活躍した大きな軍艦の形。', mode:'pass', f:rvWar, o:{ kind:'battle', x0:16, x1:212, fb:14, deep:20 } },
-  { id:'agb', g:'護衛艦・軍艦', n:'南極へ行く砕氷艦', d:'オレンジ色の船体で厚い氷をわって進み、南極へ人や荷物を運びます。', mode:'pass', f:rvWar, o:{ kind:'ice', no:'5003', boot:'#C8283A' } },
+  { id:'agb', g:'護衛艦・軍艦', n:'南極へ行く砕氷艦', d:'オレンジ色の船体で厚い氷を割って進み、南極へ人や荷物を運びます。', mode:'pass', f:rvWar, o:{ kind:'ice', no:'5003', boot:'#C8283A' } },
   { id:'pl', g:'護衛艦・軍艦', n:'海を見回る巡視船', d:'白い船体に青いライン。海の安全を守るために見回ります。', mode:'pass', f:rvWar, o:{ kind:'patrol', stripe:'#2F6FC1', sup:'#F4F6F8', sup2:'#DCE2E8' } },
   { id:'lst', g:'護衛艦・軍艦', n:'輸送艦', d:'広い甲板に車や荷物を積んで、島へ運びます。災害の時も助けに行きます。', mode:'pass', f:rvWar, o:{ kind:'transport', x0:18, x1:210, no:'4001', px:120 } },
-  { id:'aos', g:'護衛艦・軍艦', n:'双胴の海洋観測艦', d:'2つの船体でゆれにくい。海の中の音を聞いて、海を調べます。', mode:'pass', f:rvWar, o:{ kind:'survey', x0:40, x1:196, fb:20, no:'5201' } },
-  { id:'tv', g:'護衛艦・軍艦', n:'練習艦', d:'船の仕事を学ぶ人たちが乗って、世界の港をめぐる白い船。', mode:'pass', f:rvWar, o:{ kind:'training', no:'3508', sup:'#F4F6F8', sup2:'#DCE2E8' } },
+  { id:'aos', g:'護衛艦・軍艦', n:'双胴の海洋観測艦', d:'2つの船体で揺れにくい。海の中の音を聞いて、海を調べます。', mode:'pass', f:rvWar, o:{ kind:'survey', x0:40, x1:196, fb:20, no:'5201' } },
+  { id:'tv', g:'護衛艦・軍艦', n:'練習艦', d:'船の仕事を学ぶ人たちが乗って、世界の港を巡る白い船。', mode:'pass', f:rvWar, o:{ kind:'training', no:'3508', sup:'#F4F6F8', sup2:'#DCE2E8' } },
   { id:'cv', g:'空母', n:'空母（航空母艦）', d:'広い甲板から飛行機が飛び立てる、海の上の空港のような大きな船。', mode:'pass', f:rvNavy, o:{ kind:'cv' } },
-  { id:'cvn', g:'空母', n:'原子力の超大型空母', d:'何か月も港に寄らずに走れる、世界でいちばん大きな軍艦の形。', mode:'pass', f:rvCarrier, o:{ angled:1, x0:12, x1:212, da:2, db:234, islands:[[164,22,28]], air:['j','j','j','j'], ax:[24,58,92,126], no:'78', px:150 } },
+  { id:'cvn', g:'空母', n:'原子力の超大型空母', d:'何か月も港に寄らずに走れる、世界で一番大きな軍艦の形。', mode:'pass', f:rvCarrier, o:{ angled:1, x0:12, x1:212, da:2, db:234, islands:[[164,22,28]], air:['j','j','j','j'], ax:[24,58,92,126], no:'78', px:150 } },
   { id:'cvski', g:'空母', n:'スキージャンプの空母', d:'先がスキーのジャンプ台のように反り上がっていて、短い距離で飛び立てます。', mode:'pass', f:rvCarrier, o:{ ski:1, islands:[[122,24,26]], air:['j','j','j'], ax:[26,62,166], no:'R08', px:110 } },
-  { id:'cvtwin', g:'空母', n:'艦橋が2つの空母', d:'前とうしろに2つの艦橋。前で船を動かし、うしろで飛行機を見守ります。', mode:'pass', f:rvCarrier, o:{ ski:1, islands:[[150,20,24],[96,18,22]], air:['j','j','h'], ax:[24,58,176], no:'08', px:130 } },
-  { id:'ddh', g:'空母', n:'ヘリコプター護衛艦（全通甲板）', d:'船の前からうしろまで続く平らな甲板に、ヘリコプターがたくさん降りられます。', mode:'pass', f:rvCarrier, o:{ islands:[[132,34,24]], air:['h','h','h'], ax:[30,72,180], no:'183', px:118 } },
-  { id:'lhd', g:'空母', n:'強襲揚陸艦', d:'うしろのドックから小さな船も出せる、ヘリや飛行機を積んだ大きな船。', mode:'pass', f:rvCarrier, o:{ well:1, islands:[[140,28,26]], air:['h','j','h'], ax:[28,66,180], no:'1', px:126 } },
-  { id:'cvl', g:'空母', n:'小さな軽空母', d:'ふつうの空母よりひと回り小さく、少ない人数で動かせます。', mode:'pass', f:rvCarrier, o:{ x0:44, x1:190, da:36, db:204, deep:18, fb:18, islands:[[146,20,22]], air:['j','j'], ax:[48,84], no:'11', px:132 } },
+  { id:'cvtwin', g:'空母', n:'艦橋が2つの空母', d:'前と後ろに2つの艦橋。前で船を動かし、後ろで飛行機を見守ります。', mode:'pass', f:rvCarrier, o:{ ski:1, islands:[[150,20,24],[96,18,22]], air:['j','j','h'], ax:[24,58,176], no:'08', px:130 } },
+  { id:'ddh', g:'空母', n:'ヘリコプター護衛艦（全通甲板）', d:'船の前から後ろまで続く平らな甲板に、ヘリコプターがたくさん降りられます。', mode:'pass', f:rvCarrier, o:{ islands:[[132,34,24]], air:['h','h','h'], ax:[30,72,180], no:'183', px:118 } },
+  { id:'lhd', g:'空母', n:'強襲揚陸艦', d:'後ろのドックから小さな船も出せる、ヘリや飛行機を積んだ大きな船。', mode:'pass', f:rvCarrier, o:{ well:1, islands:[[140,28,26]], air:['h','j','h'], ax:[28,66,180], no:'1', px:126 } },
+  { id:'cvl', g:'空母', n:'小さな軽空母', d:'普通の空母よりひと回り小さく、少ない人数で動かせます。', mode:'pass', f:rvCarrier, o:{ x0:44, x1:190, da:36, db:204, deep:18, fb:18, islands:[[146,20,22]], air:['j','j'], ax:[48,84], no:'11', px:132 } },
   { id:'cvold', g:'空母', n:'むかしの空母', d:'木の甲板に、プロペラの飛行機。80年ほど前の海で使われた形。', mode:'pass', f:rvCarrier, o:{ wood:1, islands:[[150,18,22]], air:['p','p','p','p'], ax:[24,56,88,182], px:136 } },
   { id:'cvd', g:'空母', n:'ドローン空母', d:'人が乗らない飛行機（ドローン）をたくさん積んだ、新しい形の空母。', mode:'pass', f:rvCarrier, o:{ ski:1, islands:[[144,24,24]], air:['d','d','d','d'], ax:[24,52,80,108], no:'03', px:130 } },
   { id:'cvcat', g:'空母', n:'カタパルト付きの中型空母', d:'甲板の機械（カタパルト）で、飛行機を勢いよく空へ送り出します。', mode:'pass', f:rvCarrier, o:{ angled:1, x0:24, x1:204, islands:[[148,22,24]], air:['j','j','j'], ax:[32,66,180], no:'91', px:132 } },
   { id:'avp', g:'空母', n:'水上機母艦', d:'クレーンで水上飛行機を海から持ち上げる、むかしの船。', mode:'pass', f:rvCarrier, o:{ wood:1, crane:1, islands:[[100,22,24]], air:['p','p','p'], ax:[30,150,182], px:90 } },
   { id:'lhdt', g:'空母', n:'ティルトローター機を積んだ揚陸艦', d:'プロペラが上を向く飛行機とヘリを積んで、島の人を助けに行きます。', mode:'pass', f:rvCarrier, o:{ well:1, islands:[[134,26,26]], air:['t','t','h'], ax:[30,70,176], no:'6', px:118 } },
   { id:'sub', g:'潜水艦', n:'大型潜水艦', d:'深い海にもぐって長く進める、大きな潜水艦。浮かんでいる時は上に立てます。', mode:'pass', f:rvSub, o:{ kind:'big' } },
-  { id:'subx', g:'潜水艦', n:'X字のかじの潜水艦', d:'うしろのかじがX字。日本のまわりの海を静かに守る潜水艦。', mode:'pass', f:rvSubX, o:{ xtail:1, sailfin:1, sx:.6, no:'513' } },
+  { id:'subx', g:'潜水艦', n:'X字のかじの潜水艦', d:'後ろのかじがX字。日本の周りの海を静かに守る潜水艦。', mode:'pass', f:rvSubX, o:{ xtail:1, sailfin:1, sx:.6, no:'513' } },
   { id:'subtear', g:'潜水艦', n:'涙のしずく形の潜水艦', d:'水の抵抗が少ない、まるいしずくのような形。', mode:'pass', f:rvSubX, o:{ shape:'tear', L:160, H:30, sx:.58, sh:20, no:'569' } },
   { id:'subssbn', g:'潜水艦', n:'背中にハッチが並ぶ大型潜水艦', d:'背中にたくさんのハッチがある、とても長い潜水艦。', mode:'pass', f:rvSubX, o:{ L:206, H:24, sx:.68, sh:20, hatch:9, hatchFwd:1, pump:1, no:'730' } },
-  { id:'subwide', g:'潜水艦', n:'世界一大きな形の潜水艦', d:'太くて大きな船体。氷をやぶって浮かび上がることもできます。', mode:'pass', f:rvSubX, o:{ L:200, H:34, sx:.38, sh:20, sw:30, hump:1, no:'941' } },
+  { id:'subwide', g:'潜水艦', n:'世界一大きな形の潜水艦', d:'太くて大きな船体。氷を破って浮かび上がることもできます。', mode:'pass', f:rvSubX, o:{ L:200, H:34, sx:.38, sh:20, sw:30, hump:1, no:'941' } },
   { id:'subrescue', g:'潜水艦', n:'救難艇を背負った潜水艦', d:'背中に小さな救助艇。海の中で困っている潜水艦を助けに行きます。', mode:'pass', f:rvSubX, o:{ dsrv:1, sx:.62, sailfin:1, no:'404' } },
   { id:'subold', g:'潜水艦', n:'むかしの潜水艦', d:'甲板に大砲がある、80年ほど前の形の潜水艦。', mode:'pass', f:rvSubX, o:{ shape:'old', H:22, sx:.48, sh:16, sw:26, gun:1, no:'I-1' } },
   { id:'subaip', g:'潜水艦', n:'空気を使わずに長くもぐれる潜水艦', d:'特別なエンジンで、何週間も海の上に出ずに静かに進めます。', mode:'pass', f:rvSubX, o:{ xtail:1, L:176, H:26, sx:.46, sh:18, sw:28, bowfin:1, no:'504' } },
@@ -1178,33 +1178,33 @@ const RV_CATS=[
  { id:'yacht', e:'⛵', n:'ヨット', where:'water', cols:C10.yacht, draw:rvYacht, types:[
   { id:'dinghy', n:'ディンギー', d:'1〜2人乗りの小さなヨット。風を読んで走ります。', mode:'drive', age:10, o:{ kind:'dinghy' } },
   { id:'cruiser', n:'クルーザーヨット', d:'船室付き。泊まりながら海を旅できます。', mode:'drive', age:18, o:{ kind:'cruiser' } },
-  { id:'cat', n:'カタマラン', d:'2つの船体をつないだ、ゆれにくいヨット。', mode:'pass', o:{ kind:'cat' } },
+  { id:'cat', n:'カタマラン', d:'2つの船体をつないだ、揺れにくいヨット。', mode:'pass', o:{ kind:'cat' } },
   { id:'ketch', n:'2本マストのヨット（ケッチ）', d:'マストが2本の、大きな帆走ヨット。', mode:'pass', o:{ kind:'ketch' } },
   { id:'motor', n:'モーターヨット', d:'エンジンで走る、大きくてごうかなヨット。', mode:'pass', o:{ kind:'motor' } } ] },
  { id:'ufo', e:'🛸', n:'UFO', where:'sky', cols:C10.ufo, draw:rvUfo, fly:1, paid:1, types:[
-  { id:'saucer', n:'円ばんのUFO', d:'まるい円ばんに、光る窓。いちばんよく知られているUFOの形。', mode:'auto', range:40000, kmh:20000, o:{ kind:'saucer' } },
+  { id:'saucer', n:'円ばんのUFO', d:'まるい円ばんに、光る窓。一番よく知られているUFOの形。', mode:'auto', range:40000, kmh:20000, o:{ kind:'saucer' } },
   { id:'mini', n:'2人乗りの小さなUFO', d:'ガラスのドームから空が見える、ちょっと散歩用のUFO。', mode:'auto', range:40000, kmh:12000, o:{ kind:'mini' } },
   { id:'beam', n:'光のビームのUFO', d:'下から光のビームを出して、ふわっと乗り降りできます。', mode:'auto', range:40000, kmh:20000, o:{ kind:'beam' } },
   { id:'cigar', n:'葉巻形のUFO', d:'細長い船体に、窓がずらり。大勢で旅ができます。', mode:'auto', range:40000, kmh:25000, o:{ kind:'cigar' } },
-  { id:'tri', n:'三角形のUFO', d:'3つの角に光。音もなくすべるように飛びます。', mode:'auto', range:40000, kmh:30000, o:{ kind:'tri' } },
-  { id:'orb', n:'光の玉のUFO', d:'光につつまれた、まんまるの乗り物。', mode:'auto', range:40000, kmh:30000, o:{ kind:'orb' } },
+  { id:'tri', n:'三角形のUFO', d:'3つの角に光。音もなく滑るように飛びます。', mode:'auto', range:40000, kmh:30000, o:{ kind:'tri' } },
+  { id:'orb', n:'光の玉のUFO', d:'光に包まれた、まんまるの乗り物。', mode:'auto', range:40000, kmh:30000, o:{ kind:'orb' } },
   { id:'mother', n:'大きな母船', d:'空に浮かぶ、街のように大きなUFO。', mode:'auto', range:40000, kmh:15000, o:{ kind:'mother' } },
-  { id:'giant', n:'宇宙人の大きな大きな母船', d:'空をおおうほど大きな母船。小さなUFOが出たり入ったりしています。', mode:'auto', range:40000, kmh:15000, f:rvSpace, o:{ kind:'giant' } },
+  { id:'giant', n:'宇宙人の大きな大きな母船', d:'空を覆うほど大きな母船。小さなUFOが出たり入ったりしています。', mode:'auto', range:40000, kmh:15000, f:rvSpace, o:{ kind:'giant' } },
   { id:'sp_twin', n:'双胴の宇宙戦艦', d:'2つの船体を橋でつないだ、とても安定した宇宙戦艦。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'twin' } },
-  { id:'sp_arrow', n:'矢じり形の高速宇宙戦艦', d:'矢じりのような形で、星から星へいちばん速く飛べます。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'arrow' } },
+  { id:'sp_arrow', n:'矢じり形の高速宇宙戦艦', d:'矢じりのような形で、星から星へ一番速く飛べます。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'arrow' } },
   { id:'sp_scarrier', n:'宇宙空母', d:'背中の長い甲板から、小さな宇宙船が次々に飛び立ちます。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'scarrier' } },
   { id:'sp_whale', n:'クジラ形の宇宙船', d:'星の海をゆったり泳ぐ、クジラのような形。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'whale' } },
   { id:'sp_dragonfly', n:'トンボ形の宇宙船', d:'4枚のすきとおった羽で、ふわりと飛びます。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'dragonfly' } },
-  { id:'sp_crystal', n:'水晶の宇宙船', d:'光にあたるとキラキラかがやく、水晶のような船。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'crystal' } },
-  { id:'sp_ring', n:'リング付きの宇宙船', d:'まわりの大きな輪を回して、船の中に重さを作ります。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'ring' } },
+  { id:'sp_crystal', n:'水晶の宇宙船', d:'光に当たるとキラキラ輝く、水晶のような船。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'crystal' } },
+  { id:'sp_ring', n:'リング付きの宇宙船', d:'周りの大きな輪を回して、船の中に重さを作ります。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'ring' } },
   { id:'sp_needle', n:'長い針の探査船', d:'細く長い体で、遠い星まで調べに行く船。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'needle' } },
   { id:'sp_heart', n:'ハートの母船', d:'大きなハートの形。やさしい光で人を乗せます。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'heart' } },
   { id:'sp_star', n:'星形の母船', d:'5つのとがった先が光る、星の形の母船。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'star' } },
   { id:'sp_saturn', n:'輪のある星の母船', d:'土星のような輪をまとった、まるい母船。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'saturn' } },
   { id:'sp_cube', n:'四角い箱の母船', d:'窓がチェック模様に光る、立方体の母船。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'cube' } },
-  { id:'sp_pyramid', n:'ピラミッドの母船', d:'空にうかぶ大きなピラミッド。てっぺんが光ります。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'pyramid' } },
+  { id:'sp_pyramid', n:'ピラミッドの母船', d:'空に浮かぶ大きなピラミッド。てっぺんが光ります。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'pyramid' } },
   { id:'sp_jelly', n:'クラゲの母船', d:'長い光の足をゆらして、空をただよう母船。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'jelly' } },
-  { id:'sp_castle', n:'空飛ぶお城の母船', d:'島ごとうかぶお城。塔の窓に明かりがともります。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'castle' } },
+  { id:'sp_castle', n:'空飛ぶお城の母船', d:'島ごと浮かぶお城。塔の窓に明かりがともります。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'castle' } },
   { id:'sp_shell', n:'巻き貝の母船', d:'うずまきの形をした、大きな貝のような母船。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'shell' } },
   { id:'sp_flower', n:'お花の母船', d:'花びらを広げた、花の形の母船。', mode:'auto', range:40000, kmh:30000, f:rvSpace2, o:{ kind:'flower' } },
   { id:'spacebs', n:'宇宙戦艦（LIFE BOOK オリジナル）', d:'星の海をこえて飛ぶ、ハートのしるしの大きな宇宙戦艦。', mode:'auto', range:40000, kmh:30000, f:rvSpace, o:{ kind:'ship' } } ] }
@@ -1238,7 +1238,7 @@ const RV_GUEST={ skin:'#F1CDA8', hair:'#3A2A22', shirt:'#E85D75', f:true, st:'ad
 function rvRiders(T,look,age){ const ad=rvAdult(look); let d=null, p=null, note='';
   if(T.mode==='pass'){ d=ad; p=look; }
   else if(T.mode==='auto'){ p=look; if(age<12){ d=ad; note='12歳になるまでは、大人の人といっしょに乗ります。'; } }
-  else { const ok=age>=(T.age||0); if(ok){ d=look; p=T.both?ad:null; } else { d=ad; p=look; note=T.mode==='drive'?`${T.age}歳になるまでは、大人の人が運転して、Channel はとなりに乗ります。`:`${T.age}歳になるまでは、大人の人といっしょに乗ります。`; } }
+  else { const ok=age>=(T.age||0); if(ok){ d=look; p=T.both?ad:null; } else { d=ad; p=look; note=T.mode==='drive'?`${T.age}歳になるまでは、大人の人が運転して、Channel は隣に乗ります。`:`${T.age}歳になるまでは、大人の人といっしょに乗ります。`; } }
   return { R:(role,x,y,o)=>{ const L=role==='d'?d:p; return L?rvPerson(x,y,L,o):''; }, note, drive:d===look }; }
 
 // ===== 写真の場面 =====
@@ -1295,8 +1295,8 @@ function rvAirportBg(bg,tod,code){ const sk=RV_SKY[tod]||RV_SKY.day, night=tod==
   return s; }
 // ===== 旅先（ホテル・食事） =====
 const RV_STAY='hitotsu.rideStays';
-const RV_HOTELS={ jp:[['♨️','温泉旅館','ryokan','畳の部屋で、温泉とお料理を楽しむ宿。'],['🏨','シティホテル','city','街のまん中。夜景がきれいな高い部屋。'],['🏖️','リゾートホテル','resort','海や山が見える、のんびりした宿。'],['🛏️','ビジネスホテル','biz','駅から近くて、気軽に泊まれる宿。']],
-  other:[['🏨','シティホテル','city','街のまん中。夜景がきれいな高い部屋。'],['🏖️','リゾートホテル','resort','海や自然が見える、のんびりした宿。'],['🏰','歴史あるクラシックホテル','classic','100年以上つづく、豪華で古い建物の宿。'],['🏡','B&B（朝ごはん付きの小さな宿）','bnb','地元の家族がもてなしてくれる、あたたかい宿。']] };
+const RV_HOTELS={ jp:[['♨️','温泉旅館','ryokan','畳の部屋で、温泉とお料理を楽しむ宿。'],['🏨','シティホテル','city','街の真ん中。夜景がきれいな高い部屋。'],['🏖️','リゾートホテル','resort','海や山が見える、のんびりした宿。'],['🛏️','ビジネスホテル','biz','駅から近くて、気軽に泊まれる宿。']],
+  other:[['🏨','シティホテル','city','街の真ん中。夜景がきれいな高い部屋。'],['🏖️','リゾートホテル','resort','海や自然が見える、のんびりした宿。'],['🏰','歴史あるクラシックホテル','classic','100年以上つづく、豪華で古い建物の宿。'],['🏡','B&B（朝ごはん付きの小さな宿）','bnb','地元の家族がもてなしてくれる、あたたかい宿。']] };
 const RV_FOODA={ jp:[['🍣','おすし'],['🍜','ラーメン'],['🍱','和食の定食'],['🍤','天ぷら'],['🥩','焼肉'],['🍡','和菓子とお茶']],
   asia:[['🥟','点心・ぎょうざ'],['🍜','麺料理'],['🍛','カレー'],['🍚','チャーハン'],['🥘','屋台ごはん'],['🧋','タピオカミルクティー']],
   me:[['🥙','ケバブ'],['🧆','ファラフェル'],['🍢','シシカバブ'],['☕','アラビアコーヒーとデーツ'],['🍚','スパイスごはん'],['🍯','甘いお菓子']],
@@ -1541,7 +1541,7 @@ const rvQ=s=>rvEl&&rvEl.querySelector(s);
 function rvColName(r){ const C=rvCat(r.cat); return (C.cols[r.col]||C.cols[0])[0]; }
 function rvOwnHTML(){ const a=rvRides(); let h=a.map((r,i)=>{ const T=rvType(r.cat,r.type), C=rvCat(r.cat);
   return `<div class="rvx-o">${rvCardSVG(r.cat,r.type,r.col)}<h3>${C.e} ${esc2(T.n)}</h3><p>${rvColName(r)}・${rvLeft(r)}（${new Date(r.end).getMonth()+1}月${new Date(r.end).getDate()}日まで）</p><div class="rvx-ob"><button class="rv-btn rv-sm" type="button" data-a="photo" data-i="${i}">📸 乗っている写真</button>${C.fly?`<button class="rv-btn rv-sm" type="button" data-a="fly" data-i="${i}">${C.id==='ufo'?'🛸 好きな街へ飛ぶ':'✈️ 空港から飛ぶ'}</button>`:''}<button class="rv-btn rv-sm" type="button" data-a="trav" data-i="${i}">🧳 旅を楽しむ</button></div></div>`; }).join('');
-  for(let i=a.length;i<RV_MAX;i++) h+=`<div class="rvx-emp">あいています<br>下からえらんでね（1人1台）</div>`; return h; }
+  for(let i=a.length;i<RV_MAX;i++) h+=`<div class="rvx-emp">あいています<br>下から選んでね（1人1台）</div>`; return h; }
 function rvTypesHTML(){ const C=rvCat(rvTab); let g0=''; return C.types.map((T,i)=>{ let h=''; if(T.g&&T.g!==g0){ g0=T.g; h=`<p class="rvx-g">${esc2(T.g)}</p>`; } return h+`<button class="rvx-tc" type="button" data-t="${T.id}">${rvCardSVG(C.id,T.id,(i*3+3)%10)}<b>${esc2(T.n)}</b></button>`; }).join(''); }
 function rvAlbumHTML(){ const al=rvGet(K_ALB,[]).filter(x=>x&&rvType(x.cat,x.type)); if(!al.length) return '<p class="rvx-p">まだ写真がありません。借りた乗り物の「📸 乗っている写真」から撮ってみてね。</p>';
   return al.slice(0,24).map((x,i)=>{ const T=rvType(x.cat,x.type); return `<button class="rvx-ap" type="button" data-al="${i}">${rvPhotoSVG(Object.assign({ still:1 },x))}<b>${x.scene==='hotel'?esc2(x.e+' '+x.name):x.scene==='meal'?esc2(x.e+' '+x.name):x.scene==='takeoff'?'🛫 '+esc2(T.n):x.scene==='landing'?'🛬 '+esc2(T.n):esc2(T.n)}</b>${esc2(x.place?('📍'+x.place+'　'):'')}${x.d}</button>`; }).join(''); }
@@ -1572,8 +1572,8 @@ function rvFly(r){ const me=rvMe(); const T=rvType(r.cat,r.type); const from=rvW
   const list=()=>{ const L=dests.filter(d=>!area||d.area===area).sort((a,b)=>a.km-b.km); return L.map(d=>{ const ok=d.km<=T.range; return `<button class="rvx-d" type="button" data-d="${d.id}" ${ok?'':'disabled'}><span><b>${esc2(RV_CITYN[d.id]||d.id)}</b><small>${esc2(d.name)}（${d.code}）</small></span><span class="rvx-km">${d.km.toLocaleString()}km<br>${ok?rvHM(d.km/T.kmh+.4):'とどかない'}</span></button>`; }).join(''); };
   const step1=()=>`<h2>✈️ ${esc2(T.n)}で飛ぶ</h2><div class="rvx-from">🛫 出発：<b>${esc2(from.name)}</b>（${from.code}）<br><small>${from.away?`いま Channel がいる${esc2(from.cityName||'')}の空港`:`Channel が住む${esc2(rvPlaceName(me))}から近い空港`}</small></div>
     ${from.away&&home?`<button class="rv-btn rv-sub" type="button" data-home="1">🏠 家の近くの空港（${esc2(home.name)}）へ帰る</button>`:''}
-    <p class="rvx-p">行きたい街をえらんでね。着いたら、その街を🏙️街ブラできます。この飛行機で飛べるのは約${T.range.toLocaleString()}kmまで。</p>
-    <div class="rvx-tabs">${[['','ぜんぶ']].concat(RV_AREA).map(([k,n])=>`<button class="rvx-tab" type="button" data-area="${k}" aria-selected="${(area||'')===k}">${n}</button>`).join('')}</div><div class="rvx-dests">${list()}</div>`;
+    <p class="rvx-p">行きたい街を選んでね。着いたら、その街を🏙️街ブラできます。この飛行機で飛べるのは約${T.range.toLocaleString()}kmまで。</p>
+    <div class="rvx-tabs">${[['','全部']].concat(RV_AREA).map(([k,n])=>`<button class="rvx-tab" type="button" data-area="${k}" aria-selected="${(area||'')===k}">${n}</button>`).join('')}</div><div class="rvx-dests">${list()}</div>`;
   const go=(to,toName,id,tz)=>{ const km=rvDist(from,to);
     const box=m.querySelector('.rvx-mbox');
     leg={ from, to, toName, fromTz:rvPlaceTz(), tz };
@@ -1606,11 +1606,11 @@ function ridesOpen(tab){ try{ rvCss(); const gone=rvSweep(); if(rvEl) return; if
   const el=document.createElement('div'); el.className='rvx'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','乗り物レンタル');
   el.innerHTML=`<div class="rvx-wrap"><div class="rvx-top"><b>🔑 LIFE BOOK レンタル</b><button class="rv-btn rv-sub rv-sm rvx-close" type="button">← 戻る</button></div>
   <section class="rvx-panel"><div><h1>🅿️ お店の裏にあずけている乗り物<span class="rvx-cnt"></span></h1><p class="rvx-p">Higher Self が Channel のかわりに借りて、お店の裏の車庫・格納庫・桟橋にあずけています。1人1台・1週間。借りたら1週間は変更できません。</p></div><div class="rvx-own"></div></section>
-  <section class="rvx-panel"><div><h1>🔑 乗り物をえらぶ</h1><p class="rvx-p">本物にある種類から、好きな形と色をえらんでね。</p></div><div class="rvx-tabs" role="tablist"></div><div class="rvx-grid"></div></section>
-  <section class="rvx-panel"><div><h1>📒 アルバム</h1><p class="rvx-p">📸でとった写真は、ぜんぶ 📒 アルバム に入ります。</p><button type="button" class="mp-btn hsa-go" data-hsago="ride">📒 アルバムを開く</button></div><div class="rvx-alb" hidden></div></section>
+  <section class="rvx-panel"><div><h1>🔑 乗り物を選ぶ</h1><p class="rvx-p">本物にある種類から、好きな形と色を選んでね。</p></div><div class="rvx-tabs" role="tablist"></div><div class="rvx-grid"></div></section>
+  <section class="rvx-panel"><div><h1>📒 アルバム</h1><p class="rvx-p">📸でとった写真は、全部 📒 アルバム に入ります。</p><button type="button" class="mp-btn hsa-go" data-hsago="ride">📒 アルバムを開く</button></div><div class="rvx-alb" hidden></div></section>
   <div class="rvx-trips"></div>
   
-  <button class="rv-btn rv-sub rvx-close" type="button" style="align-self:center">← Life Home にもどる</button></div>`;
+  <button class="rv-btn rv-sub rvx-close" type="button" style="align-self:center">← Life Home に戻る</button></div>`;
   document.body.appendChild(el); rvEl=el; document.documentElement.style.overflow='hidden';
   el.querySelectorAll('.rvx-close').forEach(b=>b.addEventListener('click',rvClose));
   rvQ('.rvx-tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!b) return; rvTab=b.dataset.c; rvTabs(); });
@@ -1627,7 +1627,7 @@ document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; const m=do
 function rvHomeHTML(){ const a=rvRides(); let sl=a.map((r,i)=>{ const T=rvType(r.cat,r.type), C=rvCat(r.cat); return `<button type="button" class="rvh-slot" data-i="${i}">${rvCardSVG(r.cat,r.type,r.col)}<b>${C.e} ${esc2(T.n)}</b><small>${rvColName(r)}・${rvLeft(r)}</small></button>`; }).join('');
   for(let i=a.length;i<RV_MAX;i++) sl+=`<button type="button" class="rvh-slot rvh-empty" data-new="1">＋ 乗り物を借りる</button>`;
   const plane=a.find(r=>(r.cat==='plane'||r.cat==='ufo'));
-  return `<p class="rvh-t">🔑 Higher Self のガレージ</p><p class="rvh-s">Higher Self が Channel のかわりに借りて、あずかっています（試作版は2台まで・1週間）</p><div class="rvh-slots">${sl}</div><div class="rvh-btns"><button type="button" class="rv-btn" data-go="1">🔑 乗り物をえらぶ</button>${plane?'<button type="button" class="rv-btn" data-fly="1">✈️ 飛行機で旅に出る</button>':''}</div>`; }
+  return `<p class="rvh-t">🔑 Higher Self のガレージ</p><p class="rvh-s">Higher Self が Channel のかわりに借りて、あずかっています（試作版は2台まで・1週間）</p><div class="rvh-slots">${sl}</div><div class="rvh-btns"><button type="button" class="rv-btn" data-go="1">🔑 乗り物を選ぶ</button>${plane?'<button type="button" class="rv-btn" data-fly="1">✈️ 飛行機で旅に出る</button>':''}</div>`; }
 let rvHomeEl=null;
 function rvHomeBuild(){ const s=document.createElement('section'); s.className='rvh'; s.setAttribute('aria-label','Higher Self のガレージ');
   s.addEventListener('click',e=>{ const t=e.target; if(t.closest('[data-go]')||t.closest('[data-new]')){ ridesOpen(); return; }
@@ -1697,13 +1697,13 @@ function hsTripOpen(){ try{ rvCss(); }catch(e){} let home=rvGet(K_HSHOME,null), 
   const homeAp=()=>{ const p=HS_PREF.find(x=>x[0]===rvGet(K_HSHOME,null)); return p?Object.assign(rvApParse(p[1]),{ pref:p[0] }):null; };
   const here=()=>{ const l=rvGet(K_HSLOC,null); return l&&l.code?l:null; };
   const fromAp=()=>{ const l=here(); return l?Object.assign({},l,{ away:1 }):homeAp(); };
-  const prefHTML=()=>`<h2>🏠 Higher Self が住んでいる地域は？</h2><p class="rvx-p">いちばん近い本物の空港から出発するために、都道府県だけえらんでね（あとで変えられます）。</p>`+HS_REG.map(([n,a,b])=>`<h3 class="rvx-h3">${n}</h3><div class="hs-prefs">${HS_PREF.slice(a,b).map(p=>`<button class="rvx-tab" type="button" data-pref="${p[0]}">${p[0]}</button>`).join('')}</div>`).join('');
+  const prefHTML=()=>`<h2>🏠 Higher Self が住んでいる地域は？</h2><p class="rvx-p">一番近い本物の空港から出発するために、都道府県だけ選んでね（あとで変えられます）。</p>`+HS_REG.map(([n,a,b])=>`<h3 class="rvx-h3">${n}</h3><div class="hs-prefs">${HS_PREF.slice(a,b).map(p=>`<button class="rvx-tab" type="button" data-pref="${p[0]}">${p[0]}</button>`).join('')}</div>`).join('');
   const mainHTML=()=>{ const f=fromAp(), hp=homeAp(); const L=hsTripDests().map(d=>Object.assign(d,{ km:rvDist(f,d) })).sort((a,b)=>a.km-b.km);
     const trips=rvGet(K_HSTRIP,[]), alb=rvGet(K_HSALB,[]);
-    return `<h2>✈️ Higher Self の旅</h2><div class="rvx-from">🛫 出発：<b>${esc2(f.name)}</b>（${f.code}）<br><small>${f.away?`いま Higher Self がいる${esc2(f.cityName||'')}の近くの空港`:`住んでいる地域（${esc2(hp.pref)}）からいちばん近い空港`}</small></div>
+    return `<h2>✈️ Higher Self の旅</h2><div class="rvx-from">🛫 出発：<b>${esc2(f.name)}</b>（${f.code}）<br><small>${f.away?`いま Higher Self がいる${esc2(f.cityName||'')}の近くの空港`:`住んでいる地域（${esc2(hp.pref)}）から一番近い空港`}</small></div>
     <div class="rvh-btns">${f.away&&hp?`<button class="rv-btn rv-sub" type="button" data-gohome="1">🏠 ${esc2(hp.name)}へ帰る</button>`:''}<button class="rv-btn rv-sub rv-sm" type="button" data-chpref="1">住んでいる地域をかえる</button></div>
     ${hsPet()?`<p class="rvx-p">🐾 うちのペットの<b>${esc2(hsPet().name)}</b>も、いっしょに旅をします。</p>`:`<div class="hs-opt"><span>🐾 ${hsPetAny()?`うちのペットの<b>${esc2(hsPetAny().name)}</b>も`:'ペットも'}いっしょに旅する</span><span class="hs-gem">💎 準備中</span></div>`}
-    <p class="rvx-p">行きたい街をえらんでね。着いたら、その街を観光できます。</p><div class="rvx-dests">${L.map(d=>{ const near=d.km<120; return `<button class="rvx-d" type="button" data-hd="${d.id}"><span><b>${esc2(d.city)}</b><small>${esc2(d.name)}（${d.code}）</small></span><span class="rvx-km">${near?'近いので<br>電車・車で':`${d.km.toLocaleString()}km<br>${rvHM(d.km/830+.4)}`}</span></button>`; }).join('')}</div>
+    <p class="rvx-p">行きたい街を選んでね。着いたら、その街を観光できます。</p><div class="rvx-dests">${L.map(d=>{ const near=d.km<120; return `<button class="rvx-d" type="button" data-hd="${d.id}"><span><b>${esc2(d.city)}</b><small>${esc2(d.name)}（${d.code}）</small></span><span class="rvx-km">${near?'近いので<br>電車・車で':`${d.km.toLocaleString()}km<br>${rvHM(d.km/830+.4)}`}</span></button>`; }).join('')}</div>
     ${alb.length?`<h3 class="rvx-h3">📸 旅の写真</h3><div class="hs-alb">${alb.slice(0,6).map(x=>`<div>${hsTripPhotoSVG(Object.assign({ still:1 },HS_PLANE,x))}<small>${esc2(x.place||'')} ${x.d||''}</small></div>`).join('')}</div>`:''}
     ${trips.length?`<h3 class="rvx-h3">🧳 旅の記録</h3>${trips.slice(0,8).map(x=>`<p class="rvx-trip">${x.d}　${esc2(x.fromN)}（${x.from}）→ ${esc2(x.toN)}（${x.to}）　${esc2(x.city||'')}</p>`).join('')}`:''}`; };
   const draw=()=>{ m.querySelector('.rvx-mbox').innerHTML=`<button class="rvx-x" type="button" aria-label="戻る">← 戻る</button>`+(picking?prefHTML():mainHTML()); };

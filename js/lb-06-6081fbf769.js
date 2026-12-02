@@ -1,7 +1,7 @@
 
 /* v178.144（MITSUさん 2026-11-23「季節の服を持たせたい！ ハイヤーセルフが選んで、ペットに10着は着せられるように。柄・色・デザインを増やして。写真を撮りたくなるように。着ない選択も可」）
    形 +10（ゆかた・はれ着・サンタ服 など）、色 +12、模様 +12。クローゼットに10着まで。季節のおすすめ。
-   ※ 番号は友だちへ「形.色.模様」で送るので、ふやす時はいつも後ろに足す（キラキラ色 HK_CC の後ろ＝色29〜、模様11〜、形10〜）。 */
+   ※ 番号は友だちへ「形.色.模様」で送るので、増やす時はいつも後ろに足す（キラキラ色 HK_CC の後ろ＝色29〜、模様11〜、形10〜）。 */
 (function(){ try{ if(typeof PG_CLS==='undefined'||typeof PG_CLC==='undefined') return;
 const SC_S=[['yukata','ゆかた'],['kimono','はれ着'],['santa','サンタ服'],['pumpkin','かぼちゃ服'],['muffler','マフラー'],['down','ダウンコート'],['jinbei','じんべい'],['tux','タキシード'],['dress','ドレス'],['swim','水着']];
 const SC_C=[['桜色','#FFC4D6'],['紺','#2B3A67'],['ワインレッド','#8E2846'],['山吹色','#F4B400'],['ミント','#A8E6CF'],['藤色','#B9A3D9'],['こげ茶','#6B4A35'],['グレー','#A7A9AC'],['クリーム','#FFF3C4'],['若草色','#C3D825'],['朱色','#EB6238'],['空色','#A0D8EF']];
@@ -76,7 +76,7 @@ const CH=pgClHTML; pgClHTML=function(){ let h=CH.apply(this,arguments); try{ con
     h=h.replace(/<div class="pg-clr" role="group">[\s\S]*?<\/div>/g,m=>{ n++; return n===1?row('s',sIds,PG_CLS):n===2?row('c',cIds,PG_CLC):n===3?row('m',mIds,PG_CLM):m; });
     h=h.replace(/形・色・模様を組み合わせて、960通り。/,`形・色・模様を組み合わせて、${(sIds.length*cIds.length*mIds.length).toLocaleString()}通り。クローゼットに10着まで しまえます。`);
     h=h.replace('<div class="pg-clpv"',pcBox(p)+'<div class="pg-clpv"');
-    h=h.replace('data-pgcla="off">ぬがせる','data-pgcla="off">着ない（ぬぐ）');
+    h=h.replace('data-pgcla="off">脱がせる','data-pgcla="off">着ない（脱ぐ）');
   }catch(e){} return h; };
 const RF=pgClRef; pgClRef=function(){ const r=RF.apply(this,arguments); try{ document.querySelectorAll('[data-pgcl]').forEach(b=>{ const [k,i]=b.dataset.pgcl.split('|'); b.classList.toggle('on',!!_pgClD&&_pgClD[k]===+i); }); }catch(e){} return r; };
 function pcRedraw(){ try{ const b=document.querySelector('.pc-box'); const p=mpGet(); if(b&&p){ const t=document.createElement('div'); t.innerHTML=pcBox(p); b.replaceWith(t.firstElementChild); } }catch(e){} }
@@ -87,7 +87,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
   const [a,v]=t.dataset.pcw.split('|'); const p=mpGet(); if(!p) return; const L=wdOf(p);
   if(a==='pick'){ const c=pgClParse(L[+v]); if(c){ selW=+v; _pgClD=c; pgClRef(); pcRedraw(); } }
   else if(a==='pre'){ const c=pgClParse(v); if(c){ selW=-1; _pgClD=c; pgClRef(); pcRedraw(); } }
-  else if(a==='add'){ if(!_pgClD){ pgToast('先に、下で服をえらんでください'); return; } if(pcAdd(p,_pgClD)){ mpSet(p); try{ if(typeof fbPush==='function') setTimeout(()=>fbPush(),300); }catch(_){} pgToast(`${pgClName(_pgClD)}を、クローゼットにしまいました👗`); } pcRedraw(); }
+  else if(a==='add'){ if(!_pgClD){ pgToast('先に、下で服を選んでください'); return; } if(pcAdd(p,_pgClD)){ mpSet(p); try{ if(typeof fbPush==='function') setTimeout(()=>fbPush(),300); }catch(_){} pgToast(`${pgClName(_pgClD)}を、クローゼットにしまいました👗`); } pcRedraw(); }
   else if(a==='del'){ if(selW>=0&&selW<L.length){ const nm=pgClName(pgClParse(L[selW])); L.splice(selW,1); p.wd=L; selW=-1; mpSet(p); pgToast(`${nm}を、クローゼットから出しました`); pcRedraw(); } } },true);
 const OP=pgClOpen; pgClOpen=function(){ selW=-1; try{ const p=mpGet(); if(p&&p.cl){ selW=wdOf(p).indexOf(pgClStr(p.cl)); } }catch(e){} return OP.apply(this,arguments); };
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -101,9 +101,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 }catch(e){} })();
 /* v178.214〜215（MITSUさん 2026-11-28「靴１２、靴下８、はOK!　色は、５０色、模様は、１５０種類にして」）：ペットの 靴・くつ下。
-   服とは べつに はける（p.sh={s,c,m}、友だちへは ~pet 行の sh='形.色.模様'）。足（地面についた細い箱）の面に ぬる＝くつ下、足より少しだけ大きな箱で つつむ＝靴。
+   服とは べつに はける（p.sh={s,c,m}、友だちへは ~pet 行の sh='形.色.模様'）。足（地面についた細い箱）の面に ぬる＝くつ下、足より少しだけ大きな箱で 包む＝靴。
    前足が2本に見えるよう すき間を残す。靴の高さは 靴.13・長ぐつ.28 まで。帽子・服と同じく 顔はかくさない（足だけ）。
-   番号は うしろに足すだけ（並びを変えると、はいている物が変わってしまう） */
+   番号は 後ろに足すだけ（並びを変えると、はいている物が変わってしまう） */
 (function(){ try{ if(typeof pbDraw!=='function'||typeof mpArt!=='function'||typeof pgClOk!=='function') return;
 const SHS=[['sneaker','スニーカー','k'],['leather','革ぐつ','k'],['rain','長ぐつ','k'],['sandal','サンダル','k'],['boots','ブーツ','k'],['ballet','バレエシューズ','k'],['uwabaki','うわばき','k'],['geta','げた','k'],['zori','ぞうり','k'],['slipper','スリッパ','k'],['loafer','ローファー','k'],['skate','スケート靴','k'],
  ['short','短いくつ下','s'],['high','ハイソックス','s'],['loose','ルーズソックス','s'],['cover','足カバー','s'],['tabi','たび','s'],['warmer','レッグウォーマー','s'],['moko','もこもこくつ下','s'],['toe','五本指くつ下','s']];
@@ -119,7 +119,7 @@ const SHM=[['無地','',''],['ボーダー','≡','b'],['細ボーダー','☰',
  ['ヤシの木','🌴'],['ツリー','🎄'],['かぼちゃ','🎃'],['いちご','🍓'],['りんご','🍎'],['みかん','🍊'],['レモン','🍋'],['さくらんぼ','🍒'],['ぶどう','🍇'],['すいか','🍉'],
  ['もも','🍑'],['バナナ','🍌'],['パイナップル','🍍'],['メロン','🍈'],['キウイ','🥝'],['にんじん','🥕'],['くり','🌰'],['ドーナツ','🍩'],['ケーキ','🍰'],['カップケーキ','🧁'],
  ['クッキー','🍪'],['あめ','🍬'],['ぺろぺろキャンディ','🍭'],['ソフトクリーム','🍦'],['かき氷','🍧'],['プリン','🍮'],['チョコ','🍫'],['おにぎり','🍙'],['だんご','🍡'],['おすし','🍣'],
- ['お茶','🍵'],['足あと','🐾'],['ほね','🦴'],['いぬ','🐶'],['ねこ','🐱'],['うさぎ','🐰'],['くま','🐻'],['パンダ','🐼'],['ひよこ','🐥'],['ペンギン','🐧'],
+ ['お茶','🍵'],['足跡','🐾'],['ほね','🦴'],['いぬ','🐶'],['ねこ','🐱'],['うさぎ','🐰'],['くま','🐻'],['パンダ','🐼'],['ひよこ','🐥'],['ペンギン','🐧'],
  ['かえる','🐸'],['かめ','🐢'],['ちょう','🦋'],['はち','🐝'],['てんとう虫','🐞'],['くじら','🐳'],['いるか','🐬'],['熱帯魚','🐠'],['たこ','🐙'],['かに','🦀'],
  ['かたつむり','🐌'],['ハリネズミ','🦔'],['りす','🐿'],['きつね','🦊'],['ハムスター','🐹'],['コアラ','🐨'],['ふくろう','🦉'],['インコ','🦜'],['フラミンゴ','🦩'],['ユニコーン','🦄'],
  ['きょうりゅう','🦖'],['ぞう','🐘'],['キリン','🦒'],['ライオン','🦁'],['とら','🐯'],['さる','🐵'],['うし','🐮'],['うま','🐴'],['にわとり','🐔'],['かい','🐚'],
@@ -267,8 +267,8 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
   if(t.dataset.pgsh){ const [k,i]=t.dataset.pgsh.split('|'); const cur=_D[_slot]||{ s:first(_slot), c:0, m:0 }; cur[k]=+i; _D[_slot]=cur; ref(); return; }
   const a=t.dataset.pgsha;
   if(a==='rand'){ _D={ k:rnd('k'), s:rnd('s') }; ref(); }
-  else if(a==='off'){ _D={ k:null, s:null }; save(null); ref(); pgToast('靴・くつ下を ぬがせました'); }
-  else if(a==='wear'){ save(_D); pgToast(_D.k||_D.s?`${pName(_D)}を はかせました👟`:'靴・くつ下を ぬがせました'); gsZoomClose(); try{ mpOpen(); }catch(_){} }
+  else if(a==='off'){ _D={ k:null, s:null }; save(null); ref(); pgToast('靴・くつ下を 脱がせました'); }
+  else if(a==='wear'){ save(_D); pgToast(_D.k||_D.s?`${pName(_D)}を はかせました👟`:'靴・くつ下を 脱がせました'); gsZoomClose(); try{ mpOpen(); }catch(_){} }
   else if(a==='photo'){ save(_D); gsZoomClose(); try{ mpPhoto(); }catch(_){} } },true);
 document.head.insertAdjacentHTML('beforeend',`<style>
 .pg-shg{ display:grid; grid-template-columns:repeat(10,1fr); gap:5px; padding:2px; } .pg-shg .pg-clc{ width:100%; height:auto; aspect-ratio:1; min-width:0; }

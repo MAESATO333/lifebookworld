@@ -1,7 +1,7 @@
 /* LIFE BOOK：Gateway のみんなの街の「🎬 動く写真」。
    動く写真は、動画のファイルではなく、写真と同じ「小さなメモ」（どの乗り物がどこに・どっち向きに・どの速さで）。だから軽い。
    メモの s＝乗り物ごとの速さ（1秒に進む長さ）、m＝長さ（秒）。
-   GWMovie.play(svg, メモ) … アルバムの中で、その場面を動かして、くり返し再生する。
+   GWMovie.play(svg, メモ) … アルバムの中で、その場面を動かして、繰り返し再生する。
    GWMovie.open(svg, メモ) … SNS にシェア／携帯に保存する時だけ、その場で動画のファイルを作る（作る間だけ、少し時間がかかる）。 */
 (function(){
 if(window.GWMovie) return;
@@ -63,7 +63,7 @@ async function make(svg,rec,say){ say=say||function(){}; var mt=mime(); if(!canM
 /* ---- シェア・保存の画面 ---- */
 function close(){ var d=document.getElementById('gwMovie'); if(d){ try{ if(d._url) URL.revokeObjectURL(d._url); }catch(e){} d.remove(); } }
 function open(svg,rec){ close(); var d=document.createElement('div'); d.id='gwMovie'; d.className='gwm'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','動く写真を、シェア・保存');
-  d.innerHTML='<div class="gwm-in"><h3 class="gwm-h">🎬 動く写真を、シェア・保存</h3><div class="gwm-pv"><p class="gwm-wait">動画を作っています…</p></div><div class="gwm-b"></div><p class="gwm-n">動画を作る間（10秒ほど）、この画面のままでお待ちください。</p><button type="button" class="gwm-x">← もどる</button></div>'; document.body.appendChild(d);
+  d.innerHTML='<div class="gwm-in"><h3 class="gwm-h">🎬 動く写真を、シェア・保存</h3><div class="gwm-pv"><p class="gwm-wait">動画を作っています…</p></div><div class="gwm-b"></div><p class="gwm-n">動画を作る間（10秒ほど）、この画面のままでお待ちください。</p><button type="button" class="gwm-x">← 戻る</button></div>'; document.body.appendChild(d);
   d.addEventListener('click',function(e){ if(e.target===d||e.target.closest('.gwm-x')) close(); });
   var pv=d.querySelector('.gwm-pv'), nt=d.querySelector('.gwm-n'), bx=d.querySelector('.gwm-b'), wait=d.querySelector('.gwm-wait');
   if(!canMake()){ wait.textContent='この端末・ブラウザでは、動画のファイルを作れません。'; nt.textContent='アルバムの中では、そのまま動かして見られます。SNS には、携帯の「画面収録」で撮った動画をのせてね。'; return; }
@@ -73,18 +73,18 @@ function open(svg,rec){ close(); var d=document.createElement('div'); d.id='gwMo
     // 携帯の「写真」アプリに入れられるのは、携帯の「共有」の画面の「ビデオを保存」だけ（Web のページからは、直接は入れられない）。だから、保存もシェアも、共有の画面を開く
     var sh=function(msg){ return function(){ nt.textContent=msg; try{ navigator.share({ files:[file], title:'LIFE BOOK' }).catch(function(err){ if(err&&err.name!=='AbortError') nt.textContent='うまく開けませんでした。もう一度押してみてね。'; }); }catch(err){ nt.textContent='うまく開けませんでした。もう一度押してみてね。'; } }; };
     if(can){ var b1=document.createElement('button'); b1.type='button'; b1.className='gwm-go'; b1.textContent='📱 携帯の写真に保存'; b1.addEventListener('click',sh('出てきた画面で「ビデオを保存」を押すと、携帯の写真アプリに入ります。')); bx.appendChild(b1);
-      nt.textContent='①「携帯の写真に保存」→ 出てきた画面で「ビデオを保存」。　② 下の SNS を押すと、その SNS が開くので、保存した動画をえらんで投稿してね。';
+      nt.textContent='①「携帯の写真に保存」→ 出てきた画面で「ビデオを保存」。　② 下の SNS を押すと、その SNS が開くので、保存した動画を選んで投稿してね。';
       var a2=document.createElement('a'); a2.className='gwm-fl'; a2.href=url; a2.download=name; a2.textContent='うまくいかない時は、ファイルとして保存'; d.querySelector('.gwm-in').insertBefore(a2,d.querySelector('.gwm-x')); }
-    else { var a=document.createElement('a'); a.className='gwm-sv'; a.href=url; a.download=name; a.textContent='💾 動画を保存'; bx.appendChild(a); nt.textContent='「動画を保存」で、この端末に保存できます。SNS には、保存した動画をえらんで投稿してね。'; }
+    else { var a=document.createElement('a'); a.className='gwm-sv'; a.href=url; a.download=name; a.textContent='💾 動画を保存'; bx.appendChild(a); nt.textContent='「動画を保存」で、この端末に保存できます。SNS には、保存した動画を選んで投稿してね。'; }
 
     // SNS ごとのボタン。どの SNS も、①先に携帯の写真に保存 → ②その SNS のアプリを開いて、保存した動画をえらんで投稿する（Web のページから、SNS のアプリへ直接わたすことは、携帯の決まりでできない）。「○○ を開く」で、そのアプリが開く
     var SNS=[['LINE','app','https://line.me/R/'],['Instagram','app','https://www.instagram.com/'],['X','app','https://x.com/intent/post?text='+encodeURIComponent('LIFE BOOK #LIFEBOOK')],['TikTok','app','https://www.tiktok.com/upload'],['YouTube','app','https://www.youtube.com/upload'],['note','app','https://note.com/']];
     // v178.77：SNS のボタンは、押すとすぐ、その SNS（ログインしたままのアプリ・ページ）が開く。1回使った SNS はおぼえておいて、次からは「⭐ いつもの SNS」として、いちばん上に出す
     var fav=[]; try{ fav=JSON.parse(localStorage.getItem('lb.sns')||'[]'); if(!Array.isArray(fav)) fav=[]; }catch(e){ fav=[]; }
     var keep=function(n){ try{ fav=[n].concat(fav.filter(function(x){ return x!==n; })).slice(0,6); localStorage.setItem('lb.sns',JSON.stringify(fav)); }catch(e){} };
-    var mk=function(title,list,star){ if(!list.length) return; var lb=document.createElement('p'); lb.className='gwm-sl'; lb.textContent=title; bx.appendChild(lb); var gr=document.createElement('div'); gr.className='gwm-sns'; list.forEach(function(q){ var a=document.createElement('a'); a.className='gwm-sb'+(star?' gwm-fv':''); a.href=q[2]; a.target='_blank'; a.rel='noopener'; a.textContent=q[0]; a.addEventListener('click',function(){ keep(q[0]); nt.textContent='「'+q[0]+'」が開きます。保存した動画をえらんで投稿してね。（まだなら、先に「携帯の写真に保存」を）'; }); gr.appendChild(a); }); bx.appendChild(gr); };
+    var mk=function(title,list,star){ if(!list.length) return; var lb=document.createElement('p'); lb.className='gwm-sl'; lb.textContent=title; bx.appendChild(lb); var gr=document.createElement('div'); gr.className='gwm-sns'; list.forEach(function(q){ var a=document.createElement('a'); a.className='gwm-sb'+(star?' gwm-fv':''); a.href=q[2]; a.target='_blank'; a.rel='noopener'; a.textContent=q[0]; a.addEventListener('click',function(){ keep(q[0]); nt.textContent='「'+q[0]+'」が開きます。保存した動画を選んで投稿してね。（まだなら、先に「携帯の写真に保存」を）'; }); gr.appendChild(a); }); bx.appendChild(gr); };
     var F=fav.map(function(n){ for(var k=0;k<SNS.length;k++) if(SNS[k][0]===n) return SNS[k]; return null; }).filter(Boolean), O=SNS.filter(function(q){ return fav.indexOf(q[0])<0; });
-    mk('⭐ いつもの SNS（押すと、すぐ開きます）',F,true); mk(F.length?'📤 ほかの SNS':'📤 SNS にシェア（押すと、その SNS が開きます）',O,false); if(can){ var ot=document.createElement('button'); ot.type='button'; ot.className='gwm-ot'; ot.textContent='ほかのアプリにシェア（携帯の共有の画面を開く）'; ot.addEventListener('click',sh('出てきた画面で、アプリをえらんでね。')); bx.appendChild(ot); }
+    mk('⭐ いつもの SNS（押すと、すぐ開きます）',F,true); mk(F.length?'📤 ほかの SNS':'📤 SNS にシェア（押すと、その SNS が開きます）',O,false); if(can){ var ot=document.createElement('button'); ot.type='button'; ot.className='gwm-ot'; ot.textContent='ほかのアプリにシェア（携帯の共有の画面を開く）'; ot.addEventListener('click',sh('出てきた画面で、アプリを選んでね。')); bx.appendChild(ot); }
   }).catch(function(err){ try{ console.warn('[gwmovie]',err); }catch(_){} if(wait.isConnected) wait.textContent='動画を作れませんでした。'; nt.textContent='アルバムの中では、そのまま動かして見られます。SNS には、携帯の「画面収録」で撮った動画をのせてね。'; }); }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.getElementById('gwMovie')) close(); });
 /* 「📤 SNS にシェア」などのボタン：data-gwmovie="（動く写真をふくむ親の CSS セレクタ）" */

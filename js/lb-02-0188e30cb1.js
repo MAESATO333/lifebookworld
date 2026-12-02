@@ -125,7 +125,7 @@ let _fbLi={ id:'', u:null }; function fbListen(){ const { collection, onSnapshot
     try{ _fhCache=null; }catch(_){}
     fbPush(); // 新しい相手に、こちらのChannelも届ける
     accepted.concat(fresh).forEach(x=>frAnnounce(x.id));
-    if(accepted.length){ const o=accepted[accepted.length-1]; alertFriend(`${o.by||'友だち'}さんが受けてくれました。${o.by||'友だち'}さんと、つながりました！ ふたりの Channel は、人生のどこかで出会います。`); }
+    if(accepted.length){ const o=accepted[accepted.length-1]; alertFriend(`${o.by||'友だち'}さんが受けてくれました。${o.by||'友だち'}さんと、つながりました！ 二人の Channel は、人生のどこかで出会います。`); }
     else if(fresh.length){ const o=fresh[fresh.length-1]; afterFriend(o,'ok'); }
     else { try{ if(typeof load==='function'&&typeof st!=='undefined'&&st) load(); if(typeof render==='function') render(); }catch(_){} }
   },e=>{ _fbLi.u=null; try{ console.warn('[fbsync] 受け箱を読めませんでした',e&&e.code||e); }catch(_){} }); }
@@ -193,10 +193,10 @@ function fbFofJoined(){ const me=myId(), fr=fbFriends(), mine=new Map(fr.map(f=>
   return Object.values(out).slice(0,30); }
 function fbFofHTML(){ const on=fbOnline(); const reqs=on?FB_REQS:[], cands=fbCandidates(), asked=store.get(KEY_FOFASK,[]), can=!!myHero()&&on, joined=fbFofJoined(); if(!fbFriends().length) return '';
   let h='<div class="fof">';
-  if(!on) h+='<p class="tiny muted">いま、サーバーにつないでいます。「つながる」を押しておくと、つながった時に自動で申しこみます。</p>';
+  if(!on) h+='<p class="tiny muted">いま、サーバーにつないでいます。「つながる」を押しておくと、つながった時に自動で申し込みます。</p>';
   if(reqs.length) h+=`<h3 class="fof-h fof-h-in">💌 あなたに「つながりたい」が届いています</h3><p class="tiny muted">「つながる」を押すと、すぐにつながります。</p><ul class="fof-l">${reqs.map(x=>`<li><span class="fof-n"><b>${esc(x.by||'だれか')}さん</b><small>${esc(fbViaName(x.via))}さんの友だち</small></span><span class="fof-b"><button type="button" class="fof-ok" data-acc="${esc(x.from)}">つながる</button><button type="button" class="fof-no" data-dec="${esc(x.from)}">今はしない</button></span></li>${fofRes(x.from)}`).join('')}</ul>`;
   if(cands.length) h+=`<h3 class="fof-h">友だちの友だち</h3><p class="tiny muted">共通の友だちがいる人だけが出ます。「つながる」を押すと、相手に「つながりたい」が届きます。<b>相手がOKを押すと、つながります。</b></p><ul class="fof-l">${cands.map(c=>{ const v=c.via.map(x=>esc(x.by)+'さん').join('、');
-      return `<li><span class="fof-n"><small>${v}の友だち</small><b>${esc(c.by||'友だち')}さん</b></span><span class="fof-b">${asked.includes(c.id)?'<span class="fof-wait">申しこみました<small>相手がOKすると、つながります</small></span>':store.get('fof.askq',[]).includes(c.id)?'<span class="fof-wait">申しこみ予定<small>サーバーにつながったら、自動で申しこみます</small></span>':`<button type="button" class="fof-ok" data-ask="${esc(c.id)}"${myHero()?'':' disabled'}>つながる</button>`}</span></li>${fofRes(c.id)}`; }).join('')}</ul>${myHero()?'':'<p class="tiny muted">Channel が生まれると、「つながりたい」を送れます。</p>'}`;
+      return `<li><span class="fof-n"><small>${v}の友だち</small><b>${esc(c.by||'友だち')}さん</b></span><span class="fof-b">${asked.includes(c.id)?'<span class="fof-wait">申し込みました<small>相手がOKすると、つながります</small></span>':store.get('fof.askq',[]).includes(c.id)?'<span class="fof-wait">申し込み予定<small>サーバーにつながったら、自動で申し込みます</small></span>':`<button type="button" class="fof-ok" data-ask="${esc(c.id)}"${myHero()?'':' disabled'}>つながる</button>`}</span></li>${fofRes(c.id)}`; }).join('')}</ul>${myHero()?'':'<p class="tiny muted">Channel が生まれると、「つながりたい」を送れます。</p>'}`;
   if(!cands.length&&!reqs.length) h+=`<h3 class="fof-h">友だちの友だち</h3><p class="tiny muted">${joined.length?'いまは、新しい「友だちの友だち」はいません。':'いまは、まだ「友だちの友だち」はいません。友だちが、ほかの人ともつながると、ここに出ます。'}</p>`;
   h+='<p class="fof-note">つながっても、メッセージのやり取りは出来ません。</p>';
   // v178.21：いま動いている版がわかるように（小さく）
@@ -227,7 +227,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
     if(!ok&&!/permission/.test(FB_LASTERR)){ fofQueue(id); fofShow(id,`通信が不安定なので、つながったら自動で${(c&&c.by)||'相手'}さんに「つながりたい」を送ります。`,true); return; }
     fofShow(id, ok?`${(c&&c.by)||'相手'}さんに「つながりたい」を送りました！ ${(c&&c.by)||'相手'}さんがOKを押すと、つながります。つながったら、お知らせします。`:`送れませんでした。通信のよいところで、もう一度押してください。${FB_LASTERR?'（'+FB_LASTERR+'）':''}`, ok); }; });
   d.querySelectorAll('[data-acc]').forEach(b=>{ b.onclick=async()=>{ if(b.disabled) return; b.disabled=true; b.textContent='つないでいます…'; const id=b.dataset.acc; const x=FB_REQS.find(r=>r.from===id); let ok=false; try{ ok=await fbAccept(id); }catch(e){}
-    if(ok) fbDlgRefresh(`${(x&&x.by)||'相手'}さんと、つながりました！ ふたりの Channel は、人生のどこかで出会います。`); fofShow(id, ok?`${(x&&x.by)||'相手'}さんと、つながりました！`:'うまくつながれませんでした。通信のよいところで、もう一度押してください。', ok);
+    if(ok) fbDlgRefresh(`${(x&&x.by)||'相手'}さんと、つながりました！ 二人の Channel は、人生のどこかで出会います。`); fofShow(id, ok?`${(x&&x.by)||'相手'}さんと、つながりました！`:'うまくつながれませんでした。通信のよいところで、もう一度押してください。', ok);
     if(ok){ setTimeout(()=>{ const m=document.getElementById('frMsg'); if(m) try{ m.scrollIntoView({ block:'center', behavior:'smooth' }); }catch(_){} },120); } }; });
   d.querySelectorAll('[data-dec]').forEach(b=>{ b.onclick=()=>fbDecline(b.dataset.dec); });
   return r; }; })();
@@ -250,7 +250,7 @@ function frNewCalc(){ const s=frSeen(), n=frNowIds(); if(!s){ store.set('fr.seen
 function frMarkSeen(){ const n=frNowIds(), s=frSeen()||{ fr:[], fo:[] }; store.set('fr.seen',{ fr:[...new Set((s.fr||[]).concat(n.fr))].slice(-400), fo:[...new Set((s.fo||[]).concat(n.fo))].slice(-400) }); }
 function frNewHTML(){ const x=frNewCalc(); if(!x.fr.length&&!x.fo.length) return '';
   const nm=a=>a.slice(0,4).map(f=>esc(f.by||'友だち')+'さん').join('、')+(a.length>4?' ほか':'');
-  return `<div class="frnew" role="status"><b class="frnew-t">🎉 前に来た時から、つながりが ふえました！</b>${x.fr.length?`<p>👥 新しい友だち：${x.fr.length}人（${nm(x.fr)}）</p>`:''}${x.fo.length?`<p>🌱 新しい「友だちの友だち」：${x.fo.length}人（${nm(x.fo)}）</p>`:''}<span class="frnew-b"><button type="button" class="frnew-go" data-frnew="go">見てみる</button><button type="button" class="frnew-x" data-frnew="x">とじる</button></span></div>`; }
+  return `<div class="frnew" role="status"><b class="frnew-t">🎉 前に来た時から、つながりが 増えました！</b>${x.fr.length?`<p>👥 新しい友だち：${x.fr.length}人（${nm(x.fr)}）</p>`:''}${x.fo.length?`<p>🌱 新しい「友だちの友だち」：${x.fo.length}人（${nm(x.fo)}）</p>`:''}<span class="frnew-b"><button type="button" class="frnew-go" data-frnew="go">見てみる</button><button type="button" class="frnew-x" data-frnew="x">とじる</button></span></div>`; }
 function frNewPlace(){ try{ const app=document.getElementById('app'); if(!app||typeof page==='undefined'||page!=='home'||(typeof viewing!=='undefined'&&viewing)) return; if(app.querySelector('.frnew')) return;
   const h=frNewHTML(); if(!h) return; const home=app.querySelector('.home'); if(!home) return; const box=document.createElement('div'); box.innerHTML=h; home.prepend(box.firstElementChild); }catch(e){} }
 (function(){ if(typeof render1!=='function') return; const _r=render1; render1=function(){ const r=_r.apply(this,arguments); frNewPlace(); return r; }; })();
@@ -469,7 +469,7 @@ async function lbShareMake(el){ var src=null, w=0, h=0; var tag=el.tagName.toLow
   var blob=await new Promise(function(ok){ cv.toBlob(function(b){ ok(b); },'image/png'); }); if(!blob) throw new Error('blob'); return blob; }
 function lbShareClose(){ var d=document.getElementById('lbShare'); if(d){ try{ var u=d.dataset.url; if(u) URL.revokeObjectURL(u); }catch(e){} d.remove(); } }
 function lbShareOpen(el){ lbShareClose(); var d=document.createElement('div'); d.id='lbShare'; d.className='lbs'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','写真を SNS にシェア');
-  d.innerHTML='<div class="lbs-in"><h3 class="lbs-h">📤 写真を SNS にシェア</h3><div class="lbs-pv"><p class="lbs-wait">写真を用意しています…</p></div><div class="lbs-b"></div><p class="lbs-n"></p><button type="button" class="lbs-x">← もどる</button></div>'; document.body.appendChild(d);
+  d.innerHTML='<div class="lbs-in"><h3 class="lbs-h">📤 写真を SNS にシェア</h3><div class="lbs-pv"><p class="lbs-wait">写真を用意しています…</p></div><div class="lbs-b"></div><p class="lbs-n"></p><button type="button" class="lbs-x">← 戻る</button></div>'; document.body.appendChild(d);
   d.addEventListener('click',function(e){ if(e.target===d||e.target.closest('.lbs-x')) lbShareClose(); });
   lbShareMake(el).then(function(blob){ if(!document.getElementById('lbShare')) return; var dt=new Date(), z=function(n){ return (n<10?'0':'')+n; }; var name='lifebook-'+dt.getFullYear()+z(dt.getMonth()+1)+z(dt.getDate())+'-'+z(dt.getHours())+z(dt.getMinutes())+z(dt.getSeconds())+'.png';
     var file=null; try{ file=new File([blob],name,{ type:'image/png' }); }catch(e){} var url=URL.createObjectURL(blob); d.dataset.url=url; d.querySelector('.lbs-pv').innerHTML='<img alt="シェアする写真" src="'+url+'">';
@@ -477,17 +477,17 @@ function lbShareOpen(el){ lbShareClose(); var d=document.createElement('div'); d
     // 携帯の「写真」アプリに入れられるのは、携帯の「共有」の画面の「画像を保存」だけ。だから、保存もシェアも、共有の画面を開く
     var sh=function(msg){ return function(){ nt.textContent=msg; try{ navigator.share({ files:[file], title:'LIFE BOOK' }).catch(function(err){ if(err&&err.name!=='AbortError') nt.textContent='うまく開けませんでした。もう一度押してみてね。'; }); }catch(err){ nt.textContent='うまく開けませんでした。もう一度押してみてね。'; } }; };
     if(can){ var b1=document.createElement('button'); b1.type='button'; b1.className='lbs-go'; b1.textContent='📱 携帯の写真に保存'; b1.addEventListener('click',sh('出てきた画面で「画像を保存」を押すと、携帯の写真アプリに入ります。')); bx.appendChild(b1);
-      nt.textContent='①「携帯の写真に保存」→ 出てきた画面で「画像を保存」。　② 下の SNS を押すと、その SNS が開くので、保存した写真をえらんで投稿してね。'; }
-    else { var a=document.createElement('a'); a.className='lbs-sv'; a.href=url; a.download=name; a.textContent='💾 画像を保存'; bx.appendChild(a); nt.textContent='この端末では、画像を保存してから、SNS のアプリで写真をえらんで投稿してね。'; }
+      nt.textContent='①「携帯の写真に保存」→ 出てきた画面で「画像を保存」。　② 下の SNS を押すと、その SNS が開くので、保存した写真を選んで投稿してね。'; }
+    else { var a=document.createElement('a'); a.className='lbs-sv'; a.href=url; a.download=name; a.textContent='💾 画像を保存'; bx.appendChild(a); nt.textContent='この端末では、画像を保存してから、SNS のアプリで写真を選んで投稿してね。'; }
 
     // SNS ごとのボタン。どの SNS も、①先に携帯の写真に保存 → ②その SNS のアプリを開いて、保存した写真をえらんで投稿する（Web のページから、SNS のアプリへ直接わたすことは、携帯の決まりでできない）。「○○ を開く」で、そのアプリが開く
     var SNS=[['LINE','app','https://line.me/R/'],['Instagram','app','https://www.instagram.com/'],['X','app','https://x.com/intent/post?text='+encodeURIComponent('LIFE BOOK #LIFEBOOK')],['TikTok','app','https://www.tiktok.com/upload'],['YouTube','app','https://www.youtube.com/'],['note','app','https://note.com/']];
     // v178.77：SNS のボタンは、押すとすぐ、その SNS（ログインしたままのアプリ・ページ）が開く。1回使った SNS はおぼえておいて、次からは「⭐ いつもの SNS」として、いちばん上に出す
     var fav=[]; try{ fav=JSON.parse(localStorage.getItem('lb.sns')||'[]'); if(!Array.isArray(fav)) fav=[]; }catch(e){ fav=[]; }
     var keep=function(n){ try{ fav=[n].concat(fav.filter(function(x){ return x!==n; })).slice(0,6); localStorage.setItem('lb.sns',JSON.stringify(fav)); }catch(e){} };
-    var mk=function(title,list,star){ if(!list.length) return; var lb=document.createElement('p'); lb.className='lbs-sl'; lb.textContent=title; bx.appendChild(lb); var gr=document.createElement('div'); gr.className='lbs-sns'; list.forEach(function(q){ var a=document.createElement('a'); a.className='lbs-sb'+(star?' lbs-fv':''); a.href=q[2]; a.target='_blank'; a.rel='noopener'; a.textContent=q[0]; a.addEventListener('click',function(){ keep(q[0]); nt.textContent='「'+q[0]+'」が開きます。保存した写真をえらんで投稿してね。（まだなら、先に「携帯の写真に保存」を）'; }); gr.appendChild(a); }); bx.appendChild(gr); };
+    var mk=function(title,list,star){ if(!list.length) return; var lb=document.createElement('p'); lb.className='lbs-sl'; lb.textContent=title; bx.appendChild(lb); var gr=document.createElement('div'); gr.className='lbs-sns'; list.forEach(function(q){ var a=document.createElement('a'); a.className='lbs-sb'+(star?' lbs-fv':''); a.href=q[2]; a.target='_blank'; a.rel='noopener'; a.textContent=q[0]; a.addEventListener('click',function(){ keep(q[0]); nt.textContent='「'+q[0]+'」が開きます。保存した写真を選んで投稿してね。（まだなら、先に「携帯の写真に保存」を）'; }); gr.appendChild(a); }); bx.appendChild(gr); };
     var F=fav.map(function(n){ for(var k=0;k<SNS.length;k++) if(SNS[k][0]===n) return SNS[k]; return null; }).filter(Boolean), O=SNS.filter(function(q){ return fav.indexOf(q[0])<0; });
-    mk('⭐ いつもの SNS（押すと、すぐ開きます）',F,true); mk(F.length?'📤 ほかの SNS':'📤 SNS にシェア（押すと、その SNS が開きます）',O,false); if(can){ var ot=document.createElement('button'); ot.type='button'; ot.className='lbs-ot'; ot.textContent='ほかのアプリにシェア（携帯の共有の画面を開く）'; ot.addEventListener('click',sh('出てきた画面で、アプリをえらんでね。')); bx.appendChild(ot); }
+    mk('⭐ いつもの SNS（押すと、すぐ開きます）',F,true); mk(F.length?'📤 ほかの SNS':'📤 SNS にシェア（押すと、その SNS が開きます）',O,false); if(can){ var ot=document.createElement('button'); ot.type='button'; ot.className='lbs-ot'; ot.textContent='ほかのアプリにシェア（携帯の共有の画面を開く）'; ot.addEventListener('click',sh('出てきた画面で、アプリを選んでね。')); bx.appendChild(ot); }
   }).catch(function(err){ try{ console.warn('[share]',err); }catch(_){} var pv=d.querySelector('.lbs-pv'); if(pv) pv.innerHTML='<p class="lbs-wait">この写真は、画像にできませんでした。画面の写真（スクリーンショット）でシェアしてね。</p>'; }); }
 document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-lbshare]'); if(!b) return; e.preventDefault(); e.stopPropagation(); var root=null; try{ root=b.closest(b.dataset.lbshare||'li'); }catch(_){} root=root||b.parentElement;
   var el=root&&root.querySelector('.gw-ph svg,.gw-ph canvas,.gw-ph img,.mbx-stage svg,.mbx-stage img,.ph-img svg,figure svg,figure canvas,figure img'); if(!el&&root) el=root.querySelector('svg,canvas,img'); if(!el) return; lbShareOpen(el); },true);
@@ -517,7 +517,7 @@ function pwaNoteHTML(pos){ if(typeof IN_APP!=='undefined'&&IN_APP) return ''; co
     <p class="pwa-nl">検索から入ると、別の人として始まってしまうことがあります。一度だけ、下のやり方で LIFE BOOK のアイコンを作ってください。そのあとは、<b>そのアイコンから入れば、毎回同じ自分</b>です。</p>
     ${_pwaDone?'<p class="pwa-ok">アイコンを作りました。これからは、アイコンから開いてください。</p>':_pwaPrompt?'<button class="pwa-go" type="button" id="pwaGo">アイコンを作る</button>':''}
     <ul class="pwa-rows">${rows.map(([k,n,t])=>`<li${k===PWA_DEV?' class="is-me"':''}><b class="pwa-dn">${n}${k===PWA_DEV?'<span class="pwa-you">いまの端末</span>':''}</b><span>${t}</span></li>`).join('')}</ul>
-    ${pos==='bottom'?'':'<button class="pwa-set" type="button" id="pwaSetDone">アイコンを作りました（次から、この案内をたたむ）</button>'}
+    ${pos==='bottom'?'':'<button class="pwa-set" type="button" id="pwaSetDone">アイコンを作りました（次から、この案内を畳む）</button>'}
     ${carry?'<p class="pwa-cy">iPhone では、アイコンから初めて開くと、新しい人生から始まります。そのあとは、アイコンから入れば毎回同じ人生です。</p>':''}`;
   if(pos==='bottom') return `<details class="pwa-note pwa-bottom" aria-label="いつも同じ自分で入る方法"><summary class="pwa-nh">※ いつも同じ自分で入るために（設定ずみ）</summary>${inner}</details>`;
   return `<aside class="pwa-note" aria-label="いつも同じ自分で入る方法"><p class="pwa-nh">※ いつも同じ自分で入るために</p>${inner}</aside>`; }
@@ -722,12 +722,12 @@ function pgFood(k){ return PG_FOOD[k]||'🍎 おやつ'; }
 const PG_KINDS=[['love','💗','可愛い！'],['food','🎁','ごはん'],['toy','🧸','おもちゃ'],['snack','🍪','おやつ'],['wear','🎀','おしゃれ'],['bed','🛏️','ベッド'],['flower','💐','お花'],['bath','🪮','おていれ'],['cake','🎂','ケーキ']];
 const PG_KSET=PG_KINDS.map(x=>x[0]);
 const PG_ITEMS={
- toy:{ dog:['🎾 ボール','🪢 かみかみロープ','🥏 フリスビー'], cat:['🪶 ねこじゃらし','🐭 ねずみのおもちゃ','🧶 毛糸玉'], bird:['🔔 すずのおもちゃ','🪜 小さなはしご','🪞 小さなかがみ'], rabbit:['🪵 かじり木','📦 くぐれるトンネル'], fish:['🌿 水草のトンネル','🏺 くぐれるつぼ'], hamster:['🎡 回し車','📦 くぐれるトンネル'], kangaroo:['⚽ 大きなボール'], panda:['🛞 タイヤのブランコ','⚽ 大きなボール'], polarbear:['🛢️ 水にうかぶ たる','⚽ 大きなボール'], goat:['🪵 のぼれる台','⚽ ボール'], sheep:['⚽ やわらかいボール'], lion:['🔴 大きなボール','🪵 かじれる丸太'], cheetah:['🪢 ひものおもちゃ','🔴 大きなボール'], giraffe:['🌿 葉っぱのパズル箱'], elephant:['🔴 大きなボール','🛞 大きなタイヤ'], eagle:['🪵 新しいとまり木'], hawk:['🪵 新しいとまり木'], whale:['⚽ うかぶ大きなボール'], dino:['🪵 大きな丸太','🔴 大きなボール'] },
- snack:{ dog:['🥩 ジャーキー','🍠 ふかしたさつまいも'], cat:['🐟 にぼし','🐟 かつおぶし'], bird:['🌾 あわの穂'], rabbit:['🍎 りんご ひとかけ','🌿 パセリ'], fish:['🐛 アカムシ'], hamster:['🎃 かぼちゃの種','🥦 ブロッコリー'], kangaroo:['🥕 にんじん','🍠 さつまいも'], panda:['🍎 りんご','🎋 たけのこ'], polarbear:['🐟 おさかな'], goat:['🍃 やわらかい葉っぱ','🥕 にんじん'], sheep:['🍎 りんご','🥕 にんじん'], lion:['🍖 骨つき肉'], cheetah:['🍗 とり肉'], giraffe:['🥬 レタス','🥕 にんじん'], elephant:['🍌 バナナ','🍉 すいか'], eagle:['🐟 おさかな'], hawk:['🍗 とり肉'], whale:['🐟 小魚'], dino:['🌿 シダの葉'], dinoM:['🍖 大きなお肉'] },
- wear:{ dog:['🎀 リボン','🧣 バンダナ','👒 小さな帽子','🔔 首輪'], cat:['🎀 リボン','🔔 すずの首輪','🧣 バンダナ'], bird:['🌸 とまり木のかざり'], rabbit:['🎀 リボン','🧣 小さなバンダナ'], fish:['🏯 水そうのかざり','🐚 かざりの貝がら'], hamster:['🎀 小さなリボン'], kangaroo:['🎀 リボン','🧣 バンダナ'], panda:['🎀 リボン','🌼 花のかんむり'], polarbear:['🎀 リボン','🌼 花のかんむり'], goat:['🔔 カウベル','🎀 リボン'], sheep:['🔔 カウベル','🎀 リボン'], lion:['🌼 花のかんむり'], cheetah:['🎀 リボン'], giraffe:['🧣 長いマフラー'], elephant:['👒 大きな帽子','🎀 リボン'], eagle:['🌸 とまり木のかざり'], hawk:['🌸 とまり木のかざり'], whale:['🐚 かざりの貝がら'], dino:['🎀 大きなリボン','🌼 花のかんむり'] },
+ toy:{ dog:['🎾 ボール','🪢 かみかみロープ','🥏 フリスビー'], cat:['🪶 ねこじゃらし','🐭 ねずみのおもちゃ','🧶 毛糸玉'], bird:['🔔 すずのおもちゃ','🪜 小さなはしご','🪞 小さなかがみ'], rabbit:['🪵 かじり木','📦 くぐれるトンネル'], fish:['🌿 水草のトンネル','🏺 くぐれるつぼ'], hamster:['🎡 回し車','📦 くぐれるトンネル'], kangaroo:['⚽ 大きなボール'], panda:['🛞 タイヤのブランコ','⚽ 大きなボール'], polarbear:['🛢️ 水に浮かぶ たる','⚽ 大きなボール'], goat:['🪵 のぼれる台','⚽ ボール'], sheep:['⚽ やわらかいボール'], lion:['🔴 大きなボール','🪵 かじれる丸太'], cheetah:['🪢 ひものおもちゃ','🔴 大きなボール'], giraffe:['🌿 葉っぱのパズル箱'], elephant:['🔴 大きなボール','🛞 大きなタイヤ'], eagle:['🪵 新しいとまり木'], hawk:['🪵 新しいとまり木'], whale:['⚽ 浮かぶ大きなボール'], dino:['🪵 大きな丸太','🔴 大きなボール'] },
+ snack:{ dog:['🥩 ジャーキー','🍠 ふかしたさつまいも'], cat:['🐟 にぼし','🐟 かつおぶし'], bird:['🌾 あわの穂'], rabbit:['🍎 りんご ひとかけ','🌿 パセリ'], fish:['🐛 アカムシ'], hamster:['🎃 かぼちゃの種','🥦 ブロッコリー'], kangaroo:['🥕 にんじん','🍠 さつまいも'], panda:['🍎 りんご','🎋 たけのこ'], polarbear:['🐟 おさかな'], goat:['🍃 やわらかい葉っぱ','🥕 にんじん'], sheep:['🍎 りんご','🥕 にんじん'], lion:['🍖 骨付き肉'], cheetah:['🍗 とり肉'], giraffe:['🥬 レタス','🥕 にんじん'], elephant:['🍌 バナナ','🍉 すいか'], eagle:['🐟 おさかな'], hawk:['🍗 とり肉'], whale:['🐟 小魚'], dino:['🌿 シダの葉'], dinoM:['🍖 大きなお肉'] },
+ wear:{ dog:['🎀 リボン','🧣 バンダナ','👒 小さな帽子','🔔 首輪'], cat:['🎀 リボン','🔔 すずの首輪','🧣 バンダナ'], bird:['🌸 とまり木の飾り'], rabbit:['🎀 リボン','🧣 小さなバンダナ'], fish:['🏯 水槽の飾り','🐚 飾りの貝殻'], hamster:['🎀 小さなリボン'], kangaroo:['🎀 リボン','🧣 バンダナ'], panda:['🎀 リボン','🌼 花のかんむり'], polarbear:['🎀 リボン','🌼 花のかんむり'], goat:['🔔 カウベル','🎀 リボン'], sheep:['🔔 カウベル','🎀 リボン'], lion:['🌼 花のかんむり'], cheetah:['🎀 リボン'], giraffe:['🧣 長いマフラー'], elephant:['👒 大きな帽子','🎀 リボン'], eagle:['🌸 とまり木の飾り'], hawk:['🌸 とまり木の飾り'], whale:['🐚 飾りの貝殻'], dino:['🎀 大きなリボン','🌼 花のかんむり'] },
  bed:{ dog:['🛏️ ふかふかベッド','🧺 クッションのかご'], cat:['🛏️ ドーム型ベッド','🛏️ ねこ用ハンモック'], bird:['🪺 ふかふかの巣'], rabbit:['🌾 牧草のおうち'], fish:['🪨 かくれ家の石'], hamster:['🏠 わらの巣箱'], kangaroo:['🌾 わらのベッド'], panda:['🛏️ 木の上のベッド'], polarbear:['🧊 ひんやりマット'], goat:['🌾 ふかふかのわら'], sheep:['🌾 ふかふかのわら'], lion:['🪵 日なたの台'], cheetah:['🪵 日なたの台'], giraffe:['🏖️ やわらかい砂の寝床'], elephant:['🏖️ 砂のまくら'], eagle:['🪺 大きな巣'], hawk:['🪺 大きな巣'], whale:['🌊 しずかな入り江'], dino:['🌿 シダのベッド'] },
  flower:{ all:['💐 小さな花束','🍀 四つ葉のクローバー','🌻 ひまわり','🌹 バラ'] },
- bath:{ dog:['🫧 シャンプー','🪮 ブラッシング'], cat:['🪮 ブラッシング'], bird:['💦 水あび'], rabbit:['🪮 ブラッシング'], fish:['🫧 水そうのおそうじ'], hamster:['🏖️ 砂あび'], kangaroo:['🪮 ブラッシング'], panda:['🪮 ブラッシング'], polarbear:['🏊 プール'], goat:['🪮 ブラッシング'], sheep:['🪮 ブラッシング'], lion:['🪮 ブラッシング'], cheetah:['🪮 ブラッシング'], giraffe:['🪮 ブラッシング'], elephant:['💦 水あび','🟤 どろあび'], eagle:['💦 水あび'], hawk:['💦 水あび'], whale:['🫧 あわのシャワー'], dino:['🟤 どろあび'] },
+ bath:{ dog:['🫧 シャンプー','🪮 ブラッシング'], cat:['🪮 ブラッシング'], bird:['💦 水あび'], rabbit:['🪮 ブラッシング'], fish:['🫧 水槽のおそうじ'], hamster:['🏖️ 砂浴び'], kangaroo:['🪮 ブラッシング'], panda:['🪮 ブラッシング'], polarbear:['🏊 プール'], goat:['🪮 ブラッシング'], sheep:['🪮 ブラッシング'], lion:['🪮 ブラッシング'], cheetah:['🪮 ブラッシング'], giraffe:['🪮 ブラッシング'], elephant:['💦 水あび','🟤 どろあび'], eagle:['💦 水あび'], hawk:['💦 水あび'], whale:['🫧 あわのシャワー'], dino:['🟤 どろあび'] },
  cake:{ dog:['🎂 わんちゃん用ケーキ'], cat:['🎂 おさかなのケーキ'], bird:['🎂 たねのケーキ'], rabbit:['🎂 牧草とにんじんのケーキ'], fish:['🎂 えさのケーキ'], hamster:['🎂 たねのケーキ'], kangaroo:['🎂 野菜のケーキ'], panda:['🎂 竹と氷のケーキ'], polarbear:['🎂 おさかなの氷ケーキ'], goat:['🎂 野菜のケーキ'], sheep:['🎂 野菜のケーキ'], lion:['🎂 お肉のケーキ'], cheetah:['🎂 お肉のケーキ'], giraffe:['🎂 葉っぱのケーキ'], elephant:['🎂 くだもののケーキ'], eagle:['🎂 おさかなのケーキ'], hawk:['🎂 お肉のケーキ'], whale:['🎂 小魚のケーキ'], dino:['🎂 シダのケーキ'], dinoM:['🎂 お肉のケーキ'] } };
 function pgKindOf(pet){ let k=String(pet&&pet.k||''); if(k==='goldfish') k='fish'; try{ const b=PB_ALL[pet.p]; if(b&&b.kind) k=b.kind; if(k==='dino'&&b&&b.meat) k='dinoM'; }catch(e){} return k; }
 function pgItems(k,pet){ const T=PG_ITEMS[k]; if(!T) return []; const sk=pgKindOf(pet); return T.all||T[sk]||T[sk==='dinoM'?'dino':sk]||T.dog; }
@@ -747,7 +747,7 @@ function pgLabel(k,st){ return st==='sent'?pgIco(k)+' 贈りました':st==='q'?
 function pgBtns(p){ if(!p||p.g||!p.oid) return ''; const st=k=>pgSent(p.oid,k)?'sent':pgQueued(p.oid,k)?'q':''; const pet=pgPetOf(p.oid)||p, bd=pgBday(pet);
   // v178.84：9つを小さなボタンにして、横にスクロールして選べる（スマホで1列）。ケーキはお誕生日の日だけ
   const ks=PG_KSET.filter(k=>k!=='cake'||bd); if(bd){ ks.splice(ks.indexOf('cake'),1); ks.unshift('cake'); }
-  return `${bd?`<small class="pg-bd">🎉 きょうは${esc(pet.b||'このペット')}のお誕生日！ ケーキも贈れます</small>`:''}<span class="pg-btns" data-pg-row="1">${ks.map(k=>{ const S=st(k); return `<button type="button" class="pg-b pg-${k}" data-pg="${esc(p.oid)}|${k}" ${S?'disabled':''}>${pgLabel(k,S)}</button>`; }).join('')}</span><small class="pg-sc">👉 よこにスクロールすると、ほかのプレゼントもあります</small>`; }
+  return `${bd?`<small class="pg-bd">🎉 今日は${esc(pet.b||'このペット')}のお誕生日！ ケーキも贈れます</small>`:''}<span class="pg-btns" data-pg-row="1">${ks.map(k=>{ const S=st(k); return `<button type="button" class="pg-b pg-${k}" data-pg="${esc(p.oid)}|${k}" ${S?'disabled':''}>${pgLabel(k,S)}</button>`; }).join('')}</span><small class="pg-sc">👉 よこにスクロールすると、ほかのプレゼントもあります</small>`; }
 function pgNote(btn,t){ try{ const w=btn&&btn.closest('.pg-btns'); if(!w) return; let n=w.parentNode.querySelector('.pg-note'); if(!n){ n=document.createElement('small'); n.className='pg-note'; w.insertAdjacentElement('afterend',n); } n.textContent=t; }catch(_){} }
 function pgBtnSet(oid,k,st){ try{ document.querySelectorAll('[data-pg]').forEach(b=>{ if(b.dataset.pg===oid+'|'+k){ b.textContent=pgLabel(k,st); b.disabled=!!st; } }); }catch(_){} }
 function pgEnqueue(oid,k,btn){ const q=pgQ(); q[oid+'|'+k+'|'+pgDay()]=(k==='love'&&pgMsgOf(oid))||1; store.set('pg.queue',q); pgBtnSet(oid,k,'q');
@@ -792,13 +792,13 @@ let _pgL=false; const _pgLs={};
 function pgListen(lid){ const me0=myId(), id=lid||me0, al=id!==me0; if(!al&&_pgL) return; if(_pgLs[id]||!pgOn()) return; if(LBBK.wait('pg'+id)) return; _pgLs[id]=1; if(!al) _pgL=true; const { collection, onSnapshot, deleteDoc }=FB.D;
   onSnapshot(collection(FB.db,'ids',id,'gift'),snap=>{ LBBK.ok('pg'+id); const got=[];
     snap.forEach(d=>{ const x=d.data()||{}; if(!PG_KSET.includes(x.k)) return; got.push({ id:(al?id+'/':'')+d.id, did:d.id, by:String(x.by||'友だち').slice(0,20), k:x.k, f:String(x.f||'').slice(0,20), t:+x.t||Date.now(), rt:Date.now() }); });
-    if(!got.length) return; const p=typeof mpGet==='function'&&mpGet(); if(!p) return; /* v178.12：ペットがまだいない時は、受けとらずに置いておく */ const seen=store.get('pg.seen',[]);
+    if(!got.length) return; const p=typeof mpGet==='function'&&mpGet(); if(!p) return; /* v178.12：ペットがまだいない時は、受け取らずに置いておく */ const seen=store.get('pg.seen',[]);
     const nu=got.filter(g=>!seen.includes(g.id)); if(nu.length){ store.set('pg.seen',seen.concat(nu.map(g=>g.id)).slice(-300));
       if(p){ if(typeof pmCounts==='function'){ const c0=pmCounts(p); p.gotL=c0.l; p.gotF=c0.f; p.gotO=c0.o||0; } p.gifts=(Array.isArray(p.gifts)?p.gifts:[]).concat(nu).slice(-60); nu.forEach(g=>{ if(g.k==='food') p.gotF=(p.gotF||0)+1; else if(g.k==='love') p.gotL=(p.gotL||0)+1; else p.gotO=(p.gotO||0)+1; }); nu.forEach(g=>{ p.love=(p.love||0)+(g.k==='love'?1:g.k==='cake'?3:2); if(typeof mpLog==='function') mpLog(p,g.k!=='love'?`${g.by}さんから、${g.f||pgName(g.k)}のプレゼントが届いた。`:g.f?`${g.by}さんから「可愛い！」と「${g.f}」が届いた。`:`${g.by}さんから「可愛い！」が届いた。`,'gift'); }); mpSet(p); }
       try{ pgFxPop(p,nu); }catch(_){}
       const g=nu[nu.length-1], nm=p?p.name:'うちのペット'; pgToast(nu.length>1?`${nm}に、${nu.length}つのプレゼントが届きました🎁`:g.k!=='love'?`${g.by}さんから、${nm}に${g.f||pgName(g.k)}が届きました${pgIco(g.k)}`:g.f?`${g.by}さんから、${nm}に「可愛い！」と「${g.f}」が届きました💗`:`${g.by}さんから、${nm}に「可愛い！」が届きました💗`);
       try{ const dl=document.getElementById('mpDlg'); if(dl&&!dl.hidden&&typeof mpOpen==='function') mpOpen(); else if(typeof render==='function'&&typeof page!=='undefined'&&page==='home') render(); }catch(_){} }
-      try{ if(p&&typeof fbPush==='function') setTimeout(()=>fbPush(),300); }catch(_){} /* v178.12：ふえた数を、すぐ友だちに知らせる */
+      try{ if(p&&typeof fbPush==='function') setTimeout(()=>fbPush(),300); }catch(_){} /* v178.12：増えた数を、すぐ友だちに知らせる */
     got.forEach(g=>{ try{ deleteDoc(FB.D.doc(FB.db,'ids',id,'gift',g.did||g.id)); }catch(_){} });
   },e=>{ delete _pgLs[id]; if(!al) _pgL=false; LBBK.ng('pg'+id); /* v178.12：読めなかった時は、あとでもう一度 */ try{ console.warn('[petgift] 届いたプレゼントを読めませんでした',e&&e.code||e); }catch(_){} }); }
 // v178.12：サーバーにつながるのがおそい時（4分より後）でも、届いたものを受けとれるように。ずっと見張る（つながったら1回だけ始める）
@@ -882,7 +882,7 @@ if(typeof prOpen==='function'){ const PO6=prOpen; prOpen=function(pp){ return pg
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-pgwo]'); if(!b) return; e.preventDefault(); e.stopPropagation(); try{ const p=mpGet(); if(!p) return; const w=pgFxMine(p).wear; p.wearOff=Date.now(); if(w&&typeof mpLog==='function') mpLog(p,`${w.f}をはずした。`,'cl'); mpSet(p); if(typeof fbPush==='function') setTimeout(()=>fbPush(),300); pgToast('はずしました'); mpOpen(); }catch(_){} },true);
 try{ document.head.insertAdjacentHTML('beforeend','<style>.pg-off{ margin-left:6px; border:1.5px solid #A67CE0; background:#fff; color:#6B4FA0; border-radius:999px; padding:2px 10px; font:inherit; font-size:12px; font-weight:700; min-height:28px; cursor:pointer; }</style>'); }catch(e){}
 // 届いた時：大きな画面で見せる
-const PG_FXLINE={ wear:'{f}をつけてみました', toy:'{f}で遊んでいます', bed:'{f}で、すやすや眠っています', flower:'{f}を、お部屋にかざりました', bath:'{f}で、ピカピカになりました', snack:'{f}を、もらいました', cake:'{f}で、お誕生日のお祝いです' };
+const PG_FXLINE={ wear:'{f}をつけてみました', toy:'{f}で遊んでいます', bed:'{f}で、すやすや眠っています', flower:'{f}を、お部屋に飾りました', bath:'{f}で、ピカピカになりました', snack:'{f}を、もらいました', cake:'{f}で、お誕生日のお祝いです' };
 function pgFxPop(p,nu){ try{ if(!p||document.visibilityState!=='visible') return; const ids=new Set((nu||[]).map(x=>x.id)), old=(p.gifts||[]).filter(x=>!ids.has(x.id)); const g=(nu||[]).filter(x=>PG_FXD[x.k]&&!old.some(o=>o.k===x.k&&o.f===x.f)).slice(-1)[0]; if(!g) return;
   const f=String(g.f||'').replace(/^\S+\s*/,'')||pgName(g.k), e=pgEmo(g.f)||pgIco(g.k), nm=esc(p.name||'うちのペット'); const a=pgPoseFor(p.kind,g.k,g.f);
   let art=''; try{ art=mpArt(p,(typeof mpStage==='function'?mpStage(p)[1]:1),a?a.id:undefined); }catch(_){}
@@ -943,8 +943,8 @@ function pgClRow(k,L,cur){ return `<div class="pg-clr" role="group">${L.map((x,i
 function pgClHTML(){ const p=mpGet(); const D=_pgClD; return `<h3 class="gsz-h">👕 ${esc(p.name)}の服</h3><p class="pg-clh">飼い主だけが着せられます。形・色・模様を組み合わせて、960通り。</p>
   <div class="pg-clpv" id="pgClPv">${pgClPreview()}</div><p class="pg-cln" id="pgClN">${D?esc(pgClName(D)):'服を着ていません'}</p>
   <p class="pg-cll">形</p>${pgClRow('s',PG_CLS,D?D.s:-1)}<p class="pg-cll">色</p>${pgClRow('c',PG_CLC,D?D.c:-1)}<p class="pg-cll">模様</p>${pgClRow('m',PG_CLM,D?D.m:-1)}
-  <div class="pg-clbt"><button type="button" class="pg-clx" data-pgcla="rand">🎲 おまかせ</button><button type="button" class="pg-clx" data-pgcla="off">ぬがせる</button><button type="button" class="pg-clx pg-clgo" data-pgcla="wear">👕 着せる</button><button type="button" class="pg-clx" data-pgcla="photo">📷 着せて写真をとる</button><button type="button" class="pg-clx" data-pgcla="save">💾 画像を保存</button></div>`; }
-function pgClOpen(){ const p=mpGet(); if(!p) return; if(!pgClOk(p.kind)){ gsZoomOpen(`<h3 class="gsz-h">👕 服</h3><p>${esc(p.name)}は水の中でくらすので、服は着られません。</p>`); return; } _pgClD=p.cl?Object.assign({},p.cl):{ s:0, c:0, m:0 }; gsZoomOpen(pgClHTML()); }
+  <div class="pg-clbt"><button type="button" class="pg-clx" data-pgcla="rand">🎲 おまかせ</button><button type="button" class="pg-clx" data-pgcla="off">脱がせる</button><button type="button" class="pg-clx pg-clgo" data-pgcla="wear">👕 着せる</button><button type="button" class="pg-clx" data-pgcla="photo">📷 着せて写真をとる</button><button type="button" class="pg-clx" data-pgcla="save">💾 画像を保存</button></div>`; }
+function pgClOpen(){ const p=mpGet(); if(!p) return; if(!pgClOk(p.kind)){ gsZoomOpen(`<h3 class="gsz-h">👕 服</h3><p>${esc(p.name)}は水の中で暮らすので、服は着られません。</p>`); return; } _pgClD=p.cl?Object.assign({},p.cl):{ s:0, c:0, m:0 }; gsZoomOpen(pgClHTML()); }
 function pgClRef(){ const v=document.getElementById('pgClPv'); if(v) v.innerHTML=pgClPreview(); const n=document.getElementById('pgClN'); if(n) n.textContent=_pgClD?pgClName(_pgClD):'服を着ていません';
   document.querySelectorAll('[data-pgcl]').forEach(b=>{ const [k,i]=b.dataset.pgcl.split('|'); b.classList.toggle('on',!!_pgClD&&_pgClD[k]===+i); }); }
 function pgClSave(cl){ const p=mpGet(); if(!p) return; const was=p.cl; if(cl){ p.cl={ s:cl.s, c:cl.c, m:cl.m }; if(typeof mpLog==='function'&&pgClStr(was)!==pgClStr(cl)) mpLog(p,`${pgClName(cl)}を着た。`,'cl'); } else delete p.cl; mpSet(p); try{ if(typeof fbPush==='function') setTimeout(()=>fbPush(),300); }catch(e){} }
@@ -958,7 +958,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
   if(t.dataset.pgcl){ const [k,i]=t.dataset.pgcl.split('|'); _pgClD=Object.assign({ s:0, c:0, m:0 },_pgClD||{}); _pgClD[k]=+i; pgClRef(); return; }
   const a=t.dataset.pgcla;
   if(a==='rand'){ _pgClD={ s:Math.floor(Math.random()*PG_CLS.length), c:Math.floor(Math.random()*12), m:Math.floor(Math.random()*8) }; pgClRef(); }
-  else if(a==='off'){ _pgClD=null; pgClSave(null); pgClRef(); pgToast('服をぬがせました'); }
+  else if(a==='off'){ _pgClD=null; pgClSave(null); pgClRef(); pgToast('服を脱がせました'); }
   else if(a==='wear'){ if(!_pgClD) return; pgClSave(_pgClD); pgToast(`${pgClName(_pgClD)}を着せました👕`); gsZoomClose(); try{ mpOpen(); }catch(_){} }
   else if(a==='photo'){ if(_pgClD) pgClSave(_pgClD); gsZoomClose(); try{ mpPhoto(); }catch(_){} }
   else if(a==='save'){ pgClPng(); } },true);
@@ -985,7 +985,7 @@ function hsAlbItems(){ const L=[];
   try{ (store.get(KEY_FLALB,[])||[]).forEach(ph=>L.push({ ty:'fl', t:+ph.t||0, x:ph })); }catch(e){}
   return L.sort((a,b)=>b.t-a.t); }
 const HSA_TY={ pet:'🐾 ペット', house:'🏠 ペットの家', machi:'🏙️ 街ブラ', ride:'🚲 乗り物', gw:'🌊 Gateway', fl:'💐 お花' };
-const HSA_F=[['all','ぜんぶ'],['pet','🐾 ペット'],['machi','🏙️ 街ブラ'],['ride','🚲 乗り物'],['gw','🌊 Gateway'],['fl','💐 お花']];
+const HSA_F=[['all','全部'],['pet','🐾 ペット'],['machi','🏙️ 街ブラ'],['ride','🚲 乗り物'],['gw','🌊 Gateway'],['fl','💐 お花']];
 let _hsaF='all', _hsaN=24, _hsaL=[], _hsaIO=null;
 function hsAlbArt(it){ try{ const x=it.x;
   if(it.ty==='pet') return mpArt(it.p,x.k,undefined,x.t);
@@ -1005,7 +1005,7 @@ function hsAlbList(){ return _hsaF==='all'?_hsaL:_hsaL.filter(it=>it.ty===_hsaF|
 function hsAlbHTML(){ const A=hsAlbList(), show=A.slice(0,_hsaN);
   const cnt={}; _hsaL.forEach(it=>{ const k=it.ty==='house'?'pet':it.ty==='treeg'?'tree':it.ty==='parkg'?'park':it.ty==='flg'?'fl':it.ty==='gwg'?'gw':it.ty; cnt[k]=(cnt[k]||0)+1; });
   const chips=HSA_F.filter(f=>f[0]==='all'||cnt[f[0]]).map(f=>`<button type="button" class="mp-w${_hsaF===f[0]?' on':''}" data-hsaf="${f[0]}">${f[1]} ${f[0]==='all'?_hsaL.length:cnt[f[0]]}</button>`).join('');
-  return `<h3 class="gsz-h">📒 アルバム</h3><p class="tiny muted">撮った写真・動く写真・友だちから届いた写真は、ぜんぶ この1つのアルバムに入ります。新しい順です。写真を押すと大きく見られます。</p>
+  return `<h3 class="gsz-h">📒 アルバム</h3><p class="tiny muted">撮った写真・動く写真・友だちから届いた写真は、全部 この1つのアルバムに入ります。新しい順です。写真を押すと大きく見られます。</p>
   <div class="hsa-f">${chips}</div>${A.length?`<div class="hsa-g">${show.map((it,i)=>`<button type="button" class="hsa-c" data-hsai="${_hsaL.indexOf(it)}"><span class="hsa-a"></span><span class="hsa-t">${hsAlbCap(it)}</span></button>`).join('')}</div>${A.length>_hsaN?`<div class="np-row"><button type="button" class="mp-btn" data-hsamore="1">もっと見る（あと${A.length-_hsaN}枚）</button></div>`:''}`
   :'<p class="tiny muted">まだ写真がありません。ペットの「📷 写真をとる」「📒 アルバムに保存」、街ブラの「📸 写真をとる」などで撮ると、ここに集まります。</p>'}`; }
 function hsAlbFill(){ const d=document.getElementById('gsZoom'); if(!d) return; const cs=[...d.querySelectorAll('.hsa-c:not(.hsa-done)')]; if(!cs.length) return;
@@ -1016,7 +1016,7 @@ function hsAlbFill(){ const d=document.getElementById('gsZoom'); if(!d) return; 
   else cs.slice(0,12).forEach(draw); }
 function hsAlbOpen(keep){ if(!keep){ _hsaF='all'; _hsaN=24; } _hsaL=hsAlbItems(); if(typeof gsZoomOpen!=='function') return; gsZoomOpen(`<div class="hsa">${hsAlbHTML()}</div>`); const d=document.getElementById('gsZoom'); if(d) d.classList.add('hsa-on'); setTimeout(hsAlbFill,30); }
 function hsAlbBig(i){ const it=_hsaL[i]; if(!it) return; const L=hsAlbList(), k=L.indexOf(it);
-  gsZoomOpen(`<div class="hsa hsa-big"><div class="hsa-ba">${hsAlbArt(it)}</div><p class="hsa-bc">${hsAlbCap(it)}</p><div class="pa-nav"><button type="button" class="pa-b" data-hsab="${k>0?_hsaL.indexOf(L[k-1]):-1}" ${k<=0?'disabled':''}>← まえ</button><span>${k+1} / ${L.length}</span><button type="button" class="pa-b" data-hsab="${k<L.length-1?_hsaL.indexOf(L[k+1]):-1}" ${k>=L.length-1?'disabled':''}>つぎ →</button></div><div class="np-row"><button type="button" class="mp-btn" data-hsaback="1">📒 アルバムにもどる</button></div></div>`);
+  gsZoomOpen(`<div class="hsa hsa-big"><div class="hsa-ba">${hsAlbArt(it)}</div><p class="hsa-bc">${hsAlbCap(it)}</p><div class="pa-nav"><button type="button" class="pa-b" data-hsab="${k>0?_hsaL.indexOf(L[k-1]):-1}" ${k<=0?'disabled':''}>← まえ</button><span>${k+1} / ${L.length}</span><button type="button" class="pa-b" data-hsab="${k<L.length-1?_hsaL.indexOf(L[k+1]):-1}" ${k>=L.length-1?'disabled':''}>次 →</button></div><div class="np-row"><button type="button" class="mp-btn" data-hsaback="1">📒 アルバムに戻る</button></div></div>`);
   try{ const d=document.getElementById('gsZoom'); if((it.ty==='gw'||it.ty==='gwg')&&typeof gwFill==='function') gwFill(d); }catch(_){} }
 // ペットの家を、そのまま写真に（いまの時刻・プレゼント・おしゃれ・服で）
 function hsAlbSaveHouse(){ const p=mpGet(); if(!p||(typeof mpGone==='function'&&mpGone(p))) return; const t=new Date(); const fx={}; try{ const f=pgFxMine(p); Object.keys(f).forEach(k=>{ fx[k]={ e:f[k].e, f:f[k].f, by:f[k].by, t:f[k].t, until:f[k].until }; }); }catch(e){}
@@ -1046,11 +1046,11 @@ function pgAdmOn(){ try{ return typeof lbBulkOn==='function'&&lbBulkOn(); }catch
 function pgAdmSrc(){ const a=(window._pgFrL||[]).slice(); try{ gsFrPets(_gsFr).forEach(p=>{ if(p&&p.oid&&!p.g) a.push({ oid:p.oid, n:p.b, hs:p.owner }); }); }catch(_){} return a; }
 function pgAdmPets(L){ const seen=new Set(); return (L||[]).filter(x=>x&&x.oid&&pgPetOf(x.oid)&&!seen.has(x.oid)&&seen.add(x.oid)); }
 function pgAdmHTML(L){ if(!pgAdmOn()) return ''; const n=pgAdmPets(pgAdmSrc()).length; if(!n) return '';
-  return `<div class="pg-adm"><p class="pg-adm-h">✅ 友だちのペット 全員（${n}匹）に まとめて贈る<small>きょう もう贈った子には 贈りません</small></p><p class="pg-adm-q">何を贈りますか？（押すと、全員に贈ります）</p><div class="pg-adm-b" data-pgadm9="1">${PG_KSET.map(k=>{ const c=k==='cake'?pgAdmPets(pgAdmSrc()).filter(x=>pgBday(pgPetOf(x.oid))).length:-1; return `<button type="button" class="mp-btn" data-pgadm="${k}"${c===0?' disabled title="きょうお誕生日の子がいません"':''}>${pgIco(k)} ${pgName(k)}</button>`; }).join('')}</div><small class="pg-adm-s">🎂 ケーキは、きょうお誕生日の子（${pgAdmPets(pgAdmSrc()).filter(x=>pgBday(pgPetOf(x.oid))).length}匹）にだけ届きます</small><p class="pg-adm-n" role="status"></p></div>${admLogHTML(PG_KSET.filter(k=>k!=='flower').concat('pflower'))}`; }
+  return `<div class="pg-adm"><p class="pg-adm-h">✅ 友だちのペット 全員（${n}匹）に まとめて贈る<small>今日 もう贈った子には 贈りません</small></p><p class="pg-adm-q">何を贈りますか？（押すと、全員に贈ります）</p><div class="pg-adm-b" data-pgadm9="1">${PG_KSET.map(k=>{ const c=k==='cake'?pgAdmPets(pgAdmSrc()).filter(x=>pgBday(pgPetOf(x.oid))).length:-1; return `<button type="button" class="mp-btn" data-pgadm="${k}"${c===0?' disabled title="今日お誕生日の子がいません"':''}>${pgIco(k)} ${pgName(k)}</button>`; }).join('')}</div><small class="pg-adm-s">🎂 ケーキは、今日お誕生日の子（${pgAdmPets(pgAdmSrc()).filter(x=>pgBday(pgPetOf(x.oid))).length}匹）にだけ届きます</small><p class="pg-adm-n" role="status"></p></div>${admLogHTML(PG_KSET.filter(k=>k!=='flower').concat('pflower'))}`; }
 let _pgAdmBusy=false;
 async function pgAdmAll(k,box){ if(_pgAdmBusy||!pgAdmOn()) return; const say=t=>{ const n=box&&box.querySelector('.pg-adm-n'); if(n) n.textContent=t; };
   if(!pgOn()){ say('いまサーバーに つながっていません。少しまってから、もう一度押してね。'); return; }
-  const L=pgAdmPets(pgAdmSrc()).filter(x=>!pgSent(x.oid,k)&&(k!=='cake'||pgBday(pgPetOf(x.oid)))); if(!L.length){ say(k==='cake'?'きょうお誕生日で、まだケーキを贈っていない子は いません。':`きょうは もう全員に ${pgName(k)}を贈りました。また明日ね。`); return; }
+  const L=pgAdmPets(pgAdmSrc()).filter(x=>!pgSent(x.oid,k)&&(k!=='cake'||pgBday(pgPetOf(x.oid)))); if(!L.length){ say(k==='cake'?'今日お誕生日で、まだケーキを贈っていない子は いません。':`今日は もう全員に ${pgName(k)}を贈りました。また明日ね。`); return; }
   _pgAdmBusy=true; box.querySelectorAll('[data-pgadm]').forEach(b=>b.disabled=true); let ok=0, ng=0, done=0; const okN=[], ngL=[];
   try{ for(let i=0;i<L.length;i+=10){ await Promise.all(L.slice(i,i+10).map(async x=>{ let r; try{ r=await pgWrite(x.oid,k,''); }catch(_){ r='retry'; } const nm=`${x.n}（${x.hs||'友だち'}さん）`; if(r===true){ ok++; okN.push(nm); } else { ng++; ngL.push({ n:nm, w:r==='perm'?admWhy('perm'):'通信がうまくいきませんでした（もう一度押すと、のこりの子に贈れます）' }); } done++; say(`おくっています… ${done}/${L.length}匹`); })); } }
   finally{ _pgAdmBusy=false; box.querySelectorAll('[data-pgadm]').forEach(b=>b.disabled=false); }
@@ -1109,18 +1109,18 @@ function pkSnap(){ const run=document.querySelector('.pr-run'); if(!run) return;
 let _pkTo=null;
 function pkSendOpen(t,msg){ const r=pkAlbum().find(x=>x.t===+t); if(!r) return; const fr=typeof flFriends==='function'?flFriends():[];
   gsZoomOpen(`<h3 class="gsz-h">📷 公園の写真</h3>${msg?`<p class="pt-msg">${esc(msg)}</p>`:''}<div class="gsz-art pk-art">${pkHTML(r.d)}</div>
-  <h4 class="pt-h">💌 友だちの Higher Self に送る</h4>${fr.length?`<div class="gw-tos pt-tos">${fr.map(f=>`<button type="button" class="mp-w${f.id===_pkTo?' on':''}" data-pkto="${esc(f.id)}">${esc(f.by||'友だち')}さん</button>`).join('')}</div><div class="np-row"><button type="button" class="mp-btn" data-pkgo="${r.t}">💌 この写真を送る</button></div><p class="tiny muted">1人の友だちに送れる写真は、1日${typeof FL_PH_DAYMAX!=='undefined'?FL_PH_DAYMAX:10}枚までです（ほかの写真とあわせて）。</p>`:'<p class="tiny muted">友だちとつながると、送れるようになります。</p>'}
+  <h4 class="pt-h">💌 友だちの Higher Self に送る</h4>${fr.length?`<div class="gw-tos pt-tos">${fr.map(f=>`<button type="button" class="mp-w${f.id===_pkTo?' on':''}" data-pkto="${esc(f.id)}">${esc(f.by||'友だち')}さん</button>`).join('')}</div><div class="np-row"><button type="button" class="mp-btn" data-pkgo="${r.t}">💌 この写真を送る</button></div><p class="tiny muted">1人の友だちに送れる写真は、1日${typeof FL_PH_DAYMAX!=='undefined'?FL_PH_DAYMAX:10}枚までです（ほかの写真と合わせて）。</p>`:'<p class="tiny muted">友だちとつながると、送れるようになります。</p>'}
   <div class="np-row">${typeof hsAlbOpen==='function'?'<button type="button" class="linkish" data-hsaopen="1">📒 アルバムを見る</button>':''}</div>`); pkLater(); }
 async function pkSend(t){ const r=pkAlbum().find(x=>x.t===+t); if(!r) return; const fr=(typeof flFriends==='function'?flFriends():[]).find(f=>f.id===_pkTo); if(!fr) return pkSendOpen(t,'だれに送るか、選んでください。');
   const p='PK1:'+r.d; if(p.length>1000) return pkSendOpen(t,'この写真は大きすぎて、送れませんでした。');
   const b=document.querySelector('[data-pkgo]'); if(b){ b.disabled=true; b.textContent='おくっています…'; }
   if(!(typeof flOn==='function'&&flOn())&&!(typeof fbWaitOn==='function'&&await fbWaitOn(15000))) return pkSendOpen(t,'いまサーバーにつながるのを待っています。少しあとで、もう一度押してください。');
-  const sent=store.get('fl.phSent',{}), key=fr.id+'|'+flDay(), n=(sent[key]||0)+1; if(n>FL_PH_DAYMAX) return pkSendOpen(t,`${fr.by||'友だち'}さんには、きょうはもう${FL_PH_DAYMAX}枚送りました。また明日ね。`);
+  const sent=store.get('fl.phSent',{}), key=fr.id+'|'+flDay(), n=(sent[key]||0)+1; if(n>FL_PH_DAYMAX) return pkSendOpen(t,`${fr.by||'友だち'}さんには、今日はもう${FL_PH_DAYMAX}枚送りました。また明日ね。`);
   const me=myId(), by=String(store.get(KEY_ME,'')||'').slice(0,20), id=me+'_'+flDay()+'_'+n;
   try{ await Promise.race([FB.D.setDoc(FB.D.doc(FB.db,'ids',String(fr.id),'photo',id),{ from:me, by, p, m:'', t:Date.now() }),new Promise((_,ng)=>setTimeout(()=>ng(new Error('timeout')),15000))]);
     const keep={}; Object.keys(sent).filter(x=>x.endsWith(flDay())).forEach(x=>keep[x]=sent[x]); keep[key]=n; store.set('fl.phSent',keep);
     pkSendOpen(t,`${fr.by||'友だち'}さんに、公園の写真を送りました💌`); }
-  catch(err){ pkSendOpen(t,String(err&&err.code||'').includes('permission')?'まだ写真は送れません（サーバーの準備中です）。':'うまく送れませんでした。少しあとで、もう一度ためしてね。'); } }
+  catch(err){ pkSendOpen(t,String(err&&err.code||'').includes('permission')?'まだ写真は送れません（サーバーの準備中です）。':'うまく送れませんでした。少しあとで、もう一度試してね。'); } }
 function pkRecv(docId,x){ try{ const seen=store.get(PK_SEEN,[]); if(!seen.includes(docId)){ const d=String(x.p).slice(4); const D=pkDecode(d); if(D&&D.list.length){ store.set(PK_SEEN,seen.concat([docId]).slice(-300)); store.set(PK_GOT,(store.get(PK_GOT,[])||[]).concat([{ id:docId, d, fromBy:String(x.by||'友だち').slice(0,20), t:+x.t||Date.now() }]).slice(-40));
       try{ if(typeof pgToast==='function') pgToast(`${String(x.by||'友だち').slice(0,20)}さんから、公園の写真が届きました💌（📒 アルバムで見られます）`); }catch(_){} } } }catch(e){}
   try{ FB.D.deleteDoc(FB.D.doc(FB.db,'ids',myId(),'photo',docId)); }catch(_){} }
@@ -1165,18 +1165,18 @@ function ptSnap(i){ const me=typeof mpGet==='function'?mpGet():null; if(!me||!PB
 let _ptTo=null;
 function ptSendOpen(t,msg){ const r=ptAlbum().find(x=>x.t===+t); if(!r) return; const fr=typeof flFriends==='function'?flFriends():[];
   gsZoomOpen(`<h3 class="gsz-h">📷 ペットの木の集合写真</h3>${msg?`<p class="pt-msg">${esc(msg)}</p>`:''}<div class="gsz-art pt-art">${ptSVG(r.d)}</div>
-  <h4 class="pt-h">💌 友だちの Higher Self に送る</h4>${fr.length?`<div class="gw-tos pt-tos">${fr.map(f=>`<button type="button" class="mp-w${f.id===_ptTo?' on':''}" data-ptto="${esc(f.id)}">${esc(f.by||'友だち')}さん</button>`).join('')}</div><div class="np-row"><button type="button" class="mp-btn" data-ptgo="${r.t}">💌 この写真を送る</button></div><p class="tiny muted">1人の友だちに送れる写真は、1日${typeof FL_PH_DAYMAX!=='undefined'?FL_PH_DAYMAX:10}枚までです（お花・Gateway の写真とあわせて）。</p>`:'<p class="tiny muted">友だちとつながると、送れるようになります。</p>'}
+  <h4 class="pt-h">💌 友だちの Higher Self に送る</h4>${fr.length?`<div class="gw-tos pt-tos">${fr.map(f=>`<button type="button" class="mp-w${f.id===_ptTo?' on':''}" data-ptto="${esc(f.id)}">${esc(f.by||'友だち')}さん</button>`).join('')}</div><div class="np-row"><button type="button" class="mp-btn" data-ptgo="${r.t}">💌 この写真を送る</button></div><p class="tiny muted">1人の友だちに送れる写真は、1日${typeof FL_PH_DAYMAX!=='undefined'?FL_PH_DAYMAX:10}枚までです（お花・Gateway の写真と合わせて）。</p>`:'<p class="tiny muted">友だちとつながると、送れるようになります。</p>'}
   <div class="np-row">${typeof hsAlbOpen==='function'?'<button type="button" class="linkish" data-hsaopen="1">📒 アルバムを見る</button>':''}</div>`); }
 async function ptSend(t){ const r=ptAlbum().find(x=>x.t===+t); if(!r) return; const fr=(typeof flFriends==='function'?flFriends():[]).find(f=>f.id===_ptTo); if(!fr) return ptSendOpen(t,'だれに送るか、選んでください。');
   const p='PT1:'+r.d; if(p.length>1000) return ptSendOpen(t,'この写真は大きすぎて、送れませんでした。');
   const b=document.querySelector('[data-ptgo]'); if(b){ b.disabled=true; b.textContent='おくっています…'; }
   if(!(typeof flOn==='function'&&flOn())&&!(typeof fbWaitOn==='function'&&await fbWaitOn(15000))) return ptSendOpen(t,'いまサーバーにつながるのを待っています。少しあとで、もう一度押してください。');
-  const sent=store.get('fl.phSent',{}), key=fr.id+'|'+flDay(), n=(sent[key]||0)+1; if(n>FL_PH_DAYMAX) return ptSendOpen(t,`${fr.by||'友だち'}さんには、きょうはもう${FL_PH_DAYMAX}枚送りました。また明日ね。`);
+  const sent=store.get('fl.phSent',{}), key=fr.id+'|'+flDay(), n=(sent[key]||0)+1; if(n>FL_PH_DAYMAX) return ptSendOpen(t,`${fr.by||'友だち'}さんには、今日はもう${FL_PH_DAYMAX}枚送りました。また明日ね。`);
   const me=myId(), by=String(store.get(KEY_ME,'')||'').slice(0,20), id=me+'_'+flDay()+'_'+n;
   try{ await Promise.race([FB.D.setDoc(FB.D.doc(FB.db,'ids',String(fr.id),'photo',id),{ from:me, by, p, m:'', t:Date.now() }),new Promise((_,ng)=>setTimeout(()=>ng(new Error('timeout')),15000))]);
     const keep={}; Object.keys(sent).filter(x=>x.endsWith(flDay())).forEach(x=>keep[x]=sent[x]); keep[key]=n; store.set('fl.phSent',keep);
     ptSendOpen(t,`${fr.by||'友だち'}さんに、集合写真を送りました💌`); }
-  catch(err){ ptSendOpen(t,String(err&&err.code||'').includes('permission')?'まだ写真は送れません（サーバーの準備中です）。':'うまく送れませんでした。少しあとで、もう一度ためしてね。'); } }
+  catch(err){ ptSendOpen(t,String(err&&err.code||'').includes('permission')?'まだ写真は送れません（サーバーの準備中です）。':'うまく送れませんでした。少しあとで、もう一度試してね。'); } }
 function ptRecv(docId,x){ try{ const seen=store.get(PT_SEEN,[]); if(!seen.includes(docId)){ const d=String(x.p).slice(4); if(ptDecode(d)){ store.set(PT_SEEN,seen.concat([docId]).slice(-300)); store.set(PT_GOT,(store.get(PT_GOT,[])||[]).concat([{ id:docId, d, fromBy:String(x.by||'友だち').slice(0,20), t:+x.t||Date.now() }]).slice(-40));
       try{ if(typeof pgToast==='function') pgToast(`${String(x.by||'友だち').slice(0,20)}さんから、ペットの木の集合写真が届きました💌（📒 アルバムで見られます）`); }catch(_){} } } }catch(e){}
   try{ FB.D.deleteDoc(FB.D.doc(FB.db,'ids',myId(),'photo',docId)); }catch(_){} }
@@ -1294,7 +1294,7 @@ function pgHouseSVG(p,O){ const T=(x,y,z,e,t)=>`<text x="${x}" y="${y}" font-siz
   const k=p.kind; if(k==='fish') o+=`<rect x="122" y="190" width="116" height="64" rx="6" fill="#BFE7FF" opacity=".85" stroke="#fff" stroke-width="3"/><rect x="132" y="254" width="96" height="10" fill="#C98B6B"/>`; else if(k==='whale') o+=`<ellipse cx="180" cy="250" rx="96" ry="20" fill="#9AD8FF" stroke="#fff" stroke-width="3"/>`; else if(k==='bird'||k==='eagle'||k==='hawk') o+=`<line x1="150" y1="236" x2="210" y2="236" stroke="#8A5A3A" stroke-width="4"/><line x1="180" y1="236" x2="180" y2="268" stroke="#8A5A3A" stroke-width="4"/>`;
   if(pet){ const box=k==='fish'?[132,186,96,62]:k==='whale'?[100,190,160,70]:[96,168,168,92]; const sc=(box[2]/200).toFixed(3); pet=pet.replace(/^<svg[^>]*>/,`<g transform="translate(${box[0]} ${box[1]+(box[3]-106*sc)/2}) scale(${sc})">`).replace(/<\/svg>$/,'</g>'); o+=pet; }
   if(fx.bath) o+=`<text x="128" y="196" font-size="13" class="pgx-tw">✨</text><text x="236" y="186" font-size="11" class="pgx-tw pgx-tw2">✨</text>`;
-  if(fx.cake) o+=T(250,250,22,'🎂','きょうはお誕生日');
+  if(fx.cake) o+=T(250,250,22,'🎂','今日はお誕生日');
   const C=typeof pmCounts==='function'?pmCounts(p):{l:0,f:0,o:0}; o+=`<rect x="10" y="10" width="${C.o?132:96}" height="22" rx="11" fill="#fff" opacity=".9"/><text x="18" y="25" font-size="12" fill="#B23A64">💗${C.l} ${PM_FOODI&&PM_FOODI[k]||'🍎'}${C.f}${C.o?` 🎁${C.o}`:''}</text>`;
   if(!Object.keys(I).length) o+=`<text x="180" y="208" font-size="11" text-anchor="middle" fill="#8A7A84">プレゼントが届くと、ここに飾られます</text>`;
   return typeof pgFloorWrap==='function'?pgFloorWrap(o+'</svg>',p,O):o+'</svg>'; }
@@ -1302,9 +1302,9 @@ function pgHouseSVG(p,O){ const T=(x,y,z,e,t)=>`<text x="${x}" y="${y}" font-siz
 if(typeof mpPageHTML==='function'){ const MP3=mpPageHTML; mpPageHTML=function(){ let h=MP3.apply(this,arguments); try{ const p=mpGet(); if(!p||(typeof mpGone==='function'&&mpGone(p))) return h;
   const a=h.indexOf('<div class="mp-top">'); if(a<0) return h; const s0=h.indexOf('<svg',a); if(s0<0) return h; let dep=0, i=s0, e0=-1; const re=/<svg\b|<\/svg>/g; re.lastIndex=s0; let m; while((m=re.exec(h))){ dep+=m[0]==='</svg>'?-1:1; if(!dep){ e0=m.index+6; break; } } if(e0<0) return h;
   let rest=h.slice(e0); const ac=rest.indexOf('<div class="mp-acts">'); let ctl='';
-  if(ac>=0){ const ae=rest.indexOf('</div>',ac)+6; const w0=rest.indexOf('<p class="tiny muted">あなた（Higher Self）'); const st=w0>=0&&w0<ac?w0:ac; ctl=rest.slice(st,ae).replace('さんぽに行ってあげて','さんぽ').replace('なでてあげて','なでる').replace('ごはんをあげて','ごはん').replace('あそんであげて','あそぶ').replace('写真をとる','写真').replace(/>(お父さん|お母さん|お兄さん|お姉さん|弟|妹)の/g,(m,c)=>'>'+({'お父さん':'父','お母さん':'母','お兄さん':'兄','お姉さん':'姉','弟':'弟','妹':'妹'})[c]+' '); ctl=ctl.replace(/<\/div>$/,`<button type="button" class="mp-a pg-hsv" data-hsasave="1">📒 保存</button><button type="button" class="mp-a pg-hsv" data-hsaopen="1">📖 アルバム</button><button type="button" class="mp-a pg-gfb" data-pgfr="1">🎁 プレゼント</button></div>`); if(pgClOk(p.kind)) ctl=ctl.replace(/<\/div>$/,`<button type="button" class="mp-a pg-clb" data-pgclo="1">👕 着せかえ</button>${typeof pgShOk==='function'&&pgShOk(p.kind)?'<button type="button" class="mp-a pg-clb" data-pgsho="1">👟 靴・くつ下</button>':''}</div>`); rest=rest.slice(0,st)+rest.slice(ae); }
+  if(ac>=0){ const ae=rest.indexOf('</div>',ac)+6; const w0=rest.indexOf('<p class="tiny muted">あなた（Higher Self）'); const st=w0>=0&&w0<ac?w0:ac; ctl=rest.slice(st,ae).replace('さんぽに行ってあげて','さんぽ').replace('なでてあげて','なでる').replace('ごはんをあげて','ごはん').replace('あそんであげて','遊ぶ').replace('写真をとる','写真').replace(/>(お父さん|お母さん|お兄さん|お姉さん|弟|妹)の/g,(m,c)=>'>'+({'お父さん':'父','お母さん':'母','お兄さん':'兄','お姉さん':'姉','弟':'弟','妹':'妹'})[c]+' '); ctl=ctl.replace(/<\/div>$/,`<button type="button" class="mp-a pg-hsv" data-hsasave="1">📒 保存</button><button type="button" class="mp-a pg-hsv" data-hsaopen="1">📖 アルバム</button><button type="button" class="mp-a pg-gfb" data-pgfr="1">🎁 プレゼント</button></div>`); if(pgClOk(p.kind)) ctl=ctl.replace(/<\/div>$/,`<button type="button" class="mp-a pg-clb" data-pgclo="1">👕 着せ替え</button>${typeof pgShOk==='function'&&pgShOk(p.kind)?'<button type="button" class="mp-a pg-clb" data-pgsho="1">👟 靴・くつ下</button>':''}</div>`); rest=rest.slice(0,st)+rest.slice(ae); }
   /* v178.192：ごはんの選択はボタンのすぐ下に（下の方に出て見えなかった） */ { const fa=rest.indexOf('<div class="mp-food">'); if(fa>=0&&ctl){ const fe=rest.indexOf('</div>',fa)+6; ctl=ctl+rest.slice(fa,fe); rest=rest.slice(0,fa)+rest.slice(fe); } }
-  return h.slice(0,a)+`<div class="pg-house">${pgHouseSVG(p)}<button type="button" class="pg-back" data-mp="close">← もどる</button></div>${ctl?`<div class="pg-hctl">${ctl}</div>`:''}<div class="mp-top pg-ht">`+rest; }catch(e){ return h; } }; }
+  return h.slice(0,a)+`<div class="pg-house">${pgHouseSVG(p)}<button type="button" class="pg-back" data-mp="close">← 戻る</button></div>${ctl?`<div class="pg-hctl">${ctl}</div>`:''}<div class="mp-top pg-ht">`+rest; }catch(e){ return h; } }; }
 // 公園で、うちのペットを押した時も、まず家へ
 
 // v178.95（MITSUさん 2026-11-19）：101匹をこえると「○○不動産」。友だちの Higher Self が「部屋をかりたい」→ 飼い主が「貸す」で成立。1匹に一戸建て1軒
@@ -1347,14 +1347,14 @@ async function rtSend(toId,obj){ const fr=(typeof flFriends==='function'?flFrien
   try{ await Promise.race([FB.D.setDoc(FB.D.doc(FB.db,'ids',String(fr.id),'photo',id),{ from:me, by, p, m:'', t:Date.now() }),new Promise((_,ng)=>setTimeout(()=>ng(new Error('timeout')),15000))]);
     const keep={}; Object.keys(sent).filter(x=>x.endsWith(flDay())).forEach(x=>keep[x]=sent[x]); keep[key]=n; store.set('fl.phSent',keep); return 'ok'; }
   catch(err){ return String(err&&err.code||'').includes('permission')?'perm':'err'; } }
-function rtErr(r,who){ return r==='max'?`${who}さんには、きょうはもう${FL_PH_DAYMAX}回送りました。また明日ね。`:r==='off'?'いまサーバーにつながるのを待っています。少しあとで、もう一度押してください。':r==='nofr'?'友だちとして、つながっていません。':'うまく送れませんでした。少しあとで、もう一度ためしてね。'; }
+function rtErr(r,who){ return r==='max'?`${who}さんには、今日はもう${FL_PH_DAYMAX}回送りました。また明日ね。`:r==='off'?'いまサーバーにつながるのを待っています。少しあとで、もう一度押してください。':r==='nofr'?'友だちとして、つながっていません。':'うまく送れませんでした。少しあとで、もう一度試してね。'; }
 function rtToast(t){ try{ pgToast(t); }catch(e){} }
 // 受けとる
 function rtRecv(docId,x){ try{ const seen=rtGet(RT_SEEN,[]); if(!seen.includes(docId)){ store.set(RT_SEEN,seen.concat([docId]).slice(-300)); const o=JSON.parse(String(x.p).slice(4))||{}; const from=String(x.from||''), by=String(x.by||'友だち').slice(0,20);
-    if(o.k==='req'&&from){ const R=rtReqs().filter(r=>r.from!==from); R.push({ from, by, b:String(o.b||'').slice(0,12), p:String(o.p||''), t:+x.t||Date.now() }); store.set(RT_REQ,R.slice(-50)); rtToast(`🏠 ${by}さんのペット「${String(o.b||'').slice(0,12)}」から、部屋をかりたい申しこみが届きました`); }
+    if(o.k==='req'&&from){ const R=rtReqs().filter(r=>r.from!==from); R.push({ from, by, b:String(o.b||'').slice(0,12), p:String(o.p||''), t:+x.t||Date.now() }); store.set(RT_REQ,R.slice(-50)); rtToast(`🏠 ${by}さんのペット「${String(o.b||'').slice(0,12)}」から、部屋をかりたい申し込みが届きました`); }
     else if(o.k==='ok'&&from&&RT_HT[o.ht]){ store.set(RT_HOME,{ from, by, ag:String(o.ag||'').slice(0,20), ht:+o.ht, t:Date.now() }); const S=rtGet(RT_SENT,{}); delete S[from]; store.set(RT_SENT,S); rtToast(`🎉 ${String(o.ag||'')}で、${RT_HT[o.ht].n}をかりられました！`); }
     else if(o.k==='no'&&from){ const S=rtGet(RT_SENT,{}); delete S[from]; store.set(RT_SENT,S); rtToast(`${String(o.ag||by+'さんの不動産')}は、いま部屋がいっぱいでした。またね。`); }
-    else if(o.k==='bye'&&from){ const T=rtTenants().filter(t=>t.from!==from); store.set(RT_TEN,T); rtToast(`🏠 ${by}さんのペットが、元の家にもどりました`); }
+    else if(o.k==='bye'&&from){ const T=rtTenants().filter(t=>t.from!==from); store.set(RT_TEN,T); rtToast(`🏠 ${by}さんのペットが、元の家に戻りました`); }
     try{ const d=document.getElementById('mpDlg'); if(typeof mpOpen==='function'&&document.querySelector('.pg-house')) mpOpen(); }catch(_){} } }catch(e){}
   try{ FB.D.deleteDoc(FB.D.doc(FB.db,'ids',myId(),'photo',docId)); }catch(_){} }
 // 自分の家：借りているなら、その家を見せる
@@ -1366,20 +1366,20 @@ async function rtAccept(from,yes){ const R=rtReqs(), r=R.find(x=>x.from===from);
   if(yes){ const ht=rtPickHT(from); const res=await rtSend(from,{ k:'ok', ht, ag }); if(res!=='ok'){ rtToast(rtErr(res,r.by)); return; } const T=rtTenants().filter(t=>t.from!==from); T.push({ from, by:r.by, b:r.b, p:r.p, ht, t:Date.now() }); store.set(RT_TEN,T.slice(-100)); rtToast(`🏠 ${r.b}に、${RT_HT[ht].n}を貸しました`); }
   else { const res=await rtSend(from,{ k:'no', ag }); if(res!=='ok'&&res!=='nofr'){ rtToast(rtErr(res,r.by)); return; } rtToast('おことわりしました'); }
   store.set(RT_REQ,rtReqs().filter(x=>x.from!==from)); mpOpen(); }
-async function rtAsk(oid){ const me=mpGet(); if(!me||!me.name) return rtToast('うちのペットを迎えると、申しこめます'); if(rtHome()) return rtToast('もう家をかりています。元の家にもどってから申しこんでね');
+async function rtAsk(oid){ const me=mpGet(); if(!me||!me.name) return rtToast('うちのペットを迎えると、申し込めます'); if(rtHome()) return rtToast('もう家をかりています。元の家に戻ってから申し込んでね');
   const res=await rtSend(oid,{ k:'req', b:String(me.name).slice(0,12), p:me.breed }); if(res!=='ok') return rtToast(rtErr(res,rtFrName(oid))); const S=rtGet(RT_SENT,{}); S[oid]=Date.now(); store.set(RT_SENT,S);
-  rtToast(`🏠 申しこみました。${rtFrName(oid)}さんが「貸す」を押すと、引っこせます`); const b=document.querySelector('[data-rtask]'); if(b){ b.disabled=true; b.textContent='🏠 申しこみ中です'; } }
-async function rtLeave(){ const h=rtHome(); if(!h) return; store.set(RT_HOME,null); try{ await rtSend(h.from,{ k:'bye' }); }catch(e){} rtToast('🏠 元の家にもどりました'); mpOpen(); }
+  rtToast(`🏠 申し込みました。${rtFrName(oid)}さんが「貸す」を押すと、引っこせます`); const b=document.querySelector('[data-rtask]'); if(b){ b.disabled=true; b.textContent='🏠 申し込み中です'; } }
+async function rtLeave(){ const h=rtHome(); if(!h) return; store.set(RT_HOME,null); try{ await rtSend(h.from,{ k:'bye' }); }catch(e){} rtToast('🏠 元の家に戻りました'); mpOpen(); }
 // 友だちのペットの画面：不動産なら「部屋をかりたい」
 if(typeof prOpen==='function'){ const POR=prOpen; prOpen=function(pp){ const r=POR.apply(this,arguments); try{ if(pp&&pp.oid&&!pp.mine&&rtFrAgency(pp.oid)){ const z=document.querySelector('#gsZoom .gsz-in'); const ag=`${pp.n}不動産`, h=rtHome(), sent=rtGet(RT_SENT,{})[pp.oid];
-    if(z) (z.querySelector('.gsz-back')||z.lastElementChild).insertAdjacentHTML('beforebegin',`<div class="rt-box"><b>🏢 ${esc(ag)}</b><p class="tiny muted">${esc(pp.n)}は、ペット専門の不動産をしています。一戸建てのペットハウスを、1匹に1軒 貸してくれます。</p>${h&&h.from===pp.oid?`<p>🏠 いま、ここで「${esc(RT_HT[h.ht].n)}」をかりています</p>`:`<button type="button" class="mp-btn" data-rtask="${esc(pp.oid)}" ${sent||h?'disabled':''}>${sent?'🏠 申しこみ中です':h?'🏠 ほかで家をかりています':'🏠 部屋をかりたい'}</button>`}</div>`); } }catch(e){} return r; }; }
+    if(z) (z.querySelector('.gsz-back')||z.lastElementChild).insertAdjacentHTML('beforebegin',`<div class="rt-box"><b>🏢 ${esc(ag)}</b><p class="tiny muted">${esc(pp.n)}は、ペット専門の不動産をしています。一戸建てのペットハウスを、1匹に1軒 貸してくれます。</p>${h&&h.from===pp.oid?`<p>🏠 いま、ここで「${esc(RT_HT[h.ht].n)}」をかりています</p>`:`<button type="button" class="mp-btn" data-rtask="${esc(pp.oid)}" ${sent||h?'disabled':''}>${sent?'🏠 申し込み中です':h?'🏠 ほかで家をかりています':'🏠 部屋をかりたい'}</button>`}</div>`); } }catch(e){} return r; }; }
 // うちのペットの家のページ：不動産のオフィス（申しこみ・名簿）／借りている家
 function rtPageHTML(p){ let h=''; const home=rtHome();
-  if(home) h+=`<div class="rt-box"><b>${RT_HT[home.ht].e} ${esc(home.ag||'')}から、「${esc(RT_HT[home.ht].n)}」をかりています</b><p class="tiny muted">${esc(home.by)}さんのペットの不動産です。${new Date(home.t).getMonth()+1}月${new Date(home.t).getDate()}日から。</p><button type="button" class="linkish" data-rtleave="1">🏠 元の家にもどる</button></div>`;
+  if(home) h+=`<div class="rt-box"><b>${RT_HT[home.ht].e} ${esc(home.ag||'')}から、「${esc(RT_HT[home.ht].n)}」をかりています</b><p class="tiny muted">${esc(home.by)}さんのペットの不動産です。${new Date(home.t).getMonth()+1}月${new Date(home.t).getDate()}日から。</p><button type="button" class="linkish" data-rtleave="1">🏠 元の家に戻る</button></div>`;
   const n=pgFrPetN(), F=pgFloorsOf(n);
   if(F>=5){ const R=rtReqs(), T=rtTenants();
-    h+=`<div class="rt-box"><b>🏢 ${esc(pgAgencyName(p))}</b><p class="tiny muted">${F>=6?'お城の最上階で':'5階建てのビルの最上階で'}、ペット専門の不動産をしています。${PG_CASTLE_ON&&F<6?'友だちのペットが300匹になると、お城に住みます。':''}友だちの Higher Self から申しこみが届くと、ここに出ます。</p>`
-     +(R.length?`<p class="rt-h">📮 部屋をかりたい申しこみ（${R.length}件）</p><ul class="rt-l">${R.map(r=>`<li><b>${esc(r.b)}</b>（${esc(r.by)}さんのペット${PB_ALL[r.p]?'・'+esc(PB_ALL[r.p].name):''}）<span class="rt-bs"><button type="button" class="mp-btn" data-rtyes="${esc(r.from)}">🏠 貸す</button><button type="button" class="linkish" data-rtno="${esc(r.from)}">ことわる</button></span></li>`).join('')}</ul>`:'')
+    h+=`<div class="rt-box"><b>🏢 ${esc(pgAgencyName(p))}</b><p class="tiny muted">${F>=6?'お城の最上階で':'5階建てのビルの最上階で'}、ペット専門の不動産をしています。${PG_CASTLE_ON&&F<6?'友だちのペットが300匹になると、お城に住みます。':''}友だちの Higher Self から申し込みが届くと、ここに出ます。</p>`
+     +(R.length?`<p class="rt-h">📮 部屋をかりたい申し込み（${R.length}件）</p><ul class="rt-l">${R.map(r=>`<li><b>${esc(r.b)}</b>（${esc(r.by)}さんのペット${PB_ALL[r.p]?'・'+esc(PB_ALL[r.p].name):''}）<span class="rt-bs"><button type="button" class="mp-btn" data-rtyes="${esc(r.from)}">🏠 貸す</button><button type="button" class="linkish" data-rtno="${esc(r.from)}">断る</button></span></li>`).join('')}</ul>`:'')
      +`<p class="rt-h">🏠 貸している名簿（${T.length}軒）</p>${T.length?`<table class="rt-t"><tr><th>ペット</th><th>飼い主</th><th>家</th><th>貸した日</th></tr>${T.slice().reverse().map(t=>{ const d=new Date(t.t); return `<tr><td>${esc(t.b)}</td><td>${esc(t.by)}さん</td><td>${RT_HT[t.ht]?RT_HT[t.ht].e+' '+esc(RT_HT[t.ht].n):''}</td><td>${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}</td></tr>`; }).join('')}</table>`:'<p class="tiny muted">まだ貸している家はありません。</p>'}</div>`; }
   else if(n>0&&!home) h+=`<p class="rt-hint">🏠 ${F}階建て（友だちのペット ${n}匹）。${F===1?'31匹をこえると2階建てに。':''}101匹をこえると、${esc(pgAgencyName(p))}を始めます。${PG_CASTLE_ON?'300匹からは、お城に住みます。':''}</p>`;
   return h; }
@@ -1407,12 +1407,12 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`); }catch(e){}
 // うちのペットのページ：いま、どんな様子か（文で）
 function pgFxNowHTML(p){ const o=pgFxMine(p); if(pgFxNone(o)) return ''; const nm=esc(p.name||'うちのペット'); const L=[];
-  const left=x=>{ const d=Math.ceil((x.until-Date.now())/864e5); return d>1?`（あと${d}日）`:'（きょうまで）'; };
+  const left=x=>{ const d=Math.ceil((x.until-Date.now())/864e5); return d>1?`（あと${d}日）`:'（今日まで）'; };
   if(o.cake) L.push(`${esc(o.cake.e)} ${esc(o.cake.by||'友だち')}さんの${esc(o.cake.f)}で、お誕生日のお祝い中`);
   if(o.wear) L.push(`${esc(o.wear.e)} ${esc(o.wear.f)}をつけています${left(o.wear)} <button type="button" class="pg-off" data-pgwo="1">はずす</button>`);
   if(o.toy) L.push(`${esc(o.toy.e)} ${esc(o.toy.f)}で遊んでいます${left(o.toy)}`);
   if(o.bed) L.push(`${esc(o.bed.e)} ${esc(o.bed.f)}で、お昼寝しています${left(o.bed)}`);
-  if(o.flower) L.push(`${esc(o.flower.e)} ${esc(o.flower.f)}を、お部屋にかざっています${left(o.flower)}`);
+  if(o.flower) L.push(`${esc(o.flower.e)} ${esc(o.flower.f)}を、お部屋に飾っています${left(o.flower)}`);
   if(o.bath) L.push(`✨ ${esc(o.bath.f)}で、ピカピカになりました${left(o.bath)}`);
   if(o.snack) L.push(`${esc(o.snack.e)} ${esc(o.snack.f)}を、もらいました${left(o.snack)}`);
   return `<div class="pg-now"><b>🎁 いまの${nm}</b><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul></div>`; }
@@ -1450,11 +1450,11 @@ try{ document.head.insertAdjacentHTML('beforeend','<style>.pg-hmb{ display:block
 function flOn(){ return typeof fbOnline==='function'&&fbOnline()&&typeof FB!=='undefined'&&FB&&FB.D; }
 function flDay(){ const d=new Date(); return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'); }
 async function flSend(to,pk,occ,h,bg){ const say=m=>{ _flMsg=m; if(bg){ try{ if(typeof pgToast==='function') pgToast(m); }catch(_){} } else flOpen(); }; if(!to&&flFriends().length){ _flMsg='だれに贈るか、Higher Self名を選んでね。'; flOpen(); return; } const fr=flFriends().find(f=>f.id===to); if(!fr){ _flMsg='贈る友だちが、まだいません。'; flOpen(); return; }
-  if(!pk.items.length){ _flMsg='お花をえらんでね。'; flOpen(); return; }
+  if(!pk.items.length){ _flMsg='お花を選んでね。'; flOpen(); return; }
   if(!h||h.some(x=>!x)){ _flMsg='俳句を3行とも書いてね。'; flOpen(); return; }
   if(!flOn()){ if(bg) return 'wait'; const btn0=document.querySelector('[data-fl-send]'); if(btn0){ btn0.disabled=true; btn0.textContent='つないでいます…'; }
     if(!(await fbWaitOn(12000))){ flQueue({ to, pk, occ, h }); say(`いまサーバーにつながるのを待っています。つながったら、自動で${fr.by||'友だち'}さんにお花と俳句を贈ります💐 このまま閉じても大丈夫です。`); return; } }
-  const sent=store.get('fl.sent',{}), key=fr.id+'|'+flDay(), n=(sent[key]||0)+1; if(n>3){ say(`${fr.by||'友だち'}さんには、きょうはもう3回贈りました。また明日ね。`); return bg?'done':undefined; }
+  const sent=store.get('fl.sent',{}), key=fr.id+'|'+flDay(), n=(sent[key]||0)+1; if(n>3){ say(`${fr.by||'友だち'}さんには、今日はもう3回贈りました。また明日ね。`); return bg?'done':undefined; }
   const me=myId(), by=String(store.get(KEY_ME,'')||'').slice(0,20), id=me+'_'+flDay()+'_'+n; const b=flCode(pk.items,pk.items.length===1&&pk.ves==='one'?'one':pk.ves,pk.wr).slice(0,200);
   const btn=bg?null:document.querySelector('[data-fl-send]'); if(btn){ btn.disabled=true; btn.textContent='おくっています…'; }
   try{ await Promise.race([FB.D.setDoc(FB.D.doc(FB.db,'ids',String(fr.id),'flower',id),{ from:me, by, b, o:String(occ||'').slice(0,20), h:h.map(x=>String(x).slice(0,16)).join('／').slice(0,60), t:Date.now() }),new Promise((_,rj)=>setTimeout(()=>rj({ code:'timeout' }),15000))]);
@@ -1489,13 +1489,13 @@ async function flPhSendMany(ids,ph,msg){ ids=[...new Set(ids)].slice(0,5); if(!i
   _flMsg=(ok.length?`${ok.join('・')}に、お礼の俳句と写真を送りました💌`:'')+(ng.length?(ok.length?'　':'')+`送れなかった人：${ng.join('・')}`:''); if(ok.length){ _flPhSend=-1; _flPhMsg=''; _flPhH=null; _flPhTos=null; } flOpen(); }
 async function flPhSend(to,ph,msg,many){ const fr=flFriends().find(f=>f.id===to); if(!fr){ if(many) return '（見つかりません）'; _flMsg='だれに送るか、Higher Self名を選んでね。'; flOpen(); return; }
   if(!flOn()&&!(await fbWaitOn(15000))){ if(many) return '（サーバーにつながっていません）'; _flMsg='いまサーバーにつながるのを待っています。少しあとで、もう一度押してください。'; flOpen(); return; }
-  const sent=store.get('fl.phSent',{}), key=fr.id+'|'+flDay(), n=(sent[key]||0)+1; if(n>FL_PH_DAYMAX){ if(many) return `（きょうはもう${FL_PH_DAYMAX}枚送りました）`; _flMsg=`${fr.by||'友だち'}さんには、きょうはもう${FL_PH_DAYMAX}枚送りました。また明日ね。`; flOpen(); return; }
+  const sent=store.get('fl.phSent',{}), key=fr.id+'|'+flDay(), n=(sent[key]||0)+1; if(n>FL_PH_DAYMAX){ if(many) return `（今日はもう${FL_PH_DAYMAX}枚送りました）`; _flMsg=`${fr.by||'友だち'}さんには、今日はもう${FL_PH_DAYMAX}枚送りました。また明日ね。`; flOpen(); return; }
   const me=myId(), by=String(store.get(KEY_ME,'')||'').slice(0,20), id=me+'_'+flDay()+'_'+n;
   if(!many){ const btn=document.querySelector('[data-fl-phgo]'); if(btn){ btn.disabled=true; btn.textContent='おくっています…'; } }
   try{ await FB.D.setDoc(FB.D.doc(FB.db,'ids',String(fr.id),'photo',id),{ from:me, by, p:flPhCode(ph), m:String(msg||'').slice(0,30), t:Date.now() });
     const keep={}; Object.keys(sent).filter(x=>x.endsWith(flDay())).forEach(x=>keep[x]=sent[x]); keep[key]=n; store.set('fl.phSent',keep);
     if(many) return true; _flMsg=`${fr.by||'友だち'}さんに、お礼の俳句と写真を送りました💌`; _flPhSend=-1; _flPhMsg=''; _flPhH=null; }
-  catch(err){ _flMsg=String(err&&err.code||'').includes('permission')?'まだ写真は送れません（サーバーの準備中です）。':'うまく送れませんでした。少しあとで、もう一度ためしてね。'; }
+  catch(err){ _flMsg=String(err&&err.code||'').includes('permission')?'まだ写真は送れません（サーバーの準備中です）。':'うまく送れませんでした。少しあとで、もう一度試してね。'; }
   flOpen(); }
 let _flPL=false;
 function flPhListen(){ if(_flPL||!flOn()||LBBK.wait('flp')) return; _flPL=true; const { collection, onSnapshot, deleteDoc }=FB.D;
@@ -1549,7 +1549,7 @@ function acStageReload(R,local,meta){ try{ R=acKeepAlias(R,local); }catch(e){} c
   if(Date.now()-t<60000&&n>=3){ _acLastErr='読み直しが続いたので、いったん止めました'; return false; } // 念のため：読み直しがくり返されないように
   try{ sessionStorage.setItem('ac.reloads',String(Date.now()-t<60000?n+1:1)); if(Date.now()-t>=60000) sessionStorage.setItem('ac.reloadT',String(Date.now()));
     sessionStorage.setItem('ac.stage',JSON.stringify({ v:1, set, del, meta })); }catch(e){ _acLastErr='この端末の保存場所がいっぱいです'; return false; }
-  _acReloading=true; acToast('ほかの端末の記録を読みこんでいます…'); setTimeout(()=>location.reload(),300); return true; }
+  _acReloading=true; acToast('ほかの端末の記録を読み込んでいます…'); setTimeout(()=>location.reload(),300); return true; }
 function acMeta(rev,R){ return { [AC_REV]:JSON.stringify(rev), [AC_BASE]:JSON.stringify(acHashes(R)), [AC_AT]:JSON.stringify(Date.now()), [AC_UID]:JSON.stringify(acUser().uid) }; }
 // 両方で変わったときの合わせ方
 function acPickLife(a,b){ let A=null,B=null; try{ A=JSON.parse(a); B=JSON.parse(b); }catch(e){ return a; } if(!A) return b; if(!B) return a;
@@ -1712,17 +1712,17 @@ function acHTML(){ const srv=typeof fbStatusHTML==='function'?fbStatusHTML():'';
   <p class="frd-msg" id="acMsg" role="status"></p>`:pane+'<p class="frd-msg" id="acMsg" role="status"></p><button class="frd-b ac-backb" type="button" data-achome="1">← マイページへ戻る</button>'}`; }
 async function acKeepsFill(){ const box=document.getElementById('acKeeps'); if(!box||!acIn()) return;
   try{ if(!_acKeeps) _acKeeps=await acKeepList(); }catch(e){ return; } if(!_acKeeps.length){ box.innerHTML=''; return; }
-  box.innerHTML=`<h3 class="ac-h3">保管してある人生</h3>`+_acKeeps.map(k=>`<div class="ac-keep"><span>${esc(k.nm||'人生')}<small>${esc(k.dev||'')}・${acAgo(k.at)}に保管しました</small></span><button class="frd-b" type="button" data-ackeep="${esc(k.id)}">この人生にもどす</button></div>`).join('')+`<p class="tiny muted">もどすと、すべての端末でその人生に入れかわり、いまの人生がここに保管されます。</p>`;
-  box.querySelectorAll('[data-ackeep]').forEach(b=>b.onclick=async()=>{ if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='もう一度押すと、もどします'; return; } b.disabled=true; acMsg('もどしています…'); try{ await acRestore(b.dataset.ackeep); }catch(e){ acMsg(acErr(e)); } }); }
+  box.innerHTML=`<h3 class="ac-h3">保管してある人生</h3>`+_acKeeps.map(k=>`<div class="ac-keep"><span>${esc(k.nm||'人生')}<small>${esc(k.dev||'')}・${acAgo(k.at)}に保管しました</small></span><button class="frd-b" type="button" data-ackeep="${esc(k.id)}">この人生に戻す</button></div>`).join('')+`<p class="tiny muted">戻すと、全ての端末でその人生に入れ替わり、いまの人生がここに保管されます。</p>`;
+  box.querySelectorAll('[data-ackeep]').forEach(b=>b.onclick=async()=>{ if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='もう一度押すと、戻します'; return; } b.disabled=true; acMsg('もどしています…'); try{ await acRestore(b.dataset.ackeep); }catch(e){ acMsg(acErr(e)); } }); }
 
 // ---- マイページの欄（アルバム・ペット・本棚・友だち）：開いた欄だけ作る（軽くするため） ----
 function acRow(ic,name,n,unit,act,thumbs){ return `<div class="ac-row"><span class="ac-ic" aria-hidden="true">${ic}</span><span class="ac-rn">${name}<small>${n}${unit}</small></span>${act?`<button class="frd-b frd-pink ac-go" type="button" data-acgo="${act}">見る</button>`:''}</div>${thumbs||''}`; }
-function acAlbumPane(){ let h=typeof hsAlbOpen==='function'?'<button class="frd-b frd-pink ac-wide" type="button" data-acgo="hsalb">📒 アルバム（ぜんぶの写真）</button>':'';
+function acAlbumPane(){ let h=typeof hsAlbOpen==='function'?'<button class="frd-b frd-pink ac-wide" type="button" data-acgo="hsalb">📒 アルバム（全部の写真）</button>':'';
   try{ if(cur&&typeof albumPhotos==='function'){ const n=albumPhotos(cur.P,cur.L,Math.floor(clock().age),30).length; h+=acRow('📖','人生のアルバム',n,'枚','life'); } }catch(e){}
   try{ if(typeof eaCollected==='function'){ const ids=eaCollected(); const th=ids.length?`<div class="ac-th">${ids.slice(-8).reverse().map(id=>`<img src="ea-photo/${encodeURIComponent(id)}.webp" alt="" loading="lazy" decoding="async">`).join('')}</div>`:''; h+=acRow('🌏','地球の名所の絵はがき',ids.length,'枚','earth',th); } }catch(e){}
 
   // Higher Self の旅は、まだ行けないので、ここには載せない（2026-11-18 MITSUさん）
-  return `<p class="tiny muted">撮った写真・動く写真・届いた写真は、ぜんぶ「📒 アルバム」に入っています。下は、Channel の人生の思い出と、集めた絵はがきです。</p>${h}`; }
+  return `<p class="tiny muted">撮った写真・動く写真・届いた写真は、全部「📒 アルバム」に入っています。下は、Channel の人生の思い出と、集めた絵はがきです。</p>${h}`; }
 function acPetPane(){ const p=typeof mpGet==='function'?mpGet():null;
   if(!p||!p.name) return `<p class="ac-empty">まだ「うちのペット」がいません。</p><button class="frd-b frd-pink ac-wide" type="button" data-acgo="pet">🐾 ペットのページを開く</button>`;
   const k=(typeof MP_KIND!=='undefined'&&MP_KIND.find(x=>x[0]===p.kind))||null; const br=(typeof PB_ALL!=='undefined'&&PB_ALL[p.breed]&&PB_ALL[p.breed].name)||'';

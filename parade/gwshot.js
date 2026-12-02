@@ -124,7 +124,7 @@ function tw(t,fs){ return t.length*fs*(/^[\x00-\x7F]+$/.test(t)?.62:1)+fs*1.1; }
 function pill(x,y,t,fs){ var w=tw(t,fs), h=fs*1.45;
   return '<g class="hs-tag"><rect x="'+(x-w/2).toFixed(1)+'" y="'+(y-h).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="'+(h/2).toFixed(1)+'" fill="#FFFFFF" fill-opacity=".92" stroke="#F06C9B" stroke-width="'+(fs*.12).toFixed(2)+'"/><text x="'+x.toFixed(1)+'" y="'+(y-h*.3).toFixed(1)+'" font-size="'+fs.toFixed(1)+'" text-anchor="middle" fill="#4A3B47" font-weight="700">'+esc(t)+'</text></g>'; }
 // 乗り物 e（ページに入れたあと）に、名前のふだを付ける
-var tag=function(e,fs,force,want){ if(!force&&!N.length) return; var rs=e.querySelectorAll('.rv-rider'); if(!rs.length||(!force&&!want&&R()<.12)) return; if(!force&&!want){ var fc=0; for(var z=0;z<N.length;z++) if(free(z)) fc++; if(fc<=2&&(N.length>=4||R()<.6)) return; } /* 歩道で話すふたりのために、少しだけ空けておく */ var inv=e.getCTM(); if(!inv) return; inv=inv.inverse(); var H=[];
+var tag=function(e,fs,force,want){ if(!force&&!N.length) return; var rs=e.querySelectorAll('.rv-rider'); if(!rs.length||(!force&&!want&&R()<.12)) return; if(!force&&!want){ var fc=0; for(var z=0;z<N.length;z++) if(free(z)) fc++; if(fc<=2&&(N.length>=4||R()<.6)) return; } /* 歩道で話す二人のために、少しだけ空けておく */ var inv=e.getCTM(); if(!inv) return; inv=inv.inverse(); var H=[];
   for(var q=0;q<rs.length;q++){ var r=rs[q], c=null; if(r.getAttribute('data-al')) continue; for(var i=0;i<r.children.length;i++){ var ch=r.children[i]; if(ch.tagName==='circle'&&+ch.getAttribute('r')>5){ c=ch; break; } } if(!c) continue; var M=c.getCTM(); if(!M) continue; M=inv.multiply(M);
     var cx=+c.getAttribute('cx'), cy=+c.getAttribute('cy'), rr=+c.getAttribute('r'); H.push({x:M.a*cx+M.c*cy+M.e, y:M.b*cx+M.d*cy+M.f, r:Math.abs(M.d)*rr}); }
   if(!H.length) return; H.sort(function(a,b){ return a.x-b.x; });
@@ -136,7 +136,7 @@ var tag=function(e,fs,force,want){ if(!force&&!N.length) return; var rs=e.queryS
   seats.forEach(function(h,i){ var t=NM[i], w=tw(t,fs), L=0; // ふだが重ならないよう、段をずらす
     while((lv[L]||[]).some(function(o){ return Math.abs(o.x-h.x)<(o.w+w)/2+fs*.3; })) L++; (lv[L]=lv[L]||[]).push({x:h.x,w:w});
     var yy=(seats.length>1?base:h.y-h.r*1.35-fs*.3)-L*fs*1.7; s+=pill(h.x,yy,t,fs); top=Math.min(top,yy-fs*1.45); });
-  var lab=seats.length>=2||(force?LB===1:G.slice(0,seats.length).some(function(i){ return i!==ME; })); /* 2026-11-19 MITSUさん：つながっている人は、ひとりでも「♡ 友だち」 */ if(lab){ var all; if(force) all=LB!==2; else { var mm=G.slice(0,seats.length); all=true; for(var x=0;x<mm.length;x++) for(var y=x+1;y<mm.length;y++) if(!F[mm[x]][mm[y]]) all=false; } LB=all?1:2;
+  var lab=seats.length>=2||(force?LB===1:G.slice(0,seats.length).some(function(i){ return i!==ME; })); /* 2026-11-19 MITSUさん：つながっている人は、一人でも「♡ 友だち」 */ if(lab){ var all; if(force) all=LB!==2; else { var mm=G.slice(0,seats.length); all=true; for(var x=0;x<mm.length;x++) for(var y=x+1;y<mm.length;y++) if(!F[mm[x]][mm[y]]) all=false; } LB=all?1:2;
     var minx=Math.min.apply(null,seats.map(function(h){ return h.x; })), maxx=Math.max.apply(null,seats.map(function(h){ return h.x; }));
     s+='<text x="'+((minx+maxx)/2).toFixed(1)+'" y="'+(top-fs*.35).toFixed(1)+'" font-size="'+(fs*.9).toFixed(1)+'" text-anchor="middle" fill="#E0457B" font-weight="700" stroke="#FFFFFF" stroke-width="'+(fs*.28).toFixed(2)+'" paint-order="stroke">'+'♡ 友だち'+'</text>'; }
   var g=document.createElementNS(NS,'g'); g.innerHTML=s; e.appendChild(g); e._tag=[st,NM,lab?LB:0]; if(!force){ var used=G.slice(0,seats.length); used.forEach(function(i){ ON[i]=1; }); e._hs=used; } };
