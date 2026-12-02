@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.248';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.249';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -11821,7 +11821,7 @@ function moCKey(P,L,mult){ let x=2166136261>>>0; const add=v=>{ v=String(v); for
   for(const y of L.years){ add(y.age+'/'+y.h+'/'+y.events.length); for(const e of y.events) add((e.kind||'')+e.season); }
   return 'v1.'+x; }
 function momentsApply(P,L,mult){ if(!L||L._mo) return; L._mo=1; mult=mult||4; const used=new Set(); MO_TC={}; MO_DC={};
-  let ck='', cache=null, rec=null; try{ ck=moCKey(P,L,mult); const raw=sessionStorage.getItem('lb.moC'); if(raw){ const c=JSON.parse(raw); if(c&&c.k===ck) cache=c.y; } if(!cache) rec={}; }catch(_){ cache=null; rec=null; }
+  let ck='', cache=null, rec=null; try{ ck=moCKey(P,L,mult); const raw=sessionStorage.getItem('lb.moC'); if(raw){ const c=JSON.parse(raw); if(c&&c.k===ck) cache=c.y; } if(!cache&&window.__moC&&window.__moC.k===ck) cache=window.__moC.y; /* v178.249 端末の保存 */ if(!cache) rec={}; }catch(_){ cache=null; rec=null; }
   for(const y of L.years){ if(y.age>L.deathAge) continue; const base=y.events.filter(e=>!['birth','death','birthsit'].includes(e.kind)).length; if(!base) continue;
     let add={};
     if(cache){ const cy=cache[y.age]||{}; for(const s0 in cy) add[s0]=cy[s0].map(t=>({ kind:'moment', d:0, text:t, season:+s0 })); }
@@ -11832,7 +11832,9 @@ function momentsApply(P,L,mult){ if(!L||L._mo) return; L._mo=1; mult=mult||4; co
     if(rec){ const r={}; for(const s0 in add) r[s0]=add[s0].map(m=>m.text); rec[y.age]=r; } }
     // 季節ごとに、その季節の最後の出来事のうしろへ（死の出来事より前に）
     for(const s of Object.keys(add).map(Number).sort((a,b)=>b-a)){ let at=-1; y.events.forEach((e,j)=>{ if(e.season===s&&e.kind!=='death') at=j; }); if(at<0){ const d=y.events.findIndex(e=>e.kind==='death'); at=d<0?y.events.length-1:d-1; } y.events.splice(at+1,0,...add[s]); } }
-  if(rec&&ck){ try{ sessionStorage.setItem('lb.moC',JSON.stringify({ k:ck, y:rec })); }catch(_){ try{ sessionStorage.removeItem('lb.moC'); }catch(__){} } } }
+  if(rec&&ck){ try{ sessionStorage.setItem('lb.moC',JSON.stringify({ k:ck, y:rec })); }catch(_){ try{ sessionStorage.removeItem('lb.moC'); }catch(__){} } }
+  if(rec&&ck&&typeof st!=='undefined'&&st&&P&&P.seed===st.seed) moIdbSave({ k:ck, y:rec }); /* v178.249 自分の人生だけ、端末に保存 */ }
+function moIdbSave(v,n){ n=n||0; setTimeout(()=>{ try{ const db=window.__moDB; if(!db){ if(n<5) moIdbSave(v,n+1); return; } db.transaction('c','readwrite').objectStore('c').put(v,'m'); window.__moC=v; }catch(e){} },n?3000:1500); }
 // ===== 小さな日々を、さらに増やす（第50版：体験の量を5倍に） =====
 MO_DO.baby.push(
  '{p}の指を、口に入れてみた','窓から入る光に、手をのばした','{p}の胸の音を聞きながら、眠った','くしゃみをして、自分でびっくりした','{p}の声のするほうへ、顔を向けた',
@@ -17259,7 +17261,7 @@ function coverCanvas(P,L,line,art){
   const el=fortuneOf(P.year,P.month,P.day,P.hour,P.minute,P.gender).sunEl; const col=(SPINE_COL[el]||SPINE_COL['風']);
   g.fillStyle=col[1]; g.fillRect(0,0,W,H); g.fillStyle=col[0]; g.fillRect(0,0,70,H);
   g.strokeStyle='rgba(244,239,230,.55)'; g.lineWidth=3; g.strokeRect(130,110,W-220,H-560);
-  const serif='"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif';
+  const serif='"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif';
   g.fillStyle='#F4EFE6'; g.textAlign='center';
   g.font=`500 30px ${serif}`; g.fillText('L I F E　B O O K',W/2+35,180);
   if(art){ const aw=700, ah=Math.round(aw*220/360), ax=W/2+35-aw/2, ay=215; g.save(); g.beginPath(); g.roundRect?g.roundRect(ax,ay,aw,ah,28):g.rect(ax,ay,aw,ah); g.clip(); g.drawImage(art,ax,ay,aw,ah); g.restore(); }

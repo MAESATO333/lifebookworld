@@ -49,6 +49,9 @@
   if(document.body) ask(); else document.addEventListener('DOMContentLoaded',ask);
 })();
 </script>
+<script id="lbMoIdb">/* v178.249 速さ：小さな場面の保存を、毎日はじめて開く時にも使う（端末の IndexedDB から先に読んでおく） */
+(function(){ try{ window.__moC=null; var r=indexedDB.open('lbmo',1); r.onupgradeneeded=function(){ try{ r.result.createObjectStore('c'); }catch(e){} }; r.onsuccess=function(){ try{ var db=r.result; window.__moDB=db; var g=db.transaction('c').objectStore('c').get('m'); g.onsuccess=function(){ window.__moC=g.result||null; }; }catch(e){} }; }catch(e){} })();
+</script>
 <script id="lbLazyJs">/* v178.174 速さ：画面に近づいてから作る（①地図 ②ペットの公園 ④外のサイト） */
 window.LBLZ={}; window.LBLZN=0; window.LBLZS={};
 function lbLzSig(h){ return h.length+'|'+h.slice(0,120)+'|'+h.slice(-120); }
@@ -68,7 +71,7 @@ function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelec
   addEventListener('load',function(){ setTimeout(full,1200); }); setTimeout(full,6000); })();
 </script>
 <style id="lbLzCss">/* v178.188 まだ作っていない所も、暗い空白に見えないように */ .lb-lz{ background:linear-gradient(135deg,rgba(255,143,171,.10),rgba(140,170,255,.10)); border-radius:14px; }</style>
-<meta name="lifebook-version" content="v178.248">
+<meta name="lifebook-version" content="v178.249">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -347,13 +350,13 @@ html.hk-open,html.hk-open body{ overflow:hidden; }
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"></noscript>
 <style>
 /* レイアウト：1本の細い縦の帯。人生は上から下へ、年齢を左の余白に刻んで流れる */
 :root{
   --bg:#EBEEF2; --surface:#F6F7F9; --ink:#1C2230; --muted:#5D6677; --line:#D2D7DF;
   --accent:#34507F; --accent-soft:#DCE3EF; --ember:#9A5B33; --ember-soft:#F1E3D8; --alt:#8A93A4;
-  --serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --serif:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif;
   --sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
@@ -1026,7 +1029,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-51afa74ff1.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-01-6ababd4ce0.js" charset="utf-8" data-lbsplit="01"></script>
 <script src="js/lb-02-0188e30cb1.js" charset="utf-8" data-lbsplit="02"></script>
 <script src="js/lb-03-3683aac110.js" charset="utf-8" data-lbsplit="03"></script>
 <script src="js/lb-04-fe60686580.js" charset="utf-8" data-lbsplit="04"></script>
@@ -1420,8 +1423,8 @@ if(typeof fbPush==='function'){ const _fp=fbPush; fbPush=async function(){ const
 (function(){ try{ let last=''; setInterval(()=>{ try{ if(document.hidden||typeof osmList!=='function') return; const L=osmList(), k=L.length+':'+(L[0]?L[0].i:''); if(last&&k!==last&&typeof osmPlace==='function') osmPlace(); last=k; }catch(e){} },60000); }catch(e){} })();
 </script>
 <script src="js/lb-06-6081fbf769.js" charset="utf-8" data-lbsplit="06"></script>
-<script src="alien/alien.js?v=v178.248" defer></script>
-<script src="season/season.js?v=v178.248" defer></script>
+<script src="alien/alien.js?v=v178.249" defer></script>
+<script src="season/season.js?v=v178.249" defer></script>
 <script>
 /* v178.142（MITSUさん 2026-11-23「季節のイベント、すぐ実装してほしい」）：お正月・節分・ひな祭り・こどもの日・七夕・ハロウィン・クリスマスの期間だけ、
    Life Home に小さなお知らせ、空と街に飾り、ペットに季節の帽子。行事は Channel の生まれた国と家族の宗教で決まる（MITSUさん「生まれた地域に合わせて」）。絵と動きは season/season.js（別ファイル）。期間でない日は何もしない */
@@ -2227,7 +2230,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 })();
 </script>
 <script>
-/* v178.248（MITSUさん 2026-12-02「この中でも、着替えたり、プレゼントされたおもちゃは、出すように連結して！」）
+/* v178.247（MITSUさん 2026-12-02「この中でも、着替えたり、プレゼントされたおもちゃは、出すように連結して！」）
    Channel の部屋の絵（横から見た部屋・ななめ上から見た部屋）の うちのペット に、
    いま着ている服・おしゃれ（帽子など）・靴・くつ下 を着せる。もらったおもちゃを、ペットのそばの床に置く。
    顔はかくさない（帽子は頭の上、服はからだだけ）。データは今までのまま（端末の中だけ・通信なし）。 */
@@ -2291,7 +2294,7 @@ if(typeof ssPet==='function'){ const SP=ssPet; ssPet=function(S,x,z,id,pose){ co
   try{ if(m.toys&&m.toys.length&&!(typeof _ssOut!=='undefined'&&_ssOut)){ const at=[[-3.4,-.6],[3.6,-.9],[-5.6,.3]]; m.toys.forEach((t,i)=>{ const X=Math.max(-26,Math.min(26,x+at[i][0])), Z=z+at[i][1]; const q=S.p(X,0,Z), fs=Math.max(8,S.U*(i?1:1.15)); S.raw(-(Z)*100+.5,`<text class="rm-toy" x="${q[0].toFixed(1)}" y="${q[1].toFixed(1)}" font-size="${fs.toFixed(1)}" text-anchor="middle"><title>${rmEsc(t.n)}（${rmEsc(t.by||'友だち')}さんから）</title>${rmEsc(t.e)}</text>`); }); } }catch(e){}
   return out; }; }
 })();
-/* v178.248（MITSUさん 2026-12-02「花束をたくさんもらったら、ペットの家の周りに花束が広がったり、浮いていたり、わかりやすく」）
+/* v178.247（MITSUさん 2026-12-02「花束をたくさんもらったら、ペットの家の周りに花束が広がったり、浮いていたり、わかりやすく」）
    ペットがこの1週間にもらったお花の数（p.flD）を数えて、家のまわりに 💐 を広げる・空に浮かべる。数が多いほど ふえる（最大60こ＝軽く）。1週間たつと消える（MITSUさん「花束は1週間したら無くなる。小さく表記して」）。 */
 (function(){
 const FLK='rm.flseen';
