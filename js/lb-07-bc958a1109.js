@@ -1,5 +1,5 @@
 
-/* v178.250（MITSUさん 2026-12-02「この中でも、着替えたり、プレゼントされたおもちゃは、出すように連結して！」）
+/* v178.251（MITSUさん 2026-12-02「この中でも、着替えたり、プレゼントされたおもちゃは、出すように連結して！」）
    Channel の部屋の絵（横から見た部屋・ななめ上から見た部屋）の うちのペット に、
    いま着ている服・おしゃれ（帽子など）・靴・くつ下 を着せる。もらったおもちゃを、ペットのそばの床に置く。
    顔はかくさない（帽子は頭の上、服はからだだけ）。データは今までのまま（端末の中だけ・通信なし）。 */
@@ -63,7 +63,7 @@ if(typeof ssPet==='function'){ const SP=ssPet; ssPet=function(S,x,z,id,pose){ co
   try{ if(m.toys&&m.toys.length&&!(typeof _ssOut!=='undefined'&&_ssOut)){ const at=[[-3.4,-.6],[3.6,-.9],[-5.6,.3]]; m.toys.forEach((t,i)=>{ const X=Math.max(-26,Math.min(26,x+at[i][0])), Z=z+at[i][1]; const q=S.p(X,0,Z), fs=Math.max(8,S.U*(i?1:1.15)); S.raw(-(Z)*100+.5,`<text class="rm-toy" x="${q[0].toFixed(1)}" y="${q[1].toFixed(1)}" font-size="${fs.toFixed(1)}" text-anchor="middle"><title>${rmEsc(t.n)}（${rmEsc(t.by||'友だち')}さんから）</title>${rmEsc(t.e)}</text>`); }); } }catch(e){}
   return out; }; }
 })();
-/* v178.250（MITSUさん 2026-12-02「花束をたくさんもらったら、ペットの家の周りに花束が広がったり、浮いていたり、わかりやすく」）
+/* v178.251（MITSUさん 2026-12-02「花束をたくさんもらったら、ペットの家の周りに花束が広がったり、浮いていたり、わかりやすく」）
    ペットがこの1週間にもらったお花の数（p.flD）を数えて、家のまわりに 💐 を広げる・空に浮かべる。数が多いほど ふえる（最大60こ＝軽く）。1週間たつと消える（MITSUさん「花束は1週間したら無くなる。小さく表記して」）。 */
 (function(){
 const FLK='rm.flseen';
@@ -79,7 +79,7 @@ if(typeof mpSet==='function'){ const MS=mpSet; mpSet=function(p){ rmFlCount(p); 
 function rmFlN(p){ if(!p) return 0; const o=dOld(); if(p.flD&&typeof p.flD==='object') return Object.entries(p.flD).reduce((a,[k,v])=>a+(+k>=o?(v|0):0),0); try{ const now=Date.now(); return (p.gifts||[]).filter(g=>g&&g.k==='flower'&&now-(+(g.rt||g.t)||0)<WK).length; }catch(e){ return 0; } }
 const FE=['💐','💐','🌷','💐','🌹','💐','🌸','🌻','💐','🌺','💐','🌼'];
 const PE=['🌸','💮','✨','🌸','💗','✨'];
-/* v178.250（MITSUさん「家よりも外側を広くして、そこに花束が舞っているように。綺麗に、可愛く、ワクワクするように」）
+/* v178.251（MITSUさん「家よりも外側を広くして、そこに花束が舞っているように。綺麗に、可愛く、ワクワクするように」）
    お花がある時だけ、絵のまわりを広げて（左右70・上64・下40）、パステルの花畑の空に 花束が舞う。
    花束は4つのまとまりで、ゆっくり ふわふわ（CSS の transform だけ＝軽い）。最大48こ＋花びら20こ。 */
 const MX=70, MT=64, MB=40;

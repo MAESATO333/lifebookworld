@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.250';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.251';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -16328,6 +16328,22 @@ let page='home';
 function goHome(){ ART_NEW=true; viewing=null; page='home'; render(); window.scrollTo(0,0); }
 function goTop(){ ART_NEW=true; viewing=null; page='top'; render(); window.scrollTo(0,0); }
 function goLife(){ ART_NEW=true; viewing=null; page='life'; render(); window.scrollTo(0,0); }
+// v178.251 Life Record を開く時：画面の外の年は少しあとで作る。開いて0.35秒後から上から順に全部作り（約1〜2秒）、近づいた年（上下2500px）は先に作る。
+// 上の年が作られて高さが変わっても、見ている場所はずれない（その分だけ戻す）。暗い所が出ないよう、作り終わったら元のふつうのページ
+(function(){
+  try{ const c=document.createElement('style'); c.id='lbLrCv'; c.textContent=`html.lb-cvr .wrap > main > .year:not(.lb-cvd){ content-visibility:auto; contain-intrinsic-size:auto 1800px; }`; document.head.appendChild(c); }catch(e){}
+  let run=0, last=null; let ANCH=false; try{ ANCH=!!(window.CSS&&CSS.supports&&CSS.supports('overflow-anchor','auto')); }catch(_){} /* Chrome・Android はブラウザが自分で場所を保つ。Safari は下でその分だけ戻す */
+  function lrDone(H){ H.classList.remove('lb-cvr'); }
+  function lrCv(){ const H=document.documentElement; const my=++run; if(typeof page==='undefined'||page!=='life'){ lrDone(H); return; }
+    const ys=[...document.querySelectorAll('.wrap > main > .year')]; if(ys.length<3){ lrDone(H); return; }
+    let io=null; const done=el=>{ if(el.classList.contains('lb-cvd')) return; let above=false, h0=0; try{ const r=el.getBoundingClientRect(); above=r.bottom<=0; h0=r.height; }catch(_){} el.classList.add('lb-cvd'); try{ if(io) io.unobserve(el); }catch(_){} if(above&&!ANCH){ try{ const h1=el.getBoundingClientRect().height; if(Math.abs(h1-h0)>0.5) window.scrollBy(0,h1-h0); }catch(_){} } };
+    try{ io=new IntersectionObserver(es=>{ if(my!==run) return; es.forEach(e=>{ if(e.isIntersecting) done(e.target); }); },{ rootMargin:'2500px 0px' }); ys.forEach(y=>io.observe(y)); }catch(_){ io=null; }
+    let i=0; const step=()=>{ if(my!==run){ try{ io&&io.disconnect(); }catch(_){} return; } if(!ys[0].isConnected){ try{ io&&io.disconnect(); }catch(_){} lrDone(H); return; } const t=performance.now(); while(i<ys.length&&performance.now()-t<40) done(ys[i++]); if(i<ys.length) setTimeout(step,16); else { try{ io&&io.disconnect(); }catch(_){} lrDone(H); } };
+    setTimeout(step,350); }
+  if(typeof render!=='function') return; const _rd=render;
+  render=function(){ const H=document.documentElement; const go=(typeof page!=='undefined'&&page==='life'&&last!=='life'); if(go) H.classList.add('lb-cvr'); else if(H.classList.contains('lb-cvr')&&page!=='life') H.classList.remove('lb-cvr');
+    const r=_rd.apply(this,arguments); last=(typeof page!=='undefined')?page:null; if(go){ try{ lrCv(); }catch(e){ H.classList.remove('lb-cvr'); } } else if(page==='life'&&H.classList.contains('lb-cvr')){ /* 作っている途中に作り直した時は、新しい年も すぐ作る */ document.querySelectorAll('.wrap > main > .year').forEach(y=>y.classList.add('lb-cvd')); H.classList.remove('lb-cvr'); run++; } return r; };
+})();
 // 上の帯のボタン
 function navSync(){ const n=document.getElementById('mastnav'); if(!n) return; const has=!!st;
   const onTop=!viewing&&(!st||page==='top'), onHome=!viewing&&st&&page==='home', onLife=!viewing&&st&&page!=='home'&&page!=='top';
@@ -20834,6 +20850,7 @@ let _flDefsOn=false; function flDefs(){ if(_flDefsOn) return; try{ if(!document.
  +'<linearGradient id="flGv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>'
  +'</defs></svg>'; document.body.appendChild(d.firstChild); } _flDefsOn=true; }catch(e){} }
 // v178.125: 本物に近いお花。色を5段（濃い影・影・もと・明るい・ハイライト）にして、花びらを重ねる。グラデーションは使わない（軽く・写真にしても崩れない）
+(function(){ const M=new Map(); setTimeout(()=>{ if(typeof flHead!=='function') return; const _h=flHead; flHead=function(sh,col,x,y,r,seed){ flDefs(); const k=sh+'|'+col+'|'+x+'|'+y+'|'+r+'|'+(seed==null?'':seed); let v=M.get(k); if(v===undefined){ v=_h.apply(this,arguments); if(M.size>4000) M.clear(); M.set(k,v); } return v; }; },0); })(); /* v178.251 お花の絵を覚える */
 function flHead(sh,col,x,y,r,seed){ flDefs(); if(flG(sh)) return flLeaf(+sh.slice(1),col,x-r*.15,y+r*1.05,.28,r*2.15);
   const F=v=>(+v).toFixed(1); const wh=col==='#FBFAF5'||col==='#F5E6B8'; const sd=wh?'#B9A994':'#000000';
   const c=col, d1=flMx(c,sd,wh?.18:.16), d2=flMx(c,sd,wh?.34:.34), d3=flMx(c,sd,wh?.5:.52), l1=flMx(c,'#ffffff',.3), l2=flMx(c,'#ffffff',.62);
@@ -21947,13 +21964,15 @@ document.addEventListener('change',e=>{ if(e.target&&e.target.id==='psSoul') _ps
 // 2) 公園の道に、ときどき友だちのペットではない、新しい仲間も走ってくる（名前は「キリン」など種類名）
 function npKinds(){ return (typeof PW_KIND!=='undefined'?PW_KIND:[]).map(x=>({ k:x[0], n:x[1], e:x[2] })); }
 function npBreeds(k){ return Object.keys(PB_ALL).filter(i=>PB_ALL[i].pw&&PB_ALL[i].kind===k); }
-function npPageHTML(){ let h=`<h3 class="gsz-h">🎉 新しい仲間</h3><p class="np-lead">ペットとして、お迎えできる動物が増えました。公園の道にも、時々走ってきます。<br>🔍 動物を押すと、大きく見られます。</p>`;
+function npPageHTML(){ window._npN=0; /* v178.251 */ let h=`<h3 class="gsz-h">🎉 新しい仲間</h3><p class="np-lead">ペットとして、お迎えできる動物が増えました。公園の道にも、時々走ってきます。<br>🔍 動物を押すと、大きく見られます。</p>`;
   npKinds().forEach(K=>{ const ids=npBreeds(K.k); if(!ids.length) return;
-    h+=`<h4 class="np-k">${K.e} ${esc(K.n)}</h4><div class="np-g">${ids.map(i=>{ let a=''; try{ const pose=typeof prPose==='function'?prPose({ k:K.k, s:i }):null; a=petPortraitSVG(i,'',pose); }catch(e){} return `<figure class="np-c" data-npz="${i}" role="button" tabindex="0" title="押すと大きく見られます">${a}<figcaption>${esc(PB_ALL[i].name)}</figcaption></figure>`; }).join('')}</div>`; });
+    h+=`<h4 class="np-k">${K.e} ${esc(K.n)}</h4><div class="np-g">${ids.map(i=>{ let a=''; try{ if((window._npN=(window._npN||0)+1)>12){ a='<span class="np-ph" data-npl="'+i+'" data-npk="'+K.k+'"></span>'; } else { const pose=typeof prPose==='function'?prPose({ k:K.k, s:i }):null; a=petPortraitSVG(i,'',pose); } }catch(e){} return `<figure class="np-c" data-npz="${i}" role="button" tabindex="0" title="押すと大きく見られます">${a}<figcaption>${esc(PB_ALL[i].name)}</figcaption></figure>`; }).join('')}</div>`; });
   let can=false; try{ const p=typeof mpGet==='function'?mpGet():null; can=!p||(typeof mpGone==='function'&&mpGone(p)); }catch(e){}
   h+=can?`<div class="np-row"><button type="button" class="mp-btn" data-np="adopt">🐾 ペットをお迎えする</button></div>`:`<p class="tiny muted np-nt">※ 今のペットが亡くなるまで、ペットの変更はできません。</p>`;
   return h; }
-function npOpen(){ if(typeof gsZoomOpen==='function') gsZoomOpen(`<div class="np">${npPageHTML()}</div>`); }
+function npOpen(){ if(typeof gsZoomOpen==='function') gsZoomOpen(`<div class="np">${npPageHTML()}</div>`); npFill(); }
+function npFill(){ const L=[...document.querySelectorAll('#gsZoom .np-ph[data-npl]')]; let i=0; const step=()=>{ const t=performance.now(); while(i<L.length&&performance.now()-t<30){ const ph=L[i++]; if(!ph.isConnected) return; let a=''; try{ const id=ph.dataset.npl; const pose=typeof prPose==='function'?prPose({ k:ph.dataset.npk, s:id }):null; a=petPortraitSVG(id,'',pose); }catch(e){} ph.outerHTML=a; } if(i<L.length) setTimeout(step,16); }; if(L.length) setTimeout(step,30); }
+try{ document.head.insertAdjacentHTML('beforeend','<style>.np-ph{ display:block; height:110px; border-radius:10px; background:linear-gradient(135deg,#FFF3F8,#EEF6FF); }</style>'); }catch(e){}
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-np]'); if(!b) return; e.preventDefault(); e.stopPropagation();
   if(b.dataset.np==='open') npOpen(); else if(b.dataset.np==='adopt'){ try{ if(typeof gsZoomClose==='function') gsZoomClose(); else { const z=document.getElementById('gsZoom'); if(z) z.hidden=true; } }catch(_){} mpOpen('new'); } },true);
 // 公園：6時間ごとに、新しい仲間が2〜3匹まじる（クジラは海なので走らない）
