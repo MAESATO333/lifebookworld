@@ -13249,6 +13249,40 @@ function zkPplDetailHTML(P,L,x){ const p=zkPeople(P,L,x); const g=[['家族・�
    <p class="tiny">${tip}</p>
    <ul class="zk-list"><li>仲良くしている人　<b>${sum('c').toLocaleString()}人</b>・気が合う人 <b>${sum('f').toLocaleString()}人</b>・ぶつかりやすい人 <b>${sum('x').toLocaleString()}人</b></li></ul>
    ${rs.map(([z,r])=>`<p class="tiny"><b>${esc(z[0])}　${z[2].toLocaleString()}人</b></p><ul class="zk-list zk-tree">${r.map(y=>`<li class="zk-lM">${esc(y[0])}　<b>${y[1].toLocaleString()}人</b></li>`).join('')}</ul>`).join('')}`; }
+// ==== 今日のカードの「図鑑」帯（MITSUさん 2026-12-02）：観念・感情・出会った人が増えたら「+○ 増えた！」。新しい観念は1回は全部読める。読んだら図鑑の数字に入る ====
+const ZK_SEENK='lb.zkSeen';
+function zkBits(arr,n){ const u=new Uint8Array(Math.ceil(n/8)); arr.forEach(i=>{ u[i>>3]|=1<<(i&7); }); let s=''; u.forEach(b=>s+=String.fromCharCode(b)); return btoa(s); }
+function zkHas(b64,i){ try{ const s=atob(b64||''); const c=s.charCodeAt(i>>3); return !!(c&(1<<(i&7))); }catch(e){ return false; } }
+function zkSeenGet(P){ try{ const o=JSON.parse(localStorage.getItem(ZK_SEENK)||'null'); return o&&o.seed===P.seed?o:null; }catch(e){ return null; } }
+function zkSeenSet(o){ try{ localStorage.setItem(ZK_SEENK,JSON.stringify(o)); }catch(e){} }
+function zkNow(P,L){ const c=clock(); const x=zkAge(L,c.age,c.ageF); const H=zkHeld(P,L,x), E=zkEmo(P,L,x), all=zkEmoAll().map(w=>w[1]); return { x, H, E, ei:E.map(w=>all.indexOf(w)).filter(i=>i>=0), ppl:zkPeople(P,L,x).total }; }
+// まだ読んでいない、新しく生まれた観念（初めて開いた人生は、今あるものを全部「読んだ」にする）
+function zkFresh(P,L){ const N=zkNow(P,L), I=zkItems(P); let o=zkSeenGet(P);
+  if(!o){ o={ seed:P.seed, b:zkBits(N.H.map(it=>it.i),I.length), e:zkBits(N.ei,zkEmoAll().length), p:N.ppl, bn:N.H.length, en:N.E.length }; zkSeenSet(o); }
+  const nb=N.H.filter(it=>!zkHas(o.b,it.i)), ne=N.ei.filter(i=>!zkHas(o.e,i)).map(i=>zkEmoAll()[i][1]);
+  return { N, o, nb, ne, dp:Math.max(0,N.ppl-(o.p||0)) }; }
+function zkUnreadN(P,L){ try{ if(typeof cur==='undefined'||!cur||P!==cur.P) return 0; return zkFresh(P,L).nb.length; }catch(e){ return 0; } }
+function zkMarkRead(P,L){ const F=zkFresh(P,L), I=zkItems(P); zkSeenSet({ seed:P.seed, b:zkBits(F.N.H.map(it=>it.i),I.length), e:zkBits(F.N.ei,zkEmoAll().length), p:F.N.ppl, bn:F.N.H.length, en:F.N.E.length }); }
+function zkBarHTML(){ if(typeof cur==='undefined'||!cur||!cur.P||!cur.L) return ''; const c=clock(); if(c.dead) return ''; const P=cur.P, L=cur.L, F=zkFresh(P,L);
+  const pl=(n,u)=>n>0?`<span class="zb-up">+${n.toLocaleString()}${u} 増えた！</span>`:'';
+  const bn=F.N.H.length-F.nb.length;
+  return `<div class="zk-bar" role="group" aria-label="図鑑"><span class="zb-t">📖 図鑑</span>
+    <span class="zb-i">💭 観念 <b>${bn.toLocaleString()}こ</b>${pl(F.nb.length,'こ')}</span>
+    <span class="zb-i">💗 感情 <b>${F.N.E.length.toLocaleString()}こ</b>${pl(F.ne.length,'こ')}</span>
+    <span class="zb-i">👥 出会った人 <b>${F.N.ppl.toLocaleString()}人</b>${pl(F.dp,'人')}</span>
+    ${F.nb.length||F.ne.length||F.dp?`<button type="button" class="zb-go">🆕 ${F.nb.length?`新しく生まれた観念（${F.nb.length}こ）を読む`:'増えたものを見る'}</button>`:''}
+    <div class="zb-new" hidden></div></div>`; }
+function zkBarNewHTML(P,L,F){ return `${F.nb.length?`<p class="tiny"><b>${esc(P.given)}の心に、新しく生まれた観念（${F.nb.length}こ）</b></p><ul class="zk-list">${F.nb.map(it=>`<li>「${esc(zkTxOf(it))}」<span class="tiny muted">（${esc(ZK_DOMS[it.d])}）</span></li>`).join('')}</ul>`:''}
+   ${F.ne.length?`<p class="tiny"><b>初めて感じた感情</b></p><div class="hm-chips">${F.ne.map(w=>`<span class="hm-chip">${esc(w)}</span>`).join('')}</div>`:''}
+   ${F.dp?`<p class="tiny">新しく出会った人　<b>${F.dp.toLocaleString()}人</b></p>`:''}<p class="tiny muted">読んだ観念と感情は、図鑑の数に入りました。</p>`; }
+function zkBarPlace(tries){ try{ if(typeof page==='undefined'||page!=='home') return; const app=document.getElementById('app'); if(!app||app.querySelector('.zk-bar')) return; const kc=app.querySelector('.kc');
+  if(!kc){ if((tries||0)<3) setTimeout(()=>zkBarPlace((tries||0)+1),60); return; } const h=zkBarHTML(); if(!h) return;
+  const box=document.createElement('div'); box.innerHTML=h; const el=box.firstElementChild; const go=kc.querySelector('.kc-go'); kc.insertBefore(el,go||null); }catch(e){ try{ console.warn('[zkbar]',e); }catch(_){} } }
+document.addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('.zb-go'); if(!b) return; const bar=b.closest('.zk-bar'); const box=bar&&bar.querySelector('.zb-new'); if(!box) return;
+  const P=cur.P, L=cur.L, F=zkFresh(P,L); box.hidden=false; box.innerHTML='<p class="tiny muted">読み込み中…</p>';
+  zkLoadTx(()=>{ try{ box.innerHTML=zkBarNewHTML(P,L,F); zkMarkRead(P,L); b.remove(); bar.querySelectorAll('.zb-up').forEach(x=>x.remove()); const F2=zkFresh(P,L); const v=bar.querySelector('.zb-i b'); if(v) v.textContent=F2.N.H.length.toLocaleString()+'こ'; }catch(e){} }); });
+if(typeof render1==='function'){ const _zr=render1; render1=function(){ const r=_zr.apply(this,arguments); setTimeout(zkBarPlace,0); return r; }; }
+setTimeout(zkBarPlace,0);
 // 図鑑の「詳しく見る」（押した時だけ作る）
 function zkDetailHTML(P,L,age,af,kind){ const x=zkAge(L,age,af);
   if(kind==='emo'){ const e=zkEmo(P,L,x); const ty=zkEmoTypes(x); const tn=ty.reduce((n,g)=>n+g[1].length,0);
@@ -13295,7 +13329,7 @@ function zkRepHTML(P,L){ try{ const A=L.deathAge; if(A==null) return ''; const n
   <details class="egs-list"><summary>感情の種類（8系統・${tn}種類）</summary><ul class="zk-list">${ty.map(([g,t])=>`<li><b>${esc(g)}</b>　${t.map(esc).join('・')}</li>`).join('')}</ul></details>
   </section>`; }catch(e){ return ''; } }
 // --- 図鑑（あつめたもの） ---
-function zukan(P,L,age,af){ const arc=store.get(KEY_ARC,[]); const cs=new Set([P.countryId]); const zx=zkAge(L,age,af); window.__zkP=P; window.__zkL=L; window.__zkA=age; window.__zkF=af; const zb=zkBel(P,L,zx); const bel={ size:zb.n }; let met=zkPeople(P,L,zx).total;
+function zukan(P,L,age,af){ const arc=store.get(KEY_ARC,[]); const cs=new Set([P.countryId]); const zx=zkAge(L,age,af); window.__zkP=P; window.__zkL=L; window.__zkA=age; window.__zkF=af; const zb=zkBel(P,L,zx); const bel={ size:zb.n-(typeof zkUnreadN==='function'?zkUnreadN(P,L):0) }; let met=zkPeople(P,L,zx).total;
   for(const a of arc.slice(0,30)){ try{ const Q=makeBirth(a.seed,{country:a.country||null,force:a.force||null}); cs.add(Q.countryId); } catch(e){} }
   const egsSeen={ size:zkEmo(P,L,zx).length };
   return [['生まれた国',cs.size,(typeof COUNTRIES!=='undefined'&&COUNTRIES.length)||189,'か国'],['この人生の観念',bel.size,null,'こ','bel'],['感じた感情',egsSeen.size,null,'こ','emo','8系統・'+zkEmoTypes(zx).reduce((n,g)=>n+g[1].length,0)+'種類'],['出会った人',met,null,'人','ppl'],['本棚の本',arc.length,null,'冊']].concat(typeof pbMetAll==='function'?[['出会ったペットの種類',pbMetAll(L,age).size,PB_COUNT,'種']]:[]); }
