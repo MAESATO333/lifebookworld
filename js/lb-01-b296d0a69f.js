@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.242';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.243';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -13188,8 +13188,9 @@ function zkDomHTML(P,L,af,d){ const I=zkItems(P), z=zkStr(P,L,af); const H=I.fil
   return `<ul class="zk-list zk-tree">${roots.map(tree).join('')}${orphan.map(x=>zkItemLi(x,z)).join('')}${other.sort((a,b)=>z.s[b.i]-z.s[a.i]).map(x=>zkItemLi(x,z)).join('')}</ul>`; }
 function zkBelDetailHTML(P,L,af){ const I=zkItems(P), z=zkStr(P,L,af), H=zkHeld(P,L,af); const by=Array.from({length:20},()=>0); H.forEach(it=>by[it.d]++);
   const cf=zkConflicts(P,L,af).length; const rt=H.filter(it=>it.lv==='R').length, md=H.filter(it=>it.lv==='M').length;
-  // 詳しく見られるのは20こまで（MITSUさん 2026-12-02）：20の領域から、一番強い観念を1つずつ
-  const seen=new Set(), used=new Set(), top=[]; for(const it of [...H].filter(it=>it.lv!=='X').sort((a,b)=>z.s[b.i]-z.s[a.i])){ const tx=zkTxOf(it); if(used.has(it.d)||seen.has(tx)) continue; used.add(it.d); seen.add(tx); top.push(it); if(top.length>=20) break; }
+  // 詳しく見られるのは100こまで（MITSUさん 2026-12-02）：強い順に、1つの領域から5こまで（足りなければ足す）
+  const ZK_SHOW=100, seen=new Set(), per=Array(20).fill(0), top=[]; const srt=[...H].filter(it=>it.lv!=='X').sort((a,b)=>z.s[b.i]-z.s[a.i]);
+  for(const cap of [5,99]) for(const it of srt){ if(top.length>=ZK_SHOW) break; const tx=zkTxOf(it); if(per[it.d]>=cap||seen.has(tx)) continue; per[it.d]++; seen.add(tx); top.push(it); }
   return `<p class="tiny muted">${esc(P.given)}の心にある観念の数です。％は、その観念をどれくらい強く信じているか（強度）です。出来事のたびに、強まったり弱まったりします。</p>
    <ul class="zk-list"><li>観念パターン　<b>${H.length.toLocaleString()}こ</b></li><li>根幹の観念 ${rt}こ・中間の観念 ${md}こ・派生などの観念 ${(H.length-rt-md).toLocaleString()}こ</li>${cf?`<li>心の中でぶつかっている観念（葛藤）　${cf}こ</li>`:''}</ul>
    <p class="tiny"><b>20の領域の数</b>　${ZK_DOMS.map((n,d)=>by[d]?`${esc(n)} ${by[d]}こ`:'').filter(Boolean).join('・')}</p>
