@@ -10095,8 +10095,9 @@ function simulate(P, choice, FORCE){
     const brave=optScore(tpl.A)>=optScore(tpl.B)?'A':'B', fear=brave==='A'?'B':'A';
     const ls=linked&&S.beliefs[linked]?Math.min(1,S.beliefs[linked].s):0;
     const lr=new Rng(P.seed*31+7+info.k*977);
-    const lean=lr.chance(.45+.35*ls+(S.h<35?.1:0))?fear:brave;
-    let hp=.5+(age<13?.15:0)+(age>=62?.05:0)-.2*ls+(S.h>65?.1:S.h<35?-.1:0); hp=Math.round(clamp(hp,.2,.8)*20)/20;
+    const zkb=typeof zkBalance==='function'?zkBalance(P,{years:L.years,beliefs:S.beliefs},age):0;
+    const lean=lr.chance(clamp(.45+.35*ls+.2*zkb+(S.h<35?.1:0),.05,.95))?fear:brave;
+    let hp=.5+(age<13?.15:0)+(age>=62?.05:0)-.2*ls-.1*zkb+(S.h>65?.1:S.h<35?-.1:0); hp=Math.round(clamp(hp,.2,.8)*20)/20;
     Object.assign(info,{ lean, leanLabel:info[lean], other:lean==='A'?'B':'A', otherLabel:info[lean==='A'?'B':'A'], hearP:hp, inspLeft:L.inspMax-L.inspUsed, inspMax:L.inspMax });
     if(FORCE&&FORCE[info.k]){ if(L.inspUsed<L.inspMax&&picks[pickI]!==undefined){ info.pi=pickI; pickI++; } info.sent=false; info.forced=true; return FORCE[info.k]; }
     if(L.inspUsed>=L.inspMax){ info.sent=false; return lean; }
@@ -13057,16 +13058,16 @@ function worldNow(P,year){ const k=dayKey(); const ids=Object.keys(WSTAT).filter
   const picks=[...ids].sort((a,b)=>dHash(k,a)-dHash(k,b)).slice(0,3); const f=(v,d)=>v==null?'—':(+v).toFixed(d);
   return picks.map(c=>{ const W=WSTAT[c]; return { name:W.n, lex:f(wsAt(W.lex,year),1), tfr:f(wsAt(W.tfr,year),1), cell:wsAt(W.cell,year), net:wsAt(W.net,year), urb:f(wsAt(W.urb,year),0) }; }); }
 // ==== v178.239 図鑑の数を、年齢と人間の発達に合わせる（表示だけ。人生の中身・乱数は変えない） ====
-// 出会った人：家族・親せき・病院・近所・保育園/幼稚園・学校・仕事…の「顔と名前を知っている人」を、年齢と通った学校から数える（日ごとにふえる）
-// 感情：発達心理学の順（生まれてすぐ→快・不快、半年→喜び・怒り・悲しみ・驚き・恐れ、2〜3歳→照れ・誇り・罪悪感…）に、ことばの数で
-// 観念：物語の観念（大きな思い込み）＋ 毎日のくらしで自然に身につく小さな思い込み
+// 出会った人：家族・親戚・病院・近所・保育園/幼稚園・学校・仕事…の「顔と名前を知っている人」を、年齢と通った学校から数える（日ごとに増える）
+// 感情：発達心理学の順（生まれてすぐ→快・不快、半年→喜び・怒り・悲しみ・驚き・恐れ、2〜3歳→照れ・誇り・罪悪感…）に、言葉の数で
+// 観念：物語の観念（大きな思い込み）＋ 毎日の暮らしで自然に身につく小さな思い込み
 const ZK_EMO=`0:心地よさ,不快,満足,興奮,苦しさ,安らぎ,喜び,興味,驚き,悲しみ,怒り,嫌悪
 0.5:恐れ,心細さ,楽しさ,嬉しさ,寂しさ,安心,うっとり,おもしろさ,ご機嫌,ぐずぐずした気持ち,びっくり,怖さ,甘えたい気持ち,人見知りの不安
 1:好き,嫌い,わくわく,どきどき,得意な気持ち,照れ,やきもち,満ち足りた気持ち,退屈,じれったさ,いとしさ,不安
 1.5:恥ずかしさ,うらやましさ,共感,思いやり,反発,すねる気持ち,ふてくされ,はしゃぐ気持ち,夢中,ほっとする気持ち,くすぐったさ,いやいや
 2:誇らしさ,悔しさ,がっかり,イライラ,期待,待ち遠しさ,気まずさ,罪悪感,申し訳なさ,得意げ,満足感,心配,むかむか,もどかしさ
 2.5:照れくささ,負けん気,意地,張り切る気持ち,安堵,感動,ときめき,同情,おびえ,あせり,緊張,不満,しょんぼり,うんざり
-3:ありがたさ,やさしい気持ち,いたずら心,はにかみ,ねたみ,憧れ,尊敬,感謝,後悔,意外,好奇心,冒険心,ためらい,迷い
+3:ありがたさ,優しい気持ち,いたずら心,はにかみ,ねたみ,憧れ,尊敬,感謝,後悔,意外,好奇心,冒険心,ためらい,迷い
 4:自信,恐怖,孤独感,失望,不公平への怒り,気がかり,遠慮,心残り,名残惜しさ,すがすがしさ,誇り,愛情,達成感,充実感
 5:うしろめたさ,嫉妬,照れ隠し,胸の高鳴り,責任感,劣等感,優越感,友情,仲間意識,仲間はずれの悲しさ,もの足りなさ,あきらめ,苦手意識,プレッシャー
 6:期待外れ,解放感,高揚感,わだかまり,自尊心,恥じらい,気後れ,懐かしさ,物悲しさ,心苦しさ,気恥ずかしさ,不信感,反省,好意
@@ -13087,33 +13088,10 @@ const ZK_EMO=`0:心地よさ,不快,満足,興奮,苦しさ,安らぎ,喜び,興
 35:老いへの不安,過ぎた日のいとしさ,もののあはれ,わびしさ,さびしさの味わい,人生の手ごたえ,感謝の深さ,穏やかさ
 45:枯淡,悟り,感謝の祈り,別れを受け入れる心,残された日のいとしさ,静かな喜び,天寿への安らぎ,受容
 60:晩年のぬくもり,孫へのいとしさ,ふりかえる幸せ,なつかしさの涙,命へのありがたさ,満ち足りた別れ`;
-const ZK_BEL=`1:泣いたら、だれかが来てくれる,だっこされると、安心できる,夜は、ねむる時間
-2:あついものは、さわってはいけない,ごはんは、みんなで食べるもの,暗いところは、こわい,おうちは、安全な場所,大人は、大きくて強い,ないしょ話は、ひみつ
-3:『ありがとう』は言うもの,『ごめんなさい』を言えば、ゆるしてもらえる,おもちゃは、じゅんばんに使う,外から帰ったら、手をあらう,うそをつくと、ばれる,大きい子は、強い,道路は、あぶない,知らない人には、ついていかない,ねる前には、歯をみがく,食べものを、残すのはもったいない,いい子にしていると、ほめられる,おばけは、いるかもしれない
-4:男の子と女の子は、ちがう,友だちとは、なかよくするもの,けんかしたら、仲直りするもの,あいさつは、大事,早く起きるのは、えらい,泣くのは、はずかしいこともある,お兄さん・お姉さんは、がまんするもの,ほしいものは、すぐには手に入らない,約束は、守るもの,動物には、やさしくする,先生の言うことは、聞くもの,ひとりで出来ると、うれしい
-5:じょうずな子と、そうでない子がいる,ずるは、いけない,自分の家は、ふつうの家だ,ほかの家には、ほかの決まりがある,大人も、まちがえることがある,お金がないと、ものは買えない,ひとりぼっちは、さびしい,みんなと同じだと、安心,一番になると、うれしい,こわい夢は、本当じゃない,死んだら、もう会えない
-6:勉強は、大事,宿題は、やるもの,遅刻は、いけない,テストの点で、ほめられたりしかられたりする,クラスには、決まりがある,足が速い子は、人気がある,おもしろい子は、好かれる,まちがえるのは、はずかしい,先生にも、好ききらいがある,がんばれば、できるようになる,人の悪口は、言ってはいけない,大人の世界には、むずかしいことがある
-7:時間は、守るもの,本を読むと、かしこくなる,いじわるな子もいる,ほんとうの友だちは、少しでいい,家の人の機嫌には、波がある,お金持ちと、そうでない家がある,ルールを守らない人は、しかられる,人それぞれ、得意なことがちがう,自分の気持ちは、言わないと伝わらない,運のいい日と、わるい日がある
-8:みんなの前で話すのは、こわい,人の目は、気になる,努力は、むくわれる,世の中には、不公平がある,ニュースの世界は、遠いようで近い,大人になったら、働くもの,好きなことは、時間を忘れる
-9:友だちのグループには、入りたい,ひみつを守れる人は、信用される,先生にも、言えないことがある,自分には、自分のペースがある,からだを動かすと、気分が晴れる,ことばは、人を傷つけることがある
-10:見た目は、気になる,本音と建前がある,大人は、いつも正しいわけではない,自分のことは、自分で決めたい,好きな人には、気づかれたくない,失敗しても、やり直せる
-11:人とくらべると、苦しくなる,ほめられると、また頑張れる,自分らしさは、大事,仲間には、合わせたほうがいい,ことばより、態度に本音が出る
-12:将来は、自分で選ぶもの,恋は、特別なもの,大人の言う『普通』は、ひとつじゃない,夢は、言うとはずかしい,勉強の先に、仕事がある,ひとりの時間も、大切
-13:世の中は、思っていたより広い,正しいことを言っても、通じないことがある,自分の部屋は、自分の場所,本当のことを言える人は、少ない
-14:努力しても、届かないことはある,友だちは、人生の宝物,家族とは、ぶつかっても家族,だれにでも、つらい時期はある
-15:お金は、大事,自由には、責任がついてくる,働くことは、だれかの役に立つこと,好きなことを仕事にできたら、幸せ
-16:人生は、思いどおりにいかない,人は、ひとりでは生きられない,自分を信じることが、力になる
-18:社会には、ルールと例外がある,ひとり立ちは、自分で生活すること,時間は、お金より大事なときがある,ほんとうの大人は、人のせいにしない
-20:信用は、少しずつ積み上げるもの,人間関係は、仕事を左右する,健康は、失ってから気づく,選ばなかった道も、自分の一部
-23:家族を持つかどうかは、自分で決める,仕事は、人生の一部で、全部ではない,人の親切は、めぐってくる
-27:子育ては、自分も育てる,年をとるほど、時間が早い,人は、変われる
-35:ほどほどが、ちょうどいい,ゆるすと、自分が楽になる,からだの声を聞くことが大事
-45:ありがとうは、言えるうちに言う,失ったものより、あるものを数える
-60:人生は、出会いでできている,今日という日は、二度と来ない`;
 function zkList(src){ const out=[]; const seen=new Set(); src.split('\n').forEach(l=>{ const i=l.indexOf(':'); if(i<0) return; const a=+l.slice(0,i); l.slice(i+1).split(',').map(s=>s.trim()).filter(Boolean).forEach(w=>{ if(!seen.has(w)){ seen.add(w); out.push([a,w]); } }); }); return out; }
-let _zkE=null,_zkB=null;
+let _zkE=null;
 // MITSUさんの感情の設計（2026-12-02）：8系統。種類は 0〜2歳 8 → 3〜4歳 16 → 5〜6歳 32 → 7歳 48 → 8〜12歳 64 → 13〜18歳 96 → 19歳から 128
-// 図鑑の大きな数は「感じた感情のことば」（7歳で100こ以上）。種類は、その中の大きな分け方
+// 図鑑の大きな数は「感じた感情の言葉」（7歳で100こ以上）。種類は、その中の大きな分け方
 const ZK_EMOT=[
  ['喜び',[['嬉しい',0],['楽しい',3],['満足',5],['興奮',5.5],['幸せ',7],['ワクワク',7],['爽快感',9],['達成感',11],['高揚感',13],['解放感',14.5],['陶酔',16],['充実感',17.5],['幸福感',19],['静かな喜び',21],['円熟した喜び',24],['人生の手ごたえ',28]]],
  ['悲しみ',[['悲しい',0],['寂しい',3.5],['がっかり',5],['恋しい',6],['切ない',7],['虚しい',7],['憂うつ',9],['やるせなさ',11],['失恋の痛み',13],['喪失感',14.5],['絶望',16],['哀愁',17.5],['郷愁',19],['悲嘆',21],['無常感',24],['もののあはれ',28]]],
@@ -13125,40 +13103,114 @@ const ZK_EMOT=[
  ['社会的感情',[['嫌悪感',1.5],['羨ましい',4],['共感',5],['申し訳なさ',6],['孤独感',7],['疎外感',7],['仲間意識',8],['正義感',10],['気兼ね',13],['連帯感',14.5],['反骨心',16],['背徳感',17.5],['恩義',19],['義務感',21],['寂寥感',24],['つながりへの感謝',28]]] ];
 function zkEmoTypes(af){ return ZK_EMOT.map(([g,ts])=>[g,ts.filter(t=>t[1]<=af).map(t=>t[0])]); }
 function zkEmoAll(){ return _zkE||(_zkE=zkList(ZK_EMO)); }
-function zkBelAll(){ return _zkB||(_zkB=zkList(ZK_BEL)); }
 // 人ごとに、少し早い・少し遅い（±15%、6か月より前はほぼ同じ）。気持ちに敏感な人・人と関わる人は、少し早い
 function zkOn(P,a,w,k){ if(a<=0) return 0; const h=(dHash(P.seed,k,w)%1000)/1000; const b5=P.big5||{}; const s=1+(h-.5)*.3-((b5.N||50)-50)*.0015-((b5.E||50)-50)*.001; return a<1?a*(1+(h-.5)*.2):a*s; }
 function zkEmo(P,L,af){
   return zkEmoAll().filter(([a,w])=>zkOn(P,a,w,'ze')<=af).map(x=>x[1]); }
 // 観念パターン：LIFE BOOK の観念（芯72・枝309）×場面（家族・友だち・勉強・恋愛・仕事…）。人ごとに約6割を持つ（物語に出た観念はかならず）
+// ==== 観念パターン（MITSUさんの設計 2026-12-02）：20領域・根幹→中間→派生・強度0〜100%・出来事で変わる・相反する観念の葛藤・つながり ====
+// 観念の文は data/kannen-*.js（開いた時だけ読む）。ここには、年齢・領域・根幹/中間/派生・＋−だけ（軽い）
+const ZK_DOMS=["自己価値", "自己能力", "愛情", "父親", "母親", "兄弟・姉妹", "家族", "友人", "他者", "集団・社会", "安全・危険", "成功", "失敗", "努力", "お金・所有", "身体・容姿", "自由", "ルール・正義", "感情の表現", "世界・現実"];
+const ZK_KM='aR+00aM.01aD.02aD.03aD.05aD.08aD.14aM.02aD.03aD.05aD.09aD.16aM.04aD.06aD.10aD.20aD.35aM.07aD.08aD.11aD.15aD.22aR+01aM.02aD.03aD.05aD.08aD.13aM.04aD.06aD.10aD.18aD.25aM.06aD.07aD.09aD.14aD.30aM.12aD.13aD.16aD.21aD.28aR+05aM.05aD.06aD.08aD.12aD.19aM.07aD.08aD.10aD.15aD.27aM.10aD.11aD.14aD.18aD.40aR-02aM.03aD.04aD.05aD.07aD.09aD.13aM.05aD.06aD.08aD.12aD.17aD.24aM.06aD.07aD.10aD.14aD.19aD.26aM.07aD.07aD.09aD.13aD.18aD.23aR-03aM.04aD.05aD.07aD.10aD.16aD.28aM.06aD.07aD.09aD.12aD.17aD.25aM.07aD.08aD.11aD.15aD.22aD.32aM.09aD.10aD.13aD.18aD.24aD.33aR-06aM.06aD.07aD.09aD.13aD.20aM.08aD.09aD.12aD.19aD.45aM.11aD.12aD.14aD.18aD.38aM.13aD.14aD.16aD.21aD.60bR+01bM.02bD.02bD.03bD.04bD.06bD.09bM.04bD.05bD.07bD.11bD.17bD.26bM.06bD.07bD.10bD.14bD.22bM.09bD.10bD.13bD.18bD.30bD.50bR+03bM.04bD.05bD.08bD.13bD.20bM.07bD.09bD.12bD.16bD.24bM.10bD.11bD.14bD.19bD.33bR+05bM.06bD.07bD.09bD.12bD.21bM.08bD.09bD.13bD.18bD.29bM.12bD.15bD.23bD.40bD.62bR-03bM.04bD.05bD.06bD.08bD.11bD.16bM.06bD.06bD.07bD.09bD.13bD.19bM.07bD.08bD.10bD.14bD.22bM.09bD.10bD.13bD.17bD.25bR-05bM.06bD.07bD.09bD.14bD.21bM.08bD.09bD.12bD.17bD.27bM.11bD.12bD.15bD.20bD.35bR-08bM.08bD.09bD.12bD.16bD.26bM.10bD.11bD.15bD.20bD.31bM.14bD.15bD.19bD.25bD.45cR+00cM.01cD.02cD.03cD.05cD.09cD.17cM.03cD.04cD.06cD.10cD.15cM.05cD.06cD.08cD.14cD.30cM.08cD.09cD.12cD.19cD.28cR+03cM.04cD.05cD.08cD.14cD.22cM.07cD.08cD.11cD.18cD.29cM.12cD.13cD.15cD.18cD.24cD.33cM.20cD.21cD.25cD.34cD.55cR+06cM.07cD.08cD.12cD.17cD.26cM.13cD.14cD.18cD.23cD.36cR-02cM.03cD.03cD.05cD.08cD.13cD.21cM.06cD.07cD.09cD.14cD.24cM.09cD.09cD.12cD.16cD.25cR-05cM.06cD.07cD.12cD.15cD.22cM.10cD.11cD.15cD.20cD.32cM.13cD.14cD.17cD.23cD.31cR-09cM.10cD.11cD.14cD.19cD.27cM.15cD.16cD.20cD.26cD.41dR+01dM.02dD.02dD.03dD.05dD.07dM.04dD.04dD.06dD.09dD.14dD.28dM.06dD.07dD.10dD.15dD.24dM.09dD.10dD.13dD.19dD.35dR+04dM.05dD.06dD.11dD.16dD.27dM.08dD.09dD.14dD.23dD.45dM.12dD.13dD.18dD.26dD.40dR-02dM.03dD.03dD.05dD.07dD.10dD.20dM.06dD.07dD.09dD.14dD.22dM.09dD.10dD.13dD.18dD.30dR-04dM.04dD.05dD.07dD.11dD.21dM.07dD.08dD.12dD.17dD.29dM.10dD.11dD.14dD.19dD.34dR-08dM.09dD.10dD.15dD.24dD.37dM.13dD.14dD.17dD.25dD.33eR+00eM.01eD.01eD.02eD.04eD.08eD.22eM.03eD.04eD.06eD.12eD.19eM.05eD.06eD.09eD.15eD.27eM.09eD.10eD.14eD.24eD.38eR+04eM.05eD.05eD.07eD.13eD.25eM.10eD.11eD.15eD.20eD.33eM.30eD.31eD.42eD.55eD.65eR-01eM.02eD.02eD.03eD.06eD.16eM.05eD.06eD.07eD.11eD.21eR-03eM.04eD.05eD.08eD.13eD.23eM.06eD.07eD.10eD.17eD.26eM.08eD.09eD.12eD.18eD.32eR-06eM.07eD.08eD.11eD.15eD.28eM.09eD.10eD.14eD.19eD.34eM.12eD.13eD.21eD.36eD.48fR+02fM.03fD.03fD.04fD.06fD.09fD.15fM.05fD.06fD.08fD.13fD.24fM.10fD.11fD.14fD.20fD.31fM.30fD.32fD.45fD.60fR+03fM.03fD.04fD.05fD.08fD.16fM.06fD.06fD.09fD.14fD.26fR-03fM.04fD.04fD.05fD.07fD.12fD.23fM.05fD.06fD.08fD.12fD.18fD.29fM.07fD.08fD.11fD.17fD.33fR-05fM.06fD.06fD.09fD.14fD.25fM.11fD.12fD.16fD.28fD.50fR-08fM.08fD.09fD.12fD.19fD.35fM.14fD.15fD.20fD.27fD.40gR+00gM.01gD.02gD.04gD.07gD.13gD.25gM.02gD.03gD.05gD.09gD.14gD.32gM.04gD.05gD.08gD.12gD.21gD.47gM.07gD.08gD.10gD.17gD.29gR+03gM.04gD.05gD.08gD.15gD.26gM.09gD.10gD.13gD.20gD.34gM.18gD.22gD.28gD.36gD.58gR-02gM.03gD.03gD.05gD.08gD.12gD.20gM.05gD.06gD.09gD.13gD.22gM.08gD.09gD.13gD.18gD.37gR-06gM.07gD.08gD.14gD.23gD.39gM.10gD.11gD.16gD.24gD.52gM.14gD.15gD.19gD.31gD.44hR+03hM.03hD.03hD.04hD.06hD.09hD.15hM.05hD.05hD.07hD.10hD.18hD.35hM.07hD.07hD.09hD.13hD.21hM.10hD.11hD.14hD.20hD.45hR+06hM.07hD.07hD.10hD.14hD.26hM.09hD.09hD.12hD.17hD.30hM.12hD.13hD.16hD.22hD.40hR-04hM.05hD.05hD.07hD.10hD.14hD.23hM.07hD.08hD.11hD.15hD.21hM.09hD.10hD.13hD.17hD.27hR-06hM.07hD.07hD.10hD.14hD.20hM.10hD.11hD.15hD.24hD.55hM.12hD.13hD.18hD.28hD.60hR-09hM.10hD.10hD.13hD.18hD.29hM.14hD.15hD.17hD.22hD.33iR+01iM.02iD.02iD.04iD.07iD.12iD.23iM.04iD.05iD.07iD.11iD.19iD.34iM.06iD.07iD.10iD.16iD.28iM.09iD.10iD.14iD.21iD.40iR+05iM.05iD.05iD.07iD.11iD.18iM.08iD.08iD.12iD.17iD.26iM.12iD.14iD.20iD.37iD.63iR-02iM.03iD.03iD.05iD.09iD.17iM.07iD.08iD.12iD.16iD.25iM.10iD.11iD.14iD.20iD.32iR-04iM.05iD.05iD.08iD.13iD.19iM.08iD.09iD.13iD.18iD.27iM.12iD.13iD.17iD.24iD.43iR-09iM.10iD.10iD.15iD.22iD.36iM.15iD.16iD.20iD.29iD.57jR+03jM.04jD.04jD.06jD.09jD.14jD.27jM.06jD.06jD.07jD.10jD.16jD.25jM.09jD.10jD.13jD.18jD.30jM.14jD.15jD.19jD.26jD.50jR+06jM.07jD.07jD.09jD.13jD.22jM.12jD.13jD.17jD.24jD.41jR-04jM.05jD.05jD.07jD.10jD.14jD.23jM.08jD.09jD.12jD.17jD.26jM.11jD.12jD.15jD.21jD.61jR-07jM.08jD.08jD.12jD.17jD.28jM.12jD.13jD.18jD.24jD.46jM.15jD.16jD.20jD.31jD.53kR+00kM.01kD.02kD.03kD.05kD.09kD.18kM.03kD.04kD.06kD.09kD.16kM.05kD.05kD.07kD.10kD.19kD.33kM.08kD.09kD.13kD.21kD.39kR+04kM.05kD.05kD.08kD.12kD.20kM.09kD.10kD.15kD.22kD.31kR-01kM.02kD.02kD.03kD.05kD.08kD.17kM.04kD.04kD.07kD.11kD.16kD.29kM.06kD.07kD.10kD.15kD.23kD.42kR-05kM.06kD.07kD.10kD.14kD.25kM.09kD.09kD.12kD.17kD.34kM.13kD.14kD.21kD.44kD.66lR+04lM.05lD.05lD.07lD.10lD.15lD.26lM.07lD.08lD.11lD.16lD.23lM.10lD.11lD.15lD.24lD.46lM.13lD.14lD.18lD.27lD.59lR+08lM.09lD.09lD.13lD.21lD.35lM.12lD.13lD.17lD.28lD.52lR-06lM.07lD.07lD.10lD.14lD.19lD.32lM.09lD.10lD.15lD.22lD.37lM.12lD.13lD.17lD.25lD.41lR-10lM.11lD.12lD.16lD.22lD.38lM.14lD.15lD.19lD.26lD.34mR+03mM.04mD.04mD.05mD.07mD.11mD.20mM.06mD.07mD.09mD.14mD.25mM.09mD.10mD.14mD.21mD.36mM.13mD.14mD.18mD.29mD.51mR+08mM.09mD.09mD.12mD.17mD.30mM.15mD.16mD.20mD.28mD.47mR-04mM.05mD.05mD.07mD.09mD.14mD.24mM.07mD.07mD.10mD.13mD.18mD.27mM.09mD.10mD.14mD.21mD.33mR-06mM.07mD.07mD.11mD.16mD.26mM.11mD.12mD.16mD.23mD.44mM.14mD.15mD.19mD.31mD.56nR+04nM.05nD.05nD.07nD.10nD.15nD.28nM.08nD.09nD.13nD.21nD.40nM.12nD.13nD.18nD.27nD.45nR+09nM.10nD.10nD.14nD.22nD.37nR-05nM.06nD.06nD.08nD.12nD.18nD.30nM.09nD.10nD.14nD.20nD.34nR-08nM.09nD.10nD.13nD.19nD.33nM.13nD.14nD.17nD.23nD.41oR+04oM.05oD.05oD.06oD.08oD.13oD.24oM.07oD.07oD.10oD.16oD.23oM.11oD.12oD.17oD.29oD.48oM.15oD.16oD.22oD.31oD.43oR+03oM.03oD.04oD.06oD.09oD.19oM.07oD.08oD.12oD.25oD.50oR-04oM.05oD.05oD.07oD.10oD.15oD.26oM.08oD.09oD.14oD.20oD.35oM.12oD.13oD.18oD.27oD.39oR-09oM.10oD.10oD.14oD.21oD.36oM.16oD.17oD.22oD.32oD.58pR+02pM.03pD.03pD.05pD.08pD.14pD.30pM.05pD.06pD.09pD.15pD.24pM.08pD.08pD.10pD.17pD.35pD.55pM.12pD.13pD.18pD.28pD.47pR+06pM.07pD.07pD.10pD.16pD.23pR-05pM.06pD.06pD.08pD.11pD.13pD.19pM.09pD.10pD.13pD.16pD.22pD.37pM.12pD.13pD.15pD.20pD.32pR-07pM.08pD.08pD.11pD.15pD.26pM.18pD.19pD.42pD.64qR+02qM.03qD.03qD.05qD.08qD.13qD.21qM.06qD.07qD.11qD.16qD.23qD.39qM.10qD.11qD.15qD.22qD.33qD.61qM.14qD.15qD.19qD.27qD.44qR+08qM.09qD.09qD.12qD.17qD.29qR-03qM.04qD.04qD.06qD.09qD.14qM.07qD.08qD.12qD.18qD.26qM.11qD.12qD.16qD.24qD.36qD.52qR-13qM.14qD.15qD.19qD.25qD.62rR+03rM.03rD.03rD.05rD.07rD.12rD.21rM.05rD.05rD.08rD.13rD.24rM.08rD.09rD.14rD.22rD.38rR+04rM.05rD.05rD.07rD.10rD.17rD.30rM.07rD.08rD.11rD.15rD.25rD.40rM.10rD.11rD.16rD.27rD.46rR-04rM.05rD.05rD.07rD.11rD.19rM.07rD.08rD.12rD.17rD.29rR-09rM.10rD.11rD.15rD.21rD.34rM.14rD.15rD.20rD.28rD.54sR+01sM.02sD.02sD.04sD.07sD.13sD.26sM.03sD.03sD.05sD.09sD.18sM.05sD.06sD.09sD.14sD.23sM.08sD.09sD.12sD.17sD.31sM.12sD.13sD.17sD.25sD.43sR+06sM.07sD.07sD.10sD.15sD.28sR-02sM.03sD.03sD.05sD.07sD.12sD.22sM.05sD.05sD.08sD.13sD.20sD.35sM.08sD.09sD.17sD.24sD.39sR-07sM.08sD.09sD.13sD.19sD.30sM.11sD.12sD.16sD.23sD.48tR+01tM.02tD.02tD.04tD.06tD.10tD.19tM.05tD.06tD.08tD.13tD.21tM.09tD.10tD.14tD.22tD.41tM.16tD.17tD.23tD.32tD.49tR+03tM.04tD.04tD.07tD.11tD.20tD.37tM.08tD.08tD.12tD.18tD.29tM.13tD.14tD.19tD.28tD.57tR+07tM.08tD.08tD.11tD.17tD.34tD.60tR-02tM.03tD.03tD.05tD.09tD.15tD.30tM.06tD.07tD.10tD.14tD.24tM.10tD.11tD.16tD.25tD.45tR-08tM.09tD.10tD.15tD.22tD.40tM.12tD.13tD.17tD.26tD.53aR+18aM.19aD.20aD.23aD.27aD.31aD.36aD.42aD.49aD.57aD.68aD.75aM.25aD.26aD.33aD.44aD.59aD.71aR-19aM.20aD.21aD.24aD.28aD.34aD.41aD.47aD.56aD.67aD.78bR+17bM.18bD.19bD.22bD.26bD.30bD.37bD.43bD.52bD.63bD.72bM.24bD.25bD.35bD.46bD.61bD.74bR-20bM.21bD.22bD.25bD.29bD.38bD.44bD.51bD.60bD.69bD.77cR+18cM.19cD.20cD.22cD.25cD.28cD.32cD.39cD.46cD.55cD.64cD.73cM.26cD.27cD.31cD.37cD.48cD.58cD.70cR-20cM.21cD.22cD.26cD.30cD.36cD.42cD.50cD.59cD.68cD.76dR+22dM.23dD.24dD.29dD.34dD.41dD.48dD.54dD.62dD.70dR-21dM.22dD.23dD.27dD.33dD.39dD.46dD.53eR+22eM.23eD.25eD.30eD.36eD.43eD.50eD.58eD.66eD.74eR-22eM.23eD.24eD.28eD.32eD.38eD.45eD.52eD.60fR+25fM.26fD.27fD.33fD.40fD.49fD.61fD.72fR-24fM.25fD.28fD.35fD.42fD.51fD.63gR+20gM.21gD.24gD.28gD.31gD.35gD.41gD.47gD.53gD.60gD.69gD.76gR-22gM.23gD.26gD.30gD.34gD.39gD.45gD.52gD.59gD.67gD.75hR+20hM.21hD.22hD.26hD.31hD.38hD.45hD.53hD.62hD.70hD.78hR-22hM.23hD.25hD.29hD.36hD.43hD.50hD.58hD.66iR+21iM.22iD.23iD.27iD.32iD.40iD.48iD.56iD.65iD.73iR-21iM.22iD.24iD.28iD.33iD.41iD.49iD.57iD.64jR+20jM.21jD.22jD.25jD.30jD.37jD.44jD.52jD.60jD.68jD.75jR-20jM.21jD.23jD.27jD.32jD.39jD.46jD.55jD.61kR+22kM.23kD.25kD.30kD.36kD.44kD.53kD.62kD.71kR-23kM.24kD.26kD.31kD.38kD.45kD.54kD.63kD.72lR+22lM.23lD.24lD.27lD.31lD.35lD.41lD.48lD.56lD.64lM.26lD.28lD.33lD.40lD.50lD.60lR-21lM.22lD.24lD.28lD.34lD.40lD.47lD.55lD.63mR+22mM.23mD.24mD.29mD.34mD.42mD.51mD.60mD.70mR-22mM.23mD.25mD.30mD.36mD.44mD.52mD.61mD.69nR+21nM.22nD.23nD.27nD.33nD.39nD.46nD.54nD.63nD.72nR-22nM.23nD.24nD.28nD.33nD.40nD.48nD.57oR+20oM.21oD.22oD.25oD.29oD.35oD.42oD.50oD.58oD.66oD.74oM.27oD.28oD.34oD.45oD.60oR-20oM.21oD.23oD.26oD.31oD.37oD.43oD.51oD.59oD.67pR+20pM.21pD.22pD.26pD.32pD.38pD.45pD.52pD.60pD.68pD.76pR-22pM.23pD.25pD.30pD.36pD.42pD.49pD.57pD.65pD.73qR+21qM.22qD.23qD.28qD.35qD.44qD.52qD.60qD.68qD.75qR-22qM.23qD.26qD.31qD.38qD.47qD.55qD.63rR+21rM.22rD.23rD.27rD.32rD.39rD.47rD.56rD.65rR-22rM.23rD.25rD.30rD.37rD.45rD.54sR+21sM.22sD.23sD.27sD.32sD.38sD.45sD.53sD.62sD.71sR-22sM.23sD.24sD.28sD.34sD.41sD.49sD.58tR+22tM.23tD.24tD.29tD.35tD.42tD.50tD.58tD.66tD.74tM.30tD.31tD.38tD.47tD.56tD.70tR-23tM.24tD.26tD.32tD.40tD.48tD.57tD.66tD.75aR+30aM.31aD.33aD.36aD.39aD.43aD.48aD.53aD.58aD.64aD.77aR-32aM.33aD.35aD.40aD.45aD.52aD.61aD.70bR+31bM.32bD.34bD.37bD.41bD.47bD.54bD.62bD.70bR-33bM.34bD.36bD.41bD.46bD.53bD.64bD.72cR+33cM.34cD.36cD.40cD.45cD.51cD.57cD.63cD.70cD.78cR-35cM.36cD.38cD.42cD.47cD.54cD.62dR+30dM.31dD.32dD.37dD.44dD.52dD.60dD.68eR+30eM.31eD.33eD.38eD.46eD.55eD.63eD.71gR+30gM.31gD.32gD.35gD.39gD.44gD.49gD.55gD.61gD.67gD.74gM.40gD.42gD.46gD.50gD.56gD.63gR-31gM.32gD.34gD.38gD.43gD.48gD.54gD.62gD.70fR+40fM.42fD.45fD.52fD.58fD.66fD.75hR+35hM.36hD.40hD.47hD.55hD.62hD.69hD.76iR+40iM.41iD.43iD.48iD.54iD.61iD.68iD.75iR-41iM.42iD.45iD.50iD.57iD.65jR+40jM.41jD.43jD.49jD.55jD.61jD.68jD.76kR+40kM.41kD.44kD.50kD.57kD.64kD.72kR-42kM.43kD.45kD.51kD.58kD.65kD.73kM.47kD.50kD.58kD.66kD.74lR+40lM.41lD.44lD.50lD.56lD.63lD.70lR-42lM.43lD.46lD.52lD.59lD.67mR+40mM.41mD.44mD.50mD.58mD.66nR+40nM.41nD.43nD.49nD.56nD.64nD.72oR+40oM.41oD.44oD.50oD.57oD.64oD.72oR-43oM.44oD.47oD.53oD.60oD.68oD.75pR+40pM.41pD.45pD.51pD.58pD.65pD.73qR+40qM.41qD.44qD.50qD.56qD.62qD.69qD.77rR+40rM.41rD.44rD.50rD.56rD.63rD.71rR-42rM.43rD.46rD.53rD.61sR+40sM.41sD.45sD.51sD.58sD.66sD.74tR+40tM.41tD.45tD.52tD.60tD.67tD.75tD.80tR-45tM.46tD.50tD.57tD.71tD.78tM.50tD.52tD.59tD.66tD.73aR+12aM.13aD.13aD.14aD.15aD.16aD.17aD.18aD.19aD.21aR-12aM.13aD.13aD.14aD.15aD.16aD.17aD.19aD.21bR+13bM.14bD.14bD.15bD.16bD.17bD.18bD.19bD.20bR-13bM.14bD.14bD.15bD.16bD.17bD.18bD.20cR+14cM.14cD.15cD.16cD.17cD.18cD.19cD.20cD.22cR-14cM.15cD.15cD.16cD.17cD.18cD.20cD.23dR+14dM.15dD.15dD.17dD.19dR-13dM.13dD.14dD.15dD.16dD.18eR+14eM.15eD.15eD.16eD.18eR-13eM.13eD.14eD.15eD.16eD.17hR+12hM.13hD.13hD.14hD.15hD.16hD.17hD.19hD.22hR-12hM.13hD.13hD.14hD.15hD.16hD.17hD.19iR+13iM.14iD.14iD.15iD.17iD.19iD.21iR-13iM.13iD.14iD.15iD.16iD.18jR+13jM.14jD.14jD.15jD.17jD.18jD.20jR-13jM.14jD.14jD.15jD.16jD.17kR+14kM.15kD.15kD.16kD.18kR-14kM.15kD.15kD.16kD.18lR+14lM.15lD.15lD.16lD.17lD.19lD.21mR+15mM.16mD.16mD.18mD.20mR-14mM.15mD.15mD.16mD.18nR+13nM.14nD.14nD.16nD.18oR+15oM.16oD.16oD.18oD.20oR-15oM.16oD.17oD.18oD.21pR+13pM.14pD.14pD.16pD.18qR+15qM.16qD.16qD.18qD.20rR+13rM.14rD.14rD.16rD.18sR+13sM.14sD.14sD.16sD.18sR-13sM.14sD.14sD.15sD.17tR+13tM.14tD.15tD.17tD.19tR-14tM.15tD.16tD.18tD.20sX.01sX.03sX.03sX.04sX.07sX.45bX.01bX.06bX.06bX.06bX.06bX.07bX.12bX.14tX.01tX.02tX.03tX.03tX.03tX.03tX.04tX.04tX.04tX.04tX.04tX.04tX.05tX.05tX.06tX.06tX.07tX.07tX.08tX.08tX.08tX.09tX.09tX.11tX.11tX.11tX.11tX.12tX.13tX.13tX.13tX.14tX.16tX.16tX.16tX.18tX.20tX.20tX.20tX.23tX.27tX.27tX.27tX.35tX.35tX.45tX.60tX.60kX.02kX.02kX.03kX.03kX.03kX.05kX.08gX.02gX.02gX.04gX.05gX.05gX.07gX.07gX.14gX.23iX.02iX.04iX.05iX.05iX.06iX.06iX.07iX.08iX.08iX.09iX.10iX.10iX.11iX.12iX.18rX.03rX.04rX.04rX.05rX.06rX.06rX.06rX.07rX.07rX.18rX.18pX.03pX.09pX.10pX.35oX.03oX.05oX.15hX.04hX.07hX.09hX.14jX.05jX.15jX.15jX.20jX.23lX.05lX.08lX.12lX.12mX.06mX.10qX.09qX.10qX.13qX.15cX.10cX.12aR+00aM.01aD.02aD.03aR-01aM.02aD.03bR+01bM.01bD.02bD.02bD.03bD.03cR+00cM.01cD.02cD.03dR+00dM.01dD.02eR+00eM.01eD.02eD.03fR+02fM.02fD.03fR-02fM.03gR+00gM.01gD.02gD.03hR+02hM.02hD.03hR-02hM.03iR+00iM.01iD.02iD.03jR+02jM.03jD.03kR+00kM.01kD.02kD.02kR-01kM.02kD.03lR+01lM.02lD.03mR+01mM.02mR-02mM.03nR+01nM.02nD.03oR+02oM.03oD.03pR+00pM.01pD.02pD.03qR+01qM.02qD.03rR+02rM.02rD.03sR+00sM.01sD.02sD.03sR-02sM.03tR+00tM.01tD.02tD.02tD.03tD.03aR+55aM.57aD.59aD.62aD.66aD.70aD.75aR-56aM.58aD.61aD.65aD.69aD.74bR+55bM.57bD.60bD.64bD.68bD.72bR-56bM.58bD.62bD.73bD.78cR+55cM.57cD.60cD.64cD.69cD.75cR-58cM.60cD.63cD.68cD.76dR+55dM.57dD.60dD.66dD.73eR+55eM.57eD.60eD.66eD.73fR+56fM.58fD.62fD.68fD.74fR-57fM.59fD.64gR+55gM.57gD.60gD.64gD.68gD.72gD.77gR-58gM.61gD.66gD.78hR+55hM.57hD.61hD.65hD.70hD.76hR-58hM.62hD.67hD.72iR+55iM.57iD.61iD.66iD.71iD.77iR-57iM.60iD.65iD.70jR+55jM.58jD.62jD.66jD.70jD.75jR-58jM.62jD.67jD.73kR+58kM.60kD.63kD.67kD.72kR-60kM.62kD.66kD.71kD.76lR+56lM.58lD.62lD.67lD.72mR+56mM.58mD.63mD.69mR-57mM.60mD.66mD.73nR+55nM.57nD.61nD.65nD.70nD.76oR+56oM.58oD.62oD.66oD.71oD.76oR-57oM.60oD.64oD.70pR+55pM.57pD.61pD.66pD.71pD.77pR-56pM.58pD.63pD.68pD.74qR+58qM.60qD.63qD.67qD.72qR-65qM.68qD.72qD.77rR+56rM.58rD.62rD.68sR+56sM.58sD.67sD.72sR-58sM.61sD.66tR+55tM.57tD.60tD.64tD.68tD.73tD.78';
+const ZK_KFILE='data/kannen-4635cb7bba.js';
 const ZK_DOM_AGE={ 家族:2, 親:2, きょうだい:3, 人間関係:4, 友人:4, 趣味:5, 学校:6, 勉強:6, 先生:6, 人助け:6, 生き方:10, お金:10, 進学:12, 恋愛:12, 仕事:15, 出世:18, 結婚:18 };
+const ZK_GMAP={ 家族:'家族', きょうだい:'兄弟・姉妹', 人間関係:'他者', 友人:'友人', 学校:'集団・社会', 勉強:'自己能力', 先生:'他者', 趣味:'自由', 人助け:'他者', 生き方:'世界・現実', お金:'お金・所有', 進学:'成功', 恋愛:'愛情', 仕事:'成功', 出世:'成功', 結婚:'愛情' };
+// 出来事の種類・言葉 → 動く領域
+const ZK_EVK={ family:['家族','父親','母親','兄弟・姉妹'], origin:['家族','安全・危険','自己価値'], loss:['家族','安全・危険','世界・現実'], love:['愛情'], work:['成功','努力','お金・所有'], society:['集団・社会','ルール・正義'], school:['自己能力','友人','集団・社会'], social:['他者','友人'], body:['身体・容姿'], health:['身体・容姿','安全・危険'], heart:['自己価値','感情の表現'], trait:['自己価値','自己能力'], dream:['成功','自由'], life:['世界・現実'], choice:['自由','自己能力'], consequence:['世界・現実','失敗'], hobby:['自由','努力'], pet:['愛情','感情の表現'], nature:['世界・現実'] };
+const ZK_EVW=[[/父/,'父親'],[/母/,'母親'],[/兄|姉|弟|妹/,'兄弟・姉妹'],[/友/,'友人'],[/先生|学校|クラス|部活/,'集団・社会'],[/お金|給料|借金|貯金/,'お金・所有'],[/失敗|落ち|負け|ミス/,'失敗'],[/合格|優勝|昇進|成功/,'成功'],[/恋|結婚|告白|夫|妻/,'愛情'],[/病|けが|入院|手術/,'身体・容姿'],[/練習|努力|勉強/,'努力'],[/泣|笑|怒/,'感情の表現'],[/いじめ|からかわ/,'他者'],[/約束|うそ|ずる|決まり/,'ルール・正義']];
 function zkTx(s){ return String(s||'').replace(/\{名\}/g,'自分').replace(/\{([^}]*)\}/g,'$1'); }
-function zkPatAll(P){ if(P._zkPat) return P._zkPat; const out=[]; if(typeof BELIEFS==='undefined') return (P._zkPat=out);
-  const doms=id=>Object.keys((BELIEFS[id]&&BELIEFS[id].chains)||{}); const da=d=>ZK_DOM_AGE[d]!=null?ZK_DOM_AGE[d]:8;
-  Object.keys(BELIEFS).forEach(id=>{ const B=BELIEFS[id]; const a0=2+dHash(P.seed,'zc',id)%8; doms(id).forEach(d=>{ const c=B.chains[d]; out.push({ id, d, a:Math.max(a0,da(d)), t:zkTx((c&&c.t)||B.text) }); }); });
-  if(typeof FACETS!=='undefined') Object.values(FACETS).forEach(f=>{ const c=f.cond||{}; if(c.need) return;
-    if(c.c&&typeof facetCountries==='function'&&!facetCountries(c.c).has(P.countryId)) return; if(c.y&&(P.year<c.y[0]||P.year>c.y[1])) return; if(c.g&&P.gender!==c.g) return;
-    const ds=doms(f.parent).filter(d=>typeof facetFits!=='function'||facetFits(f.id,d)); if(!ds.length) return;
-    const d=ds[dHash(P.seed,'zd',f.id)%ds.length]; out.push({ id:f.parent, f:f.id, d, a:Math.max(c.a?c.a[0]:10,da(d)), t:zkTx(f.vs[dHash(P.seed,f.id)%f.vs.length]) }); });
-  return (P._zkPat=out); }
-function zkBel(P,L,af){ const bs=Object.values(L.beliefs||{}).filter(b=>b.age!=null&&b.age<=af); const mine=new Set(bs.map(b=>b.id));
-  const big=bs.map(b=>{ const B=BELIEFS[b.id]; const ch=B&&B.chains?Object.values(B.chains)[0]:null; return { t:b.core||b.text||'', ch }; }).filter(x=>x.t);
-  const small=zkBelAll().filter(([a,w])=>zkOn(P,a,w,'zb')<=af).map(x=>x[1]);
-  const pat=zkPatAll(P).filter(x=>(mine.has(x.id)||dHash(P.seed,'zh',x.f||x.id,x.d)%100<ZK_HOLD)&&zkOn(P,x.a,(x.f||x.id)+x.d,'zp')<=af);
-  return { big, small, pat, n:big.length+small.length+pat.length }; }
-const ZK_HOLD=85;
+// 人ごとの、生まれうる観念（候補）すべて
+const ZK_WI=new WeakMap(), ZK_WS=new WeakMap();
+function zkItems(P){ const c=ZK_WI.get(P); if(c) return c; const out=[]; let lr=-1, lm=-1;
+  for(let i=0;i+4<ZK_KM.length;i+=5){ const d=ZK_KM.charCodeAt(i)-97, lv=ZK_KM[i+1], sg=ZK_KM[i+2]==='+'?1:ZK_KM[i+2]==='-'?-1:0, a=+ZK_KM.substr(i+3,2);
+    const it={ i:out.length, x:i/5, d, lv, sg, a0:a, par:-1 };
+    if(lr>=0&&out[lr].d!==d){ lr=-1; lm=-1; } if(lm>=0&&out[lm].d!==d) lm=-1;
+    if(lv==='R'){ lr=it.i; lm=-1; } else if(lv==='M'){ it.par=lr; if(lr>=0) it.sg=out[lr].sg; lm=it.i; } else if(lv==='D'){ it.par=lm>=0?lm:lr; if(it.par>=0) it.sg=out[it.par].sg; }
+    out.push(it); }
+  // 物語の観念（今までの観念と枝）も、20領域に入れる
+  const da=d=>ZK_DOM_AGE[d]!=null?ZK_DOM_AGE[d]:8; const di=n=>Math.max(0,ZK_DOMS.indexOf(n));
+  const gd=(d,k)=>d==='親'?(dHash(P.seed,'zo',k)%2?'父親':'母親'):(ZK_GMAP[d]||'世界・現実');
+  if(typeof BELIEFS!=='undefined'){
+    Object.keys(BELIEFS).forEach(id=>{ const B=BELIEFS[id]; const a0=2+dHash(P.seed,'zc',id)%8; Object.keys(B.chains||{}).forEach(d=>{ const c=B.chains[d]; out.push({ i:out.length, g:1, bid:id, d:di(gd(d,id+d)), lv:'G', sg:B.kind==='neg'?-1:1, a0:Math.max(a0,da(d)), par:-1, t:zkTx((c&&c.t)||B.text), gd:d }); }); });
+    if(typeof FACETS!=='undefined') Object.values(FACETS).forEach(f=>{ const c=f.cond||{}; if(c.need) return; const B=BELIEFS[f.parent]; if(!B) return;
+      if(c.c&&typeof facetCountries==='function'&&!facetCountries(c.c).has(P.countryId)) return; if(c.y&&(P.year<c.y[0]||P.year>c.y[1])) return; if(c.g&&P.gender!==c.g) return;
+      const ds=Object.keys(B.chains||{}).filter(d=>typeof facetFits!=='function'||facetFits(f.id,d)); if(!ds.length) return; const d=ds[dHash(P.seed,'zd',f.id)%ds.length];
+      out.push({ i:out.length, g:1, bid:f.parent, d:di(gd(d,f.id)), lv:'G', sg:B.kind==='neg'?-1:1, a0:Math.max(c.a?c.a[0]:10,da(d)), par:-1, t:zkTx(f.vs[dHash(P.seed,f.id)%f.vs.length]), gd:d }); }); }
+  // 人ごとに、生まれる年齢が少し早い・遅い
+  out.forEach(it=>{ it.a=it.a0<=1?it.a0:zkOn(P,it.a0,'k'+it.i,'zk'); });
+  ZK_WI.set(P,out); return out; }
+// 強度（0〜100%）：生まれ持った気質・家の空気・物語の観念・これまでの出来事から。年齢 af の時点
+function zkStr(P,L,af){ af=Math.max(0,Math.floor(af)); let CC=ZK_WS.get(L); if(!CC){ CC={}; ZK_WS.set(L,CC); } if(CC[af]) return CC[af];
+  const I=zkItems(P); const b5=P.big5||{}, env=P.env||{}; const N=(b5.N||50)-50, E=(b5.E||50)-50, A=(b5.A||50)-50, C=(b5.C||50)-50;
+  const mine={}; Object.values(L.beliefs||{}).forEach(b=>{ if(b&&b.age!=null&&b.age<=af) mine[b.id]=b; });
+  // 出来事で、領域ごとに 良い方・悪い方 へ動いた量
+  const sh=new Float32Array(20); const di=n=>ZK_DOMS.indexOf(n);
+  for(const y of (L.years||[])){ if(y.age>=af) break; const w=y.age<7?1.6:y.age<13?1.3:y.age<20?1:.7;
+    for(const e of y.events){ const dd=e.d||0; if(!dd) continue; const ds=new Set(ZK_EVK[e.kind]||[]); const tx=e.text||''; for(const [re,n] of ZK_EVW) if(re.test(tx)) ds.add(n);
+      ds.forEach(n=>{ const k=di(n); if(k>=0) sh[k]+=dd*w; }); } }
+  const s=new Float32Array(I.length);
+  for(const it of I){ let v=22+(dHash(P.seed,'zs',it.g?it.bid+it.t:it.x)%56);
+    if(it.sg<0) v+=N*.35+((env.conflict||.3)-.3)*40-((env.warmth||.6)-.6)*30+(it.d===14?(1-(P.econ==null?1:P.econ))*8:0);
+    if(it.sg>0) v+=E*.15+A*.15+C*.1+((env.warmth||.6)-.6)*30;
+    if(it.sg) v+=it.sg*Math.max(-22,Math.min(22,sh[it.d]*1.6));
+    if(it.g&&mine[it.bid]) v=Math.max(v,55+30*Math.min(1,mine[it.bid].s||.5));
+    if(it.par>=0) v=v*.6+s[it.par]*.4;
+    if(af>it.a) v+=Math.min(20,(af-it.a)*.7); // くり返し使う観念ほど、強くなっていく
+    if(it.a0<4&&!it.g&&af>10) v-=Math.min(30,(af-10)*.9); // 赤ちゃんの頃の観念は、大きくなると薄れていく
+    if(af<12) v-=(12-af)*.9; // 幼い子の観念は、まだ柔らかい（出来事で、すぐに変わる）
+    if(v>82) v=82+(v-82)*.35; // 強い観念ほど、それ以上は強まりにくい
+    s[it.i]=Math.max(0,Math.min(99,v)); }
+  const r={ s, sh }; CC[af]=r; return r; }
+const ZK_TH=36;
+function zkHeld(P,L,af){ const I=zkItems(P), z=zkStr(P,L,af); return I.filter(it=>it.a<=af&&z.s[it.i]>=ZK_TH); }
+function zkCand(P,af){ return zkItems(P).filter(it=>it.a<=af).length; }
+// 相反する観念（同じ領域の＋の根幹と−の根幹が、どちらも強い）
+function zkConflicts(P,L,af){ const I=zkItems(P), z=zkStr(P,L,af); const out=[];
+  for(let d=0;d<20;d++){ const R=I.filter(it=>it.d===d&&(it.lv==='R'||it.lv==='G')&&it.a<=af); const p=R.filter(x=>x.sg>0).sort((a,b)=>z.s[b.i]-z.s[a.i])[0], n=R.filter(x=>x.sg<0).sort((a,b)=>z.s[b.i]-z.s[a.i])[0];
+    if(p&&n&&z.s[p.i]>=55&&z.s[n.i]>=55) out.push({ d, p, n, sp:z.s[p.i], sn:z.s[n.i] }); }
+  return out.sort((a,b)=>Math.min(b.sp,b.sn)-Math.min(a.sp,a.sn)); }
+// 物語への影響：心の中の「縛る観念」と「支える観念」の傾き（−1〜1）
+function zkBalance(P,L,af){ try{ const I=zkItems(P), z=zkStr(P,L,af); let n=0,ns=0,p=0,ps=0; for(const it of I){ const v=z.s[it.i]; if(it.a>af||v<ZK_TH) continue; if(it.sg<0){ n++; ns+=v; } else if(it.sg>0){ p++; ps+=v; } }
+  if(!n||!p) return 0; return Math.max(-1,Math.min(1,(ns/n-ps/p+8)/16)); }catch(e){ return 0; } } // 0 ＝ ふつう。＋は縛る観念が強い、−は支える観念が強い
+function zkBel(P,L,af){ const H=zkHeld(P,L,af); const big=Object.values(L.beliefs||{}).filter(b=>b.age!=null&&b.age<=af).map(b=>{ const B=BELIEFS[b.id]; const ch=B&&B.chains?Object.values(B.chains)[0]:null; return { t:b.core||b.text||'', ch }; }).filter(x=>x.t);
+  return { big, held:H, n:H.length, cand:zkCand(P,af) }; }
+function zkTxOf(it){ return it.t||(window.KANNEN_TX&&KANNEN_TX[it.x])||''; }
+function zkLoadTx(cb){ if(window.KANNEN_TX) return cb(); const q=zkLoadTx.q||(zkLoadTx.q=[]); q.push(cb); if(q.length>1) return;
+  const sc=document.createElement('script'); sc.src=ZK_KFILE; sc.onload=()=>{ const a=q.splice(0); a.forEach(f=>{ try{ f(); }catch(e){} }); }; sc.onerror=()=>{ zkLoadTx.q=[]; }; document.head.appendChild(sc); }
+const ZK_LVN={ R:'根幹', M:'中間', D:'派生', X:'暮らし', G:'物語' };
+function zkPct(v){ return Math.round(v)+'%'; }
+function zkItemLi(it,z){ const v=z.s[it.i]; return `<li class="zk-l${it.lv}"><span class="zk-pc ${it.sg<0?'neg':it.sg>0?'pos':''}">${zkPct(v)}</span>「${esc(zkTxOf(it))}」</li>`; }
+function zkDomHTML(P,L,af,d){ const I=zkItems(P), z=zkStr(P,L,af); const H=I.filter(it=>it.d===d&&it.a<=af&&z.s[it.i]>=ZK_TH);
+  const roots=H.filter(it=>it.lv==='R'), kids=p=>H.filter(it=>it.par===p);
+  const tree=r=>`${zkItemLi(r,z)}${kids(r.i).map(m=>`${zkItemLi(m,z)}${kids(m.i).map(x=>zkItemLi(x,z)).join('')}`).join('')}`;
+  const orphan=H.filter(it=>it.lv!=='R'&&(it.par<0||z.s[it.par]<ZK_TH||I[it.par].a>af)&&it.lv!=='G'&&it.lv!=='X');
+  const other=H.filter(it=>it.lv==='G'||it.lv==='X');
+  return `<ul class="zk-list zk-tree">${roots.map(tree).join('')}${orphan.map(x=>zkItemLi(x,z)).join('')}${other.sort((a,b)=>z.s[b.i]-z.s[a.i]).map(x=>zkItemLi(x,z)).join('')}</ul>`; }
+function zkBelDetailHTML(P,L,af){ const I=zkItems(P), z=zkStr(P,L,af), H=zkHeld(P,L,af); const by=Array.from({length:20},()=>0); H.forEach(it=>by[it.d]++);
+  const top=[...H].filter(it=>it.lv!=='X').sort((a,b)=>z.s[b.i]-z.s[a.i]).filter((x,k,a)=>a.findIndex(y=>y.d===x.d)===k).slice(0,5); const cf=zkConflicts(P,L,af).slice(0,3);
+  const prev=af>=1?zkStr(P,L,af-1):null; const ch=prev?H.map(it=>[it,z.s[it.i]-prev.s[it.i]]).filter(x=>prev.s[x[0].i]>0&&Math.abs(x[1])>=4).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).filter((x,k,a)=>a.findIndex(y=>y[0].d===x[0].d)===k).slice(0,4):[];
+  const bg=zkBel(P,L,af).big;
+  return `<p class="tiny muted">心に生まれた観念（${H.length.toLocaleString()}こ）。20の領域に分かれ、根幹の観念から中間・派生の観念が生まれます。％は、その観念をどれくらい強く信じているか（強度）です。出来事のたびに、強まったり弱まったりします。</p>
+   ${bg.length?`<p class="tiny"><b>人生を形づくる観念</b></p><ul class="zk-list">${bg.map(x=>`<li>「${esc(x.t)}」${x.ch&&x.ch.t?`<br><span class="tiny muted">→ 思考「${esc(zkTx(x.ch.t))}」→ 感情「${esc(x.ch.e||'')}」→ 行動「${esc(zkTx(x.ch.a))}」</span>`:''}</li>`).join('')}</ul>`:''}
+   <p class="tiny"><b>いま、一番強い観念</b></p><ul class="zk-list">${top.map(it=>zkItemLi(it,z)).join('')}</ul>
+   ${cf.length?`<p class="tiny"><b>心の中でぶつかっている観念（葛藤）</b></p><ul class="zk-list">${cf.map(c=>`<li><b>${esc(ZK_DOMS[c.d])}</b>　「${esc(zkTxOf(c.p))}」${zkPct(c.sp)} と 「${esc(zkTxOf(c.n))}」${zkPct(c.sn)}</li>`).join('')}</ul>`:''}
+   ${ch.length?`<p class="tiny"><b>この1年で変わった観念</b></p><ul class="zk-list">${ch.map(([it,dv])=>`<li>${dv>0?'強まった':'弱まった'}（${dv>0?'+':''}${Math.round(dv)}）「${esc(zkTxOf(it))}」</li>`).join('')}</ul>`:''}
+   <p class="tiny"><b>20の領域</b>（押すと、根幹 → 中間 → 派生 のつながりが見られます）</p>
+   ${ZK_DOMS.map((n,d)=>by[d]?`<details class="zk-dom" data-zkdom="${d}"><summary>${esc(n)}（${by[d]}こ）</summary><div class="zk-domb"></div></details>`:'').join('')}`; }
+document.addEventListener('toggle',ev=>{ const t=ev.target; if(!t||!t.matches||!t.matches('details.zk-dom')||!t.open) return; const b=t.querySelector('.zk-domb'); if(!b||b.dataset.done) return;
+  try{ const P=window.__zkP, L=window.__zkL; const x=zkAge(L,window.__zkA,window.__zkF); b.innerHTML=zkDomHTML(P,L,x,+t.dataset.zkdom); b.dataset.done=1; }catch(e){} },true);
 // 何歳から、どの学校に通ったか（物語の出来事から読む。人生の中身は変えない）
 function zkSchool(L){ if(L._zkS) return L._zkS; const at=a=>(L.years.find(y=>y.age===a)||{events:[]}).events.map(e=>e.text||'').join('');
   const e6=at(6), e12=at(12), e15=at(15); const fl=L.flags||{};
   const r={ elem:!/通えたり、通えなかったり/.test(e6), mid:/に進んだ/.test(e12), high:/に進学した/.test(e15), col:!!L.college, work:!!L.job };
   if(L.years.length<13) r.mid=null; if(L.years.length<16) r.high=null; return (L._zkS=r); }
-// 1年あたり（またはその時期のはじめに）知り合う人の数。顔と名前を知っている人（家族・親せき・先生・同級生・近所・お店・仕事の人など）
+// 1年あたり（またはその時期の初めに）知り合う人の数。顔と名前を知っている人（家族・親戚・先生・同級生・近所・お店・仕事の人など）
 function zkPeopleAt(P,L,af){ const S=zkSchool(L); const C=(typeof COUNTRIES!=='undefined'&&COUNTRIES.find(c=>c.id===P.countryId))||{}; const W=(typeof WSTAT!=='undefined'&&WSTAT[P.countryId])||null;
   const urb=W&&W.urb?Math.min(100,Math.max(10,+wsAt(W.urb,P.year+Math.floor(af))||50)):55; const rich=P.econ==null?1:P.econ;
   const pre=(C.u5||30)<25||rich>=1; // 保育園・幼稚園に通う
   const b5=P.big5||{}; const soc=1+((b5.E||50)-50)*.006+((dHash(P.seed,'zp')%100)/100-.5)*.2; const town=.85+urb/100*.3;
-  const seg=[]; // [開始年齢, 終わり, その間にふえる人数, はじめに一度にふえる人数, 種類]
-  seg.push([0,1,22,0,'fam']);                       // 家族・親せき・病院の人
+  const seg=[]; // [開始年齢, 終わり, その間に増える人数, 初めに一度に増える人数, 種類]
+  seg.push([0,1,22,0,'fam']);                       // 家族・親戚・病院の人
   seg.push([0,1,6,0,'near']);                        // 近所の人
   seg.push([1,3,12,0,'near']); seg.push([1,3,6,0,'fam']);
   if(pre){ seg.push([3,6,30,40,'school']); } else seg.push([3,6,24,0,'near']);
@@ -13184,28 +13236,39 @@ function zkAge(L,age,af){ let x=af!=null?af:age; if(x<age) x=age; if(x>=age+1) x
 // 図鑑の「詳しく見る」（押した時だけ作る）
 function zkDetailHTML(P,L,age,af,kind){ const x=zkAge(L,age,af);
   if(kind==='emo'){ const e=zkEmo(P,L,x); const ty=zkEmoTypes(x); const tn=ty.reduce((n,g)=>n+g[1].length,0);
-    return `<p class="tiny muted">${esc(P.given)}が、これまでに感じた感情。年齢とともに、種類もことばも、少しずつふえていきます。</p><p class="tiny"><b>感情の種類（8系統・${tn}種類）</b></p><ul class="zk-list">${ty.map(([g,t])=>`<li><b>${esc(g)}</b>　${t.map(esc).join('・')}</li>`).join('')}</ul><p class="tiny"><b>感じた感情のことば（${e.length}こ）</b></p><div class="hm-chips">${e.map(w=>`<span class="hm-chip">${esc(w)}</span>`).join('')}</div><p class="tiny muted">同じ出来事でも、心にある観念によって、生まれる感情はちがいます。</p>`; }
-  if(kind==='bel'){ const b=zkBel(P,L,x); const g={}; b.pat.forEach(p=>{ (g[p.d]||(g[p.d]=[])).push(p.t); });
-    return `<p class="tiny muted">心に生まれた観念（${b.n.toLocaleString()}こ）。物語に出てきた観念と、場面ごとの観念のパターン、毎日のくらしで身についた観念です。</p>${b.big.length?`<p class="tiny"><b>人生を形づくる観念</b></p><ul class="zk-list">${b.big.map(x=>`<li>「${esc(x.t)}」${x.ch&&x.ch.t?`<br><span class="tiny muted">→ 思考「${esc(String(x.ch.t).replace(/\{([^}]*)\}/g,'$1'))}」→ 感情「${esc(x.ch.e||'')}」→ 行動「${esc(String(x.ch.a||'').replace(/\{([^}]*)\}/g,'$1'))}」</span>`:''}</li>`).join('')}</ul>`:''}${Object.keys(g).map(d=>`<p class="tiny"><b>${esc(d)}の観念（${g[d].length}こ）</b></p><ul class="zk-list">${g[d].map(t=>`<li>「${esc(t)}」</li>`).join('')}</ul>`).join('')}<p class="tiny"><b>くらしの中で身についた観念（${b.small.length}こ）</b></p><ul class="zk-list">${b.small.map(t=>`<li>「${esc(t)}」</li>`).join('')}</ul>`; }
-  if(kind==='ppl'){ const p=zkPeople(P,L,x); const r=[['家族・親せき・病院の人',p.b.fam],['保育園・幼稚園・学校の先生と友だち',p.b.school],['近所・町・習いごとの人',p.b.near],['仕事やくらしで出会った人',p.b.work]].filter(z=>z[1]>0);
-    return `<p class="tiny muted">顔と名前を知っている人の数です。毎日のくらしの中で、少しずつふえていきます。</p><ul class="zk-list">${r.map(z=>`<li>${esc(z[0])}　<b>${z[1].toLocaleString()}人</b></li>`).join('')}</ul>`; }
+    return `<p class="tiny muted">${esc(P.given)}が、これまでに感じた感情。年齢とともに、種類も言葉も、少しずつ増えていきます。</p><p class="tiny"><b>感情の種類（8系統・${tn}種類）</b></p><ul class="zk-list">${ty.map(([g,t])=>`<li><b>${esc(g)}</b>　${t.map(esc).join('・')}</li>`).join('')}</ul><p class="tiny"><b>感じた感情の言葉（${e.length}こ）</b></p><div class="hm-chips">${e.map(w=>`<span class="hm-chip">${esc(w)}</span>`).join('')}</div><p class="tiny muted">同じ出来事でも、心にある観念によって、生まれる感情は違います。</p>`; }
+  if(kind==='bel'){ if(!window.KANNEN_TX) return '<p class="tiny muted">読み込み中…</p>'; return zkBelDetailHTML(P,L,x); }
+  if(kind==='ppl'){ const p=zkPeople(P,L,x); const r=[['家族・親戚・病院の人',p.b.fam],['保育園・幼稚園・学校の先生と友だち',p.b.school],['近所・町・習い事の人',p.b.near],['仕事や暮らしで出会った人',p.b.work]].filter(z=>z[1]>0);
+    return `<p class="tiny muted">顔と名前を知っている人の数です。毎日の暮らしの中で、少しずつ増えていきます。</p><ul class="zk-list">${r.map(z=>`<li>${esc(z[0])}　<b>${z[1].toLocaleString()}人</b></li>`).join('')}</ul>`; }
   return ''; }
 document.addEventListener('click',ev=>{ const t=ev.target.closest&&ev.target.closest('[data-zkd]'); if(!t) return; const box=document.getElementById('zkDet'); if(!box) return;
   const k=t.getAttribute('data-zkd'); if(box.dataset.k===k&&!box.hidden){ box.hidden=true; box.dataset.k=''; return; }
-  try{ const P=window.__zkP, L=window.__zkL; if(!P||!L) return; box.innerHTML=zkDetailHTML(P,L,window.__zkA,window.__zkF,k); box.hidden=false; box.dataset.k=k; }catch(e){} });
+  try{ const P=window.__zkP, L=window.__zkL; if(!P||!L) return; box.innerHTML=zkDetailHTML(P,L,window.__zkA,window.__zkF,k); box.hidden=false; box.dataset.k=k;
+    if(k==='bel'&&!window.KANNEN_TX) zkLoadTx(()=>{ if(box.dataset.k==='bel') box.innerHTML=zkDetailHTML(P,L,window.__zkA,window.__zkF,'bel'); }); }catch(e){} });
+// 前世レポート：観念の強さ・葛藤・一生の変化（観念の文は押した時・開いた時だけ読む）
+function zkRepKn(P,L){ const A=L.deathAge, z=zkStr(P,L,A), H=zkHeld(P,L,A).filter(it=>it.lv!=='X');
+  const top=[...H].sort((a,b)=>z.s[b.i]-z.s[a.i]).filter((x,k,a)=>a.findIndex(y=>y.d===x.d)===k).slice(0,6); const cf=zkConflicts(P,L,A).slice(0,4);
+  const pts=[7,20,40].filter(a=>a<A); const chg=pts.map(a=>{ const p=zkStr(P,L,a); const xs=H.filter(it=>it.a<=a&&p.s[it.i]>0).map(it=>[it,z.s[it.i]-p.s[it.i]]).filter(x=>Math.abs(x[1])>=8).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).filter((x,k,a)=>a.findIndex(y=>y[0].d===x[0].d)===k).slice(0,3); return [a,xs]; }).filter(x=>x[1].length);
+  const li=it=>`<li><span class="zk-pc ${it.sg<0?'neg':it.sg>0?'pos':''}">${Math.round(z.s[it.i])}%</span>「${esc(zkTxOf(it))}」<span class="tiny muted">（${esc(ZK_DOMS[it.d])}・${ZK_LVN[it.lv]||''}）</span></li>`;
+  return `<p class="tiny"><b>最後まで強く持っていた観念</b></p><ul class="zk-list">${top.map(li).join('')}</ul>
+  ${cf.length?`<p class="tiny"><b>心の中でぶつかっていた観念（葛藤）</b></p><ul class="zk-list">${cf.map(c=>`<li><b>${esc(ZK_DOMS[c.d])}</b>　「${esc(zkTxOf(c.p))}」${Math.round(c.sp)}% と 「${esc(zkTxOf(c.n))}」${Math.round(c.sn)}%</li>`).join('')}</ul>`:''}
+  ${chg.length?`<p class="tiny"><b>一生の中で変わった観念</b></p><ul class="zk-list">${chg.map(([a,xs])=>`<li><b>${a}歳のころから</b>　${xs.map(([it,d])=>`「${esc(zkTxOf(it))}」${d>0?'が強まった':'が弱まった'}（${d>0?'+':''}${Math.round(d)}）`).join('、')}</li>`).join('')}</ul>`:''}`; }
+function zkRepFill(){ document.querySelectorAll('.zr-kn').forEach(b=>{ try{ b.innerHTML=zkRepKn(window.__zrP,window.__zrL); }catch(e){ b.innerHTML=''; } }); }
 // 前世レポート：観念パターン（出来事 → 観念 → 思考 → 感情 → 行動・選択 → 新しい現実）で見た一生
 function zkRepHTML(P,L){ try{ const A=L.deathAge; if(A==null) return ''; const nm=esc(P.given); const fx=s=>String(s||'').replace(/\{名\}/g,P.given).replace(/\{([^}]*)\}/g,'$1');
   const pp=zkPeople(P,L,A), em=zkEmo(P,L,A), ty=zkEmoTypes(A), tn=ty.reduce((n,g)=>n+g[1].length,0), bl=zkBel(P,L,A);
-  const dom={}; bl.pat.forEach(p=>dom[p.d]=(dom[p.d]||0)+1); const doms=Object.entries(dom).sort((a,b)=>b[1]-a[1]);
+  const dom=Array.from({length:20},()=>0); bl.held.forEach(p=>dom[p.d]++); const doms=ZK_DOMS.map((n,d)=>[n,dom[d]]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+  window.__zrP=P; window.__zrL=L; if(!window.KANNEN_TX) setTimeout(()=>zkLoadTx(zkRepFill),0);
   const bs=Object.values(L.beliefs||{}).filter(b=>b.age!=null).sort((a,b)=>a.age-b.age);
   const row=b=>{ const B=BELIEFS[b.id]||{}; const ch=Object.entries(B.chains||{}); const o=b.origin&&b.origin.text?fx(b.origin.text).split('。')[0]+'。':'';
-    return `<div class="zr-b"><p><b>${b.age}歳</b>　「${esc(fx(b.core||b.text||B.text))}」${B.kind==='neg'?'<span class="tag">しばる観念</span>':B.kind?'<span class="tag">ささえる観念</span>':''}</p>${o?`<p class="tiny muted">きっかけ：${esc(o)}</p>`:''}
+    return `<div class="zr-b"><p><b>${b.age}歳</b>　「${esc(fx(b.core||b.text||B.text))}」${B.kind==='neg'?'<span class="tag">縛る観念</span>':B.kind?'<span class="tag">支える観念</span>':''}</p>${o?`<p class="tiny muted">きっかけ：${esc(o)}</p>`:''}
       <ul class="zk-list">${ch.slice(0,2).map(([d,c])=>`<li><b>${esc(d)}</b>　思考「${esc(fx(c.t))}」→ 感情「${esc(c.e||'')}」→ 行動「${esc(fx(c.a))}」→ 現実「${esc(fx(c.r))}」${c.alt?`<br><span class="tiny muted">別の道：${esc(fx(c.alt))}</span>`:''}</li>`).join('')}</ul>${B.reframe?`<p class="tiny">気づき：${esc(B.reframe)}</p>`:''}</div>`; };
   return `<section class="sec zr-sec"><h3>観念パターンで見た一生</h3>
-  <p>人は、同じ出来事に出会っても、心にある観念によって、ちがう思考が生まれ、ちがう感情を感じ、ちがう選択をします。その選択が、また新しい現実をつくります。</p>
+  <p>人は、同じ出来事に出会っても、心にある観念によって、違う思考が生まれ、違う感情を感じ、違う選択をします。その選択が、また新しい現実をつくります。</p>
   <p class="zr-flow"><b>出来事 → 観念 → 思考 → 感情 → 行動・選択 → 新しい現実</b></p>
-  <ul class="zk-list"><li>出会った人　<b>${pp.total.toLocaleString()}人</b></li><li>感じた感情　<b>8系統・${tn}種類</b>（ことばで${em.length}こ）</li><li>心にあった観念　<b>${bl.n.toLocaleString()}こ</b>（人生を形づくる観念${bl.big.length}こ・場面ごとの観念のパターン${bl.pat.length}こ・くらしの観念${bl.small.length}こ）</li></ul>
-  ${doms.length?`<p class="tiny"><b>場面ごとの観念のパターン</b>　${doms.map(([d,n])=>`${esc(d)} ${n}こ`).join('・')}</p>`:''}
+  <ul class="zk-list"><li>出会った人　<b>${pp.total.toLocaleString()}人</b></li><li>感じた感情　<b>8系統・${tn}種類</b>（言葉で${em.length}こ）</li><li>心にあった観念　<b>${bl.n.toLocaleString()}こ</b>（20の領域・根幹 → 中間 → 派生）</li></ul>
+  ${doms.length?`<p class="tiny"><b>領域ごとの観念の数</b>　${doms.map(([d,n])=>`${esc(d)} ${n}こ`).join('・')}</p>`:''}
+  <div class="zr-kn">${window.KANNEN_TX?zkRepKn(P,L):'<p class="tiny muted">読み込み中…</p>'}</div>
   ${bs.length?`<h4>${nm}の人生を形づくった観念（${bs.length}こ）</h4>${bs.slice(0,4).map(row).join('')}${bs.length>4?`<details class="egs-list"><summary>ほかの観念も見る（${bs.length-4}こ）</summary>${bs.slice(4).map(row).join('')}</details>`:''}`:''}
   <details class="egs-list"><summary>感情の種類（8系統・${tn}種類）</summary><ul class="zk-list">${ty.map(([g,t])=>`<li><b>${esc(g)}</b>　${t.map(esc).join('・')}</li>`).join('')}</ul></details>
   </section>`; }catch(e){ return ''; } }
@@ -16338,7 +16401,7 @@ function homeHTML(){ if(!cur) return introHTML(); const c=clock(); const {P,L}=c
   <div class="hm-grid">
     ${homeTile('hm-recent','最近の出来事', recent.length?`<ul class="hm-list">${recent.map(r=>`<li class="${r.big?'big':''}"><span class="hm-a">${r.age}歳</span>${esc(r.t)}</li>`).join('')}</ul>`:'<p class="tiny muted">まだ出来事はありません。</p>', `<button class="linkish" type="button" data-go="life">続きを読む</button>`)}
     ${homeTile('hm-heart','心のうつりかわり', homeMoodSVG(L,age)+(egsNow?`<p class="hm-egs">いまの感情　<b>${esc(egsName(egsNow))}</b></p>`:''), '')}
-    ${homeTile('hm-people',`出会った人たち<span class="hm-n">${zkPeople(P,L,zkAge(L,age,c.ageF)).total.toLocaleString()}人</span>`, ppl.length?`<p class="tiny muted">家族・親せき・先生・友だち・近所の人など。物語に名前で出てくる人は ${pplAll.length}人</p><div class="hm-chips">${ppl.map(p=>`<span class="hm-chip"><small>${esc(p.label||'')}</small>${esc(p.name)}</span>`).join('')}</div>`:'<p class="tiny muted">まだ、家族のほかに出会った人はいません。</p>')}
+    ${homeTile('hm-people',`出会った人たち<span class="hm-n">${zkPeople(P,L,zkAge(L,age,c.ageF)).total.toLocaleString()}人</span>`, ppl.length?`<p class="tiny muted">家族・親戚・先生・友だち・近所の人など。物語に名前で出てくる人は ${pplAll.length}人</p><div class="hm-chips">${ppl.map(p=>`<span class="hm-chip"><small>${esc(p.label||'')}</small>${esc(p.name)}</span>`).join('')}</div>`:'<p class="tiny muted">まだ、家族のほかに出会った人はいません。</p>')}
     ${typeof mdTileHTML==='function'?mdTileHTML(P,L,c):''}
     ${homeTile('hm-album',`思い出のアルバム<span class="hm-n">${photos.length}枚</span>`, photos.length?`<div class="hm-photos">${photos.slice(-3).map(ph=>photoHTML(P,L,ph,true)).join('')}</div>`:'<p class="tiny muted">まだ写真はありません。</p>', photos.length?`<button class="linkish" type="button" id="hmAlbum">アルバムをひらく</button>`:'')}
     ${homeTile('hm-belief','心に生まれた観念', bel.length?`<ul class="hm-list">${bel.map(b=>`<li><span class="hm-a">${b.age}歳</span>「${esc(b.core||b.text||'')}」</li>`).join('')}</ul>`:'<p class="tiny muted">まだ、心に残る思い込みは生まれていません。</p>', arc.length?`<button class="linkish" type="button" id="hmKmap">本棚の人生とくらべる（観念の地図）</button>`:'')}
@@ -16351,7 +16414,7 @@ function homeHTML(){ if(!cur) return introHTML(); const c=clock(); const {P,L}=c
     ${typeof relChartHTML==='function'?homeTile('hm-rel',`${esc(P.country.name)}の宗教の割合`,relChartHTML(P)):''}
     ${typeof newsHTML==='function'?homeTile('hm-news',`物語の${sy}年のNEWS<span class="nw-cntw" data-nwc="${sy}">${typeof nwCntHTML==='function'?nwCntHTML(sy):''}</span>`,newsHTML(P,sy)):''}
     ${homeTile('hm-world',`世界のいま　${new Date().getFullYear()}年`, (typeof spaceHTML==='function'?spaceHTML():'')+(typeof skyHTML==='function'?skyHTML():''))}
-    ${homeTile('hm-zukan','図鑑', `<div class="hm-zk">${zk.map(z=>z[4]?`<button type="button" class="hm-z zk-b" data-zkd="${z[4]}"><span class="tiny muted">${esc(z[0])}</span><b>${(+z[1]).toLocaleString()}<small>${z[3]}</small></b>${z[5]?`<span class="zk-sub">${esc(z[5])}</span>`:''}<span class="zk-more">くわしく見る ▾</span></button>`:`<div class="hm-z"><span class="tiny muted">${esc(z[0])}</span><b>${z[1]}<small>${z[3]}</small></b></div>`).join('')}</div><div id="zkDet" class="zk-det" hidden></div>`)}
+    ${homeTile('hm-zukan','図鑑', `<div class="hm-zk">${zk.map(z=>z[4]?`<button type="button" class="hm-z zk-b" data-zkd="${z[4]}"><span class="tiny muted">${esc(z[0])}</span><b>${(+z[1]).toLocaleString()}<small>${z[3]}</small></b>${z[5]?`<span class="zk-sub">${esc(z[5])}</span>`:''}<span class="zk-more">詳しく見る ▾</span></button>`:`<div class="hm-z"><span class="tiny muted">${esc(z[0])}</span><b>${z[1]}<small>${z[3]}</small></b></div>`).join('')}</div><div id="zkDet" class="zk-det" hidden></div>`)}
   </div>
   ${typeof pwaNoteHTML==='function'?pwaNoteHTML('bottom'):''}
   </div>`; }
