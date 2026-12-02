@@ -12130,7 +12130,7 @@ function giftShelfHTML(P){ const mine=giftList().filter(x=>x.seed===P.seed); if(
     <p class="tiny muted">誕生日や、季節の行事の日にひらくと、1枚ずつふえていきます。</p>`; }
 // --- 6. 成長のしるし（前に見た日からの変化） ---
 function snapNow(P,L,c){ const age=c.age; const g=typeof growthAt==='function'&&age<18?growthAt(P,L,Math.min(c.ageF||age,L.deathAge)):null;
-  const zx=zkAge(L,age,c.ageF); const ppl=zkPeople(P,L,zx).total; const zb=zkBel(P,L,zx); const bel=zb.big.length+zb.small.length;
+  const zx=zkAge(L,age,c.ageF); const ppl=zkPeople(P,L,zx).total; const zb=zkBel(P,L,zx); const bel=zb.n;
   let ev=0; for(const y of L.years) if(y.age<age) ev+=y.events.length; return { seed:P.seed, day:dayKey(), t:Date.now(), age, af:c.ageF||age, h:g&&g.h?+(+g.h).toFixed(1):null, w:g&&g.w?+(+g.w).toFixed(1):null, ppl, bel, ev }; }
 function growthSignHTML(P,L,c){ const now=snapNow(P,L,c); let s=d2Get(KEY_SNAP,null); let base=d2Get(KEY_SNAP+'.base',null);
   if(!s||s.seed!==P.seed){ d2Set(KEY_SNAP,now); d2Set(KEY_SNAP+'.base',null); return ''; }
@@ -13112,14 +13112,41 @@ const ZK_BEL=`1:泣いたら、だれかが来てくれる,だっこされると
 60:人生は、出会いでできている,今日という日は、二度と来ない`;
 function zkList(src){ const out=[]; const seen=new Set(); src.split('\n').forEach(l=>{ const i=l.indexOf(':'); if(i<0) return; const a=+l.slice(0,i); l.slice(i+1).split(',').map(s=>s.trim()).filter(Boolean).forEach(w=>{ if(!seen.has(w)){ seen.add(w); out.push([a,w]); } }); }); return out; }
 let _zkE=null,_zkB=null;
+// MITSUさんの感情の設計（2026-12-02）：8系統。種類は 0〜2歳 8 → 3〜4歳 16 → 5〜6歳 32 → 7歳 48 → 8〜12歳 64 → 13〜18歳 96 → 19歳から 128
+// 図鑑の大きな数は「感じた感情のことば」（7歳で100こ以上）。種類は、その中の大きな分け方
+const ZK_EMOT=[
+ ['喜び',[['嬉しい',0],['楽しい',3],['満足',5],['興奮',5.5],['幸せ',7],['ワクワク',7],['爽快感',9],['達成感',11],['高揚感',13],['解放感',14.5],['陶酔',16],['充実感',17.5],['幸福感',19],['静かな喜び',21],['円熟した喜び',24],['人生の手ごたえ',28]]],
+ ['悲しみ',[['悲しい',0],['寂しい',3.5],['がっかり',5],['恋しい',6],['切ない',7],['虚しい',7],['憂うつ',9],['やるせなさ',11],['失恋の痛み',13],['喪失感',14.5],['絶望',16],['哀愁',17.5],['郷愁',19],['悲嘆',21],['無常感',24],['もののあはれ',28]]],
+ ['怒り',[['腹立たしい',.5],['悔しい',3],['不満',5],['嫉妬',5.5],['苛立ち',7],['憤り',7],['反抗心',10],['義憤',12],['反感',13],['恨み',14.5],['屈辱',16],['不条理への怒り',17.5],['憎しみ',19],['自分への怒り',21],['悔恨',24],['許せない思い',28]]],
+ ['恐れ',[['怖い',.5],['不安',3],['心配',5],['緊張',6],['戸惑い',7],['怯え',7],['警戒心',9],['焦り',12],['将来への不安',13],['葛藤',14.5],['無力感',16],['重圧',17.5],['責任の重さ',19],['孤立への恐れ',21],['老いへの不安',24],['死への恐れ',28]]],
+ ['愛情',[['安心',0],['大好き',3],['信頼',5],['感謝',6],['親しみ',7],['愛おしい',7],['友情',8],['あこがれの恋',11],['恋心',13],['ときめき',14.5],['思慕',16],['敬愛',17.5],['慈しみ',19],['わが子へのいとしさ',21],['寛容',24],['慈愛',28]]],
+ ['自己評価',[['恥ずかしい',2],['誇らしい',3.5],['罪悪感',5],['自信',6],['劣等感',7],['優越感',7],['自己嫌悪',9],['自尊心',11],['自意識',13],['自己肯定感',14.5],['自己否定',16],['挫折感',17.5],['自負',19],['自嘲',21],['悔い',24],['穏やかな誇り',28]]],
+ ['探究',[['驚き',0],['好奇心',4],['期待',5],['退屈',6],['感動',7],['憧れ',7],['意欲',8],['向上心',10],['情熱',13],['使命感',14.5],['畏敬',16],['探究心',17.5],['野心',19],['感慨',21],['達観',24],['悟り',28]]],
+ ['社会的感情',[['嫌悪感',1.5],['羨ましい',4],['共感',5],['申し訳なさ',6],['孤独感',7],['疎外感',7],['仲間意識',8],['正義感',10],['気兼ね',13],['連帯感',14.5],['反骨心',16],['背徳感',17.5],['恩義',19],['義務感',21],['寂寥感',24],['つながりへの感謝',28]]] ];
+function zkEmoTypes(af){ return ZK_EMOT.map(([g,ts])=>[g,ts.filter(t=>t[1]<=af).map(t=>t[0])]); }
 function zkEmoAll(){ return _zkE||(_zkE=zkList(ZK_EMO)); }
 function zkBelAll(){ return _zkB||(_zkB=zkList(ZK_BEL)); }
 // 人ごとに、少し早い・少し遅い（±15%、6か月より前はほぼ同じ）。気持ちに敏感な人・人と関わる人は、少し早い
 function zkOn(P,a,w,k){ if(a<=0) return 0; const h=(dHash(P.seed,k,w)%1000)/1000; const b5=P.big5||{}; const s=1+(h-.5)*.3-((b5.N||50)-50)*.0015-((b5.E||50)-50)*.001; return a<1?a*(1+(h-.5)*.2):a*s; }
 function zkEmo(P,L,af){
   return zkEmoAll().filter(([a,w])=>zkOn(P,a,w,'ze')<=af).map(x=>x[1]); }
-function zkBel(P,L,af){ const big=Object.values(L.beliefs||{}).filter(b=>b.age!=null&&b.age<=af).map(b=>b.core||b.text||'').filter(Boolean);
-  const small=zkBelAll().filter(([a,w])=>zkOn(P,a,w,'zb')<=af).map(x=>x[1]); return { big, small }; }
+// 観念パターン：LIFE BOOK の観念（芯72・枝309）×場面（家族・友だち・勉強・恋愛・仕事…）。人ごとに約6割を持つ（物語に出た観念はかならず）
+const ZK_DOM_AGE={ 家族:2, 親:2, きょうだい:3, 人間関係:4, 友人:4, 趣味:5, 学校:6, 勉強:6, 先生:6, 人助け:6, 生き方:10, お金:10, 進学:12, 恋愛:12, 仕事:15, 出世:18, 結婚:18 };
+function zkTx(s){ return String(s||'').replace(/\{名\}/g,'自分').replace(/\{([^}]*)\}/g,'$1'); }
+function zkPatAll(P){ if(P._zkPat) return P._zkPat; const out=[]; if(typeof BELIEFS==='undefined') return (P._zkPat=out);
+  const doms=id=>Object.keys((BELIEFS[id]&&BELIEFS[id].chains)||{}); const da=d=>ZK_DOM_AGE[d]!=null?ZK_DOM_AGE[d]:8;
+  Object.keys(BELIEFS).forEach(id=>{ const B=BELIEFS[id]; const a0=2+dHash(P.seed,'zc',id)%8; doms(id).forEach(d=>{ const c=B.chains[d]; out.push({ id, d, a:Math.max(a0,da(d)), t:zkTx((c&&c.t)||B.text) }); }); });
+  if(typeof FACETS!=='undefined') Object.values(FACETS).forEach(f=>{ const c=f.cond||{}; if(c.need) return;
+    if(c.c&&typeof facetCountries==='function'&&!facetCountries(c.c).has(P.countryId)) return; if(c.y&&(P.year<c.y[0]||P.year>c.y[1])) return; if(c.g&&P.gender!==c.g) return;
+    const ds=doms(f.parent).filter(d=>typeof facetFits!=='function'||facetFits(f.id,d)); if(!ds.length) return;
+    const d=ds[dHash(P.seed,'zd',f.id)%ds.length]; out.push({ id:f.parent, f:f.id, d, a:Math.max(c.a?c.a[0]:10,da(d)), t:zkTx(f.vs[dHash(P.seed,f.id)%f.vs.length]) }); });
+  return (P._zkPat=out); }
+function zkBel(P,L,af){ const bs=Object.values(L.beliefs||{}).filter(b=>b.age!=null&&b.age<=af); const mine=new Set(bs.map(b=>b.id));
+  const big=bs.map(b=>{ const B=BELIEFS[b.id]; const ch=B&&B.chains?Object.values(B.chains)[0]:null; return { t:b.core||b.text||'', ch }; }).filter(x=>x.t);
+  const small=zkBelAll().filter(([a,w])=>zkOn(P,a,w,'zb')<=af).map(x=>x[1]);
+  const pat=zkPatAll(P).filter(x=>(mine.has(x.id)||dHash(P.seed,'zh',x.f||x.id,x.d)%100<ZK_HOLD)&&zkOn(P,x.a,(x.f||x.id)+x.d,'zp')<=af);
+  return { big, small, pat, n:big.length+small.length+pat.length }; }
+const ZK_HOLD=85;
 // 何歳から、どの学校に通ったか（物語の出来事から読む。人生の中身は変えない）
 function zkSchool(L){ if(L._zkS) return L._zkS; const at=a=>(L.years.find(y=>y.age===a)||{events:[]}).events.map(e=>e.text||'').join('');
   const e6=at(6), e12=at(12), e15=at(15); const fl=L.flags||{};
@@ -13156,19 +13183,37 @@ function zkPeople(P,L,af){ af=Math.min(af,L.deathAge!=null?L.deathAge:af); const
 function zkAge(L,age,af){ let x=af!=null?af:age; if(x<age) x=age; if(x>=age+1) x=age+.999; if(L.deathAge!=null) x=Math.min(x,L.deathAge); return x; }
 // 図鑑の「詳しく見る」（押した時だけ作る）
 function zkDetailHTML(P,L,age,af,kind){ const x=zkAge(L,age,af);
-  if(kind==='emo'){ const e=zkEmo(P,L,x); return `<p class="tiny muted">${esc(P.given)}が、これまでに感じた感情（${e.length}こ）。年齢とともに、少しずつふえていきます。</p><div class="hm-chips">${e.map(w=>`<span class="hm-chip">${esc(w)}</span>`).join('')}</div>`; }
-  if(kind==='bel'){ const b=zkBel(P,L,x); return `<p class="tiny muted">心に生まれた観念（${b.big.length+b.small.length}こ）。毎日のくらしの中で、自然に身についたものもふくみます。</p>${b.big.length?`<p class="tiny"><b>人生を形づくる観念</b></p><ul class="zk-list">${b.big.map(t=>`<li>「${esc(t)}」</li>`).join('')}</ul>`:''}<p class="tiny"><b>くらしの中で身についた観念</b></p><ul class="zk-list">${b.small.map(t=>`<li>「${esc(t)}」</li>`).join('')}</ul>`; }
+  if(kind==='emo'){ const e=zkEmo(P,L,x); const ty=zkEmoTypes(x); const tn=ty.reduce((n,g)=>n+g[1].length,0);
+    return `<p class="tiny muted">${esc(P.given)}が、これまでに感じた感情。年齢とともに、種類もことばも、少しずつふえていきます。</p><p class="tiny"><b>感情の種類（8系統・${tn}種類）</b></p><ul class="zk-list">${ty.map(([g,t])=>`<li><b>${esc(g)}</b>　${t.map(esc).join('・')}</li>`).join('')}</ul><p class="tiny"><b>感じた感情のことば（${e.length}こ）</b></p><div class="hm-chips">${e.map(w=>`<span class="hm-chip">${esc(w)}</span>`).join('')}</div><p class="tiny muted">同じ出来事でも、心にある観念によって、生まれる感情はちがいます。</p>`; }
+  if(kind==='bel'){ const b=zkBel(P,L,x); const g={}; b.pat.forEach(p=>{ (g[p.d]||(g[p.d]=[])).push(p.t); });
+    return `<p class="tiny muted">心に生まれた観念（${b.n.toLocaleString()}こ）。物語に出てきた観念と、場面ごとの観念のパターン、毎日のくらしで身についた観念です。</p>${b.big.length?`<p class="tiny"><b>人生を形づくる観念</b></p><ul class="zk-list">${b.big.map(x=>`<li>「${esc(x.t)}」${x.ch&&x.ch.t?`<br><span class="tiny muted">→ 思考「${esc(String(x.ch.t).replace(/\{([^}]*)\}/g,'$1'))}」→ 感情「${esc(x.ch.e||'')}」→ 行動「${esc(String(x.ch.a||'').replace(/\{([^}]*)\}/g,'$1'))}」</span>`:''}</li>`).join('')}</ul>`:''}${Object.keys(g).map(d=>`<p class="tiny"><b>${esc(d)}の観念（${g[d].length}こ）</b></p><ul class="zk-list">${g[d].map(t=>`<li>「${esc(t)}」</li>`).join('')}</ul>`).join('')}<p class="tiny"><b>くらしの中で身についた観念（${b.small.length}こ）</b></p><ul class="zk-list">${b.small.map(t=>`<li>「${esc(t)}」</li>`).join('')}</ul>`; }
   if(kind==='ppl'){ const p=zkPeople(P,L,x); const r=[['家族・親せき・病院の人',p.b.fam],['保育園・幼稚園・学校の先生と友だち',p.b.school],['近所・町・習いごとの人',p.b.near],['仕事やくらしで出会った人',p.b.work]].filter(z=>z[1]>0);
     return `<p class="tiny muted">顔と名前を知っている人の数です。毎日のくらしの中で、少しずつふえていきます。</p><ul class="zk-list">${r.map(z=>`<li>${esc(z[0])}　<b>${z[1].toLocaleString()}人</b></li>`).join('')}</ul>`; }
   return ''; }
 document.addEventListener('click',ev=>{ const t=ev.target.closest&&ev.target.closest('[data-zkd]'); if(!t) return; const box=document.getElementById('zkDet'); if(!box) return;
   const k=t.getAttribute('data-zkd'); if(box.dataset.k===k&&!box.hidden){ box.hidden=true; box.dataset.k=''; return; }
   try{ const P=window.__zkP, L=window.__zkL; if(!P||!L) return; box.innerHTML=zkDetailHTML(P,L,window.__zkA,window.__zkF,k); box.hidden=false; box.dataset.k=k; }catch(e){} });
+// 前世レポート：観念パターン（出来事 → 観念 → 思考 → 感情 → 行動・選択 → 新しい現実）で見た一生
+function zkRepHTML(P,L){ try{ const A=L.deathAge; if(A==null) return ''; const nm=esc(P.given); const fx=s=>String(s||'').replace(/\{名\}/g,P.given).replace(/\{([^}]*)\}/g,'$1');
+  const pp=zkPeople(P,L,A), em=zkEmo(P,L,A), ty=zkEmoTypes(A), tn=ty.reduce((n,g)=>n+g[1].length,0), bl=zkBel(P,L,A);
+  const dom={}; bl.pat.forEach(p=>dom[p.d]=(dom[p.d]||0)+1); const doms=Object.entries(dom).sort((a,b)=>b[1]-a[1]);
+  const bs=Object.values(L.beliefs||{}).filter(b=>b.age!=null).sort((a,b)=>a.age-b.age);
+  const row=b=>{ const B=BELIEFS[b.id]||{}; const ch=Object.entries(B.chains||{}); const o=b.origin&&b.origin.text?fx(b.origin.text).split('。')[0]+'。':'';
+    return `<div class="zr-b"><p><b>${b.age}歳</b>　「${esc(fx(b.core||b.text||B.text))}」${B.kind==='neg'?'<span class="tag">しばる観念</span>':B.kind?'<span class="tag">ささえる観念</span>':''}</p>${o?`<p class="tiny muted">きっかけ：${esc(o)}</p>`:''}
+      <ul class="zk-list">${ch.slice(0,2).map(([d,c])=>`<li><b>${esc(d)}</b>　思考「${esc(fx(c.t))}」→ 感情「${esc(c.e||'')}」→ 行動「${esc(fx(c.a))}」→ 現実「${esc(fx(c.r))}」${c.alt?`<br><span class="tiny muted">別の道：${esc(fx(c.alt))}</span>`:''}</li>`).join('')}</ul>${B.reframe?`<p class="tiny">気づき：${esc(B.reframe)}</p>`:''}</div>`; };
+  return `<section class="sec zr-sec"><h3>観念パターンで見た一生</h3>
+  <p>人は、同じ出来事に出会っても、心にある観念によって、ちがう思考が生まれ、ちがう感情を感じ、ちがう選択をします。その選択が、また新しい現実をつくります。</p>
+  <p class="zr-flow"><b>出来事 → 観念 → 思考 → 感情 → 行動・選択 → 新しい現実</b></p>
+  <ul class="zk-list"><li>出会った人　<b>${pp.total.toLocaleString()}人</b></li><li>感じた感情　<b>8系統・${tn}種類</b>（ことばで${em.length}こ）</li><li>心にあった観念　<b>${bl.n.toLocaleString()}こ</b>（人生を形づくる観念${bl.big.length}こ・場面ごとの観念のパターン${bl.pat.length}こ・くらしの観念${bl.small.length}こ）</li></ul>
+  ${doms.length?`<p class="tiny"><b>場面ごとの観念のパターン</b>　${doms.map(([d,n])=>`${esc(d)} ${n}こ`).join('・')}</p>`:''}
+  ${bs.length?`<h4>${nm}の人生を形づくった観念（${bs.length}こ）</h4>${bs.slice(0,4).map(row).join('')}${bs.length>4?`<details class="egs-list"><summary>ほかの観念も見る（${bs.length-4}こ）</summary>${bs.slice(4).map(row).join('')}</details>`:''}`:''}
+  <details class="egs-list"><summary>感情の種類（8系統・${tn}種類）</summary><ul class="zk-list">${ty.map(([g,t])=>`<li><b>${esc(g)}</b>　${t.map(esc).join('・')}</li>`).join('')}</ul></details>
+  </section>`; }catch(e){ return ''; } }
 // --- 図鑑（あつめたもの） ---
-function zukan(P,L,age,af){ const arc=store.get(KEY_ARC,[]); const cs=new Set([P.countryId]); const zx=zkAge(L,age,af); window.__zkP=P; window.__zkL=L; window.__zkA=age; window.__zkF=af; const zb=zkBel(P,L,zx); const bel={ size:zb.big.length+zb.small.length }; let met=zkPeople(P,L,zx).total;
+function zukan(P,L,age,af){ const arc=store.get(KEY_ARC,[]); const cs=new Set([P.countryId]); const zx=zkAge(L,age,af); window.__zkP=P; window.__zkL=L; window.__zkA=age; window.__zkF=af; const zb=zkBel(P,L,zx); const bel={ size:zb.n }; let met=zkPeople(P,L,zx).total;
   for(const a of arc.slice(0,30)){ try{ const Q=makeBirth(a.seed,{country:a.country||null,force:a.force||null}); cs.add(Q.countryId); } catch(e){} }
   const egsSeen={ size:zkEmo(P,L,zx).length };
-  return [['生まれた国',cs.size,(typeof COUNTRIES!=='undefined'&&COUNTRIES.length)||189,'か国'],['この人生の観念',bel.size,null,'こ','bel'],['感じた感情',egsSeen.size,null,'こ','emo'],['出会った人',met,null,'人','ppl'],['本棚の本',arc.length,null,'冊']].concat(typeof pbMetAll==='function'?[['出会ったペットの種類',pbMetAll(L,age).size,PB_COUNT,'種']]:[]); }
+  return [['生まれた国',cs.size,(typeof COUNTRIES!=='undefined'&&COUNTRIES.length)||189,'か国'],['この人生の観念',bel.size,null,'こ','bel'],['感じた感情',egsSeen.size,null,'こ','emo','8系統・'+zkEmoTypes(zx).reduce((n,g)=>n+g[1].length,0)+'種類'],['出会った人',met,null,'人','ppl'],['本棚の本',arc.length,null,'冊']].concat(typeof pbMetAll==='function'?[['出会ったペットの種類',pbMetAll(L,age).size,PB_COUNT,'種']]:[]); }
 // --- 見守りスタンプ（ホームをひらいた日に、ひとつ押される） ---
 function stampToday(){ const s=store.get(KEY_STAMP,[]); const k=dayKey(); if(!s.includes(k)){ s.push(k); store.set(KEY_STAMP,s.slice(-400)); } return s; }
 function stampHTML(){ const s=new Set(store.get(KEY_STAMP,[])); const days=[]; const d=new Date(); for(let i=13;i>=0;i--){ const x=new Date(d); x.setDate(d.getDate()-i); days.push(x); }
@@ -16306,7 +16351,7 @@ function homeHTML(){ if(!cur) return introHTML(); const c=clock(); const {P,L}=c
     ${typeof relChartHTML==='function'?homeTile('hm-rel',`${esc(P.country.name)}の宗教の割合`,relChartHTML(P)):''}
     ${typeof newsHTML==='function'?homeTile('hm-news',`物語の${sy}年のNEWS<span class="nw-cntw" data-nwc="${sy}">${typeof nwCntHTML==='function'?nwCntHTML(sy):''}</span>`,newsHTML(P,sy)):''}
     ${homeTile('hm-world',`世界のいま　${new Date().getFullYear()}年`, (typeof spaceHTML==='function'?spaceHTML():'')+(typeof skyHTML==='function'?skyHTML():''))}
-    ${homeTile('hm-zukan','図鑑', `<div class="hm-zk">${zk.map(z=>z[4]?`<button type="button" class="hm-z zk-b" data-zkd="${z[4]}"><span class="tiny muted">${esc(z[0])}</span><b>${(+z[1]).toLocaleString()}<small>${z[3]}</small></b><span class="zk-more">くわしく見る ▾</span></button>`:`<div class="hm-z"><span class="tiny muted">${esc(z[0])}</span><b>${z[1]}<small>${z[3]}</small></b></div>`).join('')}</div><div id="zkDet" class="zk-det" hidden></div>`)}
+    ${homeTile('hm-zukan','図鑑', `<div class="hm-zk">${zk.map(z=>z[4]?`<button type="button" class="hm-z zk-b" data-zkd="${z[4]}"><span class="tiny muted">${esc(z[0])}</span><b>${(+z[1]).toLocaleString()}<small>${z[3]}</small></b>${z[5]?`<span class="zk-sub">${esc(z[5])}</span>`:''}<span class="zk-more">くわしく見る ▾</span></button>`:`<div class="hm-z"><span class="tiny muted">${esc(z[0])}</span><b>${z[1]}<small>${z[3]}</small></b></div>`).join('')}</div><div id="zkDet" class="zk-det" hidden></div>`)}
   </div>
   ${typeof pwaNoteHTML==='function'?pwaNoteHTML('bottom'):''}
   </div>`; }
@@ -17059,7 +17104,7 @@ function reportHTML(P,L,isPast){
   return `<section class="report fade">
     <h1 class="rp-title"><span class="rp-brand">LIFE BOOK</span>前世レポート</h1>
     <div class="odds"><p class="pre">${esc(P.full)}　${P.year}年〜${deathYearOf(P,L)}年　${esc(P.country.name)}</p><p class="pre">この人生が生まれる確率は</p><p class="num">約${odds}<span>分の1</span></p><p class="tiny muted">国、家庭、生まれた日時、名前、寿命などが、この組み合わせになる確率です。</p></div>
-    ${ch1}${traitSecHTML(P,L)}${ch2}${ch3}${ch4}${typeof worldsHTML==='function'?worldsHTML(P,L):''}${ch5}${ch6}${ch7}${typeof urnRepHTML==='function'?urnRepHTML(P,L):''}${petSec}${egsSecHTML(P,L)}${albumHTML(P,L,L.deathAge,'思い出のアルバム')}${personsSec}${bookSecHTML(P,L)}${refSecHTML()}${endSec}</section>`;
+    ${ch1}${traitSecHTML(P,L)}${ch2}${ch3}${ch4}${typeof worldsHTML==='function'?worldsHTML(P,L):''}${ch5}${ch6}${ch7}${typeof urnRepHTML==='function'?urnRepHTML(P,L):''}${petSec}${egsSecHTML(P,L)}${typeof zkRepHTML==='function'?zkRepHTML(P,L):''}${albumHTML(P,L,L.deathAge,'思い出のアルバム')}${personsSec}${bookSecHTML(P,L)}${refSecHTML()}${endSec}</section>`;
 }
 
 // --- 本を閉じる前に：あとがき・帯・製本 ---
