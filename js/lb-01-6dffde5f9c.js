@@ -13187,16 +13187,13 @@ function zkDomHTML(P,L,af,d){ const I=zkItems(P), z=zkStr(P,L,af); const H=I.fil
   const other=H.filter(it=>it.lv==='G'||it.lv==='X');
   return `<ul class="zk-list zk-tree">${roots.map(tree).join('')}${orphan.map(x=>zkItemLi(x,z)).join('')}${other.sort((a,b)=>z.s[b.i]-z.s[a.i]).map(x=>zkItemLi(x,z)).join('')}</ul>`; }
 function zkBelDetailHTML(P,L,af){ const I=zkItems(P), z=zkStr(P,L,af), H=zkHeld(P,L,af); const by=Array.from({length:20},()=>0); H.forEach(it=>by[it.d]++);
-  const top=[...H].filter(it=>it.lv!=='X').sort((a,b)=>z.s[b.i]-z.s[a.i]).filter((x,k,a)=>a.findIndex(y=>y.d===x.d)===k).slice(0,5); const cf=zkConflicts(P,L,af).slice(0,3);
-  const prev=af>=1?zkStr(P,L,af-1):null; const ch=prev?H.map(it=>[it,z.s[it.i]-prev.s[it.i]]).filter(x=>prev.s[x[0].i]>0&&Math.abs(x[1])>=4).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).filter((x,k,a)=>a.findIndex(y=>y[0].d===x[0].d)===k).slice(0,4):[];
-  const bg=zkBel(P,L,af).big;
-  return `<p class="tiny muted">心に生まれた観念（${H.length.toLocaleString()}こ）。20の領域に分かれ、根幹の観念から中間・派生の観念が生まれます。％は、その観念をどれくらい強く信じているか（強度）です。出来事のたびに、強まったり弱まったりします。</p>
-   ${bg.length?`<p class="tiny"><b>人生を形づくる観念</b></p><ul class="zk-list">${bg.map(x=>`<li>「${esc(x.t)}」${x.ch&&x.ch.t?`<br><span class="tiny muted">→ 思考「${esc(zkTx(x.ch.t))}」→ 感情「${esc(x.ch.e||'')}」→ 行動「${esc(zkTx(x.ch.a))}」</span>`:''}</li>`).join('')}</ul>`:''}
-   <p class="tiny"><b>いま、一番強い観念</b></p><ul class="zk-list">${top.map(it=>zkItemLi(it,z)).join('')}</ul>
-   ${cf.length?`<p class="tiny"><b>心の中でぶつかっている観念（葛藤）</b></p><ul class="zk-list">${cf.map(c=>`<li><b>${esc(ZK_DOMS[c.d])}</b>　「${esc(zkTxOf(c.p))}」${zkPct(c.sp)} と 「${esc(zkTxOf(c.n))}」${zkPct(c.sn)}</li>`).join('')}</ul>`:''}
-   ${ch.length?`<p class="tiny"><b>この1年で変わった観念</b></p><ul class="zk-list">${ch.map(([it,dv])=>`<li>${dv>0?'強まった':'弱まった'}（${dv>0?'+':''}${Math.round(dv)}）「${esc(zkTxOf(it))}」</li>`).join('')}</ul>`:''}
-   <p class="tiny"><b>20の領域</b>（押すと、根幹 → 中間 → 派生 のつながりが見られます）</p>
-   ${ZK_DOMS.map((n,d)=>by[d]?`<details class="zk-dom" data-zkdom="${d}"><summary>${esc(n)}（${by[d]}こ）</summary><div class="zk-domb"></div></details>`:'').join('')}`; }
+  const cf=zkConflicts(P,L,af).length; const rt=H.filter(it=>it.lv==='R').length, md=H.filter(it=>it.lv==='M').length;
+  // 詳しく見られるのは20こまで（MITSUさん 2026-12-02）：20の領域から、一番強い観念を1つずつ
+  const seen=new Set(), used=new Set(), top=[]; for(const it of [...H].filter(it=>it.lv!=='X').sort((a,b)=>z.s[b.i]-z.s[a.i])){ const tx=zkTxOf(it); if(used.has(it.d)||seen.has(tx)) continue; used.add(it.d); seen.add(tx); top.push(it); if(top.length>=20) break; }
+  return `<p class="tiny muted">${esc(P.given)}の心にある観念の数です。％は、その観念をどれくらい強く信じているか（強度）です。出来事のたびに、強まったり弱まったりします。</p>
+   <ul class="zk-list"><li>観念パターン　<b>${H.length.toLocaleString()}こ</b></li><li>根幹の観念 ${rt}こ・中間の観念 ${md}こ・派生などの観念 ${(H.length-rt-md).toLocaleString()}こ</li>${cf?`<li>心の中でぶつかっている観念（葛藤）　${cf}こ</li>`:''}</ul>
+   <p class="tiny"><b>20の領域の数</b>　${ZK_DOMS.map((n,d)=>by[d]?`${esc(n)} ${by[d]}こ`:'').filter(Boolean).join('・')}</p>
+   <p class="tiny"><b>今、強い観念（${top.length}こ）</b></p><ul class="zk-list">${top.map(it=>`<li><span class="zk-pc ${it.sg<0?'neg':it.sg>0?'pos':''}">${Math.round(z.s[it.i])}%</span>「${esc(zkTxOf(it))}」<span class="tiny muted">（${esc(ZK_DOMS[it.d])}）</span></li>`).join('')}</ul>`; }
 document.addEventListener('toggle',ev=>{ const t=ev.target; if(!t||!t.matches||!t.matches('details.zk-dom')||!t.open) return; const b=t.querySelector('.zk-domb'); if(!b||b.dataset.done) return;
   try{ const P=window.__zkP, L=window.__zkL; const x=zkAge(L,window.__zkA,window.__zkF); b.innerHTML=zkDomHTML(P,L,x,+t.dataset.zkdom); b.dataset.done=1; }catch(e){} },true);
 // 何歳から、どの学校に通ったか（物語の出来事から読む。人生の中身は変えない）
