@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.245';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.246';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -13264,12 +13264,12 @@ function zkFresh(P,L){ const N=zkNow(P,L), I=zkItems(P); let o=zkSeenGet(P);
 function zkUnreadN(P,L){ try{ if(typeof cur==='undefined'||!cur||P!==cur.P) return 0; return zkFresh(P,L).nb.length; }catch(e){ return 0; } }
 function zkMarkRead(P,L){ const F=zkFresh(P,L), I=zkItems(P); zkSeenSet({ seed:P.seed, b:zkBits(F.N.H.map(it=>it.i),I.length), e:zkBits(F.N.ei,zkEmoAll().length), p:F.N.ppl, bn:F.N.H.length, en:F.N.E.length }); }
 function zkBarHTML(){ if(typeof cur==='undefined'||!cur||!cur.P||!cur.L) return ''; const c=clock(); if(c.dead) return ''; const P=cur.P, L=cur.L, F=zkFresh(P,L);
-  const pl=(n,u)=>n>0?`<span class="zb-up">+${n.toLocaleString()}${u} 増えた！</span>`:'';
+  const pl=(n,u)=>n>0?`<span class="zb-up">NEW +${n.toLocaleString()}${u}</span>`:'';
   const bn=F.N.H.length-F.nb.length;
-  return `<div class="zk-bar" role="group" aria-label="図鑑"><span class="zb-t">📖 図鑑</span>
-    <span class="zb-i">💭 観念 <b>${bn.toLocaleString()}こ</b>${pl(F.nb.length,'こ')}</span>
-    <span class="zb-i">💗 感情 <b>${F.N.E.length.toLocaleString()}こ</b>${pl(F.ne.length,'こ')}</span>
-    <span class="zb-i">👥 出会った人 <b>${F.N.ppl.toLocaleString()}人</b>${pl(F.dp,'人')}</span>
+  return `<div class="zk-bar" role="group" aria-label="図鑑"><button type="button" class="zb-t" data-zbto="">📖 図鑑 ›</button>
+    <button type="button" class="zb-i" data-zbto="bel">💭 観念 <b>${bn.toLocaleString()}こ</b>${pl(F.nb.length,'こ')}</button>
+    <button type="button" class="zb-i" data-zbto="emo">💗 感情 <b>${F.N.E.length.toLocaleString()}こ</b>${pl(F.ne.length,'こ')}</button>
+    <button type="button" class="zb-i" data-zbto="ppl">👥 出会った人 <b>${F.N.ppl.toLocaleString()}人</b>${pl(F.dp,'人')}</button>
     ${F.nb.length||F.ne.length||F.dp?`<button type="button" class="zb-go">🆕 ${F.nb.length?`新しく生まれた観念（${F.nb.length}こ）を読む`:'増えたものを見る'}</button>`:''}
     <div class="zb-new" hidden></div></div>`; }
 function zkBarNewHTML(P,L,F){ return `${F.nb.length?`<p class="tiny"><b>${esc(P.given)}の心に、新しく生まれた観念（${F.nb.length}こ）</b></p><ul class="zk-list">${F.nb.map(it=>`<li>「${esc(zkTxOf(it))}」<span class="tiny muted">（${esc(ZK_DOMS[it.d])}）</span></li>`).join('')}</ul>`:''}
@@ -13278,9 +13278,13 @@ function zkBarNewHTML(P,L,F){ return `${F.nb.length?`<p class="tiny"><b>${esc(P.
 function zkBarPlace(tries){ try{ if(typeof page==='undefined'||page!=='home') return; const app=document.getElementById('app'); if(!app||app.querySelector('.zk-bar')) return; const kc=app.querySelector('.kc');
   if(!kc){ if((tries||0)<3) setTimeout(()=>zkBarPlace((tries||0)+1),60); return; } const h=zkBarHTML(); if(!h) return;
   const box=document.createElement('div'); box.innerHTML=h; const el=box.firstElementChild; const go=kc.querySelector('.kc-go'); kc.insertBefore(el,go||null); }catch(e){ try{ console.warn('[zkbar]',e); }catch(_){} } }
+// 帯のボタン → 図鑑へ移動（観念・感情・出会った人は、その「詳しく見る」を開く）
+document.addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('[data-zbto]'); if(!b) return; const z=document.querySelector('.hm-zukan'); if(!z) return; const k=b.getAttribute('data-zbto');
+  if(k){ const box=document.getElementById('zkDet'); const btn=z.querySelector('[data-zkd="'+k+'"]'); if(btn&&!(box&&!box.hidden&&box.dataset.k===k)) btn.click(); }
+  try{ z.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){ z.scrollIntoView(); } });
 document.addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('.zb-go'); if(!b) return; const bar=b.closest('.zk-bar'); const box=bar&&bar.querySelector('.zb-new'); if(!box) return;
   const P=cur.P, L=cur.L, F=zkFresh(P,L); box.hidden=false; box.innerHTML='<p class="tiny muted">読み込み中…</p>';
-  zkLoadTx(()=>{ try{ box.innerHTML=zkBarNewHTML(P,L,F); zkMarkRead(P,L); b.remove(); bar.querySelectorAll('.zb-up').forEach(x=>x.remove()); const F2=zkFresh(P,L); const v=bar.querySelector('.zb-i b'); if(v) v.textContent=F2.N.H.length.toLocaleString()+'こ'; }catch(e){} }); });
+  zkLoadTx(()=>{ try{ box.innerHTML=zkBarNewHTML(P,L,F); zkMarkRead(P,L); b.remove(); bar.querySelectorAll('.zb-up').forEach(x=>x.remove()); const F2=zkFresh(P,L); const v=bar.querySelector('[data-zbto="bel"] b'); if(v) v.textContent=F2.N.H.length.toLocaleString()+'こ'; }catch(e){} }); });
 if(typeof render1==='function'){ const _zr=render1; render1=function(){ const r=_zr.apply(this,arguments); setTimeout(zkBarPlace,0); return r; }; }
 setTimeout(zkBarPlace,0);
 // 図鑑の「詳しく見る」（押した時だけ作る）
