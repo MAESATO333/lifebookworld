@@ -68,7 +68,7 @@ function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelec
   addEventListener('load',function(){ setTimeout(full,1200); }); setTimeout(full,6000); })();
 </script>
 <style id="lbLzCss">/* v178.188 まだ作っていない所も、暗い空白に見えないように */ .lb-lz{ background:linear-gradient(135deg,rgba(255,143,171,.10),rgba(140,170,255,.10)); border-radius:14px; }</style>
-<meta name="lifebook-version" content="v178.238">
+<meta name="lifebook-version" content="v178.240">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -265,7 +265,7 @@ html.hk-open,html.hk-open body{ overflow:hidden; }
 .rj-yen{ display:block; font-size:14px; color:#6F626B; font-weight:700; } .rj-cu{ font-size:13px; }
 .rj-tags{ display:flex; flex-wrap:wrap; gap:6px; } .rj-tags span{ background:#fff; border:1px solid #F2D3DE; border-radius:999px; padding:3px 10px; font-size:14px; }
 .rj-tr{ text-align:left; } .rj-tr>b{ display:block; margin-top:8px; font-size:15px; }</style>
-<style id="mdcss">/* はじめての記念メダル（スマホ優先） */
+<style id="mdcss">/* 初めての記念メダル（スマホ優先） */
 .md-coin{ position:relative; flex:none; width:58px; height:58px; border-radius:50%; display:grid; place-items:center; background:radial-gradient(circle at 34% 28%,#FFF7D1 0,#FBD964 38%,#E9B72F 70%,#C9921A 100%); box-shadow:inset 0 0 0 3px #FFE7A0,inset 0 0 0 6px #D9A126,0 3px 0 #F3C9D6; }
 .md-coin::before{ content:''; position:absolute; left:50%; top:-9px; width:26px; height:14px; transform:translateX(-50%); border-radius:4px 4px 0 0; background:linear-gradient(90deg,#FF8FB1 0 33%,#FFFFFF 33% 66%,#FF8FB1 66%); z-index:-1; }
 .md-coin .md-ic{ font-size:28px; line-height:1; filter:drop-shadow(0 1px 0 rgba(255,255,255,.7)); }
@@ -1022,10 +1022,10 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-8a011658bb.js" charset="utf-8" data-lbsplit="01"></script>
-<script src="js/lb-02-6a9d954aa4.js" charset="utf-8" data-lbsplit="02"></script>
-<script src="js/lb-03-a9fcfce310.js" charset="utf-8" data-lbsplit="03"></script>
-<script src="js/lb-04-2842f6f913.js" charset="utf-8" data-lbsplit="04"></script>
+<script src="js/lb-01-6bd035d6e5.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-02-0188e30cb1.js" charset="utf-8" data-lbsplit="02"></script>
+<script src="js/lb-03-3683aac110.js" charset="utf-8" data-lbsplit="03"></script>
+<script src="js/lb-04-fe60686580.js" charset="utf-8" data-lbsplit="04"></script>
 <script>
 /* v178.133（MITSUさん 2026-11-22 OK）：LIFE BOOK レンタル（Higher Self 専用のレンタル屋さん）。🔑 乗り物 → まずお店の前 → 「お店に入る」でカタログ。借りた乗り物はお店の裏（車庫・格納庫・桟橋）にあずける */
 (function(){
@@ -1034,7 +1034,7 @@ const V=window.lbVehicles;
 function rides(){ try{ const a=V.rented(); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
 function place(r){ return r.where==='sky'||r.cat==='plane'||r.cat==='heli'||r.cat==='ufo'?'sky':r.where==='water'?'sea':'land'; }
 const BOT={}; function bottom(r,g){ const key=r.cat+'|'+r.type; if(key in BOT) return BOT[key]; let b=null; try{ const sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('width','240'); sv.setAttribute('height','140'); sv.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden'; sv.innerHTML='<g>'+g+'</g>'; document.body.appendChild(sv); const bb=sv.firstChild.getBBox(); b=bb.y+bb.height; if(r.cat==='plane'){ let w=0; sv.querySelectorAll('circle').forEach(c=>{ if(/rv-blink/.test(c.getAttribute('class')||'')) return; const q=c.getBBox(); if(q.y+q.height>w) w=q.y+q.height; }); if(w>60) b=w; } /* 飛行機は車輪の下を地面に */ sv.remove(); }catch(e){} return BOT[key]=b; }
-function veh(r,x,base,k,kind){ const g=V.g(r.cat,r.type,r.col,{ people:false, gear:true }); let y0=kind==='sea'?100:120; if(kind==='sky'){ const b=bottom(r,g); if(b&&b>40) y0=b; } /* 飛行機・ヘリは、車輪（いちばん下）を地面にぴったり */ return `<g class="rv-still" transform="translate(${x} ${(base-y0*k).toFixed(1)}) scale(${k})">${g}</g>`; }
+function veh(r,x,base,k,kind){ const g=V.g(r.cat,r.type,r.col,{ people:false, gear:true }); let y0=kind==='sea'?100:120; if(kind==='sky'){ const b=bottom(r,g); if(b&&b>40) y0=b; } /* 飛行機・ヘリは、車輪（一番下）を地面にぴったり */ return `<g class="rv-still" transform="translate(${x} ${(base-y0*k).toFixed(1)}) scale(${k})">${g}</g>`; }
 function pill(x,y,t,on){ const w=t.length*13+20; return `<g><rect x="${x-w/2}" y="${y-15}" width="${w}" height="22" rx="11" fill="${on?'#FFF4C2':'#FFFFFF'}" stroke="${on?'#E0A21A':'#F06C9B'}" stroke-width="1.6"/><text x="${x}" y="${y+1}" font-size="13" font-weight="800" text-anchor="middle" fill="#4A3B47">${t}</text></g>`; }
 window.lbrShopSVG=function(list){ const A=list||rides(); const sky=A.find(r=>place(r)==='sky'), sea=A.find(r=>place(r)==='sea'), land=A.find(r=>place(r)==='land');
   let s=`<svg viewBox="0 0 480 360" width="100%" style="display:block" role="img" aria-label="LIFE BOOK レンタルのお店">
@@ -1087,7 +1087,7 @@ window.lbrOpen=function(){ addCss(); const n=rides().length; const el=document.c
 <div class="lbr-scene">${lbrShopSVG()}</div>
 <p>Higher Self だけが来られる、乗り物のレンタル屋さんです。車・バイク・自転車・飛行機・ヘリ・船・ヨット・潜水艦を、本物にある形と色から借りられます（UFO はレンタル準備中）。</p>
 <p>借りた乗り物は、お店の裏の<b>車庫・格納庫・桟橋</b>にあずかります。いまあずけている乗り物：<b>${n}台</b>（1人1台・1週間）</p>
-<div class="lbr-go"><button class="lbr-btn" data-in="1" type="button">🚪 お店に入って、乗り物を見る</button><button class="lbr-btn lbr-sub" data-x="1" type="button">← Life Home にもどる</button></div></div>`;
+<div class="lbr-go"><button class="lbr-btn" data-in="1" type="button">🚪 お店に入って、乗り物を見る</button><button class="lbr-btn lbr-sub" data-x="1" type="button">← Life Home に戻る</button></div></div>`;
   document.body.appendChild(el); document.documentElement.style.overflow='hidden';
   const close=()=>{ el.remove(); document.documentElement.style.overflow=''; };
   el.addEventListener('click',e=>{ if(e.target.closest('[data-x]')) close(); if(e.target.closest('[data-in]')){ close(); lbrStat('enter'); _open(); } }); lbrStat('visit'); };
@@ -1118,7 +1118,7 @@ setTimeout(lbrRidesSave,3000); setInterval(lbrRidesSave,30000);
 })();
 
 
-;try{ window.__lbRP=0; /* v178.220 速さ：ここが読みこみ中の最後の1回（読みこみ完了の時に、もう一度は作らない） */ if(typeof render==="function") render(); }catch(e){}
+;try{ window.__lbRP=0; /* v178.220 速さ：ここが読み込み中の最後の1回（読み込み完了の時に、もう一度は作らない） */ if(typeof render==="function") render(); }catch(e){}
 </script>
 <script>
 /* v178.137（MITSUさん 2026-11-22）：LIFE BOOK PETS（Higher Self 専用のペットショップ）。ペットを迎える時は、まずお店の前 →「お店に入って、家族をさがす」で、今までのお迎えの画面。
@@ -1161,14 +1161,14 @@ function front(look){ addCss(); let d=document.getElementById('mpDlg'); if(!d){ 
   d.hidden=false; d.innerHTML=`<div class="mp-box psh" role="dialog" aria-modal="true" aria-label="LIFE BOOK PETS"><div class="psh-top"><b>🐾 LIFE BOOK PETS</b><button type="button" class="psh-btn psh-sub" data-mp="close">← 戻る</button></div>
 <div class="psh-scene">${pshSVG()}</div>
 <p>Higher Self だけが来られる、ペットショップです。ここで、新しい家族を迎えに行きましょう。${n}種類の動物たちが、待っています。</p>
-<p class="tiny muted">${look?`いまは${esc(look)}がいるので、見るだけです（迎えられるのは1匹だけ。迎えた子とは、ずっといっしょです）。`:'迎えられるのは1匹だけ。迎えた子とは、ずっといっしょです。'}</p>
-<div class="psh-go"><button type="button" class="psh-btn" data-psh="${look?'look':'in'}">${look?'👀 お店に入って、動物たちを見る':'🚪 お店に入って、家族をさがす'}</button><button type="button" class="psh-btn psh-sub" data-mp="close">← 戻る</button></div></div>`;
+<p class="tiny muted">${look?`いまは${esc(look)}がいるので、見るだけです（迎えられるのは1匹だけ。迎えた子とは、ずっと一緒です）。`:'迎えられるのは1匹だけ。迎えた子とは、ずっと一緒です。'}</p>
+<div class="psh-go"><button type="button" class="psh-btn" data-psh="${look?'look':'in'}">${look?'👀 お店に入って、動物たちを見る':'🚪 お店に入って、家族を探す'}</button><button type="button" class="psh-btn psh-sub" data-mp="close">← 戻る</button></div></div>`;
   d.onclick=e=>{ if(e.target===d) mpClose(); }; stat('pet_visit'); }
 window.pshOpen=function(){ let p=null; try{ p=mpGet(); }catch(e){} if(p&&!mpGone(p)) front(p.name||'ペット'); else front(); };
 const O=mpOpen; mpOpen=function(view){ let wantNew=false; try{ const p=mpGet(); wantNew=view==='new'||!p; if(view==='new'&&p&&!mpGone(p)) wantNew=false; }catch(e){}
   if(wantNew&&!inShop) return front(); return O.apply(this,arguments); };
 const C=mpClose; mpClose=function(){ inShop=false; return C.apply(this,arguments); };
-const N=mpNewHTML; mpNewHTML=function(){ const h=N.apply(this,arguments); return h.replace('<h3 class="mp-h">🐾 ペットをお迎えする</h3>','<h3 class="mp-h">🐾 LIFE BOOK PETS</h3><p class="tiny muted">家族になる子を、えらんでください。</p>'); };
+const N=mpNewHTML; mpNewHTML=function(){ const h=N.apply(this,arguments); return h.replace('<h3 class="mp-h">🐾 ペットをお迎えする</h3>','<h3 class="mp-h">🐾 LIFE BOOK PETS</h3><p class="tiny muted">家族になる子を、選んでください。</p>'); };
 { const PG=mpPageHTML; mpPageHTML=function(){ const h=PG.apply(this,arguments); try{ const p=mpGet(); if(p&&!mpGone(p)) return h.replace('<div class="mp-row">','<div class="np-row"><button type="button" class="mp-btn" data-psh="go">🐾 LIFE BOOK PETS を見に行く</button></div><div class="mp-row">'); }catch(e){} return h; }; }
 document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('[data-psh="go"]')) pshOpen(); });
 const A=mpAdopt; mpAdopt=function(){ const had=mpGet(); const r=A.apply(this,arguments); try{ const p=mpGet(); if(p&&p!==had&&(!had||p.at!==had.at)){ inShop=false; stat('pet_adopt',p.kind); } }catch(e){} return r; };
@@ -1177,7 +1177,7 @@ function lookHTML(){ const K=(typeof MP_KIND!=='undefined'?MP_KIND:[]); if(!look
   return `<div class="mp-box psh" role="dialog" aria-modal="true" aria-label="LIFE BOOK PETS"><div class="psh-top"><b>🐾 LIFE BOOK PETS</b><button type="button" class="psh-btn psh-sub" data-psh="front">← 戻る</button></div>
 <p>お店の中です。見るだけなので、迎えることはできません。</p><div class="mp-kinds">${K.map(x=>`<button type="button" class="mp-k${x[0]===lookK?' on':''}" data-pshk="${x[0]}">${x[2]} ${x[1]}</button>`).join('')}</div>
 <p class="tiny muted">${L.length}種類の${esc((K.find(x=>x[0]===lookK)||['',''])[1])}がいます。</p><div class="psh-grid">${L.slice(0,12).map(b=>`<div class="psh-card">${petPortraitSVG(b.id,'')}<span>${esc(b.name||'')}</span></div>`).join('')}</div>
-${L.length>12?`<p class="tiny muted">ほかに ${L.length-12}種類います。</p>`:''}<div class="psh-go"><button type="button" class="psh-btn psh-sub" data-mp="close">← ペットの画面にもどる</button></div></div>`; }
+${L.length>12?`<p class="tiny muted">ほかに ${L.length-12}種類います。</p>`:''}<div class="psh-go"><button type="button" class="psh-btn psh-sub" data-mp="close">← ペットの画面に戻る</button></div></div>`; }
 function look(){ const d=document.getElementById('mpDlg'); if(!d) return; d.innerHTML=lookHTML(); d.scrollTop=0; }
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-psh="look"],[data-pshk],[data-psh="front"]'); if(!t) return;
   if(t.dataset.pshk){ lookK=t.dataset.pshk; look(); return; } if(t.dataset.psh==='front'){ pshOpen(); return; } stat('pet_enter'); look(); });
@@ -1185,7 +1185,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 })();
 
 </script>
-<script src="js/lb-05-88c7595559.js" charset="utf-8" data-lbsplit="05"></script>
+<script src="js/lb-05-fdfec40315.js" charset="utf-8" data-lbsplit="05"></script>
 <script>
 // ===== v178.112 アルバムをひとつに（MITSUさん 2026-11-19「一つのアルバムにして、全て同じ場所に」） =====
 // 届いた写真（お花・Gateway）も 📒 アルバムに。大きく見た時に「💌 送る」「📤 SNS にシェア」「この写真を消す」。ほかのアルバムの入口は、ぜんぶここを開く。
@@ -1232,15 +1232,15 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
 function hsHash(){ const m=/[#&]hsalb=?(\w*)/.exec(location.hash||''); if(!m) return; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} setTimeout(()=>window.hsAlbGo(m[1]||'all'),300); }
 window.addEventListener('hashchange',hsHash); setTimeout(hsHash,400);
 /* v178.229 gwback（MITSUさん 2026-12-01「ゲートウェイに戻るよう修正して！」）：Gateway のみんなの街のアルバム（#hsalb=gw・#gwsend=）から来て、
-   写真を Higher Self に送れたら、少し待って Gateway の「みんなの街」にもどる。Life Home など、ほかから開いたアルバムで送った時は、今までどおり。
-   アルバムを「← 戻る」で閉じたあとは、ふつう（Life Home のまま）。 */
+   写真を Higher Self に送れたら、少し待って Gateway の「みんなの街」に戻る。Life Home など、ほかから開いたアルバムで送った時は、今までどおり。
+   アルバムを「← 戻る」で閉じたあとは、普通（Life Home のまま）。 */
 (function(){ let fromGw=/[#&](hsalb=gw\b|gwsend=\d)/.test(location.hash||''), shown=false;
   if(!fromGw||typeof gwSendOpen!=='function'||typeof gsZoomOpen!=='function') return;
   const ZO=gsZoomOpen; gsZoomOpen=function(){ shown=true; return ZO.apply(this,arguments); };
   const ZC=gsZoomClose; gsZoomClose=function(){ if(shown) fromGw=false; return ZC.apply(this,arguments); };
   const SO=gwSendOpen; gwSendOpen=function(t,msg){ const r=SO.apply(this,arguments);
     if(fromGw&&msg&&/送りました💌$/.test(String(msg))){ fromGw=false;
-      try{ const d=document.getElementById('gsZoom'), p=d&&d.querySelector('.gw-msg'); if(p) p.insertAdjacentHTML('afterend','<p class="gw-msg">🌊 Gateway の「みんなの街」に、もどります…</p>'); }catch(e){}
+      try{ const d=document.getElementById('gsZoom'), p=d&&d.querySelector('.gw-msg'); if(p) p.insertAdjacentHTML('afterend','<p class="gw-msg">🌊 Gateway の「みんなの街」に、戻ります…</p>'); }catch(e){}
       setTimeout(()=>{ location.href=(typeof siteTopURL==='function'?siteTopURL():'./')+'#gwTown'; },1600); }
     return r; };
   /* v178.232 gwback2（MITSUさん 2026-12-01「Gateway に戻す」を選択）：Gateway から開いたアルバム・送る画面を「← 戻る」（まわりを押すのも）で閉じた時も、Gateway のみんなの街にもどる */
@@ -1261,12 +1261,12 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 // お花の「📷 写真」タブ：撮るボタンと、📒 アルバムを開くボタンだけ
 function flPhotoTabHTML(){ const L=store.get(KEY_FLALB,[])||[], G=store.get(KEY_FLPHGOT,[])||[]; const rm=store.get(KEY_FLROOM,null); const can=(rm&&rm.items&&rm.items.length)||flShelf().length||flBig().length;
   return `<div class="fl-ph-tab">${can?'<div class="fl-act"><button type="button" class="mp-btn" data-fl-photo="1">📷 いま飾っているお花を写真に撮る</button></div>':'<p class="tiny muted">お花を部屋に飾ると、写真に撮れます。</p>'}
-  <p class="tiny">撮った写真・友だちから届いた写真は、ぜんぶ「📒 アルバム」に入ります。送る・SNS にシェア・消すも、アルバムの写真を押してできます。</p>
+  <p class="tiny">撮った写真・友だちから届いた写真は、全部「📒 アルバム」に入ります。送る・SNS にシェア・消すも、アルバムの写真を押してできます。</p>
   <div class="fl-act"><button type="button" class="mp-btn" data-hsago="fl">📒 アルバムを開く（お花の写真 ${L.length+G.length}枚）</button></div></div>`; }
 // アルバムから「💌 送る」を押した時：その写真と、送る人・お礼の俳句だけを出す
 function flPhSendOnlyHTML(){ const L=store.get(KEY_FLALB,[])||[], ph=L[_flPhSend];
-  if(!ph) return `<div class="fl-act"><button type="button" class="mp-btn" data-hsago="fl">📒 アルバムにもどる</button></div>`;
-  return `<p class="fl-lb">💌 この写真を、友だちの Higher Self に送る</p><ul class="fl-alb"><li><figure>${flPhotoSVG(ph)}<figcaption>${flPhDate(ph.t)}<br><span class="tiny muted">${esc(flPhCap(ph))}</span></figcaption></figure>${flPhSendForm(ph)}</li></ul><div class="fl-act"><button type="button" class="linkish" data-hsago="fl">📒 アルバムにもどる</button></div>`; }
+  if(!ph) return `<div class="fl-act"><button type="button" class="mp-btn" data-hsago="fl">📒 アルバムに戻る</button></div>`;
+  return `<p class="fl-lb">💌 この写真を、友だちの Higher Self に送る</p><ul class="fl-alb"><li><figure>${flPhotoSVG(ph)}<figcaption>${flPhDate(ph.t)}<br><span class="tiny muted">${esc(flPhCap(ph))}</span></figcaption></figure>${flPhSendForm(ph)}</li></ul><div class="fl-act"><button type="button" class="linkish" data-hsago="fl">📒 アルバムに戻る</button></div>`; }
 </script>
 <script>
 // ===== v178.113 入り口の登録（MITSUさん 2026-11-21「全員に登録してもらう」） =====
@@ -1337,8 +1337,8 @@ function bind(){ const q=id=>box.querySelector('#'+id); if(q('lgLater')) q('lgLa
   if(q('lgG')) q('lgG').onclick=()=>{ if(!FB) return; acGoogle(); };
   if(q('lgForgot')) q('lgForgot').onclick=()=>acReset();
   if(q('lgGo')) q('lgGo').onclick=()=>{ if(!FB) return; const pw=q('acPw').value||'';
-    if(mode==='new'){ if(pw.length<8){ acMsg('パスワードは 8文字以上にしてください（英字と数字をまぜると、もっと安全です）。'); return; }
-      if(pw!==(q('lgPw2').value||'')){ acMsg('2つのパスワードが ちがいます。もう一度入れてください。'); return; }
+    if(mode==='new'){ if(pw.length<8){ acMsg('パスワードは 8文字以上にしてください（英字と数字を混ぜると、もっと安全です）。'); return; }
+      if(pw!==(q('lgPw2').value||'')){ acMsg('2つのパスワードが 違います。もう一度入れてください。'); return; }
       acEmail('new'); } else acEmail('in'); }; }
 function draw(){ if(!box) return; box.innerHTML=html(); bind(); }
 function show(){ if(box) return; try{ const d=document.getElementById('acDlg'); if(d&&!d.hidden) acClose(); if(d) d.innerHTML=''; }catch(e){}
@@ -1365,7 +1365,7 @@ if(document.body) start(); else document.addEventListener('DOMContentLoaded',sta
 // 1) ログインで端末のログイン（uid）が変わった時：自分の番号に結びつけ直して、受け箱の見張りをやり直す
 let _fbRelinked='';
 async function fbRelink(){ if(typeof FB==='undefined'||!FB||!FB.uid) return; const tag=myId()+'|'+FB.uid; if(_fbRelinked===tag) return;
-  try{ await fbRegister(); }catch(e){ try{ console.warn('[giftfix] 結びつけ直しできませんでした',e&&e.code||e); }catch(_){} return; }
+  try{ await fbRegister(); }catch(e){ try{ console.warn('[giftfix] 結び付け直しできませんでした',e&&e.code||e); }catch(_){} return; }
   _fbRelinked=tag; try{ fbListen(); fbListenReq(); }catch(_){} try{ _pgL=false; delete _pgLs[myId()]; pgListen(); }catch(_){}
   try{ fbAliasStart(true); }catch(_){} try{ setTimeout(()=>fbPush(),500); }catch(_){} }
 // 2) 前の番号（2台の人生を1つに揃えた時に使わなくなった番号）
@@ -1379,7 +1379,7 @@ function fbAliases(){ const me=myId(); return (store.get('hitotsu.alias',[])||[]
 const _fbAl={}, _fbAlIn={}, _fbAlFr={};
 async function fbAliasStart(again){ if(typeof FB==='undefined'||!FB||!FB.uid||FB_ST!=='ok') return; const { doc, setDoc, arrayUnion, collection, onSnapshot }=FB.D;
   for(const a of fbAliases()){ const tag=a.i+'|'+FB.uid; if(_fbAl[a.i]===tag&&!again) continue; if(LBBK.wait('al'+a.i)) continue;
-    try{ await setDoc(doc(FB.db,'ids',a.i),{ k:a.k, uids:arrayUnion(FB.uid) },{ merge:true }); }catch(e){ LBBK.ng('al'+a.i); try{ console.warn('[giftfix] 前の番号に結びつけられませんでした',e&&e.code||e); }catch(_){} continue; }
+    try{ await setDoc(doc(FB.db,'ids',a.i),{ k:a.k, uids:arrayUnion(FB.uid) },{ merge:true }); }catch(e){ LBBK.ng('al'+a.i); try{ console.warn('[giftfix] 前の番号に結び付けられませんでした',e&&e.code||e); }catch(_){} continue; }
     _fbAl[a.i]=tag; try{ pgListen(a.i); }catch(_){}
     // 前の番号の友だち（その受け箱に書いてくれている人）にも、いまの Channel とペットを知らせる
     if(!_fbAlIn[a.i]){ _fbAlIn[a.i]=1; try{ onSnapshot(collection(FB.db,'ids',a.i,'inbox'),snap=>{ const fr=[]; snap.forEach(d=>{ const x=d.data()||{}; if(x.from) fr.push({ id:String(x.from), by:String(x.by||''), t:+x.t||0 }); }); _fbAlFr[a.i]=fr; LBBK.ok('al'+a.i); fbAliasPush(a); },e=>{ delete _fbAl[a.i]; delete _fbAlIn[a.i]; LBBK.ng('al'+a.i); }); }catch(_){ delete _fbAlIn[a.i]; } } } }
@@ -1415,12 +1415,12 @@ if(typeof fbPush==='function'){ const _fp=fbPush; fbPush=async function(){ const
 /* v178.132：予約の時刻になったら、開いたままの画面にも出す（1分ごとに数だけ見る。表示が変わる時だけ描き直す） */
 (function(){ try{ let last=''; setInterval(()=>{ try{ if(document.hidden||typeof osmList!=='function') return; const L=osmList(), k=L.length+':'+(L[0]?L[0].i:''); if(last&&k!==last&&typeof osmPlace==='function') osmPlace(); last=k; }catch(e){} },60000); }catch(e){} })();
 </script>
-<script src="js/lb-06-1bfc9e215c.js" charset="utf-8" data-lbsplit="06"></script>
-<script src="alien/alien.js?v=v178.238" defer></script>
-<script src="season/season.js?v=v178.238" defer></script>
+<script src="js/lb-06-6081fbf769.js" charset="utf-8" data-lbsplit="06"></script>
+<script src="alien/alien.js?v=v178.240" defer></script>
+<script src="season/season.js?v=v178.240" defer></script>
 <script>
 /* v178.142（MITSUさん 2026-11-23「季節のイベント、すぐ実装してほしい」）：お正月・節分・ひな祭り・こどもの日・七夕・ハロウィン・クリスマスの期間だけ、
-   Life Home に小さなお知らせ、空と街にかざり、ペットに季節の帽子。行事は Channel の生まれた国と家族の宗教で決まる（MITSUさん「生まれた地域に合わせて」）。絵と動きは season/season.js（別ファイル）。期間でない日は何もしない */
+   Life Home に小さなお知らせ、空と街に飾り、ペットに季節の帽子。行事は Channel の生まれた国と家族の宗教で決まる（MITSUさん「生まれた地域に合わせて」）。絵と動きは season/season.js（別ファイル）。期間でない日は何もしない */
 (function(){ function go(){ try{ var S=window.lbSeason; if(!S) return;
   try{ var c=(st&&cur&&cur.P&&cur.P.country)?{ z:cur.P.country.id||'', rel:cur.P.religion||'' }:null; if(S.setCtx(c)&&!viewing&&page==='home'&&typeof render==='function') render(); }catch(_){}
   if(!S.ev) return;
@@ -1587,9 +1587,9 @@ function hkDayN(){ const d=new Date(); return Math.floor((d.getTime()-d.getTimez
 function giftCan(){ const g=gift(); if(!g||!g.s) return false; if(Date.now()-g.s>=DAYS*DAY_MS) return false; const d=hkDayN(); return !(g.d||[]).includes(d)&&(g.d||[]).length<DAYS; }
 function giftTake(){ const g=gift(); if(!giftCan()) return; const d=hkDayN(); g.d=(g.d||[]).concat(d); L.s(GK,JSON.stringify(g));
   try{ let s=null; try{ s=JSON.parse(L.g('hitotsu.hikari')||'null'); }catch(_){} if(!s||typeof s!=='object') s={}; if(!Array.isArray(s.lots)) s.lots=[];
-    s.lots.push([d,GIFT]); const bal=s.lots.reduce((a,l)=>a+(l[1]|0),0); if(Array.isArray(s.log)){ s.log.push([Date.now(),GIFT,'day','宇宙銀行から はじめての7日間の おくりもの',bal]); if(s.log.length>300) s.log=s.log.slice(-300); }
+    s.lots.push([d,GIFT]); const bal=s.lots.reduce((a,l)=>a+(l[1]|0),0); if(Array.isArray(s.log)){ s.log.push([Date.now(),GIFT,'day','宇宙銀行から 初めての7日間の おくりもの',bal]); if(s.log.length>300) s.log=s.log.slice(-300); }
     L.s('hitotsu.hikari',JSON.stringify(s)); }catch(e){}
-  toast('🪐 ✨'+GIFT+'光（ヒカリ）を受けとりました'); redraw(); homeCard(); }
+  toast('🪐 ✨'+GIFT+'光（ヒカリ）を受け取りました'); redraw(); homeCard(); }
 
 // ---- Life Home の上のカード ----
 function homeCard(){ try{
@@ -1599,8 +1599,8 @@ function homeCard(){ try{
   const anchor=app.querySelector('section.lbn')||app.querySelector('section.hmi'); if(!anchor) return;
   addCss(); const left=daysLeft(), hot=!reg&&left<=3, R='<ruby>光<rt>ヒカリ</rt></ruby>';
   const g=gift(), n=g&&g.d?g.d.length:0;
-  const gh=gc?`<div class="tr-gift"><div><small>🪐 LIFEBOOK 宇宙銀行より（はじめての7日間 ${n+1}日目）</small><b>+${GIFT} ${R}</b></div><button type="button" class="tr-b" data-tr="gift">受けとる</button></div>`:'';
-  const h=reg?`<h3>🎁 はじめての7日間の おくりもの</h3>${gh}`
+  const gh=gc?`<div class="tr-gift"><div><small>🪐 LIFEBOOK 宇宙銀行より（初めての7日間 ${n+1}日目）</small><b>+${GIFT} ${R}</b></div><button type="button" class="tr-b" data-tr="gift">受け取る</button></div>`:'';
+  const h=reg?`<h3>🎁 初めての7日間の おくりもの</h3>${gh}`
    :`<h3>${hot?`🌙 あと${left}日で、${esc(name())}の人生は ねむりにつきます`:`🌱 ようこそ！ 登録しなくても、あと${left}日 見守れます`}</h3>
     <p>${hot?'登録すると、そのまま続きます。人生は消えません。':'登録すると、ずっと見守れて、スマホでもパソコンでも 同じ人生になります。'}</p>${gh}
     <div class="tr-row"><button type="button" class="tr-b tr-w" data-tr="what">📖 LIFE BOOK でできること</button><button type="button" class="tr-b" data-tr="reg">登録して ずっと見守る</button></div>`;
@@ -1610,7 +1610,7 @@ function homeCard(){ try{
 const WHAT=[
  ['👶','Channel の人生','世界のどこかに生まれた ひとりの人生を、Higher Self（あなた）が見守ります。人生は、実際の時間で進みます（約2日半で1歳）。',0],
  ['📔','今日のチャネリング日記','Channel から、毎日 日記が届きます。「愛だね！」のスタンプも押せます。',0],
- ['✨','インスピレーションを贈る','10歳をすぎると、ときどき 迷う場面があります。あなたは インスピレーションを贈ることができます。',0],
+ ['✨','インスピレーションを贈る','10歳をすぎると、時々 迷う場面があります。あなたは インスピレーションを贈ることができます。',0],
  ['🐶','うちのペット','ペットを1匹 迎えて、ごはんやプレゼント、おうちや服で かわいがれます。',0],
  ['🏙','街ブラ・地球の名所','実際の地図から作った街を歩いたり、世界の名所の絵はがきを見たりできます。',0],
  ['🪐','光（ヒカリ）と宇宙銀行','毎日、宇宙銀行から光が届きます。ペットの夢のプレゼントや服、お花に使えます。',0],
@@ -1841,7 +1841,7 @@ function draw(){ clearTimeout(timer); const S=list(), b=box();
   const s=S[i];
   b.innerHTML=`<div class="gd-in"><div class="gd-row"><img class="gd-al" src="alien/alien-ng.svg" alt="案内の宇宙人" width="74" height="74"><div class="gd-bub"><span class="gd-ic" aria-hidden="true">${s[0]}</span>${s[1]()}</div></div>
   <div class="gd-bar"><i></i></div>
-  <div class="gd-btns"><button type="button" class="gd-b gd-w" data-gd="end">案内をおわる</button><span class="gd-n">${i+1} / ${S.length}</span><button type="button" class="gd-b" data-gd="next">${i+1<S.length?'次へ →':(mode==='more'?'おしまい':'わかった！')}</button></div></div>`;
+  <div class="gd-btns"><button type="button" class="gd-b gd-w" data-gd="end">案内をおわる</button><span class="gd-n">${i+1} / ${S.length}</span><button type="button" class="gd-b" data-gd="next">${i+1<S.length?'次へ →':(mode==='more'?'おしまい':'分かった！')}</button></div></div>`;
   light(s[2]);
   const bar=b.querySelector('.gd-bar i');
   if(mode==='more'){ requestAnimationFrame(()=>{ bar.classList.add('run'); bar.style.transitionDuration=AUTO_MS+'ms'; bar.style.width='100%'; }); timer=setTimeout(()=>{ i++; draw(); },AUTO_MS); }
@@ -1851,7 +1851,7 @@ function end(){ clearTimeout(timer); light(null); const b=box(); const o=L.g(); 
     b.innerHTML=`<div class="gd-in"><div class="gd-row"><img class="gd-al" src="alien/alien-ng.svg" alt="案内の宇宙人" width="74" height="74"><div class="gd-bub"><span class="gd-ic" aria-hidden="true">✨</span>これで おしまい！<br>ほかの機能も見る？ <b>1分</b>で終わるよ。</div></div>
     <div class="gd-btns" style="margin-top:10px"><button type="button" class="gd-b gd-w" data-gd="close">あとで</button><button type="button" class="gd-b" data-gd="more">ほかの機能も見る（1分）</button></div></div>`; return; }
   if(mode==='more'){ mode='bye';
-    b.innerHTML=`<div class="gd-in"><div class="gd-row"><img class="gd-al" src="alien/alien-ng.svg" alt="案内の宇宙人" width="74" height="74"><div class="gd-bub"><span class="gd-ic" aria-hidden="true">🎉</span>ぜんぶ見たよ！<br>${esc(nm())}を、楽しく見守ってね。<br><small>案内は「📖 できること」から、また見られるよ。</small></div></div>
+    b.innerHTML=`<div class="gd-in"><div class="gd-row"><img class="gd-al" src="alien/alien-ng.svg" alt="案内の宇宙人" width="74" height="74"><div class="gd-bub"><span class="gd-ic" aria-hidden="true">🎉</span>全部見たよ！<br>${esc(nm())}を、楽しく見守ってね。<br><small>案内は「📖 できること」から、また見られるよ。</small></div></div>
     <div class="gd-btns" style="margin-top:10px"><button type="button" class="gd-b" data-gd="close">はじめる！</button></div></div>`; timer=setTimeout(close,9000); return; }
   close(); }
 function close(){ clearTimeout(timer); if(typeof pend!=='undefined'&&pend){ clearTimeout(pend); pend=null; } light(null); mode=null; const b=document.getElementById('gdBox'); if(b) b.remove(); }
@@ -1904,7 +1904,7 @@ function bookBtn(P,L){ var app=document.getElementById('app'); if(!app||app.quer
       catch(e){ console.warn(e); if(w) try{ w.document.body.innerHTML='<p style="font:16px sans-serif;padding:24px">うまく作れませんでした。もう一度押してください。</p>'; }catch(_){} } };
     if(typeof bookMake==='function') return go();
     var sc=document.createElement('script'); sc.src='book/book.js?v='+encodeURIComponent((document.querySelector('meta[name="lifebook-version"]')||{}).content||''); sc.onload=go;
-    sc.onerror=function(){ if(w) try{ w.document.body.innerHTML='<p style="font:16px sans-serif;padding:24px">読みこめませんでした。通信のよい所で、もう一度押してください。</p>'; }catch(_){} }; document.head.appendChild(sc); };
+    sc.onerror=function(){ if(w) try{ w.document.body.innerHTML='<p style="font:16px sans-serif;padding:24px">読み込めませんでした。通信のよい所で、もう一度押してください。</p>'; }catch(_){} }; document.head.appendChild(sc); };
 }
 </script><script>/* frq-news v1 */
 // （MITSUさん 2026-11-24「友だち希望が届いたら、友だち希望が届いてます。とニュースや、いちばん上の友だちに紹介ボタンに新着が来てると分かるように」）
@@ -1972,7 +1972,7 @@ setInterval(frqAlListen,5000); setTimeout(frqAlListen,2500);
 // 3) 生まれてから 1/2/3/7/14/30/60/90/180 日目に開いたかを1回ずつ数える（ev、名前などは入れない）。2026-11-30 より後に生まれた人生だけ
 (function(){
 const KC_DAY=864e5;
-const KC_BIG=[[/赤ちゃんが生まれ|弟が生まれ|妹が生まれ|娘が生まれ|息子が生まれ|子どもが生まれ|子供が生まれ/,'👶','家族がふえた日','baby'],[/結婚|式を挙げ/,'💍','結婚の日','marry'],[/卒業/,'🎓','卒業の日','grad'],[/入学|小学校に通い|中学校に進|高校に進|大学に進|進学/,'🎒','入学の日','school'],[/就職|会社に入|働き始/,'💼','はじめて働く日','job']];
+const KC_BIG=[[/赤ちゃんが生まれ|弟が生まれ|妹が生まれ|娘が生まれ|息子が生まれ|子どもが生まれ|子供が生まれ/,'👶','家族が増えた日','baby'],[/結婚|式を挙げ/,'💍','結婚の日','marry'],[/卒業/,'🎓','卒業の日','grad'],[/入学|小学校に通い|中学校に進|高校に進|大学に進|進学/,'🎒','入学の日','school'],[/就職|会社に入|働き始/,'💼','初めて働く日','job']];
 const KC_SOFT=/亡くな|息を引き取|お葬式|葬儀|入院|手術|病気|病で|病院に運|診断|けが|怪我|骨折|熱|寝込|別々に暮らす|離婚|別れ|いじめ|失業|仕事を失|クビ|倒産|声を荒|家を出ていく|つらい|泣い/;
 const KC_PETCAT=[[/引っ越|移り住|新しい町/,'move'],[/友だちができ|仲良くなっ|親友と呼べる/,'friend']];
 function kcE(s){ return typeof esc==='function'?esc(s):String(s); }
@@ -1998,13 +1998,13 @@ function kcToday(){ if(!kcOk()) return null; const D=kcEvents(1); const {c,P,a1,
   if(c.pending) next='⏸ いま、大切な場面で 人生が少し止まっています';
   if(!next){ const n=Math.max(1,Math.ceil((age+1-a1)*(c.mpy||2.5*KC_DAY)/KC_DAY)); next=n<=1?`🎂 あした、${age+1}歳の誕生日です`:`🎂 ${age+1}歳の誕生日まで、あと${n}日`; }
   let line, ic; if(pick){ line=pick.e.kind==='birth'?`きょう、${P.given}が生まれました。`:kcShort(pick.e.text); ic=pick.ic; }
-  else { ic='🍃'; try{ const d=nowDoing(P,age); line=`きょうは おだやかな一日。いまは、${d.text}ところ。`; }catch(_){ line='きょうは、おだやかな一日。'; } }
+  else { ic='🍃'; try{ const d=nowDoing(P,age); line=`今日は おだやかな一日。いまは、${d.text}ところ。`; }catch(_){ line='今日は、おだやかな一日。'; } }
   return { P, age, big, sub, soft:!big&&pick&&pick.soft, ic, line, next }; }
 function kcHTML(){ const T=kcToday(); if(!T) return ''; const {P}=T; let cf='';
   if(T.big){ const k='lb.kc.cf', v=P.seed+'|'+(typeof dayKey==='function'?dayKey():'')+'|'+T.big[2]; let seen=''; try{ seen=localStorage.getItem(k)||''; }catch(_){}
     if(seen!==v){ try{ localStorage.setItem(k,v); }catch(_){} const C=['#FF8FB1','#FFD36E','#8FD3FF','#B79CFF','#7FE0B0']; cf='<span class="kc-cf" aria-hidden="true">'+Array.from({length:18},(_,i)=>`<i style="left:${(i*37+11)%100}%;background:${C[i%5]};animation-delay:${(i%6)*0.08}s"></i>`).join('')+'</span>'; } }
-  return `<section class="kc${T.big?' kc-big':''}${T.soft?' kc-soft':''}" aria-label="きょうの${kcE(P.given)}">${cf}
-    <p class="kc-h">🌅 きょうの${kcE(P.given)}<span class="kc-age">${kcE(T.age)}歳</span></p>
+  return `<section class="kc${T.big?' kc-big':''}${T.soft?' kc-soft':''}" aria-label="今日の${kcE(P.given)}">${cf}
+    <p class="kc-h">🌅 今日の${kcE(P.given)}<span class="kc-age">${kcE(T.age)}歳</span></p>
     ${T.big?`<p class="kc-m"><span aria-hidden="true">${T.big[0]}</span> ${kcE(T.big[1])}</p>`:''}
     ${T.sub?`<p class="kc-s">${kcE(T.sub)}</p>`:''}
     <p class="kc-e"><span class="kc-ic" aria-hidden="true">${T.ic}</span><span>${kcE(T.line)}</span></p>
@@ -2021,13 +2021,13 @@ setTimeout(kcPlace,0);
 const KC_PL={
   bday:['{when}、{c}が{n}歳になったよ。おめでとう、{c}！','{c}、{n}歳の誕生日おめでとう。{I}、なんだかうれしいな','{when}は{c}の誕生日。{n}歳の{c}も、{I}は大好きだよ'],
   school:['{when}、{c}が新しい学校に入ったんだって。どんな毎日になるかな','{c}、{when}から新しい学校だね。{I}、おうえんしてるよ','{when}は{c}の入学の日。ちょっと大人になった気がするね'],
-  grad:['{when}、{c}が卒業したんだって。がんばったね、{c}','{c}の卒業、{I}もうれしい。{when}は、とくべつな日だね'],
+  grad:['{when}、{c}が卒業したんだって。がんばったね、{c}','{c}の卒業、{I}もうれしい。{when}は、特別な日だね'],
   job:['{when}から、{c}は新しい仕事をはじめたよ。{I}、おうえんしてる','{c}、{when}から働きはじめたんだって。むりしないでね'],
   marry:['{when}、{c}が結婚したんだって！{I}も、胸がいっぱい','{c}、結婚おめでとう。{when}は、{I}にとってもうれしい日'],
-  baby:['{when}、{c}の家族に赤ちゃんがふえたよ。ちいさくて、かわいいだろうな','{c}の家族が、{when}ひとりふえたんだって。{I}も、なかよくなれるかな'],
+  baby:['{when}、{c}の家族に赤ちゃんが増えたよ。小さくて、かわいいだろうな','{c}の家族が、{when}ひとりふえたんだって。{I}も、なかよくなれるかな'],
   move:['{when}、{c}が引っ越したんだって。新しい場所で、元気にすごせるといいな','{c}、{when}から新しい町だね。いいところだといいな'],
   friend:['{when}、{c}に新しい友だちができたんだって。よかったね','{c}、{when}は友だちと仲よくなった日。{I}もうれしい'],
-  dream:['{c}、{when}はふしぎな夢を見たんだって。どんな夢だったのかな','{when}、{c}がふしぎな夢を見たんだって。{I}も、夢の中に出てたらいいな']
+  dream:['{c}、{when}は不思議な夢を見たんだって。どんな夢だったのかな','{when}、{c}が不思議な夢を見たんだって。{I}も、夢の中に出てたらいいな']
 };
 function kcPet(){ if(!kcOk()||typeof pcPets!=='function') return null; const me=pcPets().find(p=>p.mine); if(!me) return null;
   const D=kcEvents(3); if(D.c.dead) return null; const {P,a1,c}=D; const mpy=c.mpy||2.5*KC_DAY; const F=[];
@@ -2037,7 +2037,7 @@ function kcPet(){ if(!kcOk()||typeof pcPets!=='function') return null; const me=
   if(!F.length) return null; let u={}; try{ u=store.get('kc.petN',{})||{}; }catch(_){}
   const cand=F.filter(f=>(u[f.id]||0)<2); if(!cand.length) return null; const f=cand[Math.floor(Math.random()*cand.length)]; u[f.id]=(u[f.id]||0)+1; const ks=Object.keys(u); if(ks.length>200) delete u[ks[0]]; try{ store.set('kc.petN',u); }catch(_){}
   const T=KC_PL[f.k]; const h=typeof pcH==='function'?pcH(f.id):0; const tx=T[(u[f.id]+h)%T.length]; const I=(typeof pcH==='function'?pcH(me.n):0)%2?'ぼく':'わたし';
-  const when=typeof pcWhen==='function'?pcWhen(Date.now()-Math.max(0,a1-f.t)*mpy):'きょう';
+  const when=typeof pcWhen==='function'?pcWhen(Date.now()-Math.max(0,a1-f.t)*mpy):'今日';
   return { p:me, t:tx.replace(/\{when\}/g,when).replace(/\{c\}/g,P.given).replace(/\{n\}/g,f.n||'').replace(/\{I\}/g,I) }; }
 try{ window.lbKc={ today:kcToday, pet:kcPet }; }catch(_){}
 if(typeof pcNext==='function'){ const _n=pcNext; pcNext=function(){ try{ if(Math.random()<.25){ const x=kcPet(); if(x) return x; } }catch(_){} return _n.apply(this,arguments); }; }
@@ -2142,7 +2142,7 @@ async function read1(m,from){
   try{ const { collection, query, where, limit, getDocs, orderBy, startAt, documentId }=FB.D; const W=where('m','==',m);
     const q=from?query(collection(FB.db,'near'),W,orderBy(documentId()),startAt(from),limit(MAX)):query(collection(FB.db,'near'),W,limit(MAX));
     const s=await TO(getDocs(q),8000); const R=[]; s.forEach(d=>R.push(Object.assign({ id:d.id },d.data()||{}))); return R;
-  }catch(e){ try{ console.warn('[near] ふつうの読み方が止まったので、RESTで読みます',e&&e.code||e); }catch(_){} }
+  }catch(e){ try{ console.warn('[near] 普通の読み方が止まったので、RESTで読みます',e&&e.code||e); }catch(_){} }
   const tok=await TO(FB.auth.currentUser.getIdToken(),8000); const P='projects/lifebook-dcae9/databases/(default)/documents';
   const sq={ from:[{ collectionId:'near' }], where:{ fieldFilter:{ field:{ fieldPath:'m' }, op:'EQUAL', value:{ stringValue:m } } }, limit:MAX };
   if(from){ sq.orderBy=[{ field:{ fieldPath:'__name__' }, direction:'ASCENDING' }]; sq.startAt={ values:[{ referenceValue:P+'/near/'+from }], before:true }; }
@@ -2177,13 +2177,13 @@ function html(){ const c=on(), reg=isReg(), ok=fbOkNow(), fr=fbFriends(), mine=n
     <p class="near-warn">のせると、呼び名「${esc2(nm()||'（まだありません）')}」と都道府県が、ほかの参加者に見えます。<b>本名はおすすめしません。</b></p>
     <button type="button" class="near-on" id="nearOn"${nm()?'':' disabled'}>のせて、近くの人を見る</button>${nm()?'':'<p class="tiny muted">上で呼び名を入れてから押してください。</p>'}</div>`; }
   else { h+=`<p class="near-me">✓ <b>${esc2(pName(c.p))}</b> で のせています（呼び名「${esc2(nm())}」）<button type="button" class="linkish" id="nearOff">のせるのをやめる</button></p>
-    ${LIST.st==='ok'&&LIST.p===c.p?'':`<div class="near-look"><button type="button" class="near-go near-go-w" id="nearGo">きょうの${esc2(pName(c.p))}の人を見る</button></div>`}`;
+    ${LIST.st==='ok'&&LIST.p===c.p?'':`<div class="near-look"><button type="button" class="near-go near-go-w" id="nearGo">今日の${esc2(pName(c.p))}の人を見る</button></div>`}`;
     if(LIST.st==='wait') h+='<p class="tiny muted">さがしています…</p>';
     else if(LIST.st==='off'||(!ok&&LIST.st)) h+='<p class="tiny muted">いま、サーバーにつないでいます。少しあとで、もう一度押してください。</p>';
     else if(LIST.st==='ng') h+='<p class="tiny muted">うまく読めませんでした。通信のよいところで、もう一度押してください。</p>';
     else if(LIST.st==='ok'){ const L2=LIST.L;
-      h+=L2.length?`<p class="near-cnt">きょうの ${esc2(pName(LIST.p))}の人（日がわりで、何人かだけ出ます。あしたは、ちがう人が出ることがあります）</p><ul class="fof-l">${L2.map(x=>{ const f=mine.has(x.id), a=asked.includes(x.id), r=FB_REQS.some(q=>q.from===x.id);
-        return `<li><span class="fof-n"><b>${esc2(x.by||'だれか')}さん</b><small>${esc2(pName(LIST.p))}・${when(x.t)}</small></span><span class="fof-b">${f?'<span class="fof-wait">もう友だちです</span>':a?'<span class="fof-wait">申しこみました<small>相手がOKすると、つながります</small></span>':`<button type="button" class="fof-ok" data-near="${esc2(x.id)}" data-nby="${esc2(x.by)}"${myHero()?'':' disabled'}>${r?'つながる':'つながりたい'}</button>`}</span></li>${_msg&&_msg.id===x.id&&Date.now()-_msg.at<120000?`<li class="fof-res ${_msg.ok?'is-ok':'is-ng'}" role="status">${esc2(_msg.t)}</li>`:''}`; }).join('')}</ul>${myHero()?'':'<p class="tiny muted">「生まれる」を押したあとに、申しこめます。</p>'}`
+      h+=L2.length?`<p class="near-cnt">今日の ${esc2(pName(LIST.p))}の人（日がわりで、何人かだけ出ます。あしたは、違う人が出ることがあります）</p><ul class="fof-l">${L2.map(x=>{ const f=mine.has(x.id), a=asked.includes(x.id), r=FB_REQS.some(q=>q.from===x.id);
+        return `<li><span class="fof-n"><b>${esc2(x.by||'だれか')}さん</b><small>${esc2(pName(LIST.p))}・${when(x.t)}</small></span><span class="fof-b">${f?'<span class="fof-wait">もう友だちです</span>':a?'<span class="fof-wait">申し込みました<small>相手がOKすると、つながります</small></span>':`<button type="button" class="fof-ok" data-near="${esc2(x.id)}" data-nby="${esc2(x.by)}"${myHero()?'':' disabled'}>${r?'つながる':'つながりたい'}</button>`}</span></li>${_msg&&_msg.id===x.id&&Date.now()-_msg.at<120000?`<li class="fof-res ${_msg.ok?'is-ok':'is-ng'}" role="status">${esc2(_msg.t)}</li>`:''}`; }).join('')}</ul>${myHero()?'':'<p class="tiny muted">「生まれる」を押したあとに、申し込めます。</p>'}`
         :`<p class="tiny muted">いまは、${esc2(pName(LIST.p))}で のせている人はいません。また、あした見てみてください。</p>`; } }
   return h+'</div>'; }
 function redraw(){ try{ if(typeof fbDlgRefresh==='function') fbDlgRefresh(); }catch(_){} }

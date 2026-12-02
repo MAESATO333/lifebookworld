@@ -233,7 +233,7 @@ function floorDraw(S,F,RW,RD){ for(let i=0;i<RW;i++) for(let j=0;j<RD;j++){ let 
     if(F.pat==='check') col=((i+j)%2)?F.c1:F.c2; else if(F.pat==='plank') col=(j%2)?F.c1:F.c2; else if(F.pat==='herring') col=((i+(j>>1))%2)?F.c1:F.c2; else if(F.pat==='tatami') col=((i>>1)+j)%2?F.c1:F.c2;
     S.box(-5+i,-5+j,-.6,1,1,.6,col); if(F.mk==='goldmarble'&&(i+j)%3===0) S.box(-5+i+.45,-5+j+.45,0,.1,.1,.01,'#D4AF37'); } }
 // ---- 家具：テーブルの10段階 ----
-const TABLE_T=['木箱','ござと低い台','折りたたみ','ふつうの木','合板の食卓','しっかりした木','ガラス','デザイナー家具','大理石','宮殿の金の家具'];
+const TABLE_T=['木箱','ござと低い台','折りたたみ','普通の木','合板の食卓','しっかりした木','ガラス','デザイナー家具','大理石','宮殿の金の家具'];
 function tableTier(lv){ return Math.max(0,Math.min(9,Math.floor(lv/3))); }
 function tableDraw(S,x,y,lv,st,r){ const t=tableTier(lv); S.begin(x+y);
   const legs=(h,c,w,d)=>{ B(S,x+.05,y+.05,0,.12,.12,h,c); B(S,x+w-.17,y+.05,0,.12,.12,h,c); B(S,x+.05,y+d-.17,0,.12,.12,h,c); B(S,x+w-.17,y+d-.17,0,.12,.12,h,c); };
@@ -343,7 +343,7 @@ IT.clean=(S,x,y,lv,yr)=>{ let t=T(lv,5); if(yr<1960&&t>0) t=0; if(yr<2002&&t===3
   else if(t===3){ B(S,x,y,0,.7,.7,.15,'#2A2A2A'); B(S,x+.25,y+.25,.15,.2,.2,.02,'#7FD3B0'); }
   else { B(S,x,y,0,.08,.08,1.4,'#888'); } S.end(); return ['ほうき','古い掃除機','スティック掃除機','ロボット掃除機','お手伝いさんが掃除'][t]; };
 // 畳の質（日本）：日に焼けた古い畳 → ふつうの畳 → 新しい青い畳 → 縁つきの上等な畳 → 本間の最上級の畳
-IT.tatami=(lv)=>{ const t=T(lv,5); return { name:['日に焼けた古い畳','ふつうの畳','新しい青い畳','縁つきの上等な畳','最上級の本間の畳'][t], c1:['#D2BE84','#D9CF9A','#C9D69A','#C3D394','#BFD18C'][t], c2:['#C8B47A','#CFC48C','#BFCC8E','#B8C988','#B3C680'][t], edge:t>=3?(t===4?'#2B3A6B':'#3A4A3A'):null }; };
+IT.tatami=(lv)=>{ const t=T(lv,5); return { name:['日に焼けた古い畳','普通の畳','新しい青い畳','縁つきの上等な畳','最上級の本間の畳'][t], c1:['#D2BE84','#D9CF9A','#C9D69A','#C3D394','#BFD18C'][t], c2:['#C8B47A','#CFC48C','#BFCC8E','#B8C988','#B3C680'][t], edge:t>=3?(t===4?'#2B3A6B':'#3A4A3A'):null }; };
 // ソファ：ざぶとん → 古いソファ → 2人がけ → 3人がけ → 革のL字 → 金の縁の長いソファ
 IT.sofa=(S,x,y,lv,st)=>{ const t=T(lv,6); S.begin(x+y+2);
   if(t===0){ for(let i=0;i<3;i++) B(S,x+i*1,y,0,.8,.8,.12,'#C9584E'); S.end(); return 'ざぶとん'; }
@@ -355,7 +355,7 @@ IT.sofa=(S,x,y,lv,st)=>{ const t=T(lv,6); S.begin(x+y+2);
 IT.tv=(S,x,y,lv,yr)=>{ let t=T(lv,6); if(yr<1955) t=0; if(yr<2005&&t>=3) t=2; if(t===0) return 'なし'; S.begin(x+y-1);
   if(t<=2){ const k=t===1?.8:1.1; B(S,x,y,0,1.2,.8,.6,'#8A6142'); B(S,x+.1,y+.05,.6,k,k*.8,k*.75,'#555'); B(S,x+.2,y+.05+k*.8,.7,k*.75,.02,k*.5,'#7FA0B8'); }
   else { const w=[0,0,0,1.6,2.6,4][t]; B(S,x,y,0,w*.8,.6,.45,'#3A3A44'); B(S,x+.05,y+.1,.6+(t>=4?.4:0),w,.08,w*.56,'#1E1E22'); B(S,x+.12,y+.19,.66+(t>=4?.4:0),w-.14,.01,w*.56-.12,'#4F7FB0'); }
-  S.end(); return ['なし','小さなブラウン管テレビ','大きなブラウン管テレビ','うすいテレビ','大きな壁かけテレビ','映画館のようなスクリーン'][t]; };
+  S.end(); return ['なし','小さなブラウン管テレビ','大きなブラウン管テレビ','薄いテレビ','大きな壁かけテレビ','映画館のようなスクリーン'][t]; };
 // 天井の明かり：裸電球 → 蛍光灯 → 丸い照明 → ペンダント → シャンデリア → 大きな金のシャンデリア
 IT.light=(S,x,y,lv,yr,H)=>{ const t=T(lv,6); S.begin(60); const z=H-.2;
   if(t===0) { B(S,x,y,z-.6,.04,.04,.6,'#555'); B(S,x-.1,y-.1,z-.8,.24,.24,.22,'#FFF3B0'); }
@@ -735,7 +735,7 @@ window.bookMake=function(P,L,o){ o=o||{}; const HS=o.hs||'Higher Self';
       h+=`<div class="bkyr"><div class="a">${a}歳（${E(ageSpanLong(P,a))}）</div>${ps.map(([i,e])=>{ const k=a+'_'+i; const art=HOMES[k]||(SCN[k]&&SCN[k]!=='__home'?`<div class="yart">${SCN[k]}</div>`:''); return art+para(e); }).join('')}</div>`; }
     body.push(`<section class="bkch bkpg"><div class="cn">第${KN[c.no]||c.no}章　${E(c.name)}</div><h3>${E(c.title)}</h3>${h}</section>`); });
   body.push(`<section class="bkato bkpg" id="bkAto"><h2 class="pt">あとがき</h2><div id="bkAtoBody"></div><p style="text-align:right">Higher Self　${E(HS)}</p></section>`);
-  body.push(`<section class="bkoku"><div class="ttl">${E(P.full)}の一生</div><table><tr><td>見守った人</td><td>Higher Self　${E(HS)}</td></tr><tr><td>つくった日</td><td>${t.getFullYear()}年${t.getMonth()+1}月${t.getDate()}日</td></tr><tr><td>発行</td><td>LIFE BOOK（lifebookworld.com）</td></tr></table><p style="margin-top:6mm;font-size:7pt;color:#888">この本の人物・学校・出来事は、すべて LIFE BOOK の中で生まれた架空のものです。</p></section>`);
+  body.push(`<section class="bkoku"><div class="ttl">${E(P.full)}の一生</div><table><tr><td>見守った人</td><td>Higher Self　${E(HS)}</td></tr><tr><td>作った日</td><td>${t.getFullYear()}年${t.getMonth()+1}月${t.getDate()}日</td></tr><tr><td>発行</td><td>LIFE BOOK（lifebookworld.com）</td></tr></table><p style="margin-top:6mm;font-size:7pt;color:#888">この本の人物・学校・出来事は、全て LIFE BOOK の中で生まれた架空のものです。</p></section>`);
   const atoKey='lb.bookAto.'+P.seed;
   return `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${E(P.full)}の一生 — LIFE BOOK</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">

@@ -1,8 +1,8 @@
 /* LIFE BOOK：季節のイベント（MITSUさん 2026-11-23「すぐ実装してほしい」）
    お正月・節分・ひな祭り・こどもの日・七夕・ハロウィン・クリスマスの期間だけ、
-   空と街にかざり（ガーランド・雪・花びら・星など）、ペットに季節の帽子、Life Home に小さなお知らせ。
+   空と街に飾り（ガーランド・雪・花びら・星など）、ペットに季節の帽子、Life Home に小さなお知らせ。
    絵は全部この中の小さな SVG と CSS。画面に見えていない時は動きを止める（固まらないように）。
-   ためし見：URL に ?season=xmas などを付ける（そのタブの間だけ）。 */
+   試し見：URL に ?season=xmas などを付ける（そのタブの間だけ）。 */
 (function(){
   if(window.lbSeason) return;
   // 見た目（key → かざり）。s/e = 毎年同じ日（日本時間）。dt = 年ごとに変わる日 [年,月,日,前の日数,後の日数]
@@ -19,11 +19,11 @@
     { k:'lunar',    n:'旧正月', ic:'🧧', dt:[[2027,2,6],[2028,1,26],[2029,2,13]], b:1, a:6, msg:'旧正月です。新しい年、おめでとう！', g:['#E8505B','#F2C94C','#E8505B'], p:'gold', side:['🏮','🧧'], hat:'赤いぼうし', hk:'lunar' },
     { k:'ramadan',  n:'ラマダン', ic:'🌙', dt:[[2027,2,8],[2028,1,28],[2029,1,16]], b:0, a:29, msg:'ラマダンの月です。日が沈むと、家族で食事をします', g:['#F2C94C','#3FA36B','#F2C94C'], p:'star', side:['🏮','🌙'], hat:'', hk:'' },
     { k:'eidf',     n:'イード', ic:'🌙', dt:[[2027,3,10],[2028,2,26],[2029,2,14]], b:0, a:2, msg:'イード・ムバラク！ ラマダン明けのお祝いです', g:['#3FA36B','#F2C94C','#FFFFFF'], p:'star', side:['🏮','🍬'], hat:'お花のかんむり', hk:'flower' },
-    { k:'eida',     n:'犠牲祭（イード）', ic:'🌙', dt:[[2027,5,17],[2028,5,5],[2029,4,24]], b:0, a:3, msg:'イード・ムバラク！ 家族や親せきが集まるお祝いです', g:['#3FA36B','#F2C94C','#FFFFFF'], p:'star', side:['🏮','🍬'], hat:'お花のかんむり', hk:'flower' },
+    { k:'eida',     n:'犠牲祭（イード）', ic:'🌙', dt:[[2027,5,17],[2028,5,5],[2029,4,24]], b:0, a:3, msg:'イード・ムバラク！ 家族や親戚が集まるお祝いです', g:['#3FA36B','#F2C94C','#FFFFFF'], p:'star', side:['🏮','🍬'], hat:'お花のかんむり', hk:'flower' },
     { k:'diwali',   n:'ディワリ', ic:'🪔', dt:[[2027,10,29],[2028,10,17],[2029,11,5]], b:2, a:2, msg:'ディワリ、光のお祭りです', g:['#FF9F43','#F2C94C','#E8505B'], p:'star', side:['🪔','🪔'], hat:'マリーゴールドのかんむり', hk:'marigold' },
     { k:'holi',     n:'ホーリー', ic:'🎨', dt:[[2027,3,22],[2028,3,11],[2029,3,1]], b:1, a:1, msg:'ホーリー、色のお祭りです', g:['#FF8FAB','#FFD93D','#7FD3F7','#9BDE7E'], p:'color', side:['🎨','🌸'], hat:'お花のかんむり', hk:'flower' },
     { k:'hanukkah', n:'ハヌカ', ic:'🕎', dt:[[2026,12,4],[2027,12,24],[2028,12,12],[2029,12,1]], b:0, a:8, msg:'ハヌカ、光のお祭りです', g:['#3E7BD6','#FFFFFF','#7FD3F7'], p:'star', side:['🕯️','✨'], hat:'お花のかんむり', hk:'flower' },
-    { k:'muertos',  n:'死者の日', ic:'🌼', s:[10,31], e:[11,2], msg:'死者の日。マリーゴールドで、家族の祭壇をかざります', g:['#FF9F43','#A67CE0','#E8505B'], p:'mari', side:['🌼','🕯️'], hat:'マリーゴールドのかんむり', hk:'marigold' },
+    { k:'muertos',  n:'死者の日', ic:'🌼', s:[10,31], e:[11,2], msg:'死者の日。マリーゴールドで、家族の祭壇を飾ります', g:['#FF9F43','#A67CE0','#E8505B'], p:'mari', side:['🌼','🕯️'], hat:'マリーゴールドのかんむり', hk:'marigold' },
     { k:'genna',    n:'ゲンナ（クリスマス）', ic:'✨', s:[1,6], e:[1,7], msg:'ゲンナ（エチオピアのクリスマス）です', g:['#3FA36B','#F2C94C','#E8505B'], p:'star', side:['🕯️','✨'], hat:'お花のかんむり', hk:'flower' },
     { k:'enku',     n:'エンクタタシュ（新年）', ic:'🌼', s:[9,10], e:[9,12], msg:'エチオピアの新年です。黄色い花がさきました', g:['#F2C94C','#3FA36B','#E8505B'], p:'mari', side:['🌼','🌼'], hat:'お花のかんむり', hk:'marigold' },
     { k:'songkran', n:'ソンクラーン', ic:'💦', s:[4,13], e:[4,15], msg:'ソンクラーン（水かけ祭り）。新しい年です', g:['#7FD3F7','#FFFFFF','#FF8FAB'], p:'drop', side:['💦','🌸'], hat:'お花のかんむり', hk:'flower' }
@@ -141,7 +141,7 @@
   function card(){ return '<div class="sea-card" data-sea="1"><span class="sea-ic">'+E.ic+'</span><span><b>'+E.msg+'</b><small>'+endTxt(E)+'まで、空と街が'+E.n+'のかざりです'+(E.hat?'。ペットは「'+E.hat+'」をつけています':'')+'。</small></span></div>'; }
   // クリスマスの期間だけ、乗り物のかざりと街のツリー（season/xmas-v.js）を読む（MITSUさん 2026-11-28）
   var XB=''; try{ XB=(document.currentScript&&document.currentScript.src||'').replace(/season\.js.*$/,''); }catch(e){}
-  function xv(){ try{ if(!E||!/^xmas/.test(E.k)||window.lbXmasV||document.getElementById('xv-js')) return; var sc=document.createElement('script'); sc.id='xv-js'; sc.src=(XB||'season/')+'xmas-v.js?v=3'; sc.async=true; document.head.appendChild(sc); }catch(e){} }
+  function xv(){ try{ if(!E||!/^xmas/.test(E.k)||window.lbXmasV||document.getElementById('xv-js')) return; var sc=document.createElement('script'); sc.id='xv-js'; sc.src=(XB||'season/')+'xmas-v.js?v=4'; sc.async=true; document.head.appendChild(sc); }catch(e){} }
   if(E){ addCss(); xv(); }
   window.lbSeason={ ev:E, hat:function(){ return E&&E.hk?'§'+E.hk:''; }, setCtx:function(c){ try{ var o=JSON.stringify(CTX), n=JSON.stringify(c||null); if(o===n) return false; CTX=c; localStorage.setItem('lb.seaCtx',n); }catch(e){} var was=E; E=pick(); if(E){ addCss(); xv(); } window.lbSeason.ev=E; return was!==E; }, keysFor:keysFor, hatSVG:hatSVG, deco:deco, card:card, list:EV };
 })();
