@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.243';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.244';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -13231,13 +13231,30 @@ function zkPeople(P,L,af){ af=Math.min(af,L.deathAge!=null?L.deathAge:af); const
   const famR=['father','mother','sibling','partner','child','grandma','grandpa']; const nf=named.filter(p=>famR.includes(p.role)).length;
   const b=zkPeopleAt(P,L,af); b.fam=Math.max(b.fam,nf); const total=Math.max(named.length,b.fam+b.school+b.near+b.work); return { total, b, named:named.length }; }
 function zkAge(L,age,af){ let x=af!=null?af:age; if(x<age) x=age; if(x>=age+1) x=age+.999; if(L.deathAge!=null) x=Math.min(x,L.deathAge); return x; }
+// 出会った人の内訳を、関係で枝分かれ（MITSUさん 2026-12-02）：性格（外向性・協調性・神経質さ）と、人についての観念の強さで変わる
+const ZK_REL={ fam:[['いつも一緒にいる、大好きな人','c',.24],['気が合う人','f',.18],['一緒にいると面白い人','u',.1],['頼りにしている人','r',.12],['ぶつかりやすい人','x',.08],['あまり会わない親戚・病院の人','z',0]],
+  school:[['仲良しの友だち','c',.06],['気が合う人','f',.12],['面白い人','u',.08],['尊敬している先生・先輩','r',.04],['ぶつかりやすい人','x',.04],['苦手な人','d',.03],['顔と名前を知っている人','z',0]],
+  near:[['仲良くしている人','c',.05],['気が合う人','f',.08],['面白い人','u',.06],['頼りになる人','r',.05],['ぶつかりやすい人','x',.03],['挨拶をする程度の人','z',0]],
+  work:[['仲良くしている人','c',.05],['気が合う人','f',.1],['面白い人','u',.06],['尊敬している人','r',.05],['ぶつかりやすい人','x',.05],['苦手な人','d',.04],['顔と名前を知っている人','z',0]] };
+function zkSocial(P,L,af){ try{ const I=zkItems(P), z=zkStr(P,L,af); let p=0,pn=0,n=0,nn=0; for(const it of I){ if(it.a>af||(it.d!==7&&it.d!==8)) continue; const v=z.s[it.i]; if(v<ZK_TH) continue; if(it.sg>0){p+=v;pn++;} else if(it.sg<0){n+=v;nn++;} } return Math.max(-1,Math.min(1,((pn?p/pn:50)-(nn?n/nn:50))/30)); }catch(e){ return 0; } }
+function zkRel(P,L,af,key,n){ const b5=P.big5||{}, E=((b5.E||50)-50)/50, A=((b5.A||50)-50)/50, N=((b5.N||50)-50)/50, so=zkSocial(P,L,af), kid=Math.min(1,af/6);
+  const m={ c:1+E*.35+so*.35, f:1+A*.3+so*.2, u:(1+E*.4)*kid, r:1+(A*.15), x:(1-A*.45+N*.4-so*.35)*kid, d:(1-A*.4+N*.3-so*.3)*kid };
+  const out=[]; let used=0; for(const [lab,k,f] of ZK_REL[key]){ if(k==='z') continue; const j=.85+(dHash(P.seed,'zr',key,k)%30)/100; let c=Math.floor(n*f*Math.max(.15,m[k])*j); if(k==='c'&&n>=4) c=Math.max(1,c); if(used+c>n) c=n-used; used+=c; out.push([lab,c,k]); }
+  const z=ZK_REL[key].find(x=>x[1]==='z'); out.push([z[0],n-used,'z']); return out.filter(x=>x[1]>0); }
+function zkPplDetailHTML(P,L,x){ const p=zkPeople(P,L,x); const g=[['家族・親戚・病院の人','fam',p.b.fam],['保育園・幼稚園・学校の先生と友だち','school',p.b.school],['近所・町・習い事の人','near',p.b.near],['仕事や暮らしで出会った人','work',p.b.work]].filter(z=>z[2]>0);
+  const rs=g.map(z=>[z,zkRel(P,L,x,z[1],z[2])]); const sum=k=>rs.reduce((s,[,r])=>s+r.filter(y=>y[2]===k).reduce((a,y)=>a+y[1],0),0);
+  const b5=P.big5||{}, so=zkSocial(P,L,x); const nm=esc(P.given);
+  const tip=x<3?`${nm}は、まだ小さいので、家族のそばで、人の顔を少しずつ覚えているところです。`:(b5.E||50)>=60&&so>=0?`${nm}は、人と仲良くなるのが得意なタイプ。会う人の中から、次々と仲良しが生まれます。`:(b5.A||50)<40||so<-.3?`${nm}は、人とぶつかることもありますが、その分、本音で付き合える人がいます。`:(b5.E||50)<40?`${nm}は、たくさんの人と広く付き合うより、少しの人と深く付き合うタイプです。`:`${nm}は、気が合う人とも、そうでない人とも、自分なりの距離で付き合っています。`;
+  return `<p class="tiny muted">顔と名前を知っている人の数です。毎日の暮らしの中で、少しずつ増えていきます。</p>
+   <p class="tiny">${tip}</p>
+   <ul class="zk-list"><li>仲良くしている人　<b>${sum('c').toLocaleString()}人</b>・気が合う人 <b>${sum('f').toLocaleString()}人</b>・ぶつかりやすい人 <b>${sum('x').toLocaleString()}人</b></li></ul>
+   ${rs.map(([z,r])=>`<p class="tiny"><b>${esc(z[0])}　${z[2].toLocaleString()}人</b></p><ul class="zk-list zk-tree">${r.map(y=>`<li class="zk-lM">${esc(y[0])}　<b>${y[1].toLocaleString()}人</b></li>`).join('')}</ul>`).join('')}`; }
 // 図鑑の「詳しく見る」（押した時だけ作る）
 function zkDetailHTML(P,L,age,af,kind){ const x=zkAge(L,age,af);
   if(kind==='emo'){ const e=zkEmo(P,L,x); const ty=zkEmoTypes(x); const tn=ty.reduce((n,g)=>n+g[1].length,0);
     return `<p class="tiny muted">${esc(P.given)}が、これまでに感じた感情。年齢とともに、種類も言葉も、少しずつ増えていきます。</p><p class="tiny"><b>感情の種類（8系統・${tn}種類）</b></p><ul class="zk-list">${ty.map(([g,t])=>`<li><b>${esc(g)}</b>　${t.map(esc).join('・')}</li>`).join('')}</ul><p class="tiny"><b>感じた感情の言葉（${e.length}こ）</b></p><div class="hm-chips">${e.map(w=>`<span class="hm-chip">${esc(w)}</span>`).join('')}</div><p class="tiny muted">同じ出来事でも、心にある観念によって、生まれる感情は違います。</p>`; }
   if(kind==='bel'){ if(!window.KANNEN_TX) return '<p class="tiny muted">読み込み中…</p>'; return zkBelDetailHTML(P,L,x); }
-  if(kind==='ppl'){ const p=zkPeople(P,L,x); const r=[['家族・親戚・病院の人',p.b.fam],['保育園・幼稚園・学校の先生と友だち',p.b.school],['近所・町・習い事の人',p.b.near],['仕事や暮らしで出会った人',p.b.work]].filter(z=>z[1]>0);
-    return `<p class="tiny muted">顔と名前を知っている人の数です。毎日の暮らしの中で、少しずつ増えていきます。</p><ul class="zk-list">${r.map(z=>`<li>${esc(z[0])}　<b>${z[1].toLocaleString()}人</b></li>`).join('')}</ul>`; }
+  if(kind==='ppl') return zkPplDetailHTML(P,L,x);
   return ''; }
 document.addEventListener('click',ev=>{ const t=ev.target.closest&&ev.target.closest('[data-zkd]'); if(!t) return; const box=document.getElementById('zkDet'); if(!box) return;
   const k=t.getAttribute('data-zkd'); if(box.dataset.k===k&&!box.hidden){ box.hidden=true; box.dataset.k=''; return; }
