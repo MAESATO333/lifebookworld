@@ -243,7 +243,9 @@ const FB_CONFIG={ apiKey:'AIzaSyAIRsa8yqxJAQymZYMShzFxGCjOhidhMTs', authDomain:'
 const base='https://www.gstatic.com/firebasejs/10.14.1/';
 const [A,U,D]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
 const app=A.initializeApp(FB_CONFIG,'admin');
-const LB_APPCHECK_KEY='6LeVYCwuAAAAAAAjpk41W58JkN2YdwKCsOS6svIs'; try{ if(!window.FB_EMU){ const AC=await import(base+'firebase-app-check.js'); AC.initializeAppCheck(app,{ provider:new AC.ReCaptchaEnterpriseProvider(LB_APPCHECK_KEY), isTokenAutoRefreshEnabled:false }); } }catch(_){}
+// v178.256（2026-12-03）：管理ページでは App Check（reCAPTCHA）を使わない。
+// Safari などで reCAPTCHA の読みこみが止められると、Firebase の読みこみが永遠に待ち続け「読みこみ中…」のままになるため。
+// App Check はまだ「見張りだけ」なので、なくても読める。※App Check を「強制」にする時は、管理ページを先に見直すこと。
  const auth=U.getAuth(app); const db=D.getFirestore(app);
 if(window.FB_EMU){ U.connectAuthEmulator(auth,'http://127.0.0.1:'+FB_EMU.auth,{ disableWarnings:true }); D.connectFirestoreEmulator(db,'127.0.0.1',FB_EMU.fs); window.__adm={ U, auth }; }
 
@@ -279,8 +281,9 @@ U.onAuthStateChanged(auth,async user=>{
   if(!user||user.isAnonymous){ $('#gate').hidden=false; $('#main').hidden=true; $('#who').hidden=true; return; }
   $('#whoName').textContent=user.displayName||user.email||''; $('#who').hidden=false;
   $('#gate').querySelector('h2').textContent='読みこみ中…'; $('#login').hidden=true;
-  try{ if(!adCacheLoad(user.uid)) await loadAllSave(user.uid); $('#gate').hidden=true; $('#main').hidden=false; draw(); osmLoad(); newsLoad(); ctLoad(); coLoad(); }
-  catch(e){ $('#gate').querySelector('h2').textContent='このアカウントでは見られません'; $('#login').hidden=false;
+  const slowT=setTimeout(()=>{ $('#gateMsg').innerHTML='時間がかかっています。もう少し待つか、ページを読みなおしてください。'; },20000); /*v178.256*/
+  try{ if(!adCacheLoad(user.uid)) await loadAllSave(user.uid); clearTimeout(slowT); $('#gateMsg').textContent=''; $('#gate').hidden=true; $('#main').hidden=false; draw(); osmLoad(); newsLoad(); ctLoad(); coLoad(); }
+  catch(e){ clearTimeout(slowT); $('#gate').querySelector('h2').textContent='このアカウントでは見られません'; $('#login').hidden=false;
     $('#gateMsg').innerHTML=e&&e.code==='permission-denied'?'運営者として登録したGoogleアカウントでログインしてください。':'<span class="err">読みこめませんでした</span>（'+esc(e.code||e.message)+'）'; console.warn(e); }
 });
 
