@@ -71,7 +71,7 @@ function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelec
   addEventListener('load',function(){ setTimeout(full,1200); }); setTimeout(full,6000); })();
 </script>
 <style id="lbLzCss">/* v178.188 まだ作っていない所も、暗い空白に見えないように */ .lb-lz{ background:linear-gradient(135deg,rgba(255,143,171,.10),rgba(140,170,255,.10)); border-radius:14px; }</style>
-<meta name="lifebook-version" content="v178.257">
+<meta name="lifebook-version" content="v178.258">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -1029,7 +1029,7 @@ a.nav-b{ text-decoration:none; }
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-e95f6702cf.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-01-fe748d6c00.js" charset="utf-8" data-lbsplit="01"></script>
 <script src="js/lb-02-0188e30cb1.js" charset="utf-8" data-lbsplit="02"></script>
 <script src="js/lb-03-3683aac110.js" charset="utf-8" data-lbsplit="03"></script>
 <script src="js/lb-04-18e0715711.js" charset="utf-8" data-lbsplit="04"></script>
@@ -1386,7 +1386,7 @@ function fbAliases(){ const me=myId(); return (store.get('hitotsu.alias',[])||[]
 const _fbAl={}, _fbAlIn={}, _fbAlFr={};
 async function fbAliasStart(again){ if(typeof FB==='undefined'||!FB||!FB.uid||FB_ST!=='ok') return; const { doc, setDoc, arrayUnion, collection, onSnapshot }=FB.D;
   for(const a of fbAliases()){ const tag=a.i+'|'+FB.uid; if(_fbAl[a.i]===tag&&!again) continue; if(LBBK.wait('al'+a.i)) continue;
-    try{ await setDoc(doc(FB.db,'ids',a.i),{ k:a.k, uids:arrayUnion(FB.uid) },{ merge:true }); }catch(e){ LBBK.ng('al'+a.i); try{ console.warn('[giftfix] 前の番号に結び付けられませんでした',e&&e.code||e); }catch(_){} continue; }
+    try{ await fbIdWrite(a.i,a.k,null); }catch(e){ LBBK.ng('al'+a.i); try{ console.warn('[giftfix] 前の番号に結び付けられませんでした',e&&e.code||e); }catch(_){} continue; }
     _fbAl[a.i]=tag; try{ pgListen(a.i); }catch(_){}
     // 前の番号の友だち（その受け箱に書いてくれている人）にも、いまの Channel とペットを知らせる
     if(!_fbAlIn[a.i]){ _fbAlIn[a.i]=1; try{ onSnapshot(collection(FB.db,'ids',a.i,'inbox'),snap=>{ const fr=[]; snap.forEach(d=>{ const x=d.data()||{}; if(x.from) fr.push({ id:String(x.from), by:String(x.by||''), t:+x.t||0 }); }); _fbAlFr[a.i]=fr; LBBK.ok('al'+a.i); fbAliasPush(a); },e=>{ delete _fbAl[a.i]; delete _fbAlIn[a.i]; LBBK.ng('al'+a.i); }); }catch(_){ delete _fbAlIn[a.i]; } } } }
@@ -1423,8 +1423,52 @@ if(typeof fbPush==='function'){ const _fp=fbPush; fbPush=async function(){ const
 (function(){ try{ let last=''; setInterval(()=>{ try{ if(document.hidden||typeof osmList!=='function') return; const L=osmList(), k=L.length+':'+(L[0]?L[0].i:''); if(last&&k!==last&&typeof osmPlace==='function') osmPlace(); last=k; }catch(e){} },60000); }catch(e){} })();
 </script>
 <script src="js/lb-06-6081fbf769.js" charset="utf-8" data-lbsplit="06"></script>
-<script src="alien/alien.js?v=v178.257" defer></script>
-<script src="season/season.js?v=v178.257" defer></script>
+<script>/* idfix v1 */
+// v178.258 サーバーにつながらない（「この端末の合言葉が、ほかの端末と合っていません」）を、端末が自分で直す（MITSUさん 2026-12-04「修正して！」）
+//  1) この端末が知っている合言葉の控え（hitotsu.myidks、マイページで全部の端末に共有）を順にためして、合う合言葉を見つけたら、それに切りかえる
+//  2) ルール v205：合言葉が合っていれば、ログインの一覧（最大20）がいっぱいでも入れかえられる。追い出された端末は、受け箱が読めなくなったら自分で入り直す
+//  3) 書く時は毎回ちがう印 p（合言葉＋ランダム）をそえる（v205 で、合言葉を知らない人が他人の番号に入りこめないようにした）。v203 のままでも動く
+(function(){
+const HK='hitotsu.myidks';
+const isPerm=e=>/permission/i.test(String(e&&(e.code||e.message)||e));
+function ks(){ const a=store.get(HK,[]); return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.length>=16):[]; }
+function remember(k){ if(!k||typeof k!=='string') return; const a=ks(); if(!a.includes(k)){ a.push(k); store.set(HK,a.slice(-8)); } }
+try{ const k0=store.get(KEY_MYIDK,''); if(k0) remember(k0); }catch(e){}
+try{ const _mk=acMergeKey; acMergeKey=function(k,L,C){ if(k===HK) return acUnion(L,C,x=>x); return _mk(k,L,C); }; }catch(e){}
+async function ivOf(k){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k+'|lifebook-iv')); return [...new Uint8Array(b)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join(''); }
+// ひとつの番号に、この端末のログインを結びつける。返す数：1=ふつう 2=前のルール 3=いっぱいの一覧を入れかえた
+window.fbIdWrite=async function(id,k,iv){ const { doc, setDoc, arrayUnion }=FB.D, ref=doc(FB.db,'ids',id), u=FB.uid;
+  const P=()=>k+':'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const base=iv?{ k, iv }:{ k };
+  const tries=[ ()=>setDoc(ref,Object.assign({},base,{ p:P(), uids:arrayUnion(u) }),{ merge:true }),
+                ()=>setDoc(ref,Object.assign({},base,{ uids:arrayUnion(u) }),{ merge:true }),
+                ()=>setDoc(ref,Object.assign({},base,{ p:P(), uids:[u] }),{ merge:true }) ];
+  let last; for(let i=0;i<tries.length;i++){ try{ await tries[i](); if(i===2) try{ localStorage.setItem('lb.idfix','trim'+Date.now()); }catch(_){} return i+1; }catch(e){ last=e; if(!isPerm(e)) throw e; } }
+  throw last; };
+let _searched=false;
+fbRegister=async function(){ const id=myId(), iv0=fbIv(), tag=id+'|'+FB.uid+'|'+iv0; if(store.get(KEY_FBREG,'')===tag) return;
+  const cur=fbKey(); remember(cur); let err;
+  try{ await fbIdWrite(id,cur,iv0||null); store.set(KEY_FBREG,tag); return; }catch(e){ if(!isPerm(e)) throw e; err=e; }
+  if(_searched) throw err; _searched=true;
+  // 合言葉がちがう：この端末とマイページが知っている、ほかの合言葉をためす
+  const cands=[]; const add=k=>{ if(k&&typeof k==='string'&&k.length>=16&&k!==cur&&!cands.includes(k)) cands.push(k); };
+  ks().slice().reverse().forEach(add);
+  try{ (store.get('hitotsu.alias',[])||[]).forEach(a=>{ if(a&&a.i===id) add(a.k); }); }catch(_){}
+  try{ if(typeof acIn==='function'&&acIn()){ const h=await acReadHead(acPath()); if(h){ const C=await acReadBlob(acPath(),h); const j=v=>{ try{ return JSON.parse(v); }catch(_){ return null; } };
+    if(C&&j(C['hitotsu.myid'])===id){ add(j(C['hitotsu.myidk'])); (j(C[HK])||[]).forEach(add); } } } }catch(_){}
+  for(const k of cands){ const iv=await ivOf(k);
+    try{ await fbIdWrite(id,k,iv); }catch(e){ if(!isPerm(e)) throw e; continue; }
+    store.set(KEY_MYIDK,k); store.set(KEY_FBIV,iv); store.set(KEY_FBIV+'.k',k.slice(0,6)); store.set(KEY_FBREG,id+'|'+FB.uid+'|'+iv);
+    try{ localStorage.setItem('lb.idfix','key'+Date.now()); }catch(_){} try{ console.warn('[idfix] 合う合言葉に切りかえました'); }catch(_){} return; }
+  throw err; };
+// 一覧から追い出された端末（受け箱が読めなくなった）：もう一度、自分で入り直す（1分→2分→4分→5分おき、1回の表示で6回まで）
+let _healN=0;
+setInterval(()=>{ try{ if(typeof FB==='undefined'||!FB||FB_ST!=='ok'||document.hidden||_fbLi.u||_healN>=6) return; if(LBBK.wait('idheal')) return;
+  LBBK.ng('idheal'); _healN++; store.set(KEY_FBREG,''); _fbRelinked=''; fbRelink(); }catch(_){} },30000);
+})();
+</script>
+<script src="alien/alien.js?v=v178.258" defer></script>
+<script src="season/season.js?v=v178.258" defer></script>
 <script>
 /* v178.142（MITSUさん 2026-11-23「季節のイベント、すぐ実装してほしい」）：お正月・節分・ひな祭り・こどもの日・七夕・ハロウィン・クリスマスの期間だけ、
    Life Home に小さなお知らせ、空と街に飾り、ペットに季節の帽子。行事は Channel の生まれた国と家族の宗教で決まる（MITSUさん「生まれた地域に合わせて」）。絵と動きは season/season.js（別ファイル）。期間でない日は何もしない */
