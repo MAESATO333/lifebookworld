@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.259';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.260';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -17563,7 +17563,7 @@ function mpPageHTML(){ const p=mpGet(); if(mpStageLog(p)) mpSet(p); if(p.per==nu
   const W='日月火水木金土'; const ph=(p.photos||[]).slice().reverse();
   return `<div class="mp-top">${mpArt(p,st[1])}<div><h3 class="mp-h">${esc(p.name)}</h3><p class="mp-sub">${esc(b.name||'')}</p>
     <p class="mp-big">${gone?`🌈 ${esc(p.name)}は、${p.life}歳で虹の橋をわたりました。`:`うちに来て <b>${mpDays(p)}</b> 日目`}</p>
-    ${gone?'':`<p class="mp-sub">${Math.floor(a)}歳${Math.floor((a%1)*12)}か月・${st[0]}${mpHuman(p)!=null?`（人の年齢なら約${mpHuman(p)}歳）`:''}</p>`}<p class="mp-sub">🏠 お迎えした日：${mpStoryDate(p.at)}</p><p class="mp-sub">💗 愛情 ${p.love||0}　📷 写真 ${(p.photos||[]).length}枚</p></div></div>
+    ${gone?'':`<p class="mp-sub">${Math.floor(a)}歳${Math.floor((a%1)*12)}か月・${st[0]}${mpHuman(p)!=null?`（人の年齢なら約${mpHuman(p)}歳）`:''}</p>`}<p class="mp-sub">🏠 お迎えした日：${mpRealDate(p.at)}</p><p class="mp-sub">💗 愛情 ${p.love||0}　📷 写真 ${(p.photos||[]).length}枚</p></div></div>
   ${gone?`<div class="mp-rb"><p>🌈 ${esc(p.name)}は、${p.life}歳まで、たくさんの愛情に包まれて生きました。</p><p>いまは虹の橋のたもとで、元気に走り回っています。いつかまた会える日まで、ゆっくり待っていてくれるそうです。</p><p>💗 もらった愛情 ${p.love||0}　📷 思い出の写真 ${(p.photos||[]).length}枚　🏠 一緒にいた日 ${mpTogether(p)}日</p><p class="tiny">思い出のアルバムは、ずっとここに残ります。</p></div>`:`${(w=>w.all.length?`<p class="tiny muted">あなた（Higher Self）が、だれにお願いしますか？${w.all.some(x=>x.k==='ch')?'':'（Channel は、まだ小さくて動けません。3歳になったら、お世話できます）'}</p><div class="mp-who">${w.all.map(x=>`<button type="button" class="mp-w${x.k===w.k?' on':''}" data-mpw="${esc(x.k)}">${esc(x.call==='Channel'?x.n+'（Channel）':x.call+'の'+x.n)}</button>`).join('')}</div>`:'')(mpWho())}<div class="mp-acts">${Object.keys(MP_ACT).map(k=>`<button type="button" class="mp-a${(k==='food'?done.filter(x=>x==='food').length>=2:done.includes(k))?' done':''}" data-mpa="${k}">${MP_ACT[k][1]} ${k==='play'&&p.kind==='dog'?'さんぽに行ってあげて':MP_ACT[k][0]}${k==='food'?(n=>n>=2?' ✓':n?' （あと1回）':'')(done.filter(x=>x==='food').length):done.includes(k)?' ✓':''}</button>`).join('')}<button type="button" class="mp-a mp-cam" data-mp="photo">📷 写真をとる</button></div>
   ${mpFoodHTML(p)}${(an=>an?`<p class="mp-anniv">${esc(an)}</p>`:'')(mpAnniv(p))}${mpAnnivHTML(p)}${typeof mpWcHTML==='function'?mpWcHTML(p):''}${p.cry?`<span class="mp-cry">${esc(p.cry)}</span>`:''}<p class="mp-msg" id="mpMsg" role="status">${esc(p.msg||'今日も、見守ってあげてね。')}</p><p class="tiny muted">${esc(p.name)}は、${esc(per.d)}。</p>${mpChatHTML(p)}`}
   <p class="tiny muted">見守った日</p><div class="stp-row">${days.map(x=>{ const on=S.has(dayKey(x)); return `<span class="stp ${on?'on':''} ${dayKey(x)===dayKey()?'today':''}"><small>${W[x.getDay()]}</small>${on?'<i aria-hidden="true"></i>':x.getDate()}</span>`; }).join('')}</div>
@@ -17700,7 +17700,7 @@ function mpReply(p,text){ const v=MP_VOICE[p.kind]||MP_VOICE.dog, per=mpPer(p), 
 function mpLog(p,text,kind){ p.diary=p.diary||[]; p.diary.push({ t:Date.now(), x:text, k:kind||'' }); if(p.diary.length>200) p.diary=p.diary.slice(-200); }
 function mpStageLog(p){ const st=mpStage(p)[0]; if(p.lastStage!==st){ if(p.lastStage) mpLog(p,`${p.name}が「${st}」になった。`,'grow'); p.lastStage=st; return true; } return false; }
 function mpDiaryHTML(p){ const d=(p.diary||[]).slice().reverse().slice(0,40); if(!d.length) return '';
-  const f=t=>mpStoryDate(t);
+  const f=t=>mpRealDate(t);
   return `<h4 class="mp-h4">🐾 ${esc(p.name)}の成長の記録</h4><ul class="mp-diary">${d.map(x=>`<li><small>${f(x.t)}</small>${esc(x.x)}</li>`).join('')}</ul>`; }
 // ---- おしゃべり（1日1回・100文字まで） ----
 function mpChatLeft(p){ const n=((p.chat||{})[dayKey()]||[]).length; return Math.max(0,3-n); }
@@ -17855,6 +17855,8 @@ function mpWcCheck(p){ if(!p||mpGone(p)||p.kind==='fish') return false; const d=
 function mpWcHTML(p){ const w=p&&p.wcMsg; if(!w||Date.now()-w.at>6*36e5) return ''; const x=new Date(w.at); return `<p class="mp-wc">🚽 <b>${esc(w.cry)}</b> ${esc(w.t)}<small>${x.getHours()}時${String(x.getMinutes()).padStart(2,'0')}分</small></p>`; }
 document.head.insertAdjacentHTML('beforeend',`<style>.mp-wc{ margin:8px 0 4px; padding:8px 12px; border-radius:12px; background:#EEF7FF; color:#2F4A66; font-size:13.5px; line-height:1.6; } .mp-wc b{ color:#C2476B; } .mp-wc small{ display:block; font-size:11px; color:#7A8BA0; }</style>`);
 // ===== 日付は、Channel が生きている物語の時代で書く（例：1986年10月12日） =====
+// 実際の出来事（友だち・Higher Self・プレイヤーのしたこと）は、いつも本当の年月日で出す（MITSUさん 2026-12-07「西暦が全く違う」v178.260）。物語の暦（Channel の年）は使わない。
+function mpRealDate(t){ const x=new Date(t); return `${x.getFullYear()}年${x.getMonth()+1}月${x.getDate()}日`; }
 function mpStoryDate(t){ const x=new Date(t), real=`${x.getFullYear()}年${x.getMonth()+1}月${x.getDate()}日`;
   try{ const p=mpGet(); if(typeof cur==='undefined'||!cur||viewing||typeof st==='undefined'||!st||(p&&p.chS!=null&&p.chS!==st.seed)) return real;
     const c=clock(), P=cur.P; const a=(c.ageF!=null?c.ageF:c.age)-(Date.now()-t)/c.mpy; if(!(a>=0)) return real;
