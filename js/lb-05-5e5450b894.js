@@ -248,14 +248,19 @@ function hkDreamSVG(p,k,cl){ const D=HK_DREAMS.find(x=>x[0]===k); if(!D) return 
   return `<svg class="hk-dr" viewBox="0 0 200 150" role="img" aria-label="${hkEsc(p.name)}の夢：${hkEsc(D[2])}"><defs><linearGradient id="hkdg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BG[0]}"/><stop offset="1" stop-color="${BG[1]}"/></linearGradient></defs><rect width="200" height="150" rx="14" fill="url(#hkdg${k})"/>${o}<svg x="58" y="${k==='fly'?22:52}" width="84" height="${k==='fly'?70:76}" viewBox="${pv}">${pet}</svg></svg>`; }
 // 家のまわりに浮かぶお花（7日間）。3つのまとまりを CSS の transform だけで、ゆっくり ゆらす
 const HK_FE=['🌸','🌷','🌹','🌼','🌺','💮','🌻'];
-function hkFlRing(n,still){ n=Math.min(100,n|0); if(!n) return ''; const G=['','',''];
-  // 家のふちに そって、2列で ぐるりと かこむ（中の部屋には かからない）
-  const per=(u,row)=>{ const x0=8+row*12, y0=10+row*10, x1=352-row*12, y1=292-row*8, w=x1-x0, h=y1-y0, L=2*(w+h); let d=u*L; if(d<w) return [x0+d,y0]; d-=w; if(d<h) return [x1,y0+d]; d-=h; if(d<w) return [x1-d,y1]; d-=w; return [x0,y1-d]; };
-  for(let i=0;i<n;i++){ const row=i%2, u=((i>>1)+row*.5)/Math.ceil(n/2); const [x,y]=per(u,row);
-    G[i%3]+=`<text x="${x.toFixed(0)}" y="${(y+4).toFixed(0)}" font-size="${row?11:13}" text-anchor="middle">${HK_FE[i%HK_FE.length]}</text>`; }
+function hkFlRing(n,still,H){ n=Math.min(100,n|0); if(!n) return ''; H=H||300; const G=['','',''];
+  // v178.259 家の外（左右70・上64・下40 の花畑）だけに ちらす。家の絵・屋根・窓・部屋には かからない（MITSUさん「家の周りだけ」）
+  const show=Math.min(40,n); let r=(n*7919+H)>>>0; const R=()=>{ r=(Math.imul(r^(r>>>15),2246822507)+0x9E3779B9)>>>0; return (r>>>8)/16777216; };
+  const spot=i=>{ const z=i%9; if(z<3) return [-60+R()*48, -40+R()*(H+66)];          // 左（家の左はしから10以上はなす）
+    if(z<6) return [372+R()*48, 4+R()*(H+22)];                                         // 右（上は「戻る」なので あける）
+    if(z<8) return [-20+R()*290, -54+R()*40];                                          // 上（右上の「戻る」はあける）
+    let x=-60+R()*480; if(x>84&&x<276) x=x<180?x-170:x+170; return [x, H+14+R()*20]; }; // 下（まん中の「この1週間のお花」はあける）
+  for(let i=0;i<show;i++){ const [x,y]=spot(i);
+    G[i%3]+=`<text x="${x.toFixed(0)}" y="${(y+4).toFixed(0)}" font-size="${(11+R()*5).toFixed(0)}" text-anchor="middle">${HK_FE[i%HK_FE.length]}</text>`; }
   return `<g class="hkfl${still?' hkfl-still':''}" aria-label="浮かぶお花 ${n}本">${G.map((g,i)=>`<g class="hkfg hkfg${i+1}">${g}</g>`).join('')}</g>`; }
+try{ window.hkFlNow=hkFlNow; }catch(e){}
 function hkVase(){ return `<g class="hkvase"><text x="300" y="214" font-size="15" text-anchor="middle">🏺</text><text x="300" y="201" font-size="13" text-anchor="middle">💐</text></g>`; }
-try{ if(typeof pgHouseSVG==='function'){ const HS=pgHouseSVG; pgHouseSVG=function(p,O){ let h=HS.apply(this,arguments); try{ if(!p||!Array.isArray(p.hkf)||!p.hkf.length) return h; const n=p._hkfn!=null?p._hkfn:hkFlNow(p); const add=hkVase()+hkFlRing(n,p._hkfn!=null); const j=h.lastIndexOf('</svg>'); if(j>0) h=h.slice(0,j)+add+h.slice(j); }catch(e){} return h; }; } }catch(e){}
+try{ if(typeof pgHouseSVG==='function'){ const HS=pgHouseSVG; pgHouseSVG=function(p,O){ let h=HS.apply(this,arguments); try{ if(!p||!Array.isArray(p.hkf)||!p.hkf.length) return h; const n=p._hkfn!=null?p._hkfn:hkFlNow(p); const vb=/viewBox="0 0 360 (\d+)"/.exec(h); const add=hkVase()+hkFlRing(n,p._hkfn!=null,vb?+vb[1]:300); const j=h.lastIndexOf('</svg>'); if(j>0) h=h.slice(0,j)+add+h.slice(j); }catch(e){} return h; }; } }catch(e){}
 try{ if(typeof pgHousePhoto==='function'){ const HP=pgHousePhoto; pgHousePhoto=function(p,x){ try{ return HP.call(this,Object.assign({},p,{ _hkfn:(x&&x.hkfn)|0 }),x); }catch(e){ return HP.apply(this,arguments); } }; } }catch(e){}
 try{ if(typeof hsAlbSaveHouse==='function'){ const SH=hsAlbSaveHouse; hsAlbSaveHouse=function(){ const r=SH.apply(this,arguments); try{ const p=mpGet(); const x=p&&p.photos&&p.photos[p.photos.length-1]; if(x&&x.h&&Date.now()-x.t<5000&&p.hkf){ x.hkfn=hkFlNow(p); mpSet(p); } }catch(e){} return r; }; } }catch(e){}
 // アルバム：夢の写真（ペットごとに p.hkd に残す）

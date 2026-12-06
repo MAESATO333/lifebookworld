@@ -83,22 +83,22 @@ const PE=['🌸','💮','✨','🌸','💗','✨'];
    お花がある時だけ、絵のまわりを広げて（左右70・上64・下40）、パステルの花畑の空に 花束が舞う。
    花束は4つのまとまりで、ゆっくり ふわふわ（CSS の transform だけ＝軽い）。最大48こ＋花びら20こ。 */
 const MX=70, MT=64, MB=40;
-function rmFlRing(p,H){ const n=rmFlN(p); if(!n) return null; const show=Math.min(48,n<=4?n*3:8+Math.round(Math.sqrt(n)*4)), pet=Math.min(20,Math.ceil(show/2));
+function rmFlRing(p,H){ const n=rmFlN(p); let hn=0; try{ if(Array.isArray(p.hkf)&&p.hkf.length&&typeof hkFlNow==='function') hn=p._hkfn!=null?p._hkfn:hkFlNow(p); }catch(e){} if(!n&&!hn) return null; const show=!n?0:Math.min(48,n<=4?n*3:8+Math.round(Math.sqrt(n)*4)), pet=!n?0:Math.min(20,Math.ceil(show/2));
   let r=(String(p.breed||'')+n).split('').reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7); const R=()=>{ r=(Math.imul(r^(r>>>15),2246822507)+0x9E3779B9)>>>0; return (r>>>8)/16777216; };
   const W=360+MX*2, X0=-MX, Y0=-MT, HH=H+MT+MB; const G=['','','',''];
   // 花束の置き場所：左右・上の広いところが中心。家の上の空にも少し
-  const spot=i=>{ const z=i%10; if(z<3) return [X0+17+R()*(MX-30), Y0+34+R()*(HH-74)];           // 左
-    if(z<6) return [360+13+R()*(MX-30), Y0+34+R()*(HH-74)];                                          // 右
-    if(z<9){ let x=X0+17+R()*(W-34), y=Y0+30+R()*(MT-14); if(x>232&&x<366&&y>-4) y=Y0+30+R()*(MT-46); return [x,y]; }   // 上（「戻る」の下はあける）
+  const spot=i=>{ const z=i%10; if(z<3) return [X0+17+R()*(MX-36), Y0+34+R()*(HH-74)];           // 左
+    if(z<6) return [360+19+R()*(MX-36), Y0+34+R()*(HH-74)];                                          // 右
+    if(z<9){ let x=X0+17+R()*(W-34), y=Y0+30+R()*(MT-40); if(x>232&&x<366&&y>-14) y=Y0+30+R()*(MT-46); return [x,y]; }   // 上（「戻る」の下はあける）
     return [X0+17+R()*(W-34), Y0+30+R()*(MT-46)]; };                                              // 上（左の数字・右の「戻る」にかからない高さ）
   for(let i=0;i<show;i++){ const [x,y]=spot(i), sz=16+R()*14, rot=Math.round((R()-.5)*50); G[i%4]+=`<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" font-size="${sz.toFixed(0)}" text-anchor="middle" transform="rotate(${rot} ${x.toFixed(0)} ${y.toFixed(0)})">${FE[i%FE.length]}</text>`; }
-  for(let i=0;i<pet;i++){ const z=i%3, x=z===0?X0+6+R()*(MX-8):z===1?362+R()*(MX-8):X0+R()*W, y=z===2?Y0+6+R()*(MT-4):Y0+R()*HH; G[(i+2)%4]+=`<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" font-size="${(8+R()*6).toFixed(0)}" text-anchor="middle" opacity=".85">${PE[i%PE.length]}</text>`; }
+  for(let i=0;i<pet;i++){ const z=i%3, x=z===0?X0+6+R()*(MX-16):z===1?370+R()*(MX-12):X0+R()*W, y=z===2?Y0+6+R()*(MT-16):Y0+R()*HH; G[(i+2)%4]+=`<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" font-size="${(8+R()*6).toFixed(0)}" text-anchor="middle" opacity=".85">${PE[i%PE.length]}</text>`; }
   // 下の花だん（家の下の広いところ）
-  let bed=''; const nb=Math.min(22,6+Math.round(Math.sqrt(n)*2)); for(let i=0;i<nb;i++){ const x=X0+10+(i+.5)/nb*(W-20)+(R()-.5)*8, y=H+MB-8-R()*10; if(x>96&&x<264) continue; bed+=`<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" font-size="${(13+R()*6).toFixed(0)}" text-anchor="middle">${FE[(i+4)%FE.length]}</text>`; }
+  let bed=''; const nb=!n?0:Math.min(22,6+Math.round(Math.sqrt(n)*2)); for(let i=0;i<nb;i++){ const x=X0+10+(i+.5)/nb*(W-20)+(R()-.5)*8, y=H+MB-8-R()*10; if(x>96&&x<264) continue; bed+=`<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" font-size="${(13+R()*6).toFixed(0)}" text-anchor="middle">${FE[(i+4)%FE.length]}</text>`; }
   const bg=`<defs><linearGradient id="rmflBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3EF"/><stop offset=".55" stop-color="#F3E6FF"/><stop offset="1" stop-color="#E2F7EC"/></linearGradient><radialGradient id="rmflGl" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs>`
     +`<rect x="${X0}" y="${Y0}" width="${W}" height="${HH}" rx="22" fill="url(#rmflBg)"/><ellipse cx="180" cy="${(H/2).toFixed(0)}" rx="${(W*.56).toFixed(0)}" ry="${(HH*.56).toFixed(0)}" fill="url(#rmflGl)"/>`
     +`<path d="M${X0} ${H+MB-24} Q180 ${H+6} ${360+MX} ${H+MB-24} V${H+MB} H${X0} Z" fill="#CDEFC0"/>`;
-  const lab=`<g class="rmfl-lab"><rect x="96" y="${H+6}" width="168" height="30" rx="12" fill="#fff" opacity=".95" stroke="#FFC2D6" stroke-width="1.5"/><text x="180" y="${H+20}" font-size="11.5" font-weight="700" text-anchor="middle" fill="#C2476B">💐 この1週間のお花 ${n}本</text><text x="180" y="${H+32}" font-size="8.5" text-anchor="middle" fill="#8A6A78">花束は、1週間で消えます</text></g>`;
+  const lab=!n?'':`<g class="rmfl-lab"><rect x="96" y="${H+6}" width="168" height="30" rx="12" fill="#fff" opacity=".95" stroke="#FFC2D6" stroke-width="1.5"/><text x="180" y="${H+20}" font-size="11.5" font-weight="700" text-anchor="middle" fill="#C2476B">💐 この1週間のお花 ${n}本</text><text x="180" y="${H+32}" font-size="8.5" text-anchor="middle" fill="#8A6A78">花束は、1週間で消えます</text></g>`;
   const fly=`<g class="rmfl" aria-label="もらったお花 ${n}本">${G.map((g,i)=>`<g class="rmfg rmfg${i+1}">${g}</g>`).join('')}</g>`;
   return { bg, front:bed+fly+lab, vb:`${X0} ${Y0} ${W} ${HH}` }; }
 if(typeof pgHouseSVG==='function'){ const HS=pgHouseSVG; pgHouseSVG=function(p,O){ let h=HS.apply(this,arguments); try{ if(!p||p._rt!=null) return h; const m=/viewBox="0 0 360 (\d+)"/.exec(h); if(!m) return h; const H=+m[1]; const A=rmFlRing(p,H); if(!A) return h;
