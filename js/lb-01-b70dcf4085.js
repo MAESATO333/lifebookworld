@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.262';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.263';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -17857,7 +17857,7 @@ function mpWcCheck(p){ if(!p||mpGone(p)||p.kind==='fish') return false; const d=
 function mpWcHTML(p){ const w=p&&p.wcMsg; if(!w||Date.now()-w.at>6*36e5) return ''; const x=new Date(w.at); return `<p class="mp-wc">🚽 <b>${esc(w.cry)}</b> ${esc(w.t)}<small>${x.getHours()}時${String(x.getMinutes()).padStart(2,'0')}分</small></p>`; }
 document.head.insertAdjacentHTML('beforeend',`<style>.mp-wc{ margin:8px 0 4px; padding:8px 12px; border-radius:12px; background:#EEF7FF; color:#2F4A66; font-size:13.5px; line-height:1.6; } .mp-wc b{ color:#C2476B; } .mp-wc small{ display:block; font-size:11px; color:#7A8BA0; }</style>`);
 // ===== 日付は、Channel が生きている物語の時代で書く（例：1986年10月12日） =====
-// 実際の出来事（友だち・Higher Self・プレイヤーのしたこと）は、いつも本当の年月日で出す（MITSUさん 2026-12-07「西暦が全く違う」v178.262）。物語の暦（Channel の年）は使わない。
+// 実際の出来事（友だち・Higher Self・プレイヤーのしたこと）は、いつも本当の年月日で出す（MITSUさん 2026-12-07「西暦が全く違う」v178.263）。物語の暦（Channel の年）は使わない。
 function mpRealDate(t){ const x=new Date(t); return `${x.getFullYear()}年${x.getMonth()+1}月${x.getDate()}日`; }
 function mpStoryDate(t){ const x=new Date(t), real=`${x.getFullYear()}年${x.getMonth()+1}月${x.getDate()}日`;
   try{ const p=mpGet(); if(typeof cur==='undefined'||!cur||viewing||typeof st==='undefined'||!st||(p&&p.chS!=null&&p.chS!==st.seed)) return real;

@@ -1567,7 +1567,7 @@ function acMergeHk(a,b){ let A,C; try{ A=JSON.parse(a); C=JSON.parse(b); }catch(
   C.log.filter(e=>Array.isArray(e)&&!have.has(key(e))).sort((x,y)=>x[0]-y[0]).forEach(e=>{ const k=e[2], n=e[1]|0;
     if(k==='forest') return; // 森へ行く分は、それぞれの端末で 日にちが来たら 自然に行く
     if(k==='day'){ const d=dayOf(e[0]); if(claimed.has(d)) return; claimed.add(d); }
-    if(k==='admday'){ /* v178.262：管理人の「今日の残り」は、その日の毎日の光の合計が 100,000 をこえる分は たさない（2台で2回入っていた） */ const d=dayOf(e[0]); const sum=R.log.filter(x=>Array.isArray(x)&&(x[2]==='day'||x[2]==='admday')&&dayOf(x[0])===d).reduce((a,x)=>a+(x[1]|0),0); if(sum+n>100000) return; }
+    if(k==='admday'){ /* v178.263：管理人の「今日の残り」は、その日の毎日の光の合計が 100,000 をこえる分は たさない（2台で2回入っていた） */ const d=dayOf(e[0]); const sum=R.log.filter(x=>Array.isArray(x)&&(x[2]==='day'||x[2]==='admday')&&dayOf(x[0])===d).reduce((a,x)=>a+(x[1]|0),0); if(sum+n>100000) return; }
     if(n>0) R.lots.push([dayOf(e[0]),n]); else if(n<0){ spend(-n); if(k==='give') R.given=(R.given|0)-n; }
     R.log.push(e.slice()); changed=true; });
   if(changed){ R.log.sort((x,y)=>x[0]-y[0]); if(R.log.length>300) R.log=R.log.slice(-300);
