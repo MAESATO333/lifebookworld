@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.260';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.261';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -21829,7 +21829,7 @@ function prOpen(p){ let art=''; try{ art=petPortraitSVG(p.id,'',prPose(p)).repla
   const tm=x=>typeof pcTime==='function'&&x.ts?`<small class="pc-tm">${pcTime(x.ts)}</small>`:'';
   gsZoomOpen(`<h3 class="gsz-h">${(typeof PC_EMO!=='undefined'&&PC_EMO[p.k])||'🐾'} ${esc(p.n)}</h3><div class="pr-dl">${art}<p class="pr-own">🌟 Higher Self：<b>${esc(p.hs)}さん</b>${b.name?`<br><small>${esc(b.name)}${p.a!=null?`・${p.a}歳`:''}</small>`:''}</p></div>
     ${ap.length?`<div class="pr-ap"><p class="pr-st">💗 ${esc(p.n)}から、${esc(p.hs)}さんのじまん</p><ul>${ap.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="pr-nt">じまんは、時々新しいものに入れ替わります</p></div>`:''}
-    ${p.oid&&!p.mine&&typeof pgBtns==='function'?`<div class="pr-gift"><p class="pr-st">🎁 ${esc(p.n)}に贈る</p><small class="pg-mh">贈りたいものを押すと、すぐに届きます（1日に1回ずつ）</small>${typeof pgMsgHTML==='function'?pgMsgHTML(p.oid):''}${pgBtns({ oid:p.oid })}</div>`:''}
+    ${p.oid&&!p.mine&&typeof pgBtns==='function'?`<div class="pr-gift"><p class="pr-st">🎁 ${esc(p.n)}に贈る</p><small class="pg-mh">贈りたいものを押すと、すぐに届きます</small>${typeof pgMsgHTML==='function'?pgMsgHTML(p.oid):''}${pgBtns({ oid:p.oid })}</div>`:''}
     <p class="pr-st">💬 ${esc(p.n)}の、さいきんのおしゃべり</p><ul class="pc-al pr-al">${mine.map(x=>`<li><span class="pc-b">${esc(x.t)}${tm(x)}</span></li>`).join('')||'<li>まだ、おしゃべりはありません。</li>'}</ul>`); }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-pr]'); if(!b) return; const p=_prL[+b.dataset.pr]; if(p) prOpen(p); });
 (function(){ if(typeof render1!=='function') return; const _r=render1; render1=function(){ const r=_r.apply(this,arguments); prPlace(); return r; }; })();
