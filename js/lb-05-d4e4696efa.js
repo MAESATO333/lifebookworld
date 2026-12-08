@@ -201,7 +201,7 @@ setInterval(()=>{ try{ hkListen(); }catch(_){} },4000);
   if(q.get('hkadd')===C){ try{ sessionStorage.setItem(K,'1'); }catch(_){} try{ q.delete('hkadd'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); }catch(_){} }
   let want=false; try{ want=sessionStorage.getItem(K)==='1'; }catch(_){} let n=0; /* v178.167 リンクなしでも、管理人のログインが分かったら 自動で1回だけ入る */
   const tick=()=>{ n++; if(!hkIsAdm()){ if(n<90) return setTimeout(tick,1000); try{ sessionStorage.removeItem(K); }catch(_){} if(want) hkToast('管理人の Google で ログインしているときだけ 受け取れます'); return; }
-    try{ sessionStorage.removeItem(K); }catch(_){} const s=hkState(); if((s.log||[]).some(e=>e[2]==='fix'&&e[0]===T&&e[1]===A)){ if(want) hkToast('この光は、もう受け取っています'); return; }
+    try{ sessionStorage.removeItem(K); }catch(_){} const s=hkState(); /* v178.262：明細は300行で古い行が消えるので、明細ではなく しるし(a110)で見る。11/24 に受け取りずみ＝明細が消えていても もう入れない */ if(s.a110||(s.log||[]).some(e=>e[2]==='fix'&&e[0]===T&&e[1]===A)||Date.now()>Date.UTC(2026,11,1)){ if(!s.a110){ s.a110=1; hkPut(s); } if(want) hkToast('この光は、もう受け取っています'); return; } s.a110=1;
     s.lots.push([hkDay(),A]); if(!Array.isArray(s.log)) s.log=[]; s.log.push([T,A,'fix','宇宙銀行より：👑管理人の光（追加）',0]); s.log.sort((x,y)=>x[0]-y[0]); let b=hkBal(s); for(let i=s.log.length-1;i>=0;i--){ s.log[i][4]=b; b-=s.log[i][1]|0; } hkPut(s);
     try{ hkBarSync(true); }catch(_){} hkToast('🪐 👑管理人の光 '+fmt(A)+'光を 足しました'); };
   setTimeout(tick,1500); }catch(e){} })();
