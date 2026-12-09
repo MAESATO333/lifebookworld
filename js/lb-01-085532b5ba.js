@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.265';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.266';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -16402,6 +16402,22 @@ window.addEventListener('hashchange',()=>{ moveFromHash(); });
 let page='home';
 function goHome(){ ART_NEW=true; viewing=null; page='home'; render(); window.scrollTo(0,0); }
 function goTop(){ ART_NEW=true; viewing=null; page='top'; render(); window.scrollTo(0,0); }
+// v178.266 速さ：アルバムを開く時は、アルバムの所まで先に作って見せ、その下の「年」は、最初の画面が出たすぐあとに上から順に作る（同じ中身・ふりがなも同じ）。
+// 下へスクロールしたら、見える所より先（画面2.5まい分）は その場で作るので、空白は見えない。6秒たったら残りは全部作る。
+function lbAlbFirst(){ try{
+  if(window.LB_ALBFIRST_OFF||typeof yearHTML!=='function') return;
+  if(!window._lbYh0){ const y0=yearHTML; window._lbYh0=y0; yearHTML=function(y,n){ const A=window._lbYL; if(A&&A.on&&A.q){ A.q.push([y,n]); return '<div class="lb-yph" data-yph="'+(A.q.length-1)+'" style="min-height:900px"></div>'; } return y0.apply(this,arguments); }; }
+  const A={ on:true, q:[] }; window._lbYL=A; Promise.resolve().then(()=>{ A.on=false; });
+  let t0=Date.now(), done=false;
+  const fill=ph=>{ const it=A.q[+ph.dataset.yph]; if(!it){ ph.remove(); return; } const t=document.createElement('template'); t.innerHTML=window._lbYh0(it[0],it[1]); const el=t.content.firstElementChild; ph.replaceWith(t.content); try{ if(el&&cur&&typeof rubyApply==='function') rubyApply(el,cur.P,cur.L); }catch(_){} };
+  const next=()=>document.querySelector('#app .lb-yph');
+  const end=()=>{ if(done) return; done=true; removeEventListener('scroll',sc); };
+  const all=()=>{ document.querySelectorAll('#app .lb-yph').forEach(fill); end(); };
+  function sc(){ if(done) return; if(page!=='life') return end(); let k=0, e; while(k<60&&(e=next())&&e.getBoundingClientRect().top<innerHeight*2.5){ fill(e); k++; } if(!next()) end(); }
+  addEventListener('scroll',sc,{ passive:true });
+  const step=()=>{ if(done) return; if(page!=='life') return end(); if(Date.now()-t0>6000) return all(); const e=next(); if(!e) return end(); fill(e); setTimeout(()=>requestAnimationFrame(step),0); };
+  requestAnimationFrame(()=>{ t0=Date.now(); sc(); setTimeout(()=>requestAnimationFrame(step),120); }); /* 最初の画面が出てから始める */
+}catch(e){ try{ window._lbYL=null; }catch(_){} } }
 function goLife(){ ART_NEW=true; viewing=null; page='life'; render(); window.scrollTo(0,0); }
 // v178.251 Life Record を開く時：画面の外の年は少しあとで作る。開いて0.35秒後から上から順に全部作り（約1〜2秒）、近づいた年（上下2500px）は先に作る。
 // 上の年が作られて高さが変わっても、見ている場所はずれない（その分だけ戻す）。暗い所が出ないよう、作り終わったら元のふつうのページ
@@ -16585,7 +16601,7 @@ function homeHTML(){ if(!cur) return introHTML(); const c=clock(); const {P,L}=c
 function bindHome(){ bindFriend(); if(typeof bindPwa==='function') bindPwa(); if(typeof bindLoanShelf==='function') bindLoanShelf();
   const r=$('#hmRead'); if(r) r.onclick=goLife; const mv=$('#hmMove'); if(mv) mv.onclick=openMove;
   document.querySelectorAll('[data-go="life"]').forEach(b=>b.onclick=goLife);
-  const a=$('#hmAlbum'); if(a) a.onclick=()=>{ albumOpen=true; goLife(); setTimeout(()=>{ const al=document.querySelector('.album'); if(al) al.scrollIntoView({ block:'start' }); },60); };
+  const a=$('#hmAlbum'); if(a) a.onclick=()=>{ albumOpen=true; if(typeof lbAlbFirst==='function') lbAlbFirst(); goLife(); setTimeout(()=>{ const al=document.querySelector('.album'); if(al) al.scrollIntoView({ block:'start' }); },60); };
   const k=$('#hmKmap'); if(k) k.onclick=()=>{ st&&(page='home'); const tmp=document.createElement('div'); k.disabled=true; k.textContent='読み解いています…'; setTimeout(()=>{ tmp.innerHTML=kannenMapHTML(); k.closest('.hm-tile').appendChild(tmp); k.remove(); },30); };
   document.querySelectorAll('.hm-shelf-row [data-arc]').forEach(b=>b.onclick=()=>{ const a=store.get(KEY_ARC,[])[+b.dataset.arc]; viewing={ seed:a.seed, country:a.country, force:a.force||null, choice:a.choice, bs:a.bs||null }; render(); window.scrollTo(0,0); });
 }
@@ -21955,13 +21971,17 @@ setInterval(lbHsTripBtn,1000); setTimeout(lbHsTripBtn,300);
   // 窓の中の「ふたをしている板」（色がぬってある、いちばん大きな箱）。窓そのものが ぬってあれば画面全部
   function lid(ov){ try{ if(opaque(getComputedStyle(ov))) return { l:-1e9, t:-1e9, r:1e9, b:1e9 }; let best=null, ba=0; const L=[...ov.children]; ov.querySelectorAll(':scope > * > *').forEach(x=>L.push(x)); L.forEach(x=>{ const cs=getComputedStyle(x); if(!opaque(cs)||+cs.opacity<0.95) return; const r=x.getBoundingClientRect(); const a=r.width*r.height; if(a>ba){ ba=a; best=r; } }); return best?{ l:best.left, t:best.top, r:best.right, b:best.bottom }:null; }catch(_){ return null; } }
   function release(){ cov.forEach(e=>e.classList.remove('lb-cov')); waapi.forEach(a=>{ try{ if(a.playState==='paused') a.play(); }catch(_){} }); svgs.forEach(s=>{ try{ if(!s.closest('.lb-off')&&!s.classList.contains('lb-off')) s.unpauseAnimations(); }catch(_){} }); cov=[]; waapi=[]; svgs=[]; }
-  function apply(){ t=null; release(); if(window.LB_OVL_OFF) return; const L=findOvs(); if(!L.length){ cur=null; return; } let top=L[0]; L.forEach(o=>{ if(o.z>=top.z) top=o; }); const ov=top.e; cur=ov; const inOv=el=>L.some(o=>o.e.contains(el));
-    const P=allMode()?{ l:-1e9, t:-1e9, r:1e9, b:1e9 }:lid(ov); if(!P) return; const W=innerWidth, H=innerHeight;
+  let OW=null, OS=null; /* v178.266 前回 止めた物（そのまま止めておく物は さわらない） */
+  function apply(){ t=null; const oc=cov, ow=waapi, os=svgs; cov=[]; waapi=[]; svgs=[]; OW=new Set(ow); OS=new Set(os);
+    try{ apply0(); }catch(_){} finally{ const kc=new Set(cov), kw=new Set(waapi), ks=new Set(svgs); OW=null; OS=null;
+      oc.forEach(e=>{ if(!kc.has(e)) e.classList.remove('lb-cov'); }); ow.forEach(x=>{ if(!kw.has(x)){ try{ if(x.playState==='paused') x.play(); }catch(_){} } }); os.forEach(x=>{ if(!ks.has(x)){ try{ if(!x.closest('.lb-off')&&!x.classList.contains('lb-off')) x.unpauseAnimations(); }catch(_){} } }); } }
+  function apply0(){ if(window.LB_OVL_OFF) return; const L=findOvs(); if(!L.length){ cur=null; return; } let top=L[0]; L.forEach(o=>{ if(o.z>=top.z) top=o; }); const ov=top.e; cur=ov; const inOv=el=>L.some(o=>o.e.contains(el));
+    const AM=allMode(); /* v178.266 スマホは全部止めるので、位置は測らない */ const P=AM?{ l:-1e9, t:-1e9, r:1e9, b:1e9 }:lid(ov); if(!P) return; const W=innerWidth, H=innerHeight;
     const hid=r=>r.bottom<=0||r.top>=H||r.right<=0||r.left>=W||(r.left>=P.l-1&&r.right<=P.r+1&&r.top>=P.t-1&&r.bottom<=P.b+1); /* 画面の外、または板の下にすっぽり */
     const seen=new Set();
-    try{ document.getAnimations().forEach(a=>{ const el=a.effect&&a.effect.target; if(!el||!el.isConnected||inOv(el)) return; if(seen.has(el)&&a.constructor&&a.constructor.name==='CSSAnimation') return; let r; try{ r=el.getBoundingClientRect(); }catch(_){ return; } if(!hid(r)) return;
-      if(typeof CSSAnimation!=='undefined'&&a instanceof CSSAnimation){ if(!seen.has(el)){ seen.add(el); el.classList.add('lb-cov'); cov.push(el); } } else if(a.playState==='running'){ try{ a.pause(); waapi.push(a); }catch(_){} } }); }catch(_){}
-    try{ document.querySelectorAll('#app svg').forEach(sv=>{ if(inOv(sv)) return; if(sv.parentElement&&sv.parentElement.closest('svg')) return; if(!sv.animationsPaused||sv.animationsPaused()) return; const r=sv.getBoundingClientRect(); if(!r.width||!hid(r)) return; try{ sv.pauseAnimations(); svgs.push(sv); }catch(_){} }); }catch(_){}
+    try{ document.getAnimations().forEach(a=>{ const el=a.effect&&a.effect.target; if(!el||!el.isConnected||inOv(el)) return; if(seen.has(el)&&a.constructor&&a.constructor.name==='CSSAnimation') return; if(!AM){ let r; try{ r=el.getBoundingClientRect(); }catch(_){ return; } if(!hid(r)) return; }
+      if(typeof CSSAnimation!=='undefined'&&a instanceof CSSAnimation){ if(!seen.has(el)){ seen.add(el); el.classList.add('lb-cov'); cov.push(el); } } else if(a.playState==='running'){ try{ a.pause(); waapi.push(a); }catch(_){} } else if(OW&&OW.has(a)&&a.playState==='paused') waapi.push(a); }); }catch(_){}
+    try{ document.querySelectorAll('#app svg').forEach(sv=>{ if(inOv(sv)) return; if(sv.parentElement&&sv.parentElement.closest('svg')) return; if(!sv.animationsPaused) return; const was=sv.animationsPaused(); if(was&&!(OS&&OS.has(sv))) return; if(!AM){ const r=sv.getBoundingClientRect(); if(!r.width||!hid(r)) return; } try{ if(!was) sv.pauseAnimations(); svgs.push(sv); }catch(_){} }); }catch(_){}
   }
   let t2=null; const later=()=>{ if(t) clearTimeout(t); if(t2) clearTimeout(t2); t=setTimeout(apply,250); t2=setTimeout(()=>{ t2=null; apply(); },900); /* 窓がふわっと出てくる時（うすい間）にも合わせて、もう一度 */ };
   const ao=new MutationObserver(later), bo=new MutationObserver(()=>{ watch(); later(); });

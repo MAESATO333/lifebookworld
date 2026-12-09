@@ -422,7 +422,7 @@ footer .wrap{padding-block:20px 28px; display:flex; flex-wrap:wrap; gap:8px 18px
  html.lb-land body.lb-land-show .top .gnav a{box-sizing:border-box; justify-content:center; height:40px; padding:0 8px!important; font-size:13px!important; white-space:nowrap}
 
 </style>
-<meta name="lifebook-version" content="v178.265">
+<meta name="lifebook-version" content="v178.266">
 <style>
 /* 2026-11-19（MITSUさん）：暗い画面設定のとき、文章が白くて薄く、読みにくかったのを直す。文章の色を明るく・少し太くして、ハッキリ読めるように */
 @media (prefers-color-scheme: dark){
@@ -1243,7 +1243,7 @@ document.querySelectorAll('[data-go]').forEach(a => { a.href = GAME_URL + a.data
   var go=function(){ if(moved) return; var el=document.getElementById('gwTown'); if(!el) return; var h=document.querySelector('header.top'), hh=0; try{ if(h&&/sticky|fixed/.test(getComputedStyle(h).position)) hh=h.getBoundingClientRect().height; }catch(e){} window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-hh-8)); }; /* 上のメニュー（Gateway・Life Home…）にかくれないように */
   [80,700,1600].forEach(function(ms){ setTimeout(go,ms); }); setTimeout(function(){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },2000); }catch(e){} })();
 </script>
-<script src="parade/gwmovie.js?v=v178.265" defer></script>
+<script src="parade/gwmovie.js?v=v178.266" defer></script>
 <script>
 /* 2026-11-19 固まり直し：画面に見えていない所のくり返しの動き（雲・島・人の歩き など）は止めておき、見えたら動かす（「固まらない」がいちばん大事） */
 (function(){ try{ if(!('IntersectionObserver' in window)) return; var st=document.createElement('style'); st.textContent='.lb-off,.lb-off *{animation-play-state:paused!important}'; document.head.appendChild(st);
@@ -1251,9 +1251,9 @@ document.querySelectorAll('[data-go]').forEach(a => { a.href = GAME_URL + a.data
   var go=function(){ var els=document.querySelectorAll('body > section, body > main > section, main > section, body > div > section'); for(var i=0;i<els.length;i++) io.observe(els[i]); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); }catch(e){} })();
 </script>
-<script src="alien/alien.js?v=v178.265" defer></script>
+<script src="alien/alien.js?v=v178.266" defer></script>
 <script>window.LB_SEA_GW=1; /* みんなの街は、クリスマスの期間はだれが見てもクリスマス */</script>
-<script src="season/season.js?v=v178.265" defer></script>
+<script src="season/season.js?v=v178.266" defer></script>
 <script>
 /* 2026-11-23 季節のイベント：期間だけ、Gateway の空と「みんなの街」にかざり（season/season.js）。行事は、この端末の Channel の国と宗教に合わせる（ゲームを開いた時に覚える） */
 (function(){ function go(){ try{ var S=window.lbSeason; if(!S||!S.ev) return;
