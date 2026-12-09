@@ -21,7 +21,10 @@ function hkIsAdm(){ try{ const u=(typeof acUser==='function')?acUser():null; if(
 /* v178.173：お花・ペットの管理人ボタンからも見えるように（この中の関数は外から見えなかった） */ try{ window.hkIsAdm=hkIsAdm; }catch(_){}
 /* 一括選択(2026-11-30)：管理人＋MITSUさんが決めた人だけ（端末の番号のしるしで見る。名前ではないので、ほかの人には出ない） */
 const LB_BULK_H=[8302864947149612,3531939223611584,5276909040355948];
-function lbBulkOn(){ try{ if(hkIsAdm()) return true; if(!LB_BULK_H.length) return false; const ids=[String(myId())]; try{ (store.get('hitotsu.alias',[])||[]).forEach(a=>{ if(a&&a.i) ids.push(String(a.i)); }); }catch(_){} return ids.some(i=>LB_BULK_H.includes(hkH53('bk|'+i))); }catch(e){ return false; } }
+/* 2026-12-09：ログインし直して端末の番号が控え（最新5つ）から押し出されても使えるように、Channel 番号（8桁）のしるしでも見る */
+const LB_BULK_C=[2163328322394084];
+function lbBulkChn(){ try{ if(!LB_BULK_C.length||typeof cur==='undefined'||!cur||!cur.P||typeof chnIdNum!=='function') return false; return LB_BULK_C.includes(hkH53('bkc|'+chnIdNum(cur.P))); }catch(_){ return false; } }
+function lbBulkOn(){ try{ if(hkIsAdm()) return true; if(lbBulkChn()) return true; if(!LB_BULK_H.length) return false; const ids=[String(myId())]; try{ (store.get('hitotsu.alias',[])||[]).forEach(a=>{ if(a&&a.i) ids.push(String(a.i)); }); }catch(_){} return ids.some(i=>LB_BULK_H.includes(hkH53('bk|'+i))); }catch(e){ return false; } }
 try{ window.lbBulkOn=lbBulkOn; }catch(_){}
 function hkDaily(s){ const n=hkFriends(), rk=hkRank(s.given); if(hkIsAdm()) return { n, fr:hkFrLight(n), rk, total:HK_ADM_DAY, adm:1 }; return { n, fr:hkFrLight(n), rk, total:hkFrLight(n)+(HK_RK_ON?rk[2]:0) }; }
 // ログインが あとから終わった日は、今日の残り分を たす（今日の 毎日の光の合計が 100,000 になるまで）
