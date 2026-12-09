@@ -71,7 +71,7 @@ function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelec
   addEventListener('load',function(){ setTimeout(full,1200); }); setTimeout(full,6000); })();
 </script>
 <style id="lbLzCss">/* v178.188 まだ作っていない所も、暗い空白に見えないように */ .lb-lz{ background:linear-gradient(135deg,rgba(255,143,171,.10),rgba(140,170,255,.10)); border-radius:14px; }</style>
-<meta name="lifebook-version" content="v178.263">
+<meta name="lifebook-version" content="v178.264">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -1028,8 +1028,23 @@ a.nav-b{ text-decoration:none; }
 </div>
 <button class="devbtn" id="devbtn" type="button" hidden>制作用</button>
 <div class="dev" id="dev" hidden></div>
+<script id="frPickJs">/* v178.264（MITSUさん 2026-12-09「友だちと繋がれない・名前が戻る」）：iPhone では、ホーム画面のアイコンの LIFE BOOK と Safari の LIFE BOOK は保存場所が別（別の人）。
+  紹介のリンクは必ず Safari で開くので、いつもアイコンから使っている人が押すと、Safari の別の人（前の呼び名のまま）が受け取ってしまっていた。
+  → iPhone の Safari で、もう人生がある人（またはアイコンを作った人）が紹介のリンクを開いた時は、すぐには受け取らず「どちらで受け取るか」を先に聞く（聞く画面は下の frPickUI） */
+window.lbFrAsk=function(){ try{ var ua=navigator.userAgent||'';
+  var ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1); if(!ios) return false;
+  var sa=false; try{ sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true; }catch(e){} if(sa) return false;
+  if(/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|KAKAOTALK|\bGSA\/|YJApp|Twitter|TikTok|musical_ly/i.test(ua)) return false;
+  var g=function(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+  if(g('lb.frHere')==='1') return false; /* 「この Safari で受け取る」をえらんだ人には、もう聞かない */
+  var uid=g('ac.uid'); if(uid&&uid!=='""'&&uid!=='null') return false; /* マイページにログインしている人は、端末どうしで合わせる */
+  var cur=g('hitotsu.current'), arc=g('hitotsu.archive'), pwa=g('hitotsu.pwaSet');
+  var has=(cur&&cur!=='null')||(arc&&arc!=='[]'&&arc!=='null')||(pwa&&pwa!=='0');
+  return !!has; }catch(e){ return false; } };
+(function(){ try{ var h=location.hash||''; if(!/friend=/.test(h)||!window.lbFrAsk()) return; window.__lbFrPend=h; history.replaceState(null,'',location.pathname+location.search); }catch(e){} })();
+</script>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-b70dcf4085.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-01-88aedefaec.js" charset="utf-8" data-lbsplit="01"></script>
 <script src="js/lb-02-0734b14f2b.js" charset="utf-8" data-lbsplit="02"></script>
 <script src="js/lb-03-3683aac110.js" charset="utf-8" data-lbsplit="03"></script>
 <script src="js/lb-04-18e0715711.js" charset="utf-8" data-lbsplit="04"></script>
@@ -1467,8 +1482,56 @@ setInterval(()=>{ try{ if(typeof FB==='undefined'||!FB||FB_ST!=='ok'||document.h
   LBBK.ng('idheal'); _healN++; store.set(KEY_FBREG,''); _fbRelinked=''; fbRelink(); }catch(_){} },30000);
 })();
 </script>
-<script src="alien/alien.js?v=v178.263" defer></script>
-<script src="season/season.js?v=v178.263" defer></script>
+<script id="frPickUIJs">/* v178.264 友だちの紹介：どちらの LIFE BOOK で受け取るか（上の frPick のつづき）＋ 紹介の窓に「いまの画面」と「貼りつけて受け取る」 */
+(function(){ try{
+const isIOS=typeof PWA_IOS!=='undefined'&&PWA_IOS, isApp=typeof PWA_STANDALONE!=='undefined'&&PWA_STANDALONE;
+const myNm=()=>{ try{ return String(store.get(KEY_ME,'')||'').trim(); }catch(e){ return ''; } };
+const where=()=>isApp?'ホーム画面のアイコン':isIOS?(/CriOS/.test(navigator.userAgent||'')?'iPhone の Chrome':'iPhone の Safari'):'';
+function take(h){ const o=readFriend(h); if(!o) return; if(!o.re) o.lk=1; const r=receiveFriend(o); setTimeout(()=>afterFriend(o,r),120); }
+function close(){ const b=document.getElementById('frPick'); if(b) b.remove(); document.body.classList.remove('frd-on'); }
+function ask(h){ const o=readFriend(h); if(!o){ return; } close();
+  const link=location.origin+location.pathname+'#'+String(h).replace(/^#/,''), from=o.by?esc(o.by)+'さん':'友だち', nm=myNm();
+  const b=document.createElement('div'); b.id='frPick'; b.className='frd'; b.setAttribute('role','dialog'); b.setAttribute('aria-modal','true'); b.setAttribute('aria-label','どちらの LIFE BOOK で受け取りますか');
+  b.innerHTML=`<div class="frd-in frp-in"><h2>💌 ${from}から紹介が届きました</h2>
+    <p class="frp-q">どちらの LIFE BOOK で受け取りますか？</p>
+    <p class="frp-t">iPhone では、<b>ホーム画面のアイコン</b>の LIFE BOOK と、<b>Safari</b> の LIFE BOOK は、別々に保存されています（別の人になります）。リンクを押すと、いつも Safari で開きます。</p>
+    <p class="frp-me">この Safari の あなたの呼び名：<b>${nm?esc(nm):'（まだありません）'}</b></p>
+    <button class="frp-b frp-app" type="button" id="frpApp">🏠 いつもは ホーム画面のアイコンから使っている</button>
+    <div class="frp-how" id="frpHow" hidden><p class="frp-ok" id="frpMsg">リンクをコピーしました。</p>
+      <ol><li>ホーム画面の <b>LIFE BOOK のアイコン</b>を押して開く</li><li>「<b>友だちに紹介</b>」を押す</li><li>下の「友だちから紹介が届いたとき」の <b>📋 コピーしたリンクを貼りつける</b> を押す（または枠に貼りつけて「受け取る」）</li></ol>
+      <textarea id="frpLink" rows="2" readonly aria-label="紹介のリンク">${esc(link)}</textarea><button class="frp-c" type="button" id="frpCopy">もう一度コピー</button></div>
+    <button class="frp-b frp-here" type="button" id="frpHere">🌐 この Safari で使っている（ここで受け取る）</button>
+    <p class="frp-n">分からない時は、ホーム画面に LIFE BOOK のアイコンがあるか見てください。あれば、上のボタンです。</p>
+    <button class="frp-x" type="button" id="frpX">← あとで（今は受け取らない）</button></div>`;
+  document.body.appendChild(b); document.body.classList.add('frd-on');
+  const copy=()=>{ const t=document.getElementById('frpLink'), m=document.getElementById('frpMsg'); const ok=()=>{ if(m) m.textContent='リンクをコピーしました。'; }, ng=()=>{ if(m) m.textContent='下のリンクを長押しして、ぜんぶ選んでコピーしてください。'; if(t){ t.focus(); t.select(); } };
+    try{ if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(link).then(ok,()=>{ try{ t.select(); document.execCommand('copy')?ok():ng(); }catch(e){ ng(); } }); else { t.select(); document.execCommand('copy')?ok():ng(); } }catch(e){ ng(); } };
+  b.querySelector('#frpApp').onclick=()=>{ document.getElementById('frpHow').hidden=false; copy(); };
+  b.querySelector('#frpCopy').onclick=copy;
+  b.querySelector('#frpHere').onclick=()=>{ try{ localStorage.setItem('lb.frHere','1'); }catch(e){} close(); take(h); };
+  b.querySelector('#frpX').onclick=close; }
+// あとから開いたリンク（ページを開いたまま）も同じように聞く
+if(typeof friendFromHash==='function'){ const _f=friendFromHash; friendFromHash=function(){ try{ const h=location.hash||''; if(/friend=/.test(h)&&window.lbFrAsk&&window.lbFrAsk()){ history.replaceState(null,'',location.pathname+location.search); ask(h); return; } }catch(e){} return _f.apply(this,arguments); }; }
+if(window.__lbFrPend){ const h=window.__lbFrPend; window.__lbFrPend=''; setTimeout(()=>ask(h),350); }
+// 紹介の窓：いま開いている LIFE BOOK（アイコン／Safari）を見えるように。アイコンでは、コピーしたリンクをボタンで貼りつけて受け取れる
+if(typeof friendDialogHTML==='function'){ const _d=friendDialogHTML; friendDialogHTML=function(){ let s=_d.apply(this,arguments); try{
+  const w=where(); if(w) s=s.replace('<p class="frd-saved" id="frBySaved"',`<p class="frd-who">いま開いているのは <b>${esc(w)}</b> の LIFE BOOK です。${isApp?'届いたリンクを押すと Safari で開くので、リンクをコピーして下で受け取ってください。':'ホーム画面のアイコンの LIFE BOOK とは、呼び名も友だちも別です。'}</p><p class="frd-saved" id="frBySaved"`);
+  if(navigator.clipboard&&navigator.clipboard.readText) s=s.replace('<textarea id="frCodeIn"','<button class="frd-get-b frp-paste" id="frPaste" type="button">📋 コピーしたリンクを貼りつける</button><textarea id="frCodeIn"');
+  }catch(e){} return s; }; }
+if(typeof bindFriend==='function'){ const _b=bindFriend; bindFriend=function(){ const r=_b.apply(this,arguments); try{ const p=document.getElementById('frPaste'); if(p) p.onclick=async()=>{ let t=''; try{ t=await navigator.clipboard.readText(); }catch(e){}
+    const i=document.getElementById('frCodeIn'); if(!t){ if(i) i.focus(); if(typeof frGetShow==='function') frGetShow('貼りつけられませんでした。枠を長押しして「ペースト」を押してから、「受け取る」を押してください。',false); return; }
+    if(i) i.value=t; const g=document.getElementById('frGet'); if(g) g.click(); }; }catch(e){} return r; }; }
+const c=document.createElement('style'); c.textContent=`.frp-in{ text-align:left; } .frp-in h2{ text-align:center; font-size:18px; margin:4px 0 6px; } .frp-q{ margin:0 0 6px; font-size:17px; font-weight:700; color:#D6457A; text-align:center; }
+.frp-t,.frp-n{ font-size:14px; line-height:1.75; margin:0 0 8px; } .frp-n{ font-size:13px; color:#7A6A72; } .frp-me{ font-size:14px; margin:0 0 10px; padding:6px 10px; border-radius:10px; background:#FFF3F6; }
+.frp-b{ display:block; width:100%; box-sizing:border-box; margin:8px 0; font:inherit; font-size:16px; font-weight:700; line-height:1.5; padding:13px 12px; border-radius:16px; cursor:pointer; }
+.frp-app{ border:2px solid #E86A88; background:#FF8FAA; color:#fff; box-shadow:0 3px 0 #D85878; } .frp-here{ border:2px solid #9CC9E8; background:#fff; color:#2F6E9E; box-shadow:0 3px 0 #C6E0F2; }
+.frp-how{ margin:4px 0 10px; padding:10px 12px; border-radius:14px; border:2px dashed #F4B6C8; background:#FFF8FA; font-size:14px; line-height:1.75; } .frp-how ol{ margin:6px 0 8px; padding-left:1.4em; } .frp-ok{ margin:0; font-weight:700; color:#2E8B57; }
+.frp-how textarea{ width:100%; box-sizing:border-box; font-size:12px; border-radius:10px; border:1px solid #E3D3DA; padding:6px; } .frp-c{ margin-top:6px; font:inherit; font-size:14px; padding:6px 14px; border-radius:999px; border:2px solid #E86A88; background:#fff; color:#D6457A; cursor:pointer; }
+.frp-x{ display:block; margin:10px auto 0; font:inherit; font-size:14px; padding:8px 18px; border-radius:999px; border:1.5px solid #E3D3DA; background:#fff; color:#7A6A72; cursor:pointer; } .frd-who{ margin:6px 0 0; font-size:13px; line-height:1.7; padding:6px 10px; border-radius:10px; background:#F2F8FF; color:#2F4E6E; } .frp-paste{ margin:4px 0 8px; }`; document.head.appendChild(c);
+}catch(e){ try{ console.warn('[frPick]',e); }catch(_){} } })();
+</script>
+<script src="alien/alien.js?v=v178.264" defer></script>
+<script src="season/season.js?v=v178.264" defer></script>
 <script>
 /* v178.142（MITSUさん 2026-11-23「季節のイベント、すぐ実装してほしい」）：お正月・節分・ひな祭り・こどもの日・七夕・ハロウィン・クリスマスの期間だけ、
    Life Home に小さなお知らせ、空と街に飾り、ペットに季節の帽子。行事は Channel の生まれた国と家族の宗教で決まる（MITSUさん「生まれた地域に合わせて」）。絵と動きは season/season.js（別ファイル）。期間でない日は何もしない */
