@@ -1985,7 +1985,7 @@ function mbxModal(c,v,saved){ const vv=mbxV(c,v); if(!vv) return; mbxCss(); cons
     if(a==='flip'){ flip=!flip; st.classList.toggle('mbx-flip',flip); }
     if(a==='zoom'){ big=!big; st.classList.toggle('big',big); b.textContent=big?'🔍 戻す':'🔍 大きく'; if(big) st.scrollLeft=(st.scrollWidth-st.clientWidth)/2; }
     if(a==='shot'){ const s=st.querySelector('svg'); const t=s&&s.getCurrentTime?s.getCurrentTime():0; let f=document.querySelector('.mbx-flash'); if(!f){ f=document.createElement('div'); f.className='mbx-flash'; document.body.appendChild(f); } f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
-      const al=mbxGet(); al.unshift({ c:MB_CITIES[c].id, v, t:+t.toFixed(2), f:flip?1:0, d:mbxToday(), tod, s:rs }); mbxSet(al.slice(0,30)); mbxAlbum(); mbxTileRefresh();mbxToast('📒 アルバムに保存しました'); } }); }
+      const al=mbxGet(); al.unshift({ c:MB_CITIES[c].id, v, t:+t.toFixed(2), f:flip?1:0, d:mbxToday(), tod, s:rs }); mbxSet(al.slice(0,30)); mbxAlbum(); mbxTileRefresh();mbxToast('📒 アルバムに保存しました'); try{ window.lbShotBar&&lbShotBar(()=>window.lbShare2&&lbShare2.albLatest('machi')); }catch(_){} } }); }
 // 🟡街ブラの画面
 function mbxQ(s){ return mbxEl&&mbxEl.querySelector(s); }
 function mbxMap(){ const R=mbxLv.reg&&MBM_REG.find(r=>r.id===mbxLv.reg), C=mbxLv.cty&&MBM_C[mbxLv.cty];

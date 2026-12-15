@@ -1016,13 +1016,13 @@ function hsAlbFill(){ const d=document.getElementById('gsZoom'); if(!d) return; 
   else cs.slice(0,12).forEach(draw); }
 function hsAlbOpen(keep){ if(!keep){ _hsaF='all'; _hsaN=24; } _hsaL=hsAlbItems(); if(typeof gsZoomOpen!=='function') return; gsZoomOpen(`<div class="hsa">${hsAlbHTML()}</div>`); const d=document.getElementById('gsZoom'); if(d) d.classList.add('hsa-on'); setTimeout(hsAlbFill,30); }
 function hsAlbBig(i){ const it=_hsaL[i]; if(!it) return; const L=hsAlbList(), k=L.indexOf(it);
-  gsZoomOpen(`<div class="hsa hsa-big"><div class="hsa-ba">${hsAlbArt(it)}</div><p class="hsa-bc">${hsAlbCap(it)}</p><div class="pa-nav"><button type="button" class="pa-b" data-hsab="${k>0?_hsaL.indexOf(L[k-1]):-1}" ${k<=0?'disabled':''}>← まえ</button><span>${k+1} / ${L.length}</span><button type="button" class="pa-b" data-hsab="${k<L.length-1?_hsaL.indexOf(L[k+1]):-1}" ${k>=L.length-1?'disabled':''}>次 →</button></div><div class="np-row"><button type="button" class="mp-btn lbfs" data-lbshare-q=".hsa-big .hsa-ba">🩵 友だちにシェア</button><button type="button" class="mp-btn" data-hsaback="1">📒 アルバムに戻る</button></div></div>`);
+  gsZoomOpen(`<div class="hsa hsa-big"><div class="hsa-ba">${hsAlbArt(it)}</div><p class="hsa-bc">${hsAlbCap(it)}</p><div class="pa-nav"><button type="button" class="pa-b" data-hsab="${k>0?_hsaL.indexOf(L[k-1]):-1}" ${k<=0?'disabled':''}>← まえ</button><span>${k+1} / ${L.length}</span><button type="button" class="pa-b" data-hsab="${k<L.length-1?_hsaL.indexOf(L[k+1]):-1}" ${k>=L.length-1?'disabled':''}>次 →</button></div><div class="np-row"><button type="button" class="mp-btn" data-hsaback="1">📒 アルバムに戻る</button></div></div>`);
   try{ const d=document.getElementById('gsZoom'); if((it.ty==='gw'||it.ty==='gwg')&&typeof gwFill==='function') gwFill(d); }catch(_){} }
 // ペットの家を、そのまま写真に（いまの時刻・プレゼント・おしゃれ・服で）
 function hsAlbSaveHouse(){ const p=mpGet(); if(!p||(typeof mpGone==='function'&&mpGone(p))) return; const t=new Date(); const fx={}; try{ const f=pgFxMine(p); Object.keys(f).forEach(k=>{ fx[k]={ e:f[k].e, f:f[k].f, by:f[k].by, t:f[k].t, until:f[k].until }; }); }catch(e){}
   const st=typeof mpStage==='function'?mpStage(p):['',1]; p.photos=p.photos||[];
   p.photos.push({ t:Date.now(), k:st[1], h:1, g:(p.gifts||[]).length, fl:typeof pgFloors==='function'?pgFloors():1, hr:t.getHours(), fx, cl:p.cl?`${p.cl.s}.${p.cl.c}.${p.cl.m}`:'', c:`${t.getFullYear()}年${t.getMonth()+1}月${t.getDate()}日・${p.name}の家で` });
-  if(p.photos.length>60) p.photos=p.photos.slice(-60); try{ mpLog(p,'家の写真をとって、アルバムに保存した。','photo'); }catch(e){} mpSet(p); try{ pgToast('📒 アルバムに保存しました'); }catch(e){} mpOpen(); }
+  if(p.photos.length>60) p.photos=p.photos.slice(-60); try{ mpLog(p,'家の写真をとって、アルバムに保存した。','photo'); }catch(e){} mpSet(p); try{ pgToast('📒 アルバムに保存しました'); }catch(e){} mpOpen(); try{ window.lbShotBar&&lbShotBar(()=>window.lbShare2&&lbShare2.albLatest('house')); }catch(_){} }
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-hsaf],[data-hsai],[data-hsamore],[data-hsab],[data-hsaback],[data-hsaopen],[data-hsasave]'); if(!t) return; e.preventDefault(); e.stopPropagation();
   if(t.dataset.hsasave){ hsAlbSaveHouse(); return; }
   if(t.dataset.hsaopen){ hsAlbOpen(); return; }
@@ -1164,7 +1164,7 @@ function ptSnap(i){ const me=typeof mpGet==='function'?mpGet():null; if(!me||!PB
   ptSendOpen(t,'📒 アルバムに保存しました'); }
 let _ptTo=null;
 function ptSendOpen(t,msg){ const r=ptAlbum().find(x=>x.t===+t); if(!r) return; const fr=typeof flFriends==='function'?flFriends():[];
-  gsZoomOpen(`<h3 class="gsz-h">📷 ペットの木の集合写真</h3>${msg?`<p class="pt-msg">${esc(msg)}</p>`:''}<div class="gsz-art pt-art">${ptSVG(r.d)}</div>
+  gsZoomOpen(`<h3 class="gsz-h">📷 ペットの木の集合写真</h3>${msg?`<p class="pt-msg">${esc(msg)}</p>`:''}<div class="gsz-art pt-art">${ptSVG(r.d)}</div><div class="np-row"><button type="button" class="mp-btn lbfs" data-lbshare-q="#gsZoom .pt-art">🩵 友だちにシェア</button></div>
   <h4 class="pt-h">💌 友だちの Higher Self に送る</h4>${fr.length?`<div class="gw-tos pt-tos">${fr.map(f=>`<button type="button" class="mp-w${f.id===_ptTo?' on':''}" data-ptto="${esc(f.id)}">${esc(f.by||'友だち')}さん</button>`).join('')}</div><div class="np-row"><button type="button" class="mp-btn" data-ptgo="${r.t}">💌 この写真を送る</button></div><p class="tiny muted">1人の友だちに送れる写真は、1日${typeof FL_PH_DAYMAX!=='undefined'?FL_PH_DAYMAX:10}枚までです（お花・Gateway の写真と合わせて）。</p>`:'<p class="tiny muted">友だちとつながると、送れるようになります。</p>'}
   <div class="np-row">${typeof hsAlbOpen==='function'?'<button type="button" class="linkish" data-hsaopen="1">📒 アルバムを見る</button>':''}</div>`); }
 async function ptSend(t){ const r=ptAlbum().find(x=>x.t===+t); if(!r) return; const fr=(typeof flFriends==='function'?flFriends():[]).find(f=>f.id===_ptTo); if(!fr) return ptSendOpen(t,'だれに送るか、選んでください。');

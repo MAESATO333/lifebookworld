@@ -12842,7 +12842,7 @@ async function eaWiki(id){ if(_eaWk[id]!==undefined) return _eaWk[id]; const L=E
   _eaWk[id]=pg?{t:pg.title,x:pg.extract.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3)}:null; return _eaWk[id]; }
 function eaZoom(id){ const L=EA_LM[id]; if(!L) return; const got=new Set(eaCollected()).has(id); const old=document.getElementById('eaZm'); if(old) old.remove();
   const d=document.createElement('div'); d.id='eaZm'; d.className='mt-ov ea-zm-ov'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label',L[0]);
-  d.innerHTML=`<div class="mt-card ea-zm"><div class="ea-zm-art">${eaCardSVG(id)}</div><h2>${esc(L[0])}</h2><p class="ea-zm-c">${esc(eaName(id))}</p><p class="ea-zm-one">${esc(L[3]||'')}</p>${EA_PHOTO?'<p class="tiny muted" style="margin:2px 0 6px;font-size:10px">地図データ：© OpenStreetMap contributors・© OpenMapTiles</p>':''}${typeof EA_MORE!=='undefined'&&EA_MORE[id]?`<div class="ea-zm-desc"><h3>詳しい説明と歴史</h3><p>${esc(EA_MORE[id])}</p></div>`:''}
+  d.innerHTML=`<div class="mt-card ea-zm"><div class="ea-zm-art">${eaCardSVG(id)}</div><div class="np-row" style="margin:6px 0"><button type="button" class="mp-btn lbfs" data-lbshare-q="#eaZm .ea-zm-art img,#eaZm .ea-zm-art svg">🩵 友だちにシェア</button></div><h2>${esc(L[0])}</h2><p class="ea-zm-c">${esc(eaName(id))}</p><p class="ea-zm-one">${esc(L[3]||'')}</p>${EA_PHOTO?'<p class="tiny muted" style="margin:2px 0 6px;font-size:10px">地図データ：© OpenStreetMap contributors・© OpenMapTiles</p>':''}${typeof EA_MORE!=='undefined'&&EA_MORE[id]?`<div class="ea-zm-desc"><h3>詳しい説明と歴史</h3><p>${esc(EA_MORE[id])}</p></div>`:''}
     <p class="ea-zm-st ${got?'on':''}">${got?'💌 この絵はがきは、あなたのアルバムに入っています。':`まだ集めていない絵はがきです。${esc(eaName(id))}に人生が生まれると、アルバムに入ります。`}</p>
     <div class="ea-zm-more" id="eaZmMore"><p class="tiny muted">詳しい説明を読み込んでいます…</p></div>
     <div class="mt-btns"><button type="button" class="mt-close" id="eaZmX">戻る</button></div></div>`;
@@ -18264,7 +18264,7 @@ function ppOld(p,x){ const A=PP_ACTS[p.kind]||PP_ACTS.dog; return x.pose||A[ppH(
   const F=mpFeed; mpFeed=function(i){ const p=mpGet(); if(p&&!mpGone(p)){ p.la={ k:'food', t:Date.now() }; mpSet(p); } F(i); };
   mpPhoto=function(){ const p=mpGet(); if(!p||mpGone(p)) return; const st=mpStage(p), a=mpAge(p), t=new Date(); const pose=ppPhoto(p);
     p.photos=p.photos||[]; p.photos.push({ t:Date.now(), k:st[1], pose, c:`${t.getFullYear()}年${t.getMonth()+1}月${t.getDate()}日・うちに来て${mpDays(p)}日目・${Math.floor(a)}歳（${st[0]}）・${ppTxt(p.kind,pose)}` }); if(p.photos.length>60) p.photos=p.photos.slice(-60);
-    p.msg=`パシャ！ ${p.name}の写真を、アルバムに残しました。（${ppTxt(p.kind,pose)}）`; mpLog(p,`写真をとった（${st[0]}のころ）。`,'photo'); mpSet(p); mpOpen(); try{ window.lbShotBar&&lbShotBar(()=>document.querySelector('figure.mp-ph svg')); }catch(_){} }; }
+    p.msg=`パシャ！ ${p.name}の写真を、アルバムに残しました。（${ppTxt(p.kind,pose)}）`; mpLog(p,`写真をとった（${st[0]}のころ）。`,'photo'); mpSet(p); mpOpen(); try{ window.lbShotBar&&lbShotBar(()=>window.lbShare2&&lbShare2.albLatest('pet')); }catch(_){} }; }
 // Channel の部屋の絵にいるペットも、いまの姿勢で
 { const SS=sceneState; sceneState=function(P,L,age){ const o=SS(P,L,age); try{ const p=mpGet(); if(o&&o.petB&&p&&o.petB===p.breed) o.petPose=Object.assign({},ppAct(p.kind,ppNow(p)),{ g:mpGrowK(p) }); if(o&&o.petB&&p&&o.petB===p.breed) o.petSpot=ppSpot(p,o.petPose); }catch(e){} return o; }; }
 // ペットは、部屋のあちこちを移動する（3分ごとに場所が変わる。寝ているときは、あまり動かない）
