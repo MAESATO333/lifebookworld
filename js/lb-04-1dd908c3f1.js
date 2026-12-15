@@ -1730,6 +1730,9 @@ function hsTripOpen(){ try{ rvCss(); }catch(e){} let home=rvGet(K_HSHOME,null), 
 window.hsTripOpen=hsTripOpen;
 window.lbVehicles={ list:lbVList, g:lbVG, svg:lbVSvg, pick:lbVPick, rented:lbVRented, look:rvRandLook, person:(x,y,look,o)=>rvPerson(x,y,look,o||{}), GROUND:G, WATER:W };
 window.ridesOpen=ridesOpen;
+/* v178.267 MITSUさん「お店に入って、じゃなくて すぐ乗る！」：お店の前から、借りている乗り物にすぐ乗る（写真）・すぐ飛ぶ */
+window.rvRideInfo=function(){ try{ rvSweep(); return rvRides().map(r=>{ const T=rvType(r.cat,r.type), C=rvCat(r.cat); return T&&C?{ n:T.n, e:C.e, fly:!!C.fly }:null; }).filter(Boolean); }catch(e){ return []; } };
+window.rvRideNow=function(i,kind){ try{ rvCss(); rvSweep(); const r=rvRides()[i|0]; if(!r) return false; if(kind==='fly'&&rvCat(r.cat).fly) rvFly(r); else rvShoot(r); return true; }catch(e){ try{ console.warn('[すぐ乗る]',e); }catch(_){} return false; } };
 window.lbRvDel=function(x){ const J=JSON.stringify(x); rvSet(K_ALB,rvGet(K_ALB,[]).filter(y=>JSON.stringify(y)!==J)); };
 window.lbRvAlb=function(){ const a=rvGet(K_ALB,[]); return Array.isArray(a)?a.filter(x=>x&&rvType(x.cat,x.type)):[]; };
 window.lbRvPhoto=function(x){ rvCss(); const T=rvType(x.cat,x.type); return { svg:rvPhotoSVG(Object.assign({ still:1 },x)), n:T?T.n:'' }; };

@@ -71,7 +71,7 @@ function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelec
   addEventListener('load',function(){ setTimeout(full,1200); }); setTimeout(full,6000); })();
 </script>
 <style id="lbLzCss">/* v178.188 まだ作っていない所も、暗い空白に見えないように */ .lb-lz{ background:linear-gradient(135deg,rgba(255,143,171,.10),rgba(140,170,255,.10)); border-radius:14px; }</style>
-<meta name="lifebook-version" content="v178.266">
+<meta name="lifebook-version" content="v178.267">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -1044,10 +1044,10 @@ window.lbFrAsk=function(){ try{ var ua=navigator.userAgent||'';
 (function(){ try{ var h=location.hash||''; if(!/friend=/.test(h)||!window.lbFrAsk()) return; window.__lbFrPend=h; history.replaceState(null,'',location.pathname+location.search); }catch(e){} })();
 </script>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-085532b5ba.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-01-f0f2619ecb.js" charset="utf-8" data-lbsplit="01"></script>
 <script src="js/lb-02-980d2e1985.js" charset="utf-8" data-lbsplit="02"></script>
 <script src="js/lb-03-3683aac110.js" charset="utf-8" data-lbsplit="03"></script>
-<script src="js/lb-04-18e0715711.js" charset="utf-8" data-lbsplit="04"></script>
+<script src="js/lb-04-1dd908c3f1.js" charset="utf-8" data-lbsplit="04"></script>
 <script>
 /* v178.133（MITSUさん 2026-11-22 OK）：LIFE BOOK レンタル（Higher Self 専用のレンタル屋さん）。🔑 乗り物 → まずお店の前 → 「お店に入る」でカタログ。借りた乗り物はお店の裏（車庫・格納庫・桟橋）にあずける */
 (function(){
@@ -1101,18 +1101,22 @@ const css=`.lbr{position:fixed;inset:0;z-index:2147483000;background:rgba(40,30,
 .lbr-btn{border:0;background:#FF6F9C;color:#fff;font:inherit;font-weight:800;border-radius:999px;padding:12px 18px;min-height:46px;box-shadow:0 3px 0 #D85878;cursor:pointer;font-size:16px}
 .lbr-sub{background:#fff;color:#C2476B;border:2px solid #FFB3C8;box-shadow:none;padding:8px 14px;min-height:40px;font-size:14px}
 .lbr-scene{border-radius:16px;overflow:hidden;border:2px solid #FFD0DE}.lbr p{font-size:14.5px;line-height:1.6;color:#5A3A48;margin:10px 2px}
-.lbr-go{display:flex;flex-direction:column;gap:10px;margin-top:12px}`;
+.lbr-go{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.lbr-now{font-size:19px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2}.lbr-now small{font-size:13px;font-weight:700;opacity:.95}
+.lbr-fly{background:#5AA9E6;box-shadow:0 3px 0 #3E86C0}`;
 let st=null; function addCss(){ if(st) return; st=document.createElement('style'); st.textContent=css; document.head.appendChild(st); }
 const _open=ridesOpen;
-window.lbrOpen=function(){ addCss(); const n=rides().length; const el=document.createElement('div'); el.className='lbr'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','LIFE BOOK レンタル');
+window.lbrOpen=function(){ addCss(); const n=rides().length; const RI=typeof window.rvRideInfo==='function'?window.rvRideInfo():[]; /* v178.267 すぐ乗る！ */
+  const now=()=>RI.map((x,i)=>`<button class="lbr-btn lbr-now" data-now="${i}" type="button">🔑 すぐ乗る！<small>${x.e} ${x.n}</small></button>${x.fly?`<button class="lbr-btn lbr-fly" data-fly="${i}" type="button">✈️ すぐ飛ぶ！</button>`:''}`).join(''); const el=document.createElement('div'); el.className='lbr'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','LIFE BOOK レンタル');
   el.innerHTML=`<div class="lbr-in"><div class="lbr-top"><b>🔑 LIFE BOOK レンタル</b><button class="lbr-btn lbr-sub" data-x="1" type="button">← 戻る</button></div>
 <div class="lbr-scene">${lbrShopSVG()}</div>
 <p>Higher Self だけが来られる、乗り物のレンタル屋さんです。車・バイク・自転車・飛行機・ヘリ・船・ヨット・潜水艦を、本物にある形と色から借りられます（UFO はレンタル準備中）。</p>
 <p>借りた乗り物は、お店の裏の<b>車庫・格納庫・桟橋</b>にあずかります。いまあずけている乗り物：<b>${n}台</b>（1人1台・1週間）</p>
-<div class="lbr-go"><button class="lbr-btn" data-in="1" type="button">🚪 お店に入って、乗り物を見る</button><button class="lbr-btn lbr-sub" data-x="1" type="button">← Life Home に戻る</button></div></div>`;
+<div class="lbr-go">${now()}<button class="lbr-btn${RI.length?' lbr-sub':''}" data-in="1" type="button">🚪 お店に入って、乗り物を見る</button><button class="lbr-btn lbr-sub" data-x="1" type="button">← Life Home に戻る</button></div></div>`;
   document.body.appendChild(el); document.documentElement.style.overflow='hidden';
   const close=()=>{ el.remove(); document.documentElement.style.overflow=''; };
-  el.addEventListener('click',e=>{ if(e.target.closest('[data-x]')) close(); if(e.target.closest('[data-in]')){ close(); lbrStat('enter'); _open(); } }); lbrStat('visit'); };
+  el.addEventListener('click',e=>{ if(e.target.closest('[data-x]')) close(); if(e.target.closest('[data-in]')){ close(); lbrStat('enter'); _open(); }
+    const nb=e.target.closest('[data-now],[data-fly]'); if(nb&&typeof window.rvRideNow==='function'){ const fl=nb.hasAttribute('data-fly'); close(); window.rvRideNow(+(fl?nb.dataset.fly:nb.dataset.now),fl?'fly':''); } }); lbrStat('visit'); };
 window.ridesOpen=function(){ try{ lbrOpen(); }catch(e){ _open(); } }; // 🔑乗り物のボタンは、まずお店の前へ
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; const m=document.querySelector('.lbr'); if(m&&!document.querySelector('.rvx-modal')){ m.remove(); document.documentElement.style.overflow=''; } });
 // ---- お店に来た数（管理者ページ用）。名前は送らない。visit・enter は1人1日1回、rent は借りるたび。ev に t:'s'（ルール v192）。送れない時は端末にためておく ----
@@ -1530,8 +1534,8 @@ const c=document.createElement('style'); c.textContent=`.frp-in{ text-align:left
 .frp-x{ display:block; margin:10px auto 0; font:inherit; font-size:14px; padding:8px 18px; border-radius:999px; border:1.5px solid #E3D3DA; background:#fff; color:#7A6A72; cursor:pointer; } .frd-who{ margin:6px 0 0; font-size:13px; line-height:1.7; padding:6px 10px; border-radius:10px; background:#F2F8FF; color:#2F4E6E; } .frp-paste{ margin:4px 0 8px; }`; document.head.appendChild(c);
 }catch(e){ try{ console.warn('[frPick]',e); }catch(_){} } })();
 </script>
-<script src="alien/alien.js?v=v178.266" defer></script>
-<script src="season/season.js?v=v178.266" defer></script>
+<script src="alien/alien.js?v=v178.267" defer></script>
+<script src="season/season.js?v=v178.267" defer></script>
 <script>
 /* v178.142（MITSUさん 2026-11-23「季節のイベント、すぐ実装してほしい」）：お正月・節分・ひな祭り・こどもの日・七夕・ハロウィン・クリスマスの期間だけ、
    Life Home に小さなお知らせ、空と街に飾り、ペットに季節の帽子。行事は Channel の生まれた国と家族の宗教で決まる（MITSUさん「生まれた地域に合わせて」）。絵と動きは season/season.js（別ファイル）。期間でない日は何もしない */
