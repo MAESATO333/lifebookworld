@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.276';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.277';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -21783,7 +21783,7 @@ function prRunHTML(){ const L=prPets(); _prL=L; if(!L.length) return ''; const a
   const lanes=[[],[],[]]; all.forEach(p=>{ const fast=gsHash(p.s+'|sp')%5===0; const ln=fast?2:(lanes[0].length<=lanes[1].length?0:1); if(lanes[ln].length<per) lanes[ln].push(p); else if(lanes[1-Math.min(ln,1)].length<per) lanes[1-Math.min(ln,1)].push(p); });
   const tot=lanes[0].length+lanes[1].length+lanes[2].length; _prF=Math.max(1,tot*(W/(W+140))/4.5); /* v178.5：もっと頻繁に出てくるように 3.5→4.5 */ const base=Math.max(16,per*2.6)*_prF; let h=''; /* v175f：画面に一度に見えるのは3〜4匹。1周のうち 1/_prF の時間で走りぬけ、のこりは外で待つ（全員が順番に出る） */
   lanes.forEach((A,ln)=>A.forEach((p,k)=>{ h+=prOne(p,ln,k,A.length,base); }));
-  return `<div class="pr-run" aria-label="知り合いのペットたち">${prParkSVG()}${h}<span class="pr-tip">👆 ペットを押すと、そのペットのことが見られます</span><button type="button" class="pk-snsb lbfs" data-pksnap="sns" aria-label="公園の写真をとって SNS に出す">🩵 友だちにシェア</button><button type="button" class="pk-snapb" data-pksnap="1" aria-label="公園の写真をとる">📷 写真</button></div>`; }
+  return `<div class="pr-run" aria-label="知り合いのペットたち">${prParkSVG()}${h}<span class="pr-tip">👆 ペットを押すと、そのペットのことが見られます</span></div><div class="pk-bar"><button type="button" class="pk-snsb lbfs" data-pksnap="sns" aria-label="公園の写真をとって 友だちにシェア">🩵 友だちにシェア</button><button type="button" class="pk-snapb" data-pksnap="1" aria-label="公園の写真をとる">📷 写真</button></div>`; }
 // 電光掲示板：さいきんのおしゃべりを、つなげて流す（1周ごとに、新しいおしゃべりに入れかえる）
 function prTickText(){ try{ if(typeof pcEnsure==='function') pcEnsure(); if((!_pcLog||!_pcLog.length)&&typeof pcHTML==='function') pcHTML(); }catch(e){}
   const L=(typeof _pcLog!=='undefined'&&_pcLog||[]).slice(0,10); return L.map(x=>`<span class="pr-m"><i>${(typeof PC_EMO!=='undefined'&&PC_EMO[x.p.k])||'🐾'}</i><b>${esc(x.p.n)}</b>「${esc(x.t)}」</span>`).join(''); }
