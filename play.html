@@ -71,7 +71,7 @@ function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelec
   addEventListener('load',function(){ setTimeout(full,1200); }); setTimeout(full,6000); })();
 </script>
 <style id="lbLzCss">/* v178.188 まだ作っていない所も、暗い空白に見えないように */ .lb-lz{ background:linear-gradient(135deg,rgba(255,143,171,.10),rgba(140,170,255,.10)); border-radius:14px; }</style>
-<meta name="lifebook-version" content="v178.268">
+<meta name="lifebook-version" content="v178.269">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -1044,8 +1044,8 @@ window.lbFrAsk=function(){ try{ var ua=navigator.userAgent||'';
 (function(){ try{ var h=location.hash||''; if(!/friend=/.test(h)||!window.lbFrAsk()) return; window.__lbFrPend=h; history.replaceState(null,'',location.pathname+location.search); }catch(e){} })();
 </script>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-85f1e8d51f.js" charset="utf-8" data-lbsplit="01"></script>
-<script src="js/lb-02-980d2e1985.js" charset="utf-8" data-lbsplit="02"></script>
+<script src="js/lb-01-b1ef736148.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-02-0f2516c131.js" charset="utf-8" data-lbsplit="02"></script>
 <script src="js/lb-03-3683aac110.js" charset="utf-8" data-lbsplit="03"></script>
 <script src="js/lb-04-b61857a0aa.js" charset="utf-8" data-lbsplit="04"></script>
 <script>
@@ -1213,29 +1213,57 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 </script>
 <script src="js/lb-05-8d5b2ffa65.js" charset="utf-8" data-lbsplit="05"></script>
 <script>
+// ===== v178.269 乗り物の写真を、友だちの Higher Self に送る（MITSUさん 2026-12-16「撮影した写真を higher self に送る仕組み作って！」） =====
+// 送り方はお花・Gateway の写真と同じ（ids/{友だち}/photo、p の先頭 'RV1:'、1人に1日10枚まで合わせて）。ルールの変更なし。Higher Self の姿は受けとった人の姿になってしまうので、送る写真には入れない。
+const RV_GOT='rv.got', RV_SEEN='rv.seen'; let _rvTo=null, _rvX=null;
+function rvPack(x){ const o={}; ['cat','type','col','bg','tod','look','age','place','scene','code','e','name','d','at','v'].forEach(k=>{ if(x[k]!=null) o[k]=x[k]; }); o.hs=0; return o; }
+function rvSendOpen(x,msg){ if(x) _rvX=x; x=_rvX; if(!x||typeof gsZoomOpen!=='function') return; const fr=typeof flFriends==='function'?flFriends():[]; if(_rvTo==null||!fr.some(f=>f.id===_rvTo)) _rvTo=fr[0]?fr[0].id:null;
+  let art=''; try{ art=window.lbRvPhoto(rvPack(x)).svg; }catch(e){}
+  gsZoomOpen(`<div class="gw-send"><h3 class="gsz-h">💌 乗り物の写真を、Higher Self に送る</h3><div style="border-radius:14px;overflow:hidden;margin:6px 0">${art}</div>
+    ${fr.length?`<p class="tiny muted">だれに送りますか？</p><div class="gw-tos">${fr.map(f=>`<button type="button" class="mp-w${f.id===_rvTo?' on':''}" data-rvto="${esc(f.id)}">${esc(f.by||'友だち')}さん</button>`).join('')}</div><div class="np-row"><button type="button" class="mp-btn" data-rvgo="1">💌 送る</button></div>`:'<p>まだ友だちがいません。「友だちに紹介」から、友だちとつながると送れます。</p>'}
+    ${msg?`<p class="gw-msg">${esc(msg)}</p>`:''}<p class="tiny muted">1人の友だちに送れる写真は、1日10枚までです（お花・Gateway の写真と合わせて）。</p>${typeof hsAlbOpen==='function'?'<div class="np-row"><button type="button" class="linkish" data-hsago="ride">📒 アルバムに戻る</button></div>':''}</div>`); }
+async function rvSend(){ const x=_rvX; if(!x) return; const fr=(typeof flFriends==='function'?flFriends():[]).find(f=>f.id===_rvTo); if(!fr) return rvSendOpen(null,'だれに送るか、選んでください。');
+  const p='RV1:'+JSON.stringify(rvPack(x)); if(p.length>1400) return rvSendOpen(null,'この写真は大きすぎて、送れませんでした。');
+  const b=document.querySelector('[data-rvgo]'); if(b){ b.disabled=true; b.textContent='おくっています…'; }
+  if(!(typeof flOn==='function'&&flOn())&&!(typeof fbWaitOn==='function'&&await fbWaitOn(15000))) return rvSendOpen(null,'いまサーバーにつながるのを待っています。少しあとで、もう一度押してください。');
+  const sent=store.get('fl.phSent',{}), key=fr.id+'|'+flDay(), n=(sent[key]||0)+1; if(n>FL_PH_DAYMAX) return rvSendOpen(null,`${fr.by||'友だち'}さんには、今日はもう${FL_PH_DAYMAX}枚送りました。また明日ね。`);
+  const me=myId(), by=String(store.get(KEY_ME,'')||'').slice(0,20), id=me+'_'+flDay()+'_'+n;
+  try{ await Promise.race([FB.D.setDoc(FB.D.doc(FB.db,'ids',String(fr.id),'photo',id),{ from:me, by, p, m:'', t:Date.now() }),new Promise((_,ng)=>setTimeout(()=>ng(new Error('timeout')),15000))]);
+    const keep={}; Object.keys(sent).filter(k=>k.endsWith(flDay())).forEach(k=>keep[k]=sent[k]); keep[key]=n; store.set('fl.phSent',keep);
+    rvSendOpen(null,`${fr.by||'友だち'}さんに、乗り物の写真を送りました💌`); }
+  catch(err){ rvSendOpen(null,String(err&&err.code||'').includes('permission')?'まだ写真は送れません（サーバーの準備中です）。':'うまく送れませんでした。少しあとで、もう一度試してね。'); } }
+function rvRecv(docId,x){ try{ const seen=store.get(RV_SEEN,[])||[]; if(seen.includes(docId)) return; store.set(RV_SEEN,seen.concat([docId]).slice(-300));
+  const o=JSON.parse(String(x.p).slice(4)); if(!o||typeof o!=='object'||!o.cat||!o.type) return; o.hs=0;
+  const by=String(x.by||'友だち').slice(0,20); store.set(RV_GOT,(store.get(RV_GOT,[])||[]).concat([{ id:docId, x:o, fromBy:by, t:+x.t||Date.now() }]).slice(-40));
+  try{ if(typeof pgToast==='function') pgToast(`${by}さんから、乗り物の写真が届きました💌（📒 アルバムで見られます）`); }catch(_){} try{ if(typeof lbnRefresh==='function') lbnRefresh(); }catch(_){} }catch(e){} }
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-rvto],[data-rvgo]'); if(!t) return; e.preventDefault(); e.stopPropagation();
+  if(t.dataset.rvto!=null){ _rvTo=t.dataset.rvto; rvSendOpen(); return; } if(!t.disabled) rvSend(); },true);
+</script>
+<script>
 // ===== v178.112 アルバムをひとつに（MITSUさん 2026-11-19「一つのアルバムにして、全て同じ場所に」） =====
 // 届いた写真（お花・Gateway）も 📒 アルバムに。大きく見た時に「💌 送る」「📤 SNS にシェア」「この写真を消す」。ほかのアルバムの入口は、ぜんぶここを開く。
 (function(){
 if(typeof hsAlbItems!=='function') return;
-try{ HSA_TY.flg='💐 お花'; HSA_TY.gwg='🌊 Gateway'; }catch(e){}
+try{ HSA_TY.flg='💐 お花'; HSA_TY.gwg='🌊 Gateway'; HSA_TY.rvg='🚲 乗り物'; }catch(e){}
 { const AI=hsAlbItems; hsAlbItems=function(){ const L=AI.apply(this,arguments);
   try{ (store.get(KEY_FLPHGOT,[])||[]).forEach(x=>{ if(x) L.push({ ty:'flg', t:+x.t||0, x }); }); }catch(e){}
   try{ (store.get(GW_GOT,[])||[]).forEach(x=>{ if(x&&x.rec) L.push({ ty:'gwg', t:+x.t||0, x }); }); }catch(e){}
+  try{ if(typeof RV_GOT!=='undefined') (store.get(RV_GOT,[])||[]).forEach(x=>{ if(x&&x.x) L.push({ ty:'rvg', t:+x.t||0, x }); }); }catch(e){}
   return L.sort((a,b)=>b.t-a.t); }; }
-{ const HA=hsAlbArt; hsAlbArt=function(it){ try{ if(it&&it.ty==='flg') return flPhotoSVG(it.x); if(it&&it.ty==='gwg') return gwPhHTML('g:'+it.x.id); }catch(e){} return HA.apply(this,arguments); }; }
-{ const HC=hsAlbCap; hsAlbCap=function(it){ if(it&&(it.ty==='flg'||it.ty==='gwg')){ const x=it.x; let c='💌 '+esc(String(x.fromBy||'友だち').slice(0,20))+'さんから';
-    try{ if(it.ty==='flg'&&typeof flPhCap==='function') c+='・'+esc(String(flPhCap(x)).slice(0,40)); if(it.ty==='gwg'&&x.rec&&x.rec.s&&x.rec.s.length) c+='・🎬 動く写真'; }catch(e){}
+{ const HA=hsAlbArt; hsAlbArt=function(it){ try{ if(it&&it.ty==='rvg') return window.lbRvPhoto(it.x.x).svg; if(it&&it.ty==='flg') return flPhotoSVG(it.x); if(it&&it.ty==='gwg') return gwPhHTML('g:'+it.x.id); }catch(e){} return HA.apply(this,arguments); }; }
+{ const HC=hsAlbCap; hsAlbCap=function(it){ if(it&&(it.ty==='flg'||it.ty==='gwg'||it.ty==='rvg')){ const x=it.x; let c='💌 '+esc(String(x.fromBy||'友だち').slice(0,20))+'さんから';
+    try{ if(it.ty==='rvg'){ const n=window.lbRvPhoto(it.x.x).n; if(n) c+='・'+esc(n); } if(it.ty==='flg'&&typeof flPhCap==='function') c+='・'+esc(String(flPhCap(x)).slice(0,40)); if(it.ty==='gwg'&&x.rec&&x.rec.s&&x.rec.s.length) c+='・🎬 動く写真'; }catch(e){}
     return `<b>${HSA_TY[it.ty]}</b>${it.t?` <small>${hsAlbDate(it.t)}</small>`:''}<br>${c}`; } return HC.apply(this,arguments); }; }
-{ const HL=hsAlbList; hsAlbList=function(){ if(_hsaF==='fl') return _hsaL.filter(it=>it.ty==='fl'||it.ty==='flg'); if(_hsaF==='gw') return _hsaL.filter(it=>it.ty==='gw'||it.ty==='gwg'); return HL.apply(this,arguments); }; }
+{ const HL=hsAlbList; hsAlbList=function(){ if(_hsaF==='fl') return _hsaL.filter(it=>it.ty==='fl'||it.ty==='flg'); if(_hsaF==='gw') return _hsaL.filter(it=>it.ty==='gw'||it.ty==='gwg'); if(_hsaF==='ride') return _hsaL.filter(it=>it.ty==='ride'||it.ty==='rvg'); return HL.apply(this,arguments); }; }
 // 開いたら、届いた写真の「新しい」しるしを消す（前は「花束アルバム」を開くと消えた）
 { const HO=hsAlbOpen; hsAlbOpen=function(){ const r=HO.apply(this,arguments); try{ store.set('fl.phViewedT',Date.now()); if(typeof mqBadgeSync==='function') setTimeout(mqBadgeSync,0); if(typeof flRefreshTile==='function') setTimeout(flRefreshTile,0); }catch(e){} return r; }; }
 window.hsAlbGo=function(f){ try{ const fl=document.getElementById('flDlg'); if(fl&&!fl.hidden&&typeof flClose==='function') flClose(); }catch(e){} _hsaF=f&&HSA_F.some(x=>x[0]===f)?f:'all'; _hsaN=24; hsAlbOpen(true); };
 // 大きく見た時のボタン
 function isMov(it){ const r=it.ty==='gw'?it.x:it.ty==='gwg'?it.x.rec:null; return !!(r&&r.s&&r.s.length); }
 function actHTML(it,i){ const b=[];
-  if(it.ty==='fl'||it.ty==='gw') b.push(`<button type="button" class="mp-btn" data-hsaact="send" data-i="${i}">💌 Higher Self に送る</button>`);
+  if(it.ty==='fl'||it.ty==='gw'||it.ty==='ride') b.push(`<button type="button" class="mp-btn" data-hsaact="send" data-i="${i}">💌 Higher Self に送る</button>`);
   b.push(isMov(it)?'<button type="button" class="mp-btn" data-gwmovie=".hsa-big">📤 SNS にシェア・保存</button>':'<button type="button" class="mp-btn" data-lbshare=".hsa-big">📤 SNS にシェア</button>');
-  if(['pet','house','machi','ride','gw','gwg','fl','flg'].includes(it.ty)) b.push(`<button type="button" class="linkish hsa-del" data-hsaact="del" data-i="${i}">この写真を消す</button>`);
+  if(['pet','house','machi','ride','rvg','gw','gwg','fl','flg'].includes(it.ty)) b.push(`<button type="button" class="linkish hsa-del" data-hsaact="del" data-i="${i}">この写真を消す</button>`);
   return `<div class="hsa-act">${b.join('')}</div>`; }
 { const HB=hsAlbBig; hsAlbBig=function(i){ const r=HB.apply(this,arguments); try{ const it=_hsaL[i], box=document.querySelector('#gsZoom .hsa-big'); if(it&&box){ const nv=box.querySelector('.pa-nav'); if(nv) nv.insertAdjacentHTML('beforebegin',actHTML(it,i)); } }catch(e){} return r; }; }
 function delIt(it){ const x=it.x;
@@ -1243,6 +1271,7 @@ function delIt(it){ const x=it.x;
   else if(it.ty==='machi'){ if(window.lbMb&&window.lbMb.del) window.lbMb.del(x); }
   else if(it.ty==='ride'){ if(window.lbRvDel) window.lbRvDel(x); }
   else if(it.ty==='gw'){ const a=gwAlbum().filter(r=>String(r.t)!==String(x.t)); localStorage.setItem('hitotsu.gwAlbum',JSON.stringify(a)); }
+  else if(it.ty==='rvg'){ store.set(RV_GOT,(store.get(RV_GOT,[])||[]).filter(g=>g&&g.id!==x.id)); }
   else if(it.ty==='gwg'){ store.set(GW_GOT,(store.get(GW_GOT,[])||[]).filter(g=>g&&g.id!==x.id)); }
   else if(it.ty==='fl'){ store.set(KEY_FLALB,(store.get(KEY_FLALB,[])||[]).filter(y=>!(y&&y.t===x.t))); }
   else if(it.ty==='flg'){ const J=JSON.stringify(x); store.set(KEY_FLPHGOT,(store.get(KEY_FLPHGOT,[])||[]).filter(y=>JSON.stringify(y)!==J)); } }
@@ -1253,6 +1282,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
     try{ delIt(it); }catch(err){} try{ pgToast('写真を消しました'); }catch(_){} hsAlbOpen(true); return; }
   if(t.dataset.hsaact==='send'){
     if(it.ty==='gw'){ gwSendOpen(String(it.x.t)); return; }
+    if(it.ty==='ride'){ rvSendOpen(it.x); return; }
     if(it.ty==='fl'){ const L=store.get(KEY_FLALB,[])||[]; const k=L.findIndex(y=>y&&y.t===it.x.t); if(k<0) return; gsZoomClose(); _flPhSend=k; _flPhTo=''; _flPhTos=null; _flPhMsg=''; _flPhH=null; _flMsg=''; flOpen('phsend'); try{ document.querySelector('#flDlg .fl-in').scrollTop=0; }catch(_){} return; } } },true);
 // サイトの Gateway の「📒 アルバム」から来た時（play.html#hsalb=gw）
 function hsHash(){ const m=/[#&]hsalb=?(\w*)/.exec(location.hash||''); if(!m) return; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} setTimeout(()=>window.hsAlbGo(m[1]||'all'),300); }
@@ -1534,8 +1564,8 @@ const c=document.createElement('style'); c.textContent=`.frp-in{ text-align:left
 .frp-x{ display:block; margin:10px auto 0; font:inherit; font-size:14px; padding:8px 18px; border-radius:999px; border:1.5px solid #E3D3DA; background:#fff; color:#7A6A72; cursor:pointer; } .frd-who{ margin:6px 0 0; font-size:13px; line-height:1.7; padding:6px 10px; border-radius:10px; background:#F2F8FF; color:#2F4E6E; } .frp-paste{ margin:4px 0 8px; }`; document.head.appendChild(c);
 }catch(e){ try{ console.warn('[frPick]',e); }catch(_){} } })();
 </script>
-<script src="alien/alien.js?v=v178.268" defer></script>
-<script src="season/season.js?v=v178.268" defer></script>
+<script src="alien/alien.js?v=v178.269" defer></script>
+<script src="season/season.js?v=v178.269" defer></script>
 <script>
 /* v178.142（MITSUさん 2026-11-23「季節のイベント、すぐ実装してほしい」）：お正月・節分・ひな祭り・こどもの日・七夕・ハロウィン・クリスマスの期間だけ、
    Life Home に小さなお知らせ、空と街に飾り、ペットに季節の帽子。行事は Channel の生まれた国と家族の宗教で決まる（MITSUさん「生まれた地域に合わせて」）。絵と動きは season/season.js（別ファイル）。期間でない日は何もしない */
