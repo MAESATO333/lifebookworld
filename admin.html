@@ -316,12 +316,20 @@ async function hlLoad(){ const { collection, getDocs }=D; const box=$('#hlList')
     const rows=[]; snap.forEach(x=>{ const d=x.data()||{}; const k=Array.isArray(d.k)?d.k:[]; if(k.some(Boolean)) rows.push({ id:x.id, by:d.by||'（名前なし）', nm:NM[x.id]||'', k, g:Array.isArray(d.g)?d.g:[], ok:d.ok===true, t:+d.t||0, one:ONE[x.id]||'' }); });
     try{ const S=await oneSeed(rows,os); rows.forEach(r=>{ if(!r.one&&S[r.id]) r.one=S[r.id]; }); }catch(e){} /*v178.216 同じ氏名の人生を、管理ページから1つの一覧にまとめる*/
     rows.sort((a,b)=>((a.one==='zz')-(b.one==='zz'))||(a.ok-b.ok)||(b.t-a.t));
-    const what=r=>['上級ヒーリング 修了生','研究科 修了生','ワーク 現役生'].map((L,i)=>r.k[i]?L+(i<2?(r.g[i]?' '+r.g[i]+'期':''):' 研究科9期'):'').filter(Boolean).join('<br>');
-    const wait=rows.filter(r=>!r.ok&&r.one!=='zz').length;
-    box.innerHTML=rows.length?'<p class="sub">確認待ち '+wait+'人・承認ずみ '+(rows.length-wait)+'人</p><div class="tablewrap"><table><tr><th>LIFE BOOK の名前</th><th>氏名</th><th>内容</th><th>状態</th></tr>'+rows.map(r=>'<tr'+(r.one==='zz'?' style="opacity:.5"':'')+'><td>'+esc(r.by)+(r.one==='zz'?'<br><small>🌙 選ばれなかった人生（お休み）</small>':r.one==='pick'?'<br><small>✅ 本人が選んだ人生</small>':r.one==='wait'?'<br><small>⏳ 同じ氏名の人生あり・まだ選んでいない</small>':'')+'</td><td>'+esc(r.nm||'（未入力）')+'</td><td>'+what(r)+'</td><td>'+(r.ok?'✅ 承認ずみ<br><button class="btn" type="button" data-hlok="'+esc(r.id)+'" data-v="0" style="font-size:12px;padding:4px 10px;margin-top:4px">取り消す</button>':'<button class="btn" type="button" data-hlok="'+esc(r.id)+'" data-v="1" style="font-size:13px;padding:6px 12px">承認する</button>')+'</td></tr>').join('')+'</table></div>':'<p class="empty">まだいません</p>';
+    HLR=rows; hlDraw();
   }catch(e){ box.innerHTML='<p class="empty">読みこめませんでした（'+esc(e.code||e.message)+'）。ルール v195 を公開すると見られます。</p>'; }
   finally{ btn.disabled=false; } }
-async function hlOk(b){ const { doc, setDoc }=D; b.disabled=true; try{ await setDoc(doc(db,'hl',b.dataset.hlok),{ ok:b.dataset.v==='1' },{ merge:true }); hlLoad(); }catch(e){ b.disabled=false; b.textContent='できませんでした'; } }
+/*2026-12-15 承認・取り消しの時は一覧を消さずに、その行だけ書きかえる（読みなおさない・並びも動かさない）*/
+let HLR=[];
+const hlCell=r=>r.ok?'✅ 承認ずみ<br><button class="btn" type="button" data-hlok="'+esc(r.id)+'" data-v="0" style="font-size:12px;padding:4px 10px;margin-top:4px">取り消す</button>':'<button class="btn" type="button" data-hlok="'+esc(r.id)+'" data-v="1" style="font-size:13px;padding:6px 12px">承認する</button>';
+const hlCount=()=>{ const wait=HLR.filter(r=>!r.ok&&r.one!=='zz').length; return '確認待ち '+wait+'人・承認ずみ '+(HLR.length-wait)+'人'; };
+function hlDraw(){ const box=$('#hlList'), rows=HLR;
+    const what=r=>['上級ヒーリング 修了生','研究科 修了生','ワーク 現役生'].map((L,i)=>r.k[i]?L+(i<2?(r.g[i]?' '+r.g[i]+'期':''):' 研究科9期'):'').filter(Boolean).join('<br>');
+    box.innerHTML=rows.length?'<p class="sub" id="hlCnt">'+hlCount()+'</p><div class="tablewrap"><table><tr><th>LIFE BOOK の名前</th><th>氏名</th><th>内容</th><th>状態</th></tr>'+rows.map(r=>'<tr'+(r.one==='zz'?' style="opacity:.5"':'')+'><td>'+esc(r.by)+(r.one==='zz'?'<br><small>🌙 選ばれなかった人生（お休み）</small>':r.one==='pick'?'<br><small>✅ 本人が選んだ人生</small>':r.one==='wait'?'<br><small>⏳ 同じ氏名の人生あり・まだ選んでいない</small>':'')+'</td><td>'+esc(r.nm||'（未入力）')+'</td><td>'+what(r)+'</td><td data-hlc="'+esc(r.id)+'">'+hlCell(r)+'</td></tr>').join('')+'</table></div>':'<p class="empty">まだいません</p>'; }
+async function hlOk(b){ const { doc, setDoc }=D; const id=b.dataset.hlok, v=b.dataset.v==='1'; if(b.disabled) return; b.disabled=true; const t0=b.textContent; b.textContent='保存中…';
+  try{ await setDoc(doc(db,'hl',id),{ ok:v },{ merge:true });
+    const r=HLR.find(x=>x.id===id); if(r) r.ok=v; const td=b.closest('td'); if(td&&r) td.innerHTML=hlCell(r)+'<br><small style="color:#2a8a4a">'+(v?'承認しました':'取り消しました')+'</small>'; const c=$('#hlCnt'); if(c) c.textContent=hlCount(); }
+  catch(e){ b.disabled=false; b.textContent=t0; const td=b.closest('td'); if(td){ const m=document.createElement('small'); m.style.cssText='display:block;color:#c0392b'; m.textContent='できませんでした（'+(e.code||e.message)+'）もう一度押してください'; td.appendChild(m); } } }
 document.addEventListener('click',e=>{ if(e.target&&e.target.id==='hlBtn') hlLoad(); const b=e.target&&e.target.closest&&e.target.closest('[data-hlok]'); if(b) hlOk(b); });
 
 // ---- お問い合わせ（contact/{auto} = { nm, em, kind, body, at }） ----
