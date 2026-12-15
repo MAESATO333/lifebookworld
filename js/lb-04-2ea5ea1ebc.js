@@ -1246,11 +1246,69 @@ function rvTod(tz){ let h=new Date().getHours(); try{ if(tz) h=+new Intl.DateTim
 const RV_SKY={ morning:['#F7C6A3','#FDEBD8'], day:['#8FD0F5','#E6F6FF'], evening:['#F28B6B','#F9D2A0'], night:['#1F2B55','#46507E'] };
 function rvCloud(x,y,k,op){ return `<g opacity="${op||.95}" fill="#FFFFFF"><ellipse cx="${F(x)}" cy="${F(y)}" rx="${F(22*k)}" ry="${F(9*k)}"/><circle cx="${F(x-9*k)}" cy="${F(y-5*k)}" r="${F(9*k)}"/><circle cx="${F(x+7*k)}" cy="${F(y-8*k)}" r="${F(11*k)}"/></g>`; }
 function rvScroll(inner,dur,cls){ return `<g class="rv-scroll ${cls||''}" style="animation-duration:${dur}s">${inner}<g transform="translate(360 0)">${inner}</g></g>`; }
-function rvBg(where,bg,tod){ const sk=RV_SKY[tod]||RV_SKY.day, night=tod==='night', id=rvId('rvs'); let s=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk[0]}"/><stop offset="1" stop-color="${sk[1]}"/></linearGradient></defs><rect width="360" height="240" fill="url(#${id})"/>`;
+// ===== v178.270 背景をもっと色々に（MITSUさん 2026-12-16「全ての背景をもっと色々変わるように・ずっと飽きないように」） =====
+// 場面8つ（0〜2は前から）×時間（本当の時刻）×天気（季節と場所）×めずらしい出来事。絵はぜんぶ SVG（画像ファイルなし）。動くのは写真の窓を開いている間だけ。
+const RV_BGN=8;
+function rvSeason(){ const m=new Date().getMonth()+1; return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'; }
+function rvSnowOK(){ let tz=''; try{ tz=rvPlaceTz()||''; }catch(e){} if(!tz) return true; return /^Europe\/|^Asia\/(Tokyo|Seoul|Shanghai|Harbin|Almaty|Ulaanbaatar|Tashkent)|^America\/(New_York|Chicago|Toronto|Denver|Montreal|Detroit|Anchorage|Winnipeg|Edmonton|Vancouver|Halifax)|^Canada\//.test(tz); }
+function rvRoll(where,tod,scene){ const R=Math.random, night=tod==='night'; let wx='', ev='';
+  const win=rvSeason()==='winter'&&rvSnowOK(); const x=R();
+  if(win&&x<.25) wx='snow'; else if(x<.38) wx='rain'; else if(!night&&x<.5) wx='rainbow';
+  if(scene==='takeoff'||scene==='landing') return { wx:wx==='rainbow'?'':wx, ev:'' };
+  const y=R(); if(wx!=='rain'&&wx!=='snow'&&night){ ev=y<.3?'shoot':y<.42?'fire':y<.5?'aurora':''; }
+  if(!ev){ const z=R(); if(where==='water') ev=z<.22?'dolphin':z<.34?'whale':z<.46?'birds':''; else if(where==='sky') ev=z<.25?'birds':z<.4?'balloon':''; else ev=z<.2?'birds':z<.32?'balloon':''; }
+  return { wx, ev }; }
+function rvEvTxt(p){ const E={ dolphin:'🐬 イルカがはねています！', whale:'🐋 クジラが潮をふいています！', birds:'🕊️ 鳥の群れが飛んでいきます', balloon:'🎈 気球が浮かんでいます', shoot:'🌠 流れ星！', fire:'🎆 花火が上がっています！', aurora:'🌌 オーロラが見えます' }, W={ rain:'☔ 雨がふっています', snow:'⛄ 雪がふっています', rainbow:'🌈 虹が出ています' };
+  return [W[p.wx],E[p.ev]].filter(Boolean).join('　'); }
+function rvSkyWx(p,night){ let s=''; if(!p) return s;
+  if(p.wx==='rain') s+=rvRect(0,0,360,240,'#5A6470',0,' opacity=".28"');
+  if(p.wx==='snow') s+=rvRect(0,0,360,240,'#E8EEF5',0,' opacity=".25"');
+  if(p.wx==='rainbow') ['#FF6B6B','#FFA94D','#FFE066','#69DB7C','#4DABF7','#9775FA'].forEach((c,i)=>{ s+=`<path d="M40 200 A ${140-i*6} ${120-i*6} 0 0 1 ${320-i*12} 200" stroke="${c}" stroke-width="6" fill="none" opacity=".42" transform="translate(${i*6} 0)"/>`; });
+  if(p.ev==='aurora') s+=`<g class="rv-tw"><path d="M0 70 q60 -40 120 -10 t120 -6 t120 4" stroke="#7CFFB2" stroke-width="16" fill="none" opacity=".35"/><path d="M0 92 q70 -30 140 -4 t120 -10 t100 8" stroke="#B197FC" stroke-width="10" fill="none" opacity=".3"/></g>`;
+  if(p.ev==='shoot') s+=`<g class="rv-shoot"><path d="M300 20 l-60 30" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/><circle cx="300" cy="20" r="2.6" fill="#FFFDE7"/></g>`;
+  if(p.ev==='fire') [[90,60,'#FF8787',0],[270,48,'#FFE066',1.2],[190,34,'#74C0FC',.6]].forEach(([x,y,c,d])=>{ let g=''; for(let a=0;a<12;a++){ const r=a*Math.PI/6; g+=rvLine(x+Math.cos(r)*5,y+Math.sin(r)*5,x+Math.cos(r)*20,y+Math.sin(r)*20,c,2); } s+=`<g class="rv-fire" style="transform-origin:${x}px ${y}px;animation-delay:${d}s">${g}${rvCirc(x,y,2.4,c)}</g>`; });
+  return s; }
+function rvMore(where,bg,night,p){ let s='';
+  const tc=()=>{ const se=rvSeason(); return se==='spring'?['#F8BBD0','#F48FB1']:se==='autumn'?['#F59F00','#E8590C']:se==='winter'?['#E9EEF3','#FFFFFF']:['#69B04F','#4C9A3A']; };
+  if(where==='water'){
+    if(bg===3){ let b=''; [[30,40,'#E7F5FF'],[120,26,'#D0EBFF'],[250,46,'#E7F5FF'],[320,22,'#D0EBFF']].forEach(([x,h,c])=>{ b+=`<path d="M${x} 170 L${x+10} ${170-h} L${x+22} ${170-h*.7} L${x+30} ${170-h*.9} L${x+44} 170Z" fill="${night?'#8FA7C8':c}"/><path d="M${x+10} ${170-h} L${x+16} 170 L${x} 170Z" fill="#FFFFFF" opacity=".5"/>`; }); s+=rvScroll(b,30); }
+    if(bg===4){ let b=''; const C=['#FF8787','#FFD43B','#74C0FC','#8CE99A','#F783AC','#FFA94D']; for(let i=0;i<16;i++){ const x=i*22+4, h=18+(i*7)%16; b+=rvRect(x,170-h,18,h,night?'#3A4470':C[i%6],1)+`<path d="M${x-2} ${170-h} L${x+9} ${162-h} L${x+20} ${170-h}Z" fill="${night?'#2B3456':'#C0504D'}"/>`+rvRect(x+6,174-h,5,5,win2(night),.5); } b+=rvRect(300,96,4,64,'#F08C00')+rvRect(300,96,40,4,'#F08C00')+rvLine(336,100,336,124,'#495057',1); s+=rvScroll(b,34); }
+    if(bg===5){ let b=''; for(const x of [60,240]){ b+=rvRect(x,90,8,80,night?'#C92A2A':'#E03131')+rvRect(x-4,100,16,4,night?'#C92A2A':'#E03131'); } b+=`<path d="M0 120 Q64 90 64 90 Q154 150 244 90 Q300 120 360 120" stroke="${night?'#FFD8A8':'#E03131'}" stroke-width="2" fill="none"/>`+rvRect(0,150,360,5,night?'#495057':'#868E96'); if(night) for(let x=4;x<360;x+=18) b+=rvCirc(x,149,1.6,'#FFE066'); s+=rvScroll(b,40); }
+    if(bg===6){ s+=rvScroll(`<path d="M80 170 L170 72 L190 72 L280 170Z" fill="${night?'#364FC7':'#748FFC'}" opacity=".85"/><path d="M152 92 L170 72 L190 72 L208 92 L196 88 L184 96 L172 88 L162 96Z" fill="#FFFFFF"/>`,90); }
+    if(bg===7){ s+=rvScroll(`<path d="M220 166 h30 l-4 4 h-22Z M232 160 h6 v6 h-6Z" fill="${night?'#ADB5BD':'#495057'}" opacity=".7"/><path d="M40 167 h14 l-2 3 h-10Z M46 163 l0 4" stroke="#495057" stroke-width=".8" fill="#868E96" opacity=".6"/>`,25); }
+  }
+  if(where==='land'){
+    if(bg===3){ let h=`<path d="M0 200 Q90 150 180 176 T360 168 V200 H0Z" fill="${night?'#2E4A3C':'#A9E34B'}"/>`; for(let x=0;x<360;x+=30) h+=`<path d="M${x} 196 q15 -18 30 0" stroke="${night?'#2B8A3E':'#82C91E'}" stroke-width="3" fill="none"/>`; h+=rvRect(254,130,8,48,'#F1F3F5')+`<g class="rv-spin" style="animation-duration:3s"><path d="M258 130 L258 104 L262 128Z M258 130 L284 132 L260 134Z M258 130 L256 156 L254 132Z M258 130 L232 128 L256 126Z" fill="#FFFFFF" stroke="#ADB5BD" stroke-width=".6"/></g>`; s+=rvScroll(h,30); }
+    if(bg===4){ let h=`<path d="M0 200 Q70 160 150 186 T300 170 T360 180 V200 H0Z" fill="${night?'#7C5C3A':'#FFD8A8'}"/><path d="M0 200 Q120 176 220 192 T360 188 V200 H0Z" fill="${night?'#6B4F2E':'#FFC078'}"/>`; for(const x of [60,190,300]) h+=rvRect(x,160,6,30,'#40C057',3)+rvRect(x-8,168,8,4,'#40C057',2)+rvRect(x-8,160,4,10,'#40C057',2)+rvRect(x+6,172,8,4,'#40C057',2)+rvRect(x+10,164,4,10,'#40C057',2); s+=rvScroll(h,26); }
+    if(bg===5){ s+=`<path d="M0 170 L60 100 L110 150 L170 80 L240 150 L300 96 L360 160 V200 H0Z" fill="${night?'#3B5BDB':'#A5B4FC'}"/><path d="M48 114 L60 100 L72 114Z M158 94 L170 80 L182 94Z M288 110 L300 96 L312 110Z" fill="#FFFFFF"/>`; let t=''; for(let x=6;x<360;x+=26) t+=`<path d="M${x} 198 L${x+9} 170 L${x+18} 198Z" fill="${night?'#2B5940':'#2F9E44'}"/>`+`<path d="M${x+5} 182 L${x+9} 172 L${x+13} 182Z" fill="#FFFFFF" opacity=".8"/>`; s+=rvScroll(t,14); }
+    if(bg===6){ s+=rvRect(0,150,360,40,night?'#24365E':'#4DABF7')+rvRect(0,186,360,14,night?'#8D7B5A':'#FFE8A3'); let t=''; for(let x=20;x<360;x+=70) t+=`<path d="M${x} 198 q2 -24 0 -44" stroke="#8D6E4E" stroke-width="4" fill="none"/><path d="M${x} 154 q-16 -2 -24 8 M${x} 154 q14 -6 24 4 M${x} 154 q-4 -14 -16 -16 M${x} 154 q8 -12 20 -10" stroke="#2F9E44" stroke-width="5" fill="none" stroke-linecap="round"/>`; s+=rvScroll(t,16); }
+    if(bg===7){ const [a,b]=tc(); let t=''; for(let x=10;x<360;x+=40) t+=rvRect(x+4,170,5,30,'#8D6E4E')+rvCirc(x+6,164,15,night?'#5C7CFA':a)+rvCirc(x-3,170,10,night?'#4C6EF5':b)+rvCirc(x+16,170,10,night?'#4C6EF5':b); s+=rvScroll(t,16); if(rvSeason()==='spring'||rvSeason()==='autumn'){ let f=''; for(let i=0;i<14;i++) f+=rvCirc((i*53)%360,(i*31)%170+10,2,a,' opacity=".85"'); s+=`<g class="rv-fall">${f}</g>`; } }
+  }
+  if(where==='sky'){
+    if(bg===3){ s+=rvScroll(`<path d="M0 240 L40 180 L80 220 L140 160 L200 230 L250 176 L310 226 L360 186 V240Z" fill="${night?'#364FC7':'#91A7FF'}"/><path d="M128 172 L140 160 L152 172Z M238 188 L250 176 L262 188Z M30 194 L40 180 L50 194Z" fill="#FFFFFF"/>`,30); }
+    if(bg===4){ s+=rvScroll(`<path d="M0 240 V200 Q60 176 120 196 T240 190 T360 196 V240Z" fill="${night?'#7C5C3A':'#FFD8A8'}"/><path d="M0 240 V220 Q90 204 180 218 T360 214 V240Z" fill="${night?'#6B4F2E':'#FFC078'}"/>`,26); }
+    if(bg===5){ let c=''; for(let x=-10;x<360;x+=36) c+=rvCirc(x+18,226,26,'#FFFFFF',' opacity=".95"')+rvCirc(x+4,236,20,'#F1F3F5'); s+=rvScroll(c,14); }
+    if(bg===6){ let b=''; for(let i=0;i<30;i++){ const x=i*12, h=8+(i*13)%26; b+=rvRect(x,240-h-12,10,h+12,night?'#364FC7':'#BAC8FF',1); if(night) b+=rvCirc(x+5,240-h-4,1,'#FFE066'); } s+=rvScroll(b,30); }
+    if(bg===7){ let g=''; const C=['#A9E34B','#D8F5A2','#C0EB75','#FFEC99']; for(let x=0;x<360;x+=24) for(let y=196;y<240;y+=12) g+=rvRect(x,y,23,11,night?'#2E4A3C':C[(x/24+y/12)%4|0]); g+=`<path d="M0 214 Q90 198 180 222 T360 210" stroke="${night?'#364FC7':'#4DABF7'}" stroke-width="7" fill="none"/>`; s+=rvScroll(g,26); }
+  }
+  return s; }
+function win2(n){ return n?'#FFE9A8':'#DDEBF7'; }
+function rvEvSVG(where,p,night){ let s=''; if(!p||!p.ev) return s; if((p.ev==='dolphin'||p.ev==='whale')&&where!=='water') return s;
+  if(p.ev==='dolphin') for(const [x,d] of [[230,0],[270,.7]]) s+=`<g class="rv-dol" style="animation-delay:${d}s;transform-origin:${x}px 200px"><path d="M${x-14} 200 q14 -16 28 0 q-6 -2 -10 1 l4 6 l-7 -5 q-8 2 -15 -2Z" fill="${night?'#9AA9C8':'#6C8EB5'}"/></g>`;
+  if(p.ev==='whale') s+=`<path d="M262 206 q30 -22 64 0Z" fill="${night?'#495A86':'#3B5B87'}"/><g class="rv-spout" style="transform-origin:292px 194px"><path d="M292 194 q-6 -14 -12 -16 M292 194 q0 -16 0 -20 M292 194 q6 -14 12 -16" stroke="#E7F5FF" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+  if(p.ev==='birds'){ let b=''; for(let i=0;i<6;i++) b+=`<path class="rv-gull" style="animation-delay:${i*.2}s" d="M${200+i*22} ${40+(i%3)*10} q5 -5 10 0 q5 -5 10 0" stroke="${night?'#DDE':'#495057'}" stroke-width="1.5" fill="none"/>`; s+=rvScroll(b,16); }
+  if(p.ev==='balloon') s+=`<g class="rv-float"><path d="M90 40 q-20 0 -20 24 q0 18 20 30 q20 -12 20 -30 q0 -24 -20 -24Z" fill="#FF6B6B"/><path d="M90 40 q-8 0 -8 24 q0 18 8 30 q8 -12 8 -30 q0 -24 -8 -24Z" fill="#FFE066"/>`+rvLine(84,94,86,104,'#868E96',.8)+rvLine(96,94,94,104,'#868E96',.8)+rvRect(84,104,12,8,'#A0522D',1)+`</g>`;
+  return s; }
+function rvWxSVG(p){ if(!p) return ''; let g='';
+  if(p.wx==='rain'){ for(let y=-40;y<240;y+=40) for(let i=0;i<14;i++){ const x=(i*27+y*1.3)%370; g+=rvLine(x,y+(i*11)%40,x-5,y+(i*11)%40+12,'#D0EBFF',1.2,' opacity=".75"'); } return `<g class="rv-rain">${g}</g>`; }
+  if(p.wx==='snow'){ for(let y=-60;y<240;y+=60) for(let i=0;i<12;i++) g+=rvCirc((i*31+y)%360,y+(i*17)%60,i%3?1.6:2.4,'#FFFFFF',' opacity=".9"'); return `<g class="rv-snow">${g}</g>`; }
+  return ''; }
+function rvBg(where,bg,tod,p){ const sk=RV_SKY[tod]||RV_SKY.day, night=tod==='night', id=rvId('rvs'); let s=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk[0]}"/><stop offset="1" stop-color="${sk[1]}"/></linearGradient></defs><rect width="360" height="240" fill="url(#${id})"/>`;
   if(night){ for(let i=0;i<26;i++) s+=rvCirc((i*67)%360,(i*37)%120,i%3?.8:1.3,'#FFFFFF',` opacity="${.5+(i%4)*.12}" class="rv-tw" style="animation-delay:${(i%5)*.4}s"`); s+=rvCirc(300,40,13,'#FFF4C9')+rvCirc(306,36,11,sk[0]); }
   else s+=rvCirc(tod==='evening'?70:300,tod==='evening'?120:44,16,tod==='evening'?'#FFD27A':'#FFF2A8',' opacity=".95"');
-  const win=night?'#FFE9A8':'#DDEBF7';
+  const win=night?'#FFE9A8':'#DDEBF7'; s+=rvSkyWx(p,night);
   if(where==='land'){
+    if(bg>=3) s+=rvMore('land',bg,night,p);
     if(!night) s+=rvScroll(rvCloud(70,40,.7)+rvCloud(250,24,.55),50); /* v178.268 */
     if(bg===0){ let b=''; [[0,40,70],[44,30,96],[78,44,60],[126,34,84],[164,50,110],[218,36,74],[258,42,92],[304,30,64],[338,40,80]].forEach(([x,w,h],i)=>{ const c=night?['#3A4470','#46507E','#353E66'][i%3]:['#C9D6E6','#B7C7DA','#D6DFEA'][i%3]; b+=rvRect(x,200-h,w,h,c,2); for(let yy=200-h+8;yy<192;yy+=12) for(let xx=x+5;xx<x+w-6;xx+=10) b+=rvRect(xx,yy,5,6,win,1,' opacity=".85"'); });
       s+=rvScroll(b,40); let t=''; for(let x=10;x<360;x+=60) t+=rvRect(x+2,186,4,14,'#8A6A4E')+rvCirc(x+4,182,10,night?'#3E6B55':'#7FBF7A'); s+=rvScroll(t,14); }
@@ -1260,16 +1318,19 @@ function rvBg(where,bg,tod){ const sk=RV_SKY[tod]||RV_SKY.day, night=tod==='nigh
       let h=`<path d="M0 200 Q60 150 140 176 T300 168 T360 176 V200 H0Z" fill="${night?'#2E4A3C':'#9DD28E'}"/>`; for(let x=8;x<360;x+=26) h+=rvCirc(x,192,2.2,['#F4A9A0','#F7D774','#FFFFFF'][x%3]); s+=rvScroll(h,26); }
     s+=rvRect(0,200,360,40,night?'#4A4F5E':'#8E949E')+rvRect(0,198,360,4,'#C9CDD3'); let dsh=''; for(let x=0;x<360;x+=36) dsh+=rvRect(x,220,20,3,'#FFFFFF',1.5,' opacity=".85"'); s+=rvScroll(dsh,1.6,'rv-fast'); }
   if(where==='sky'){
+    if(bg>=3) s+=rvMore('sky',bg,night,p);
     if(bg===0){ let c=''; for(let x=0;x<360;x+=40) c+=rvCirc(x+20,232,30,'#FFFFFF',' opacity=".96"'); s+=rvScroll(c,22); }
     if(bg===1){ s+=rvRect(0,170,360,70,night?'#24365E':'#4FA6DC'); let i=`<ellipse cx="80" cy="200" rx="40" ry="8" fill="${night?'#2E4A3C':'#8CCB7E'}"/><ellipse cx="80" cy="198" rx="30" ry="5" fill="${night?'#3E5C48':'#A6DC8E'}"/><ellipse cx="260" cy="214" rx="22" ry="5" fill="#E9D9A6"/>`; s+=rvScroll(i,30); }
     if(bg===2){ let g=''; for(let x=0;x<360;x+=30) for(let y=178;y<240;y+=16) g+=rvRect(x+(y%32?15:0),y,28,14,['#A6DC8E','#C9E3A1','#9ACD8A','#E6D7A3'][(x/30+y)%4|0],2); for(let x=8;x<360;x+=44) g+=rvRect(x,182,10,10,night?'#FFE9A8':'#E8EEF5',1); s+=rvScroll(g,26); }
     let c=rvCloud(60,60,1)+rvCloud(200,30,.7)+rvCloud(300,90,.9); s+=rvScroll(c,10); }
   if(where==='water'){
+    if(bg>=3) s+=rvMore('water',bg,night,p);
     if(bg===0){ let b=''; [[20,26,40],[50,20,56],[74,30,34],[110,22,48],[300,24,44],[326,22,30]].forEach(([x,w,h])=>{ b+=rvRect(x,170-h,w,h,night?'#3A4470':'#C9D6E6',2); for(let yy=170-h+6;yy<166;yy+=10) b+=rvRect(x+4,yy,w-8,4,win,1,' opacity=".7"'); }); b+=rvRect(240,120,10,50,'#FFFFFF')+rvRect(240,132,10,8,'#E8504A')+rvRect(238,114,14,8,'#FFE9A8'); s+=rvScroll(b,34); } /* v178.268 MITSUさん「船で移動しているはず」→ 遠くの街も流れる */
     if(bg===1){ for(let i=0;i<3;i++) s+=`<path class="rv-gull" style="animation-delay:${i*.7}s" d="M${60+i*90} ${50+i*14} q6 -6 12 0 q6 -6 12 0" stroke="${night?'#DDE':'#55595F'}" stroke-width="1.6" fill="none"/>`; }
     if(bg===2){ s+=rvScroll(`<ellipse cx="280" cy="170" rx="70" ry="16" fill="#F1DFA8"/><path d="M230 170 Q280 120 330 170Z" fill="${night?'#2E4A3C':'#7FBF7A'}"/>`+rvLine(290,170,296,124,'#9B7553',3)+`<path d="M296 124 q-16 -2 -24 8 M296 124 q14 -6 24 4 M296 124 q-4 -14 -16 -16 M296 124 q8 -12 20 -10" stroke="#5FAF73" stroke-width="5" fill="none" stroke-linecap="round"/>`,30); }
     if(!night) s+=rvScroll(rvCloud(60,46,.7)+rvCloud(230,30,.55),60); /* v178.268 雲もゆっくり */
     s+=rvRect(0,170,360,70,night?'#24365E':'#4FA6DC'); let w=''; for(let y=180;y<240;y+=14) for(let x=(y/14%2)*16;x<360;x+=34) w+=`<path d="M${x} ${y} q8 -4 16 0" stroke="#FFFFFF" stroke-width="1.6" fill="none" opacity=".55"/>`; s+=rvScroll(w,5); }
+  s+=rvEvSVG(where,p,night);
   return s; }
 // ===== Higher Self の姿（別の部品 hsavatar.js の hsFigure があれば描く） =====
 function rvHS(x,y,h,o){ try{ const f=typeof hsFigure==='function'?hsFigure:(typeof window!=='undefined'&&typeof window.hsFigure==='function'?window.hsFigure:null); return f?(f(x,y,h,o||{})||''):''; }catch(e){ return ''; } }
@@ -1357,7 +1418,7 @@ function rvPhotoSVG(p){ const C=rvCat(p.cat), T=rvType(p.cat,p.type); if(!C||!T)
   const ap=sc==='takeoff'||sc==='landing';
   const where=C.where, tf=sc==='takeoff'?'translate(84 46) scale(1.05) rotate(-12 120 70)':sc==='landing'?'translate(36 100) scale(1.2) rotate(-3 120 70)':where==='land'?'translate(24 58) scale(1.3)':where==='sky'?'translate(24 27) scale(1.3)':'translate(24 52) scale(1.3)';
   const bob=sc==='landing'?'':where==='water'?'rv-bob':where==='sky'?'rv-float':'rv-ride';
-  return `<svg class="${cls}" viewBox="0 0 360 240" role="img" aria-label="${T.n}に乗るChannel">${ap?rvAirportBg(p.bg||0,p.tod||'day',p.code):rvBg(where,p.bg||0,p.tod||'day')}${hs}<g transform="${tf}"><g class="${bob}">${v}</g></g>${where==='water'&&!ap?rvScroll(`<path d="M0 ${236} q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V240 H0Z" fill="#FFFFFF" opacity=".35"/>`,3):''}</svg>`; }
+  return `<svg class="${cls}" viewBox="0 0 360 240" role="img" aria-label="${T.n}に乗るChannel">${ap?rvAirportBg((p.bg||0)%3,p.tod||'day',p.code)+rvSkyWx({ wx:p.wx }):rvBg(where,p.bg||0,p.tod||'day',p)}${hs}<g transform="${tf}"><g class="${bob}">${v}</g></g>${rvWxSVG(p)}${where==='water'&&!ap?rvScroll(`<path d="M0 ${236} q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V240 H0Z" fill="#FFFFFF" opacity=".35"/>`,3):''}</svg>`; }
 // 乗り物だけの絵（カード用）
 function rvCardSVG(cid,tid,ci){ const C=rvCat(cid); const vb=C.where==='sky'?'0 10 240 120':C.where==='water'?'0 0 240 130':'4 30 232 100';
   return `<svg class="rv-card-art" viewBox="${vb}" aria-hidden="true">${C.where==='water'?rvRect(0,W,240,40,'#BFE4F7'):C.where==='land'?rvRect(0,G,240,10,'#E3E6EA'):''}${rvVehicle(cid,tid,ci,null)}</svg>`; }
@@ -1528,7 +1589,14 @@ const RV_CSS=`
 .rv-blink{ animation:rvTw 1.1s steps(2) infinite; }
 .rv-tw{ animation:rvTw 2.4s ease-in-out infinite; } @keyframes rvTw{ 50%{ opacity:.2 } }
 .rv-gull{ animation:rvGull 1.4s ease-in-out infinite; } @keyframes rvGull{ 50%{ transform:translateY(-3px) } }
-.rv-still *{ animation:none!important; }
+.rv-shoot{ animation:rvShoot 4.5s ease-in infinite; opacity:0; } @keyframes rvShoot{ 0%,70%{ opacity:0; transform:translate(0,0) } 75%{ opacity:1 } 100%{ opacity:0; transform:translate(-150px,75px) } }
+.rv-fire{ animation:rvFire 2.4s ease-out infinite; } @keyframes rvFire{ 0%{ transform:scale(.1); opacity:0 } 15%{ opacity:1 } 70%{ transform:scale(1.2); opacity:.9 } 100%{ transform:scale(1.3); opacity:0 } }
+.rv-dol{ animation:rvDol 3.2s ease-in-out infinite; opacity:0; } @keyframes rvDol{ 0%{ transform:translate(-30px,14px) rotate(-30deg); opacity:0 } 15%{ opacity:1 } 50%{ transform:translate(0,-26px) rotate(0deg) } 85%{ opacity:1 } 100%{ transform:translate(30px,14px) rotate(30deg); opacity:0 } }
+.rv-spout{ animation:rvSpout 2.6s ease-out infinite; } @keyframes rvSpout{ 0%,40%{ transform:scale(.2); opacity:0 } 55%{ opacity:1 } 100%{ transform:scale(1.2); opacity:0 } }
+.rv-rain{ animation:rvRain .45s linear infinite; } @keyframes rvRain{ to{ transform:translate(-5px,40px) } }
+.rv-snow{ animation:rvSnow 4s linear infinite; } @keyframes rvSnow{ to{ transform:translate(-8px,60px) } }
+.rv-fall{ animation:rvFall 6s linear infinite; } @keyframes rvFall{ from{ transform:translate(0,-20px) } to{ transform:translate(-40px,40px) } }
+.rv-still *{ animation:none!important; } .rv-still .rv-shoot, .rv-still .rv-dol{ opacity:1; }
 @media (prefers-reduced-motion:reduce){ .rv-photo *, .rv-card-art *, .rvh *{ animation:none!important; } }
 `;
 function rvCss(){ if(document.getElementById('rvCss')) return; const s=document.createElement('style'); s.id='rvCss'; s.textContent=RV_CSS; document.head.appendChild(s); }
@@ -1559,14 +1627,15 @@ function rvDetail(cid,tid){ const C=rvCat(cid), T=rvType(cid,tid); let ci=0; con
     const b=e.target.closest('[data-a="rent"]'); if(b&&!b.disabled&&RV_RENT_ON){ if(rvRides().length>=RV_MAX) return; const C0=rvCat(cid);
       rvModal(`<h2>${esc2(T.n)}を1週間借りますか？</h2>${rvCardSVG(cid,tid,ci)}<p class="rvx-p">色：${esc2((C0.cols[ci]||C0.cols[0])[0])}</p><p class="rvx-p"><b>借りたら1週間は、返すことも、ほかの乗り物にかえることもできません。</b>1週間たつと、自動でお店に返ります。</p><div class="rvh-btns"><button class="rv-btn rv-sub" type="button" data-n="1">やめる</button><button class="rv-btn" type="button" data-y="1">🔑 借りる</button></div>`,(e2,m2)=>{ if(e2.target.closest('[data-n]')) m2.remove(); if(e2.target.closest('[data-y]')){ const a=rvRides(); if(a.length>=RV_MAX){ m2.remove(); return; } const now=Date.now(); a.push({ cat:cid, type:tid, col:ci, start:now, end:now+RV_WEEK }); rvSet(K_RIDES,a); m2.remove(); m.remove(); rvRender(); rvToast(`🔑 ${T.n}を借りました（1週間）`); try{ if(window.lbrStat) window.lbrStat('rent',cid); if(window.lbrRidesSave) window.lbrRidesSave(); if(typeof fbPush==='function') setTimeout(fbPush,1500); }catch(_){} try{ rvQ('.rvx-own').scrollIntoView({ behavior:'smooth', block:'center' }); }catch(_){} } }); } }); }
 // 乗っている写真
-function rvShoot(r,saved,opt){ const me=rvMe(); const T=rvType(r.cat,r.type); let bg=saved?saved.bg||0:0; let hsOn=saved?saved.hs!==0:1;
+function rvShoot(r,saved,opt){ const me=rvMe(); const T=rvType(r.cat,r.type); let bg=saved?saved.bg||0:Math.floor(Math.random()*RV_BGN); let hsOn=saved?saved.hs!==0:1;
   const base=saved?saved:Object.assign({ cat:r.cat, type:r.type, col:r.col, tod:rvTod(rvPlaceTz()), look:me?me.look:RV_GUEST, age:me?me.age:30, place:rvPlaceName(me), name:me?me.name:'' },opt||{});
   const ttl=base.scene==='takeoff'?'🛫 離陸！':base.scene==='landing'?'🛬 着陸！':base.scene==='hotel'?`${base.e||'🏨'} ${base.name}に泊まる`:base.scene==='meal'?`${base.e||'🍽️'} ${base.name}を食べる`:'';
   const who=rvRiders(T,base.look,base.age);
+  const wh0=rvCat(r.cat)?rvCat(r.cat).where:'land'; let WE=saved?{ wx:saved.wx||'', ev:saved.ev||'' }:(base.scene==='hotel'||base.scene==='meal')?{ wx:'', ev:'' }:rvRoll(wh0,base.tod,base.scene); /* v178.270 */
   const trav=base.scene==='hotel'||base.scene==='meal';
-  const html=()=>`<h2>${saved?'📷 ':'📸 '}${ttl?esc2(ttl):esc2(T.n)+(saved?'':'に乗って')}</h2><div class="rvx-stage">${rvPhotoSVG(Object.assign({},base,{ bg, hs:hsOn?1:0, still:saved?1:0 }))}</div><p class="rvx-cap">${base.place?`📍 ${esc2(base.place)}　`:''}${saved?saved.d:''}${who.note&&!saved&&!trav?`<br>${who.note}`:''}</p>${saved?'':`<div class="rvh-btns">${trav?'':`<button class="rv-btn rv-sub" type="button" data-a="bg">🔄 場面をかえる</button>`}${rvHasHS()?`<button class="rv-btn rv-sub" type="button" data-a="hs">${hsOn?'✨ Higher Self を写さない':'✨ Higher Self も写す'}</button>`:''}<button class="rv-btn" type="button" data-a="snap">📸 写真をとる</button></div>`}`;
-  rvModal(html(),(e,m)=>{ const b=e.target.closest('[data-a]'); if(!b) return; if(b.dataset.a==='bg'||b.dataset.a==='hs'){ if(b.dataset.a==='bg') bg=(bg+1)%3; else hsOn=!hsOn; m.querySelector('.rvx-mbox').innerHTML=`<button class="rvx-x" type="button" aria-label="戻る">← 戻る</button>`+html(); }
-    if(b.dataset.a==='snap'){ rvFlash(); const al=rvGet(K_ALB,[]); al.unshift(Object.assign({},base,{ bg, hs:hsOn?1:0, d:rvToday(), at:Date.now() })); rvSet(K_ALB,al.slice(0,40)); rvRender(); rvToast('📒 アルバムに保存しました'); } }); }
+  const html=()=>`<h2>${saved?'📷 ':'📸 '}${ttl?esc2(ttl):esc2(T.n)+(saved?'':'に乗って')}</h2><div class="rvx-stage">${rvPhotoSVG(Object.assign({},base,{ bg, hs:hsOn?1:0, still:saved?1:0 },WE))}</div><p class="rvx-cap">${rvEvTxt(WE)?`${rvEvTxt(WE)}<br>`:''}${base.place?`📍 ${esc2(base.place)}　`:''}${saved?saved.d:''}${who.note&&!saved&&!trav?`<br>${who.note}`:''}</p>${saved?'':`<div class="rvh-btns">${trav?'':`<button class="rv-btn rv-sub" type="button" data-a="bg">🔄 場面をかえる</button>`}${rvHasHS()?`<button class="rv-btn rv-sub" type="button" data-a="hs">${hsOn?'✨ Higher Self を写さない':'✨ Higher Self も写す'}</button>`:''}<button class="rv-btn" type="button" data-a="snap">📸 写真をとる</button></div>`}`;
+  rvModal(html(),(e,m)=>{ const b=e.target.closest('[data-a]'); if(!b) return; if(b.dataset.a==='bg'||b.dataset.a==='hs'){ if(b.dataset.a==='bg'){ bg=(bg+1)%RV_BGN; WE=rvRoll(wh0,base.tod,base.scene); } else hsOn=!hsOn; m.querySelector('.rvx-mbox').innerHTML=`<button class="rvx-x" type="button" aria-label="戻る">← 戻る</button>`+html(); }
+    if(b.dataset.a==='snap'){ rvFlash(); const al=rvGet(K_ALB,[]); al.unshift(Object.assign({},base,{ bg, hs:hsOn?1:0, d:rvToday(), at:Date.now() },WE)); rvSet(K_ALB,al.slice(0,40)); rvRender(); rvToast('📒 アルバムに保存しました'); } }); }
 // 飛行機で飛ぶ
 function rvFly(r){ const me=rvMe(); const T=rvType(r.cat,r.type); const from=rvWhere(me); if(!from){ rvToast('いまの場所の空港が見つかりませんでした'); return; }
   let area=null; const dests=RV_DEST.filter(d=>d.code!==from.code||d.id!==from.city).map(d=>Object.assign({},d,{ km:rvDist(from,d), area:RV_AREA_OF[d.id]||'asia' })).filter(d=>d.km>15);
