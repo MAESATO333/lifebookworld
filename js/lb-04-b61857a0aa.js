@@ -1251,6 +1251,7 @@ function rvBg(where,bg,tod){ const sk=RV_SKY[tod]||RV_SKY.day, night=tod==='nigh
   else s+=rvCirc(tod==='evening'?70:300,tod==='evening'?120:44,16,tod==='evening'?'#FFD27A':'#FFF2A8',' opacity=".95"');
   const win=night?'#FFE9A8':'#DDEBF7';
   if(where==='land'){
+    if(!night) s+=rvScroll(rvCloud(70,40,.7)+rvCloud(250,24,.55),50); /* v178.268 */
     if(bg===0){ let b=''; [[0,40,70],[44,30,96],[78,44,60],[126,34,84],[164,50,110],[218,36,74],[258,42,92],[304,30,64],[338,40,80]].forEach(([x,w,h],i)=>{ const c=night?['#3A4470','#46507E','#353E66'][i%3]:['#C9D6E6','#B7C7DA','#D6DFEA'][i%3]; b+=rvRect(x,200-h,w,h,c,2); for(let yy=200-h+8;yy<192;yy+=12) for(let xx=x+5;xx<x+w-6;xx+=10) b+=rvRect(xx,yy,5,6,win,1,' opacity=".85"'); });
       s+=rvScroll(b,40); let t=''; for(let x=10;x<360;x+=60) t+=rvRect(x+2,186,4,14,'#8A6A4E')+rvCirc(x+4,182,10,night?'#3E6B55':'#7FBF7A'); s+=rvScroll(t,14); }
     if(bg===1){ s+=rvRect(0,150,360,52,night?'#2C3E6E':'#5EB3E4')+rvRect(0,150,360,3,'#FFFFFF',0,' opacity=".5"'); let w=''; for(let x=0;x<360;x+=24) w+=`<path d="M${x} 168 q6 -3 12 0" stroke="#FFFFFF" stroke-width="1.4" fill="none" opacity=".6"/>`; s+=rvScroll(w,20);
@@ -1262,12 +1263,13 @@ function rvBg(where,bg,tod){ const sk=RV_SKY[tod]||RV_SKY.day, night=tod==='nigh
     if(bg===0){ let c=''; for(let x=0;x<360;x+=40) c+=rvCirc(x+20,232,30,'#FFFFFF',' opacity=".96"'); s+=rvScroll(c,22); }
     if(bg===1){ s+=rvRect(0,170,360,70,night?'#24365E':'#4FA6DC'); let i=`<ellipse cx="80" cy="200" rx="40" ry="8" fill="${night?'#2E4A3C':'#8CCB7E'}"/><ellipse cx="80" cy="198" rx="30" ry="5" fill="${night?'#3E5C48':'#A6DC8E'}"/><ellipse cx="260" cy="214" rx="22" ry="5" fill="#E9D9A6"/>`; s+=rvScroll(i,30); }
     if(bg===2){ let g=''; for(let x=0;x<360;x+=30) for(let y=178;y<240;y+=16) g+=rvRect(x+(y%32?15:0),y,28,14,['#A6DC8E','#C9E3A1','#9ACD8A','#E6D7A3'][(x/30+y)%4|0],2); for(let x=8;x<360;x+=44) g+=rvRect(x,182,10,10,night?'#FFE9A8':'#E8EEF5',1); s+=rvScroll(g,26); }
-    let c=rvCloud(60,60,1)+rvCloud(200,30,.7)+rvCloud(300,90,.9); s+=rvScroll(c,18); }
+    let c=rvCloud(60,60,1)+rvCloud(200,30,.7)+rvCloud(300,90,.9); s+=rvScroll(c,10); }
   if(where==='water'){
-    if(bg===0){ let b=''; [[20,26,40],[50,20,56],[74,30,34],[110,22,48],[300,24,44],[326,22,30]].forEach(([x,w,h])=>{ b+=rvRect(x,170-h,w,h,night?'#3A4470':'#C9D6E6',2); for(let yy=170-h+6;yy<166;yy+=10) b+=rvRect(x+4,yy,w-8,4,win,1,' opacity=".7"'); }); b+=rvRect(240,120,10,50,'#FFFFFF')+rvRect(240,132,10,8,'#E8504A')+rvRect(238,114,14,8,'#FFE9A8'); s+=b; }
+    if(bg===0){ let b=''; [[20,26,40],[50,20,56],[74,30,34],[110,22,48],[300,24,44],[326,22,30]].forEach(([x,w,h])=>{ b+=rvRect(x,170-h,w,h,night?'#3A4470':'#C9D6E6',2); for(let yy=170-h+6;yy<166;yy+=10) b+=rvRect(x+4,yy,w-8,4,win,1,' opacity=".7"'); }); b+=rvRect(240,120,10,50,'#FFFFFF')+rvRect(240,132,10,8,'#E8504A')+rvRect(238,114,14,8,'#FFE9A8'); s+=rvScroll(b,34); } /* v178.268 MITSUさん「船で移動しているはず」→ 遠くの街も流れる */
     if(bg===1){ for(let i=0;i<3;i++) s+=`<path class="rv-gull" style="animation-delay:${i*.7}s" d="M${60+i*90} ${50+i*14} q6 -6 12 0 q6 -6 12 0" stroke="${night?'#DDE':'#55595F'}" stroke-width="1.6" fill="none"/>`; }
-    if(bg===2){ s+=`<ellipse cx="280" cy="170" rx="70" ry="16" fill="#F1DFA8"/><path d="M230 170 Q280 120 330 170Z" fill="${night?'#2E4A3C':'#7FBF7A'}"/>`+rvLine(290,170,296,124,'#9B7553',3)+`<path d="M296 124 q-16 -2 -24 8 M296 124 q14 -6 24 4 M296 124 q-4 -14 -16 -16 M296 124 q8 -12 20 -10" stroke="#5FAF73" stroke-width="5" fill="none" stroke-linecap="round"/>`; }
-    s+=rvRect(0,170,360,70,night?'#24365E':'#4FA6DC'); let w=''; for(let y=180;y<240;y+=14) for(let x=(y/14%2)*16;x<360;x+=34) w+=`<path d="M${x} ${y} q8 -4 16 0" stroke="#FFFFFF" stroke-width="1.6" fill="none" opacity=".55"/>`; s+=rvScroll(w,12); }
+    if(bg===2){ s+=rvScroll(`<ellipse cx="280" cy="170" rx="70" ry="16" fill="#F1DFA8"/><path d="M230 170 Q280 120 330 170Z" fill="${night?'#2E4A3C':'#7FBF7A'}"/>`+rvLine(290,170,296,124,'#9B7553',3)+`<path d="M296 124 q-16 -2 -24 8 M296 124 q14 -6 24 4 M296 124 q-4 -14 -16 -16 M296 124 q8 -12 20 -10" stroke="#5FAF73" stroke-width="5" fill="none" stroke-linecap="round"/>`,30); }
+    if(!night) s+=rvScroll(rvCloud(60,46,.7)+rvCloud(230,30,.55),60); /* v178.268 雲もゆっくり */
+    s+=rvRect(0,170,360,70,night?'#24365E':'#4FA6DC'); let w=''; for(let y=180;y<240;y+=14) for(let x=(y/14%2)*16;x<360;x+=34) w+=`<path d="M${x} ${y} q8 -4 16 0" stroke="#FFFFFF" stroke-width="1.6" fill="none" opacity=".55"/>`; s+=rvScroll(w,5); }
   return s; }
 // ===== Higher Self の姿（別の部品 hsavatar.js の hsFigure があれば描く） =====
 function rvHS(x,y,h,o){ try{ const f=typeof hsFigure==='function'?hsFigure:(typeof window!=='undefined'&&typeof window.hsFigure==='function'?window.hsFigure:null); return f?(f(x,y,h,o||{})||''):''; }catch(e){ return ''; } }
@@ -1276,7 +1278,7 @@ const rvHasHS=()=>!!rvHS(0,0,10);
 function rvAirportBg(bg,tod,code){ const sk=RV_SKY[tod]||RV_SKY.day, night=tod==='night', id=rvId('rva'); const win=night?'#FFE9A8':'#BFE4F7';
   let s=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk[0]}"/><stop offset="1" stop-color="${sk[1]}"/></linearGradient></defs><rect width="360" height="240" fill="url(#${id})"/>`;
   s+=night?[[40,30],[120,18],[220,40],[300,22],[330,60]].map(([x,y])=>rvCirc(x,y,1.2,'#FFFFFF')).join('')+rvCirc(300,40,14,'#FFF6CF'):rvCirc(300,40,16,tod==='evening'?'#FFD38A':'#FFF2A8');
-  s+=rvCloud(70,50,.8)+rvCloud(210,34,.6);
+  s+=rvScroll(rvCloud(70,50,.8)+rvCloud(210,34,.6),40); /* v178.268 */
   // 遠くの景色
   if(bg===1) s+=`<path d="M0 156 L50 110 L90 140 L140 96 L200 150 L250 118 L300 146 L360 112 V160 H0Z" fill="${night?'#2E3A5E':'#A9C3D9'}"/><path d="M140 96 L128 108 L152 108Z M50 110 L42 118 L58 118Z" fill="#FFFFFF" opacity=".9"/>`;
   if(bg===2) s+=rvRect(0,140,360,20,night?'#24365E':'#6DB7E3');
@@ -1355,7 +1357,7 @@ function rvPhotoSVG(p){ const C=rvCat(p.cat), T=rvType(p.cat,p.type); if(!C||!T)
   const ap=sc==='takeoff'||sc==='landing';
   const where=C.where, tf=sc==='takeoff'?'translate(84 46) scale(1.05) rotate(-12 120 70)':sc==='landing'?'translate(36 100) scale(1.2) rotate(-3 120 70)':where==='land'?'translate(24 58) scale(1.3)':where==='sky'?'translate(24 27) scale(1.3)':'translate(24 52) scale(1.3)';
   const bob=sc==='landing'?'':where==='water'?'rv-bob':where==='sky'?'rv-float':'rv-ride';
-  return `<svg class="${cls}" viewBox="0 0 360 240" role="img" aria-label="${T.n}に乗るChannel">${ap?rvAirportBg(p.bg||0,p.tod||'day',p.code):rvBg(where,p.bg||0,p.tod||'day')}${hs}<g transform="${tf}"><g class="${bob}">${v}</g></g>${where==='water'&&!ap?rvScroll(`<path d="M0 ${236} q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V240 H0Z" fill="#FFFFFF" opacity=".35"/>`,8):''}</svg>`; }
+  return `<svg class="${cls}" viewBox="0 0 360 240" role="img" aria-label="${T.n}に乗るChannel">${ap?rvAirportBg(p.bg||0,p.tod||'day',p.code):rvBg(where,p.bg||0,p.tod||'day')}${hs}<g transform="${tf}"><g class="${bob}">${v}</g></g>${where==='water'&&!ap?rvScroll(`<path d="M0 ${236} q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V240 H0Z" fill="#FFFFFF" opacity=".35"/>`,3):''}</svg>`; }
 // 乗り物だけの絵（カード用）
 function rvCardSVG(cid,tid,ci){ const C=rvCat(cid); const vb=C.where==='sky'?'0 10 240 120':C.where==='water'?'0 0 240 130':'4 30 232 100';
   return `<svg class="rv-card-art" viewBox="${vb}" aria-hidden="true">${C.where==='water'?rvRect(0,W,240,40,'#BFE4F7'):C.where==='land'?rvRect(0,G,240,10,'#E3E6EA'):''}${rvVehicle(cid,tid,ci,null)}</svg>`; }
