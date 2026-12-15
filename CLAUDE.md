@@ -14,7 +14,7 @@
 - 紹介の窓には iPhone の時だけ「いま開いているのは（ホーム画面のアイコン／iPhone の Safari）の LIFE BOOK です」を出す。
 - 自動テスト：`tools/test_frpick.js`（iPhone Safari・iPhone 初めて・アイコン・Android・パソコン）。公開前に必ず通す。
 
-## 同じ氏名の人生の一覧（v178.271、2026-12-16 MITSUさん）
+## 同じ氏名の人生の一覧（v178.274、2026-12-16 MITSUさん）
 
 - 置き場所は Firestore `one2/{氏名のハッシュ}`（play.html の v178189 の script・admin.html の oneSeed）。古い `one` は使わない。
 - 一覧の鍵は人生の番号そのものではなく、番号から作った見分け札。中身は Channel の名前・国・日付・お休みの印だけ。呼び名・年齢・誕生日・端末名は入れない（足す時は MITSUさんに確かめてから）。

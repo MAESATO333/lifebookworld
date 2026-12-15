@@ -1,0 +1,139 @@
+/* v178.271（MITSUさん 2026-12-16「撮影したら、すぐに SNS にアップ出来るように」「ペットの公園・みんなの街の撮影・アルバムの近くにも SNS ボタン」）
+   撮った写真を、すぐ SNS に出す。play.html（Life Home）と index.html（Gateway）の両方で使う。費用 0円（外のサービスに送らない・Firebase も使わない）。
+   - lbShotBar(getEl)：写真を撮った直後に、画面の下に「📤 いま撮った写真を SNS に出す」＋⭐いつもの SNS を 20秒だけ出す
+   - lbShare2.open(el)：写真の SNS 画面（svg・canvas・img、またはペットの公園のような HTML の写真）
+   - ⚙️ いつもの SNS（LINE・X・Instagram・Facebook・Threads・TikTok…）を先に選んでおける。保存は この端末の localStorage lb.sns（前からの「いつもの SNS」と同じ）、lb.snsBar='0' で直後のボタンを出さない
+   SNS の決まり（2026-12 時点）：Web のページから、写真つきで SNS に直接投稿する方法はない（各社の決まり）。
+     スマホ → 携帯の「共有」の画面に写真をわたす（ここに LINE・Instagram・X・Facebook・Threads・TikTok など入っているアプリが並ぶ）＝いちばん早い
+     パソコン → 写真を保存して、その SNS の投稿ページを開く（X・Facebook・Threads・LINE はリンクと文章を入れた投稿ページ、Instagram・TikTok はトップ／アップロードのページ） */
+(function(){ if(window.lbShare2) return;
+var SITE='https://lifebookworld.com/', TAG='#LIFEBOOK', TXT='LIFE BOOK で撮った写真です📷 '+TAG;
+var E=encodeURIComponent;
+// [名前, 色, パソコンで開くページ]
+var SNS=[['LINE','#06C755','https://social-plugins.line.me/lineit/share?url='+E(SITE)+'&text='+E(TXT)],
+  ['X','#111111','https://x.com/intent/post?text='+E(TXT)+'&url='+E(SITE)],
+  ['Instagram','#D62976','https://www.instagram.com/'],
+  ['Facebook','#1877F2','https://www.facebook.com/sharer/sharer.php?u='+E(SITE)],
+  ['Threads','#111111','https://www.threads.net/intent/post?text='+E(TXT+' '+SITE)],
+  ['TikTok','#111111','https://www.tiktok.com/upload'],
+  ['YouTube','#FF0000','https://www.youtube.com/'],
+  ['note','#41C9B4','https://note.com/']];
+var ICO={ LINE:'L', X:'X', Instagram:'IG', Facebook:'f', Threads:'@', TikTok:'♪', YouTube:'▶', note:'n' }, BGC={ Instagram:'linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF)', X:'#3A3A3A', Threads:'#5B4B8A', TikTok:'#25B5C8' };
+function bgc(n){ return BGC[n]||snsOf(n)[1]; }
+function snsOf(n){ for(var i=0;i<SNS.length;i++) if(SNS[i][0]===n) return SNS[i]; return null; }
+function favs(){ var f=[]; try{ f=JSON.parse(localStorage.getItem('lb.sns')||'[]'); if(!Array.isArray(f)) f=[]; }catch(e){ f=[]; } return f.filter(snsOf).slice(0,8); }
+function favSet(f){ try{ localStorage.setItem('lb.sns',JSON.stringify(f)); }catch(e){} }
+function barOn(){ try{ return localStorage.getItem('lb.snsBar')!=='0'; }catch(e){ return true; } }
+function isPhone(){ var u=navigator.userAgent||''; return /iPhone|iPad|iPod|Android/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1); }
+
+/* ---- 写真を PNG にする ---- */
+var PROPS=['fill','fill-opacity','fill-rule','stroke','stroke-width','stroke-opacity','stroke-linecap','stroke-linejoin','stroke-dasharray','stroke-dashoffset','opacity','display','visibility','font-family','font-size','font-weight','font-style','text-anchor','dominant-baseline','letter-spacing','transform','transform-origin','transform-box','mix-blend-mode','clip-path','mask','filter','stop-color','stop-opacity','paint-order'];
+function loadImg(src){ return new Promise(function(ok,ng){ var im=new Image(); im.onload=function(){ ok(im); }; im.onerror=function(){ ng(new Error('img')); }; im.src=src; }); }
+function blobURL(b){ return new Promise(function(ok,ng){ var r=new FileReader(); r.onload=function(){ ok(r.result); }; r.onerror=ng; r.readAsDataURL(b); }); }
+async function svgImg(svg){ var vb=svg.viewBox&&svg.viewBox.baseVal, r=svg.getBoundingClientRect(); var w=(vb&&vb.width)||r.width||360, h=(vb&&vb.height)||r.height||220;
+  var c=svg.cloneNode(true), A=svg.querySelectorAll('*'), B=c.querySelectorAll('*');
+  var cp=function(a,b){ try{ var cs=getComputedStyle(a); for(var i=0;i<PROPS.length;i++){ var p=PROPS[i], v=cs.getPropertyValue(p); if(!v) continue; if((p==='transform'||p==='clip-path'||p==='mask'||p==='filter')&&v==='none') continue; b.style.setProperty(p,v); } b.style.setProperty('animation','none'); b.style.setProperty('transition','none'); }catch(e){} };
+  if(A.length===B.length&&A.length<9000){ for(var i=0;i<A.length;i++){ if(/^(defs|style|script|title|desc|metadata|animate|animateTransform|animateMotion|set|linearGradient|radialGradient|clipPath|mask|pattern|filter|symbol)$/i.test(A[i].tagName)) continue; cp(A[i],B[i]); } }
+  var ims=c.querySelectorAll('image'); for(var j=0;j<ims.length;j++){ var hr=ims[j].getAttribute('href')||ims[j].getAttributeNS('http://www.w3.org/1999/xlink','href'); if(!hr||/^data:/.test(hr)) continue; try{ var du=await blobURL(await (await fetch(hr)).blob()); ims[j].setAttribute('href',du); ims[j].removeAttribute('xlink:href'); }catch(e){} }
+  c.setAttribute('xmlns','http://www.w3.org/2000/svg'); c.setAttribute('xmlns:xlink','http://www.w3.org/1999/xlink'); c.setAttribute('width',w); c.setAttribute('height',h); if(!c.getAttribute('viewBox')) c.setAttribute('viewBox','0 0 '+w+' '+h); c.removeAttribute('class'); c.style.cssText='';
+  var im=await loadImg('data:image/svg+xml;charset=utf-8,'+E(new XMLSerializer().serializeToString(c))); return { im:im, w:w, h:h }; }
+function bgOf(el){ var bg='#FFFFFF'; try{ for(var e=el;e&&e!==document.body;e=e.parentElement){ var b=getComputedStyle(e).backgroundColor; if(b&&b!=='transparent'&&!/rgba\([^)]*,\s*0\)$/.test(b)){ bg=b; break; } } }catch(_){} return bg; }
+function mark(x,W,H){ var fs=Math.max(13,Math.round(W/46)); x.save(); x.font='700 '+fs+'px "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif'; x.textAlign='right'; x.globalAlpha=.6; x.shadowColor='rgba(30,20,40,.55)'; x.shadowBlur=Math.round(fs/3); x.fillStyle='#FFFFFF'; x.fillText('LIFE BOOK',W-Math.round(fs*.8),H-Math.round(fs*.7)); x.restore(); }
+function toBlob(cv){ return new Promise(function(ok,ng){ cv.toBlob(function(b){ b?ok(b):ng(new Error('blob')); },'image/png'); }); }
+// HTML の写真（ペットの公園など：背景の絵の上に、ペットの絵と名前がならぶ）は、見えている位置のまま 1枚にかさねる
+async function composite(box){ var R=box.getBoundingClientRect(); if(!(R.width>0&&R.height>0)) throw new Error('size'); var k=1200/R.width, W=1200, H=Math.round(R.height*k);
+  var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var x=cv.getContext('2d'); x.fillStyle=bgOf(box); x.fillRect(0,0,W,H);
+  var L=[].slice.call(box.querySelectorAll('svg')).filter(function(s){ return !(s.parentElement&&s.parentElement.closest('svg')); });
+  for(var i=0;i<L.length;i++){ var r=L[i].getBoundingClientRect(); if(!(r.width>0&&r.height>0)) continue; try{ var o=await svgImg(L[i]); var ar=(L[i].getAttribute('preserveAspectRatio')||'')+''; var dx=(r.left-R.left)*k, dy=(r.top-R.top)*k, dw=r.width*k, dh=r.height*k;
+      if(/slice/.test(ar)){ var s=Math.max(dw/o.w,dh/o.h), sw=dw/s, sh=dh/s; x.drawImage(o.im,(o.w-sw)/2,(o.h-sh)/2,sw,sh,dx,dy,dw,dh); } else { var s2=Math.min(dw/o.w,dh/o.h), ww=o.w*s2, hh=o.h*s2; x.drawImage(o.im,dx+(dw-ww)/2,dy+(dh-hh)/2,ww,hh); } }catch(e){} }
+  box.querySelectorAll('.pk-n,.pr-n').forEach(function(n){ var r=n.getBoundingClientRect(); if(!(r.width>0)) return; var fs=Math.max(11,Math.round(r.height*k*.62)); x.save(); x.font='700 '+fs+'px "Hiragino Sans","Noto Sans JP",sans-serif'; var tw=x.measureText(n.textContent).width+fs*.9, cx=(r.left+r.width/2-R.left)*k, cy=(r.top+r.height/2-R.top)*k; x.fillStyle='rgba(255,255,255,.9)'; x.beginPath(); if(x.roundRect) x.roundRect(cx-tw/2,cy-fs*.75,tw,fs*1.5,fs*.75); else x.rect(cx-tw/2,cy-fs*.75,tw,fs*1.5); x.fill(); x.fillStyle='#7A3A55'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(n.textContent,cx,cy); x.restore(); });
+  mark(x,W,H); return toBlob(cv); }
+async function make(el){ if(!el) throw new Error('none'); var t=el.tagName.toLowerCase(); var pk=el.closest&&el.closest('.pk-ph'); if(pk) return composite(pk);
+  if(t!=='svg'&&t!=='canvas'&&t!=='img'){ if(el.querySelector('.pk-ph')) return composite(el.querySelector('.pk-ph')); var s=el.querySelector('svg,canvas,img'); if(!s) throw new Error('none'); el=s; t=el.tagName.toLowerCase(); }
+  var src, w, h; if(t==='canvas'){ src=el; w=el.width; h=el.height; } else if(t==='img'){ if(!el.complete||!el.naturalWidth) await loadImg(el.src); src=el; w=el.naturalWidth; h=el.naturalHeight; } else { var o=await svgImg(el); src=o.im; w=o.w; h=o.h; }
+  var W=1200, H=Math.max(1,Math.round(W*h/w)); if(H>2400){ H=2400; W=Math.round(H*w/h); }
+  var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var x=cv.getContext('2d'); x.fillStyle=bgOf(el.parentElement||el); x.fillRect(0,0,W,H); var flip=false; try{ flip=!!el.closest('.mbx-flip'); }catch(_){}
+  x.save(); if(flip){ x.translate(W,0); x.scale(-1,1); } x.drawImage(src,0,0,W,H); x.restore(); mark(x,W,H); return toBlob(cv); }
+function fileName(){ var d=new Date(), z=function(n){ return (n<10?'0':'')+n; }; return 'lifebook-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'.png'; }
+function pack(blob){ var name=fileName(), file=null; try{ file=new File([blob],name,{ type:'image/png' }); }catch(e){} var can=false; try{ can=!!(file&&navigator.share&&navigator.canShare&&navigator.canShare({ files:[file] })); }catch(e){} return { blob:blob, file:file, name:name, can:can, url:URL.createObjectURL(blob) }; }
+
+/* ---- 送る（ボタンを押したその時に、すぐ呼ぶ。携帯の決まりで、押してからすぐでないと共有の画面が開かない） ---- */
+function copyTxt(){ try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(TXT+' '+SITE).catch(function(){}); }catch(e){} }
+function save(P){ var a=document.createElement('a'); a.href=P.url; a.download=P.name; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); },500); }
+function keep(n){ if(!n) return; var f=favs(); if(f.indexOf(n)>=0) return; f.push(n); favSet(f.slice(0,8)); }
+// 戻り値：画面に出すひとこと
+function send(P,n,say){ var q=n?snsOf(n):null; copyTxt(); if(n) keep(n);
+  if(P.can){ try{ navigator.share({ files:[P.file], title:'LIFE BOOK' }).then(function(){ say&&say('📤 出しました！ ありがとう 💗'); }).catch(function(err){ if(err&&err.name!=='AbortError') say&&say('うまく開けませんでした。もう一度押してみてね。'); }); }catch(err){ say&&say('うまく開けませんでした。もう一度押してみてね。'); return; }
+    say&&say(n?'出てきた画面で「'+n+'」を押してね。（文章 '+TAG+' はコピーしたので、貼りつけられます）':'出てきた画面で、出したい SNS を押してね。（文章 '+TAG+' はコピーしたので、貼りつけられます）'); return; }
+  // パソコン：写真を保存して、その SNS の投稿ページを開く
+  save(P); if(q){ try{ window.open(q[2],'_blank','noopener'); }catch(e){} say&&say('写真を保存しました。開いた「'+n+'」の画面で、保存した写真（'+P.name+'）をえらんで投稿してね。'+(/LINE|X|Facebook|Threads/.test(n)?'':'（文章はコピーしたので、貼りつけられます）')); }
+  else say&&say('写真を保存しました。SNS の画面で、保存した写真をえらんで投稿してね。'); }
+
+/* ---- 写真の SNS 画面 ---- */
+function close(){ var d=document.getElementById('lbShare'); if(d){ try{ if(d._P) URL.revokeObjectURL(d._P.url); }catch(e){} d.remove(); } }
+function chip(n,star){ return '<button type="button" class="lbs2-i" data-lbs2="'+n+'"><span class="lbs2-o" style="background:'+bgc(n)+'">'+ICO[n]+(star?'<i>⭐</i>':'')+'</span><span class="lbs2-nm">'+n+'</span></button>'; }
+function setHTML(){ var f=favs(); return '<div class="lbs2-set"><p class="lbs2-st">押すと ⭐ がつき、いちばん前に出ます。</p><div class="lbs2-g">'+SNS.map(function(q){ return '<button type="button" class="lbs2-c lbs2-t'+(f.indexOf(q[0])>=0?' on':'')+'" data-lbs2t="'+q[0]+'" style="--c:'+q[1]+'">'+(f.indexOf(q[0])>=0?'⭐ ':'')+q[0]+'</button>'; }).join('')+'</div><label class="lbs2-ck"><input type="checkbox" data-lbs2bar="1"'+(barOn()?' checked':'')+'> 写真を撮ったら、すぐ「🩵 友だちにシェア」ボタンを出す</label></div>'; }
+function bodyHTML(P){ var f=favs(), main=['LINE','X','Instagram','Facebook','Threads','TikTok'], L=f.concat(main.filter(function(n){ return f.indexOf(n)<0; })), X=['YouTube','note'].filter(function(n){ return f.indexOf(n)<0; });
+  var h='<p class="lbs2-l">どこにシェアする？</p><div class="lbs2-gi">'+L.map(function(n){ return chip(n,f.indexOf(n)>=0); }).join('')+'</div>';
+  h+='<p class="lbs2-n" role="status">'+(P.can?'押すと、携帯の「共有」の画面が開きます。そこで同じ SNS を押すと、写真つきで投稿できます。':'押すと、写真を保存して、その SNS のページを開きます。保存した写真をえらんで投稿してね。')+'</p>';
+  if(!P.can) h+='<a class="lbs2-sv" href="'+P.url+'" download="'+P.name+'">💾 写真だけ保存する</a>'; else h+='<button type="button" class="lbs2-ot" data-lbs2="">ほかのアプリ（メール・保存など）</button>';
+  if(X.length) h+='<div class="lbs2-gx">'+X.map(function(n){ return '<button type="button" class="lbs2-xs" data-lbs2="'+n+'">'+n+'</button>'; }).join('')+'</div>';
+  h+='<details class="lbs2-d"><summary>⚙️ いつもの SNS を えらぶ</summary>'+setHTML()+'</details>';
+  h+='<p class="lbs2-p">🔒 写真に入るのは、絵と「LIFE BOOK」の小さな文字だけです。名前・住所などは入りません（絵の中の名前ふだは、そのまま写ります）。</p>'; return h; }
+function open(el){ close(); var d=document.createElement('div'); d.id='lbShare'; d.className='lbs2'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','🩵 友だちにシェア');
+  d.innerHTML='<div class="lbs2-in"><h3 class="lbs2-h">🩵 友だちにシェア</h3><div class="lbs2-pv"><p class="lbs2-w">写真を用意しています…</p></div><div class="lbs2-b"></div><button type="button" class="lbs2-x">← 戻る</button></div>'; document.body.appendChild(d);
+  var pre=el&&el._lbP?Promise.resolve(el._lbP):(el&&el.then?el:make(el).then(pack));
+  return pre.then(function(P){ if(!d.isConnected) return; d._P=P; d.querySelector('.lbs2-pv').innerHTML='<img alt="シェアする写真" src="'+P.url+'">'; var bx=d.querySelector('.lbs2-b'); var draw=function(){ bx.innerHTML=bodyHTML(P); }; draw(); d._draw=draw; })
+    .catch(function(err){ try{ console.warn('[lbshare]',err); }catch(_){} var pv=d.querySelector('.lbs2-pv'); if(pv) pv.innerHTML='<p class="lbs2-w">この写真は、画像にできませんでした。画面の写真（スクリーンショット）で投稿してね。</p>'; }); }
+document.addEventListener('click',function(e){ var d=document.getElementById('lbShare'); if(!d||!d.contains(e.target)&&e.target!==d) return;
+  if(e.target===d||e.target.closest('.lbs2-x')){ close(); return; }
+  var t=e.target.closest('[data-lbs2t]'); if(t){ var n=t.dataset.lbs2t, f=favs(), i=f.indexOf(n); if(i>=0) f.splice(i,1); else f.push(n); favSet(f); if(d._draw){ d._draw(); var dd=d.querySelector('.lbs2-d'); if(dd) dd.open=true; } return; }
+  var b=e.target.closest('[data-lbs2]'); if(b&&d._P){ e.preventDefault(); var nt=d.querySelector('.lbs2-n'); send(d._P,b.dataset.lbs2,function(m){ if(nt) nt.textContent=m; }); } });
+document.addEventListener('change',function(e){ var c=e.target.closest&&e.target.closest('[data-lbs2bar]'); if(c){ try{ localStorage.setItem('lb.snsBar',c.checked?'1':'0'); }catch(_){} } });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.getElementById('lbShare')) close(); });
+
+/* ---- 撮った直後のボタン（画面の下に 20秒） ---- */
+var barT=0;
+function barClose(){ var b=document.getElementById('lbShotBar'); if(b){ try{ if(b._P) URL.revokeObjectURL(b._P.url); }catch(e){} b.remove(); } clearTimeout(barT); }
+function shotBar(getEl){ if(!barOn()) return; barClose(); var b=document.createElement('div'); b.id='lbShotBar'; b.className='lbsb'; b.setAttribute('role','region'); b.setAttribute('aria-label','いま撮った写真を 友だちにシェア');
+  var f=favs().slice(0,3); b.innerHTML='<button type="button" class="lbsb-go" data-lbsb="">🩵 この写真を 友だちにシェア</button>'+(f.length?'<div class="lbsb-f">'+f.map(function(n){ return '<button type="button" class="lbsb-c" data-lbsb="'+n+'" aria-label="'+n+'"><span class="lbs2-o" style="background:'+bgc(n)+'">'+ICO[n]+'</span><span>'+n+'</span></button>'; }).join('')+'</div>':'')+'<p class="lbsb-n" role="status"></p><button type="button" class="lbsb-x">あとで</button>';
+  document.body.appendChild(b); barT=setTimeout(barClose,20000);
+  // 写真の画像は、撮った絵が出そろってから、ひまな時に用意する（押した時にすぐ共有の画面を開けるように）
+  var go=function(){ if(!b.isConnected) return; var el=null; try{ el=getEl(); }catch(e){} if(!el){ return; } b._Q=make(el).then(pack).then(function(P){ if(b.isConnected) b._P=P; return P; }); b._Q.catch(function(){}); };
+  if(window.requestIdleCallback) requestIdleCallback(go,{ timeout:1500 }); else setTimeout(go,700);
+  b.addEventListener('click',function(e){ if(e.target.closest('.lbsb-x')){ barClose(); return; } var c=e.target.closest('[data-lbsb]'); if(!c) return; var n=c.dataset.lbsb, nt=b.querySelector('.lbsb-n');
+    clearTimeout(barT); barT=setTimeout(barClose,30000);
+    if(b._P&&n){ send(b._P,n,function(m){ if(nt) nt.textContent=m; }); return; }
+    // まだ用意できていない時・「SNS に出す」：写真の SNS 画面を開く
+    var P=b._P; if(P){ var holder={ _lbP:P }; b._P=null; barClose(); open(holder); return; }
+    if(b._Q){ barClose(); open(b._Q); return; } var el=null; try{ el=getEl(); }catch(_){} barClose(); if(el) open(el); }); }
+
+/* ---- 前からの「📤 SNS にシェア」ボタン（アルバムなど）も、新しい画面で開く ---- */
+window.lbShareOpen=function(el){ return open(el); }; window.lbShareClose=close;
+// 📒 アルバムのいちばん新しい写真（ty＝pet など）を、画面の外に描いて返す
+function albLatest(ty){ try{ if(typeof hsAlbItems!=='function'||typeof hsAlbArt!=='function') return null; var L=hsAlbItems(), it=null; for(var i=0;i<L.length;i++){ if(L[i].ty===ty){ if(!it||L[i].t>it.t) it=L[i]; } } if(!it) return null;
+  var h=document.getElementById('lbShareHost'); if(!h){ h=document.createElement('div'); h.id='lbShareHost'; h.setAttribute('aria-hidden','true'); h.style.cssText='position:fixed;left:-10000px;top:0;width:480px;pointer-events:none'; document.body.appendChild(h); }
+  h.innerHTML='<div class="hsa-ba">'+hsAlbArt(it)+'</div>'; return h.querySelector('svg,canvas,img'); }catch(e){ return null; } }
+window.lbShare2={ open:open, make:make, bar:shotBar, favs:favs, SNS:SNS, albLatest:albLatest }; window.lbShotBar=shotBar;
+
+/* ---- いろいろな場所に「📤 SNS」ボタンを足す ---- */
+// どこでも：data-lbshare-q="CSS セレクタ" のボタンを押すと、その写真を SNS 画面へ
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-lbshare-q]'); if(!b) return; e.preventDefault(); e.stopPropagation(); var el=null; try{ el=document.querySelector(b.dataset.lbshareQ); }catch(_){} if(el) open(el); },true);
+
+// 届いたお花（花束＋俳句）：花束の絵と俳句を1枚のカードに。送ってくれた人の名前は入れない（友だちの名前を外に出さない）
+async function gotCard(li){ var art=li.querySelector('.fl-got-art svg'), hk=li.querySelector('.fl-haiku'), nm=li.querySelector('.tiny'); if(!art) throw new Error('none');
+  var o=await svgImg(art); var W=1200, H=900, cv=document.createElement('canvas'); cv.width=W; cv.height=H; var x=cv.getContext('2d');
+  var g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#FFF6F9'); g.addColorStop(1,'#FCE4EC'); x.fillStyle=g; x.fillRect(0,0,W,H);
+  var bw=520, bh=Math.min(760,bw*o.h/o.w), s=Math.min(bw/o.w,bh/o.h), dw=o.w*s, dh=o.h*s; x.drawImage(o.im,60+(bw-dw)/2,(H-dh)/2,dw,dh);
+  var lines=hk?hk.innerText.split(/\n+/).map(function(t){ return t.trim(); }).filter(Boolean):[]; var fs=58; x.fillStyle='#4A3642'; x.textBaseline='middle';
+  x.font='500 '+fs+'px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif'; var y0=H/2-(lines.length-1)*fs*.85;
+  lines.forEach(function(t,i){ x.fillText(t,640,y0+i*fs*1.7); });
+  if(nm&&nm.textContent){ x.font='400 24px "Hiragino Sans","Noto Sans JP",sans-serif'; x.fillStyle='#8A6A78'; var t=nm.textContent; if(t.length>30) t=t.slice(0,29)+'…'; x.fillText('💐 '+t,640,H-90); }
+  mark(x,W,H); return toBlob(cv); }
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-lbshare-got]'); if(!b) return; e.preventDefault(); e.stopPropagation(); var li=b.closest('li'); if(li) open(gotCard(li).then(pack)); },true);
+
+var css='.lbs2{position:fixed;inset:0;z-index:9600;background:rgba(40,25,40,.6);display:flex;align-items:center;justify-content:center;padding:12px}.lbs2-in{box-sizing:border-box;width:min(520px,100%);max-height:94vh;overflow:auto;background:#FFFDFE;color:#3A2E38;border-radius:22px;padding:14px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);text-align:center;font-family:inherit}.lbs2-h{margin:4px 0 10px;font-size:18px;color:#2E9BC6}.lbs2-pv{border-radius:14px;overflow:hidden;background:#F6EEF2;min-height:80px;display:grid;place-items:center}.lbs2-pv img{display:block;width:100%;height:auto;max-height:42vh;object-fit:contain;-webkit-touch-callout:default}.lbs2-w{margin:0;padding:22px 12px;font-size:14px;color:#6F626B}.lbs2-b{margin:10px 0 4px}.lbs2-go,.lbs2-x{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:0 14px;border-radius:999px;font:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;border:2px solid #E86A88;background:#FF8FAA;color:#fff;box-shadow:0 3px 0 #D85878}.lbs2-x{margin-top:10px;font-size:15px;min-height:44px}.lbs2-l{margin:12px 2px 6px;font-size:13px;font-weight:700;color:#C2476B;text-align:left}.lbs2-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lbs2-c{box-sizing:border-box;min-height:44px;padding:0 4px;border-radius:999px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:2px solid var(--c,#E86A88);background:#fff;color:var(--c,#C2476B);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbs2-c.on{background:var(--c,#E8508E);color:#fff}.lbs2-n{margin:10px 2px 4px;font-size:12.5px;line-height:1.6;color:#6F626B;min-height:1em;text-align:left}.lbs2-d{margin:8px 0 0;text-align:left;font-size:13px}.lbs2-d summary{cursor:pointer;color:#8A6A78;font-weight:700;padding:6px 2px}.lbs2-st{margin:4px 2px 8px;font-size:12.5px;color:#6F626B}.lbs2-t{font-size:13px}.lbs2-ck{display:flex;gap:8px;align-items:flex-start;margin:10px 2px 2px;font-size:12.5px;line-height:1.5;color:#5A4A55}.lbs2-ck input{width:20px;height:20px;flex:none;accent-color:#E8508E}.lbs2-p{margin:8px 2px 0;font-size:11.5px;line-height:1.5;color:#8A7A85;text-align:left}'
+ +'.lbsb{border-color:#BDE9F8!important;position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9550;box-sizing:border-box;width:min(440px,calc(100% - 20px));background:#FFFDFE;border:2px solid #FFC2D1;border-radius:20px;padding:10px 10px 6px;box-shadow:0 8px 24px rgba(80,30,60,.28);text-align:center;animation:lbsbIn .25s ease-out 1}@keyframes lbsbIn{from{transform:translate(-50%,30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}.lbsb-go{box-sizing:border-box;width:100%;min-height:48px;border-radius:999px;border:2px solid #E86A88;background:#FF8FAA;color:#fff;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #D85878;padding:0 8px}.lbsb-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:8px}.lbsb-c{min-height:42px;border-radius:999px;border:2px solid var(--c);background:var(--c);color:#fff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}.lbsb-n{margin:6px 4px 0;font-size:12px;line-height:1.5;color:#6F626B;text-align:left}.lbsb-n:empty{display:none}.lbsb-x{margin:2px 0 0;padding:6px 12px;border:0;background:none;font:inherit;font-size:12.5px;color:#8A6A78;text-decoration:underline;cursor:pointer}'
+ +'.lbs2-gi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px;padding:4px 0 2px}.lbs2-i{border:0;background:none;padding:2px;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px}.lbs2-o{position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:20px;box-shadow:0 3px 8px rgba(0,0,0,.15)}.lbs2-o i{position:absolute;right:-4px;top:-4px;font-style:normal;font-size:16px}.lbs2-nm{font-size:12px;font-weight:700;color:#5A4A55}.lbs2-sv{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;margin:6px 0;border-radius:999px;border:2px solid #5EC4EC;background:#fff;color:#1F86B3;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 3px 0 #BDE9F8}.lbs2-ot{border:0;background:none;font:inherit;font-size:12.5px;color:#8A6A78;text-decoration:underline;cursor:pointer;padding:4px}.lbs2-gx{display:flex;gap:8px;justify-content:center;margin-top:4px}.lbs2-xs{border:1.5px solid #E5D3DB;background:#fff;color:#8A6A78;border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;cursor:pointer}.lbsb-go{background:#fff!important;color:#1F86B3!important;border-color:#5EC4EC!important;box-shadow:0 3px 0 #BDE9F8!important}.lbsb-f{display:flex!important;justify-content:center;gap:14px!important}.lbsb-c{min-height:0!important;border:0!important;background:none!important;color:#5A4A55!important;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px!important;padding:0}.lbsb-c .lbs2-o{width:44px;height:44px;font-size:16px}html body .lbfs.lbfs.lbfs.lbfs,html body #gsZoom .lbfs.lbfs.lbfs.lbfs,html body #paZoom .lbfs.lbfs.lbfs.lbfs,html body #flDlg .lbfs.lbfs.lbfs.lbfs{font-size:12px!important;min-height:30px!important;height:auto!important;padding:4px 12px!important;line-height:1.3!important;background:#fff!important;color:#1F86B3!important;border:2px solid #5EC4EC!important;box-shadow:0 2px 0 #BDE9F8!important;text-shadow:none;border-radius:999px!important}.pk-snsb{position:absolute;right:84px;bottom:6px;z-index:6;height:30px;padding:0 12px;border-radius:15px;border:1.5px solid #E86A92;background:#FF8FAA;color:#fff;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12)}';
+try{ var st=document.createElement('style'); st.id='lbShare2Css'; st.textContent=css; document.head.appendChild(st); }catch(e){}
+})();

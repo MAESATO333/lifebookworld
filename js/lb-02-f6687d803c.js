@@ -1022,7 +1022,7 @@ function hsAlbBig(i){ const it=_hsaL[i]; if(!it) return; const L=hsAlbList(), k=
 function hsAlbSaveHouse(){ const p=mpGet(); if(!p||(typeof mpGone==='function'&&mpGone(p))) return; const t=new Date(); const fx={}; try{ const f=pgFxMine(p); Object.keys(f).forEach(k=>{ fx[k]={ e:f[k].e, f:f[k].f, by:f[k].by, t:f[k].t, until:f[k].until }; }); }catch(e){}
   const st=typeof mpStage==='function'?mpStage(p):['',1]; p.photos=p.photos||[];
   p.photos.push({ t:Date.now(), k:st[1], h:1, g:(p.gifts||[]).length, fl:typeof pgFloors==='function'?pgFloors():1, hr:t.getHours(), fx, cl:p.cl?`${p.cl.s}.${p.cl.c}.${p.cl.m}`:'', c:`${t.getFullYear()}年${t.getMonth()+1}月${t.getDate()}日・${p.name}の家で` });
-  if(p.photos.length>60) p.photos=p.photos.slice(-60); try{ mpLog(p,'家の写真をとって、アルバムに保存した。','photo'); }catch(e){} mpSet(p); try{ pgToast('📒 アルバムに保存しました'); }catch(e){} mpOpen(); }
+  if(p.photos.length>60) p.photos=p.photos.slice(-60); try{ mpLog(p,'家の写真をとって、アルバムに保存した。','photo'); }catch(e){} mpSet(p); try{ pgToast('📒 アルバムに保存しました'); }catch(e){} mpOpen(); try{ window.lbShotBar&&lbShotBar(()=>window.lbShare2&&lbShare2.albLatest('house')); }catch(_){} }
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-hsaf],[data-hsai],[data-hsamore],[data-hsab],[data-hsaback],[data-hsaopen],[data-hsasave]'); if(!t) return; e.preventDefault(); e.stopPropagation();
   if(t.dataset.hsasave){ hsAlbSaveHouse(); return; }
   if(t.dataset.hsaopen){ hsAlbOpen(); return; }
@@ -1105,10 +1105,10 @@ function pkSnap(){ const run=document.querySelector('.pr-run'); if(!run) return;
   if(!list.length) return; list.sort((a,b)=>b.y-a.y);
   const t=Date.now(), d=pkEncode({ t, W:Math.round(R.width), H:Math.round(R.height), list }); const A=pkAlbum(); A.unshift({ t, d, n:list.length }); store.set(PK_ALB,A.slice(0,30));
   try{ let f=document.querySelector('.mbx-flash'); if(!f){ f=document.createElement('div'); f.className='mbx-flash'; document.body.appendChild(f); } f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); setTimeout(()=>f.classList.remove('on'),600); }catch(_){}
-  pkSendOpen(t,'📒 アルバムに保存しました'); }
+  pkSendOpen(t,'📒 アルバムに保存しました'); try{ if(window._pkSns&&window.lbShare2){ window._pkSns=0; setTimeout(()=>{ const e=document.querySelector('#gsZoom .pk-ph'); if(e) lbShare2.open(e); },450); } }catch(_){} }
 let _pkTo=null;
 function pkSendOpen(t,msg){ const r=pkAlbum().find(x=>x.t===+t); if(!r) return; const fr=typeof flFriends==='function'?flFriends():[];
-  gsZoomOpen(`<h3 class="gsz-h">📷 公園の写真</h3>${msg?`<p class="pt-msg">${esc(msg)}</p>`:''}<div class="gsz-art pk-art">${pkHTML(r.d)}</div>
+  gsZoomOpen(`<h3 class="gsz-h">📷 公園の写真</h3>${msg?`<p class="pt-msg">${esc(msg)}</p>`:''}<div class="gsz-art pk-art">${pkHTML(r.d)}</div><div class="np-row"><button type="button" class="mp-btn lbfs" data-lbshare-q="#gsZoom .pk-ph">🩵 友だちにシェア</button></div>
   <h4 class="pt-h">💌 友だちの Higher Self に送る</h4>${fr.length?`<div class="gw-tos pt-tos">${fr.map(f=>`<button type="button" class="mp-w${f.id===_pkTo?' on':''}" data-pkto="${esc(f.id)}">${esc(f.by||'友だち')}さん</button>`).join('')}</div><div class="np-row"><button type="button" class="mp-btn" data-pkgo="${r.t}">💌 この写真を送る</button></div><p class="tiny muted">1人の友だちに送れる写真は、1日${typeof FL_PH_DAYMAX!=='undefined'?FL_PH_DAYMAX:10}枚までです（ほかの写真と合わせて）。</p>`:'<p class="tiny muted">友だちとつながると、送れるようになります。</p>'}
   <div class="np-row">${typeof hsAlbOpen==='function'?'<button type="button" class="linkish" data-hsaopen="1">📒 アルバムを見る</button>':''}</div>`); pkLater(); }
 async function pkSend(t){ const r=pkAlbum().find(x=>x.t===+t); if(!r) return; const fr=(typeof flFriends==='function'?flFriends():[]).find(f=>f.id===_pkTo); if(!fr) return pkSendOpen(t,'だれに送るか、選んでください。');
@@ -1125,7 +1125,7 @@ function pkRecv(docId,x){ try{ const seen=store.get(PK_SEEN,[]); if(!seen.includ
       try{ if(typeof pgToast==='function') pgToast(`${String(x.by||'友だち').slice(0,20)}さんから、公園の写真が届きました💌（📒 アルバムで見られます）`); }catch(_){} } } }catch(e){}
   try{ FB.D.deleteDoc(FB.D.doc(FB.db,'ids',myId(),'photo',docId)); }catch(_){} }
 document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-pksnap],[data-pkto],[data-pkgo]'); if(!a) return; e.preventDefault(); e.stopPropagation();
-  if(a.dataset.pksnap) pkSnap();
+  if(a.dataset.pksnap){ window._pkSns=a.dataset.pksnap==='sns'?1:0; pkSnap(); }
   else if(a.dataset.pkto){ _pkTo=a.dataset.pkto; document.querySelectorAll('[data-pkto]').forEach(x=>x.classList.toggle('on',x===a)); }
   else if(a.dataset.pkgo) pkSend(a.dataset.pkgo); },true);
 // 📒 アルバムにも入れる（自分の公園の写真・届いた公園の写真）
@@ -1164,7 +1164,7 @@ function ptSnap(i){ const me=typeof mpGet==='function'?mpGet():null; if(!me||!PB
   ptSendOpen(t,'📒 アルバムに保存しました'); }
 let _ptTo=null;
 function ptSendOpen(t,msg){ const r=ptAlbum().find(x=>x.t===+t); if(!r) return; const fr=typeof flFriends==='function'?flFriends():[];
-  gsZoomOpen(`<h3 class="gsz-h">📷 ペットの木の集合写真</h3>${msg?`<p class="pt-msg">${esc(msg)}</p>`:''}<div class="gsz-art pt-art">${ptSVG(r.d)}</div>
+  gsZoomOpen(`<h3 class="gsz-h">📷 ペットの木の集合写真</h3>${msg?`<p class="pt-msg">${esc(msg)}</p>`:''}<div class="gsz-art pt-art">${ptSVG(r.d)}</div><div class="np-row"><button type="button" class="mp-btn lbfs" data-lbshare-q="#gsZoom .pt-art">🩵 友だちにシェア</button></div>
   <h4 class="pt-h">💌 友だちの Higher Self に送る</h4>${fr.length?`<div class="gw-tos pt-tos">${fr.map(f=>`<button type="button" class="mp-w${f.id===_ptTo?' on':''}" data-ptto="${esc(f.id)}">${esc(f.by||'友だち')}さん</button>`).join('')}</div><div class="np-row"><button type="button" class="mp-btn" data-ptgo="${r.t}">💌 この写真を送る</button></div><p class="tiny muted">1人の友だちに送れる写真は、1日${typeof FL_PH_DAYMAX!=='undefined'?FL_PH_DAYMAX:10}枚までです（お花・Gateway の写真と合わせて）。</p>`:'<p class="tiny muted">友だちとつながると、送れるようになります。</p>'}
   <div class="np-row">${typeof hsAlbOpen==='function'?'<button type="button" class="linkish" data-hsaopen="1">📒 アルバムを見る</button>':''}</div>`); }
 async function ptSend(t){ const r=ptAlbum().find(x=>x.t===+t); if(!r) return; const fr=(typeof flFriends==='function'?flFriends():[]).find(f=>f.id===_ptTo); if(!fr) return ptSendOpen(t,'だれに送るか、選んでください。');

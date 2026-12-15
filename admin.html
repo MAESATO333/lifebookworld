@@ -302,7 +302,7 @@ document.addEventListener('click',e=>{ if(e.target&&e.target.id==='coSave') coSa
 
 // ---- 🌸 上級ヒーリングの方（hl/{id} = { by, k:[3], g:[期,期,9], ok, t }、hlr/{id} = { nm:氏名 }） ----
 // v178.216 同じ氏名の人生が2つ以上あれば、まとめて1つの一覧に入れる（ゲームの「どの人生を見守りますか？」に、まだ開いていない人生も並ぶ）
-// v178.271（2026-12-16 MITSUさん「塞ぐように動いて」）：置き場所は one2/{氏名のハッシュ}。一覧の鍵は人生の番号ではなく見分け札（氏名のハッシュ＋番号のハッシュ）。呼び名は入れない。
+// v178.274（2026-12-16 MITSUさん「塞ぐように動いて」）：置き場所は one2/{氏名のハッシュ}。一覧の鍵は人生の番号ではなく見分け札（氏名のハッシュ＋番号のハッシュ）。呼び名は入れない。
 const oneHex=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))).slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
 async function oneSeed(rows,os){ const { doc, setDoc }=D; const have={}, P={}; if(os) os.forEach(x=>{ const d=x.data()||{}; have[x.id]=d.L||{}; P[x.id]=d.p||''; });
   const key=v=>String(v||'').normalize('NFKC').toLowerCase().replace(/[\s　・.。、,]+/g,'').slice(0,40);
