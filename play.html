@@ -1044,10 +1044,10 @@ window.lbFrAsk=function(){ try{ var ua=navigator.userAgent||'';
 (function(){ try{ var h=location.hash||''; if(!/friend=/.test(h)||!window.lbFrAsk()) return; window.__lbFrPend=h; history.replaceState(null,'',location.pathname+location.search); }catch(e){} })();
 </script>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-344c703975.js" charset="utf-8" data-lbsplit="01"></script>
-<script src="js/lb-02-90fbb6ea98.js" charset="utf-8" data-lbsplit="02"></script>
-<script src="js/lb-03-87bc3031c8.js" charset="utf-8" data-lbsplit="03"></script>
-<script src="js/lb-04-5918dca029.js" charset="utf-8" data-lbsplit="04"></script>
+<script src="js/lb-01-4ed5443ebb.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-02-bfb77e9811.js" charset="utf-8" data-lbsplit="02"></script>
+<script src="js/lb-03-3ba1840273.js" charset="utf-8" data-lbsplit="03"></script>
+<script src="js/lb-04-0bcc9b5ced.js" charset="utf-8" data-lbsplit="04"></script>
 <script>
 /* v178.133（MITSUさん 2026-11-22 OK）：LIFE BOOK レンタル（Higher Self 専用のレンタル屋さん）。🔑 乗り物 → まずお店の前 → 「お店に入る」でカタログ。借りた乗り物はお店の裏（車庫・格納庫・桟橋）にあずける */
 (function(){
@@ -1262,7 +1262,7 @@ window.hsAlbGo=function(f){ try{ const fl=document.getElementById('flDlg'); if(f
 function isMov(it){ const r=it.ty==='gw'?it.x:it.ty==='gwg'?it.x.rec:null; return !!(r&&r.s&&r.s.length); }
 function actHTML(it,i){ const b=[];
   if(it.ty==='fl'||it.ty==='gw'||it.ty==='ride') b.push(`<button type="button" class="mp-btn" data-hsaact="send" data-i="${i}">💌 Higher Self に送る</button>`);
-  b.push(isMov(it)?'<button type="button" class="mp-btn lbfs" data-gwmovie=".hsa-big">🟡 友だちにシェア（SNS）</button>':'<button type="button" class="mp-btn lbfs" data-lbshare=".hsa-big">🟡 友だちにシェア（SNS）</button>');
+  b.push(isMov(it)?'<button type="button" class="mp-btn lbfs" data-gwmovie=".hsa-big">友だちにシェア（SNS）</button>':'<button type="button" class="mp-btn lbfs" data-lbshare=".hsa-big">友だちにシェア（SNS）</button>');
   if(['pet','house','machi','ride','rvg','gw','gwg','fl','flg'].includes(it.ty)) b.push(`<button type="button" class="linkish hsa-del" data-hsaact="del" data-i="${i}">この写真を消す</button>`);
   return `<div class="hsa-act">${b.join('')}</div>`; }
 { const HB=hsAlbBig; hsAlbBig=function(i){ const r=HB.apply(this,arguments); try{ const it=_hsaL[i], box=document.querySelector('#gsZoom .hsa-big'); if(it&&box){ const nv=box.querySelector('.pa-nav'); if(nv) nv.insertAdjacentHTML('beforebegin',actHTML(it,i)); } }catch(e){} return r; }; }

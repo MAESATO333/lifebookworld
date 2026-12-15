@@ -72,7 +72,7 @@ function send(P,n,say){ var q=n?snsOf(n):null; copyTxt(); if(n) keep(n);
 /* ---- 写真の SNS 画面 ---- */
 function close(){ var d=document.getElementById('lbShare'); if(d){ try{ if(d._P) URL.revokeObjectURL(d._P.url); }catch(e){} d.remove(); } }
 function chip(n,star){ return '<button type="button" class="lbs2-i" data-lbs2="'+n+'"><span class="lbs2-o" style="background:'+bgc(n)+'">'+ICO[n]+(star?'<i>⭐</i>':'')+'</span><span class="lbs2-nm">'+n+'</span></button>'; }
-function setHTML(){ var f=favs(); return '<div class="lbs2-set"><p class="lbs2-st">押すと ⭐ がつき、いちばん前に出ます。</p><div class="lbs2-g">'+SNS.map(function(q){ return '<button type="button" class="lbs2-c lbs2-t'+(f.indexOf(q[0])>=0?' on':'')+'" data-lbs2t="'+q[0]+'" style="--c:'+q[1]+'">'+(f.indexOf(q[0])>=0?'⭐ ':'')+q[0]+'</button>'; }).join('')+'</div><label class="lbs2-ck"><input type="checkbox" data-lbs2bar="1"'+(barOn()?' checked':'')+'> 写真を撮ったら、すぐ「🟡 友だちにシェア」ボタンを出す</label></div>'; }
+function setHTML(){ var f=favs(); return '<div class="lbs2-set"><p class="lbs2-st">押すと ⭐ がつき、いちばん前に出ます。</p><div class="lbs2-g">'+SNS.map(function(q){ return '<button type="button" class="lbs2-c lbs2-t'+(f.indexOf(q[0])>=0?' on':'')+'" data-lbs2t="'+q[0]+'" style="--c:'+q[1]+'">'+(f.indexOf(q[0])>=0?'⭐ ':'')+q[0]+'</button>'; }).join('')+'</div><label class="lbs2-ck"><input type="checkbox" data-lbs2bar="1"'+(barOn()?' checked':'')+'> 写真を撮ったら、すぐ「友だちにシェア」ボタンを出す</label></div>'; }
 function bodyHTML(P){ var f=favs(), main=['LINE','X','Instagram','Facebook','Threads','TikTok'], L=f.concat(main.filter(function(n){ return f.indexOf(n)<0; })), X=['YouTube','note'].filter(function(n){ return f.indexOf(n)<0; });
   var h='<p class="lbs2-l">どこにシェアする？</p><div class="lbs2-gi">'+L.map(function(n){ return chip(n,f.indexOf(n)>=0); }).join('')+'</div>';
   h+='<p class="lbs2-n" role="status">'+(P.can?'押すと、携帯の「共有」の画面が開きます。そこで同じ SNS を押すと、写真つきで投稿できます。':'押すと、写真を保存して、その SNS のページを開きます。保存した写真をえらんで投稿してね。')+'</p>';
@@ -81,7 +81,7 @@ function bodyHTML(P){ var f=favs(), main=['LINE','X','Instagram','Facebook','Thr
   h+='<details class="lbs2-d"><summary>⚙️ いつもの SNS を えらぶ</summary>'+setHTML()+'</details>';
   h+='<p class="lbs2-p">🔒 写真に入るのは、絵と「LIFE BOOK」の小さな文字だけです。名前・住所などは入りません（絵の中の名前ふだは、そのまま写ります）。</p>'; return h; }
 function open(el){ close(); var d=document.createElement('div'); d.id='lbShare'; d.className='lbs2'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','友だちにシェア（SNS）');
-  d.innerHTML='<div class="lbs2-in"><h3 class="lbs2-h">🟡 友だちにシェア（SNS）</h3><div class="lbs2-pv"><p class="lbs2-w">写真を用意しています…</p></div><div class="lbs2-b"></div><button type="button" class="lbs2-x">← 戻る</button></div>'; document.body.appendChild(d);
+  d.innerHTML='<div class="lbs2-in"><h3 class="lbs2-h">友だちにシェア（SNS）</h3><div class="lbs2-pv"><p class="lbs2-w">写真を用意しています…</p></div><div class="lbs2-b"></div><button type="button" class="lbs2-x">← 戻る</button></div>'; document.body.appendChild(d);
   var pre=el&&el._lbP?Promise.resolve(el._lbP):(el&&el.then?el:make(el).then(pack));
   return pre.then(function(P){ if(!d.isConnected) return; d._P=P; d.querySelector('.lbs2-pv').innerHTML='<img alt="シェアする写真" src="'+P.url+'">'; var bx=d.querySelector('.lbs2-b'); var draw=function(){ bx.innerHTML=bodyHTML(P); }; draw(); d._draw=draw; })
     .catch(function(err){ try{ console.warn('[lbshare]',err); }catch(_){} var pv=d.querySelector('.lbs2-pv'); if(pv) pv.innerHTML='<p class="lbs2-w">この写真は、画像にできませんでした。画面の写真（スクリーンショット）で投稿してね。</p>'; }); }
@@ -96,7 +96,7 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.g
 var barT=0;
 function barClose(){ var b=document.getElementById('lbShotBar'); if(b){ try{ if(b._P) URL.revokeObjectURL(b._P.url); }catch(e){} b.remove(); } clearTimeout(barT); }
 function shotBar(getEl){ if(!barOn()) return; barClose(); var b=document.createElement('div'); b.id='lbShotBar'; b.className='lbsb'; b.setAttribute('role','region'); b.setAttribute('aria-label','いま撮った写真を 友だちにシェア');
-  var f=favs().slice(0,3); b.innerHTML='<button type="button" class="lbsb-go" data-lbsb="">🟡 この写真を 友だちにシェア（SNS）</button>'+(f.length?'<div class="lbsb-f">'+f.map(function(n){ return '<button type="button" class="lbsb-c" data-lbsb="'+n+'" aria-label="'+n+'"><span class="lbs2-o" style="background:'+bgc(n)+'">'+ICO[n]+'</span><span>'+n+'</span></button>'; }).join('')+'</div>':'')+'<p class="lbsb-n" role="status"></p><button type="button" class="lbsb-x">あとで</button>';
+  var f=favs().slice(0,3); b.innerHTML='<button type="button" class="lbsb-go" data-lbsb="">この写真を 友だちにシェア（SNS）</button>'+(f.length?'<div class="lbsb-f">'+f.map(function(n){ return '<button type="button" class="lbsb-c" data-lbsb="'+n+'" aria-label="'+n+'"><span class="lbs2-o" style="background:'+bgc(n)+'">'+ICO[n]+'</span><span>'+n+'</span></button>'; }).join('')+'</div>':'')+'<p class="lbsb-n" role="status"></p><button type="button" class="lbsb-x">あとで</button>';
   document.body.appendChild(b); barT=setTimeout(barClose,20000);
   // 写真の画像は、撮った絵が出そろってから、ひまな時に用意する（押した時にすぐ共有の画面を開けるように）
   var go=function(){ if(!b.isConnected) return; var el=null; try{ el=getEl(); }catch(e){} if(!el){ return; } b._Q=make(el).then(pack).then(function(P){ if(b.isConnected) b._P=P; return P; }); b._Q.catch(function(){}); };
