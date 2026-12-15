@@ -151,6 +151,33 @@ async function gotCard(li){ var art=li.querySelector('.fl-got-art svg'), hk=li.q
   lines.forEach(function(t,i){ x.fillText(t,640,y0+i*fs*1.7); });
   if(nm&&nm.textContent){ x.font='400 24px "Hiragino Sans","Noto Sans JP",sans-serif'; x.fillStyle='#8A6A78'; var t=nm.textContent; if(t.length>30) t=t.slice(0,29)+'…'; x.fillText('💐 '+t,640,H-90); }
   mark(x,W,H); return toBlob(cv); }
+/* Channel の今のようす（Life Record：部屋の絵＋プロフィール）。Higher Self の名前・番号は入れない */
+function txtOf(el){ if(!el) return ''; var c=el.cloneNode(true); c.querySelectorAll('rt,rp,.chn-tag,button,script,style').forEach(function(n){ n.remove(); }); return (c.innerText||c.textContent||'').replace(/[ \t]+/g,' ').trim(); }
+function wrapL(x,t,mw){ var out=[], line=''; for(var i=0;i<t.length;i++){ var ch=t[i]; if(ch==='\n'){ out.push(line); line=''; continue; } if(x.measureText(line+ch).width>mw&&line){ out.push(line); line=ch; } else line+=ch; } if(line) out.push(line); return out; }
+async function chCard(){ var art=document.querySelector('.life-art svg'), card=document.querySelector('.idcard'); if(!card) throw new Error('none');
+  var W=1200, P=72, im=null, ih=0; if(art){ try{ im=await svgImg(art); ih=Math.round(W*im.h/im.w); }catch(e){ im=null; } }
+  var who=txtOf(card.querySelector('.who')), kana=txtOf(card.querySelector('.kana')), age=txtOf(card.querySelector('.age'));
+  var whoBox=card.querySelector('.who'), mean=''; try{ var mm=whoBox&&whoBox.parentElement; if(mm){ var c2=mm.cloneNode(true); c2.querySelectorAll('.who,.kana').forEach(function(n){ n.remove(); }); mean=txtOf(c2); } }catch(e){}
+  var facts=[].slice.call(card.querySelectorAll('.facts span')).map(txtOf).filter(Boolean);
+  var clk=txtOf(card.querySelector('.clockline')), gr=txtOf(card.querySelector('.gr-line'));
+  var lt=''; try{ var lte=[].slice.call(card.children).filter(function(n){ return !/^(who|kana|age|facts|clockline|gr-line)$/.test(n.className)&&!n.querySelector('.who'); }); lt=lte.map(txtOf).filter(Boolean).join(' ').replace(/\s*\n\s*/g,' '); }catch(e){}
+  var m=document.createElement('canvas').getContext('2d'), SANS='"Hiragino Sans","Noto Sans JP",sans-serif', SER='"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif', mw=W-P*2;
+  var rows=[]; var add=function(t,font,col,lh,gap,mx){ if(!t) return; m.font=font; wrapL(m,t,mx||mw).forEach(function(l){ rows.push({ t:l, font:font, col:col, lh:lh }); }); if(gap) rows.push({ gap:gap }); };
+  add('Channel','italic 400 40px '+SER,'#B07A92',54,0);
+  add(who,'700 52px '+SANS,'#FFFFFF',70,0,mw-240);
+  if(kana&&kana!==who) add(kana,'400 30px '+SANS,'#A9A3B5',46,0,mw-240);
+  rows.push({ gap:14 }); add(mean,'400 29px '+SANS,'#C9C3D3',46,18,mw-240);
+  rows.push({ line:1 }); rows.push({ gap:22 });
+  facts.forEach(function(f){ add(f,'400 31px '+SANS,'#D6D1DE',50,0); }); rows.push({ gap:10 });
+  add(clk,'400 28px '+SANS,'#A9A3B5',44,10); add(lt,'400 28px '+SANS,'#D6D1DE',44,0); add(gr,'400 30px '+SANS,'#FFFFFF',48,0);
+  var th=rows.reduce(function(a,r){ return a+(r.lh||r.gap||(r.line?2:0)); },0), CH=Math.round(th+P*2), H=ih+CH;
+  var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var x=cv.getContext('2d');
+  x.fillStyle='#F3B48C'; x.fillRect(0,0,W,ih); if(im) x.drawImage(im.im,0,0,W,ih);
+  x.fillStyle='#171B26'; x.fillRect(0,ih,W,CH); x.textBaseline='middle'; var y=ih+P;
+  if(age){ x.font='300 150px '+SER; x.fillStyle='#FFFFFF'; x.textAlign='right'; var an=age.replace(/歳/,''); x.fillText(an,W-P-60,ih+P+230); x.font='400 40px '+SANS; x.fillText('歳',W-P,ih+P+250); x.textAlign='left'; }
+  rows.forEach(function(r){ if(r.gap){ y+=r.gap; return; } if(r.line){ x.fillStyle='rgba(255,255,255,.18)'; x.fillRect(P,y,mw,2); y+=2; return; } x.font=r.font; x.fillStyle=r.col; x.fillText(r.t,P,y+r.lh/2); y+=r.lh; });
+  mark(x,W,H); return toBlob(cv); }
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-lbshare-ch]'); if(!b) return; e.preventDefault(); e.stopPropagation(); open(chCard().then(pack)); },true);
 document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-lbshare-got]'); if(!b) return; e.preventDefault(); e.stopPropagation(); var li=b.closest('li'); if(li) open(gotCard(li).then(pack)); },true);
 
 var css='.lbs2{position:fixed;inset:0;z-index:9600;background:rgba(40,25,40,.6);display:flex;align-items:center;justify-content:center;padding:12px}.lbs2-in{box-sizing:border-box;width:min(520px,100%);max-height:94vh;overflow:auto;background:#FFFDFE;color:#3A2E38;border-radius:22px;padding:14px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);text-align:center;font-family:inherit}.lbs2-h{margin:4px 0 10px;font-size:18px;color:#2E9BC6}.lbs2-pv{border-radius:14px;overflow:hidden;background:#F6EEF2;min-height:80px;display:grid;place-items:center}.lbs2-pv img{display:block;width:100%;height:auto;max-height:42vh;object-fit:contain;-webkit-touch-callout:default}.lbs2-w{margin:0;padding:22px 12px;font-size:14px;color:#6F626B}.lbs2-b{margin:10px 0 4px}.lbs2-go,.lbs2-x{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:0 14px;border-radius:999px;font:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;border:2px solid #E86A88;background:#FF8FAA;color:#fff;box-shadow:0 3px 0 #D85878}.lbs2-x{margin-top:10px;font-size:15px;min-height:44px}.lbs2-l{margin:12px 2px 6px;font-size:13px;font-weight:700;color:#C2476B;text-align:left}.lbs2-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lbs2-c{box-sizing:border-box;min-height:44px;padding:0 4px;border-radius:999px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:2px solid var(--c,#E86A88);background:#fff;color:var(--c,#C2476B);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbs2-c.on{background:var(--c,#E8508E);color:#fff}.lbs2-n{margin:10px 2px 4px;font-size:12.5px;line-height:1.6;color:#6F626B;min-height:1em;text-align:left}.lbs2-d{margin:8px 0 0;text-align:left;font-size:13px}.lbs2-d summary{cursor:pointer;color:#8A6A78;font-weight:700;padding:6px 2px}.lbs2-st{margin:4px 2px 8px;font-size:12.5px;color:#6F626B}.lbs2-t{font-size:13px}.lbs2-ck{display:flex;gap:8px;align-items:flex-start;margin:10px 2px 2px;font-size:12.5px;line-height:1.5;color:#5A4A55}.lbs2-ck input{width:20px;height:20px;flex:none;accent-color:#E8508E}.lbs2-p{margin:8px 2px 0;font-size:11.5px;line-height:1.5;color:#8A7A85;text-align:left}'

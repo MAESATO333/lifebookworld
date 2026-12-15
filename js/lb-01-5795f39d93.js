@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.277';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.278';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -17073,14 +17073,14 @@ function lifeHTML(){
   const LIMIT=3;
   const olderShown=showAll?older:older.slice(-LIMIT);
   let art=''; try{ art=c.dead?bkFarewellSVG(P):(typeof homeArt==='function'?homeArt(P,L,c.age):blockSceneSVG(P,sceneState(P,L,c.age))); }catch(e){}
-  return `<div class="life-art fade">${art}</div><section class="card idcard fade">
+  return `<div class="life-art fade">${art}</div><div class="album-btn ch-sh"><button type="button" class="btn ghost small lbfs" data-lbshare-q=".life-art svg">🩵 友だちにシェア</button></div><section class="card idcard fade">
       <div><div class="who"><span class="chn-tag">Channel</span>${esc(P.full)}</div>${P.fullKana!==P.full?`<div class="kana">${esc(P.fullKana)}</div>`:''}${typeof nbMeaningHTML==='function'?nbMeaningHTML(P):''}</div>
       <div class="age">${ageTxt}<small>歳</small></div>
       <div class="facts">${profileFacts(P,c.age).map(f=>`<span>${esc(f)}</span>`).join('')}</div>
       <div class="clockline">${esc(clockTxt)}</div>${typeof localTimeHTML==='function'?localTimeHTML(P):''}${typeof growthLine==='function'&&!c.dead&&c.age<18?`<div class="gr-line">いまの${esc(growthLine(P,L,Math.min(c.ageF||c.age,L.deathAge)))}</div>`:''}
     </section>
     ${choiceBox}
-    <div class="album-btn"><button class="btn ghost small" id="albumTgl" type="button" aria-expanded="${albumOpen}">${albumOpen?'アルバムを閉じる':`思い出のアルバムを開く（${albumPhotos(P,L,c.age,30).length}枚）`}</button></div>
+    <div class="album-btn"><button class="btn ghost small" id="albumTgl" type="button" aria-expanded="${albumOpen}">${albumOpen?'アルバムを閉じる':`思い出のアルバムを開く（${albumPhotos(P,L,c.age,30).length}枚）`}</button><button type="button" class="btn ghost small lbfs" data-lbshare-ch="1">🩵 友だちにシェア</button></div>
     ${albumOpen?albumHTML(P,L,c.age):''}
     ${c.dead?`<section class="choice" style="border-color:var(--ink);background:var(--surface)"><p class="prompt">${esc(P.given)}の人生は、ここで終わりました。</p><div><button class="btn" id="toFuneral" type="button">葬儀へ</button></div></section>`:''}
     <div class="section-title"><h2>前にひらいた時から</h2><span class="tiny muted">${fresh.length?`${fresh.length}年分`:''}</span></div>
