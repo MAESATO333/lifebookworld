@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.281';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.282';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -21273,7 +21273,7 @@ function flMore(d){ const ph=d&&d.querySelector('.fl-rest'); if(!ph) return; con
 function flFriends(){ try{ return (typeof fbFriends==='function'?fbFriends():store.get(KEY_FRIEND,[])).filter(f=>f&&f.id); }catch(e){ return []; } }
 const FL_HK_MAX=50; let _flHkN='';
 function flHkList(){ const L=store.get('fl.hkeep',[]); return Array.isArray(L)?L.filter(h=>Array.isArray(h)&&h.length===3):[]; }
-function flHkListHTML(){ const L=flHkList(); if(!L.length) return ''; return `<div class="fl-hkk"><p class="fl-hkk-h">📒 保管した俳句（${L.length}）<span>押すと、すぐ上に入ります</span></p><ul>${L.map((h,i)=>`<li><button type="button" class="fl-hkuse" data-fl-hkuse="${i}">${h.map(x=>esc(x)).join('<br>')}</button><button type="button" class="fl-hkdel" data-fl-hkdel="${i}" aria-label="この俳句を消す">🗑</button></li>`).join('')}</ul></div>`; }
+function flHkListHTML(){ const L=flHkList(); if(!L.length) return ''; return `<div class="fl-hkk"><p class="fl-hkk-h">📒 保管した俳句（${L.length}）<span>押すと、すぐ上に入ります</span></p><ul>${L.map((h,i)=>`<li><button type="button" class="fl-hkuse" data-fl-hkuse="${i}">${h.map(x=>esc(x)).join('<br>')}</button><button type="button" class="fl-hkdel" data-lbcard-hk="${i}" aria-label="この俳句を色紙にする" title="色紙にする">🖼</button><button type="button" class="fl-hkdel" data-fl-hkdel="${i}" aria-label="この俳句を消す">🗑</button></li>`).join('')}</ul></div>`; }
 function flSendHTML(){ const pk=flPick(), has=pk.items.length>0;
   const fr=flFriends(); if(!_flH) _flH=flHaikuIdea(_flOcc); const m=_flH.map(flMora); const want=[5,7,5]; const adm=flBulkOn(); if(!adm) _flAll=false; const all=adm?flNamedAll():[]; const to=fr.find(f=>f.id===_flTo), nm=_flAll?`名前のある友だち 全員（${all.length}人）`:to?(to.by||'友だち')+'さん':'';
   return `<div class="fl-steps">
@@ -21285,7 +21285,7 @@ function flSendHTML(){ const pk=flPick(), has=pk.items.length>0;
   <section class="fl-st"><h4 class="fl-sth"><span class="fl-no">3</span>どんな日？ 俳句のメッセージ（5・7・5）</h4>
    <select id="flOcc" class="fl-stsel">${FL_OCC.map(o=>`<option${o===_flOcc?' selected':''}>${o}</option>`).join('')}</select>
    <div class="fl-hk">${[0,1,2].map(i=>`<div class="fl-hl"><input type="text" id="flH${i}" maxlength="16" value="${esc(_flH[i]||'')}" aria-label="${['はじめの5音','真ん中の7音','おわりの5音'][i]}"><span class="fl-mc ${m[i]===want[i]?'ok':''}">${m[i]==null?'読みで'+want[i]+'音':m[i]+'/'+want[i]+'音'}</span></div>`).join('')}</div>
-   <div class="fl-hkb"><button type="button" class="linkish" data-fl-idea="1">✨ ほかの俳句の例</button><button type="button" class="mp-btn fl-b2 fl-hksave" data-fl-hksave="1">📌 この俳句を保管する</button></div>${_flHkN?`<p class="fl-hkn" role="status">${esc(_flHkN)}</p>`:''}${flHkListHTML()}
+   <div class="fl-hkb"><button type="button" class="linkish" data-fl-idea="1">✨ ほかの俳句の例</button><button type="button" class="mp-btn fl-b2 fl-hksave" data-fl-hksave="1">📌 この俳句を保管する</button><button type="button" class="mp-btn fl-b2 fl-hksave" data-lbcard-hk="cur">🖼 色紙にする</button></div>${_flHkN?`<p class="fl-hkn" role="status">${esc(_flHkN)}</p>`:''}${flHkListHTML()}
    <p class="tiny muted">ひらがなで書くと、音の数を数えます。漢字は、読みで5・7・5になっていればOKです。</p></section>
   <section class="fl-st fl-st-go"><h4 class="fl-sth"><span class="fl-no">4</span>送信する</h4>
    <p class="fl-gonote">${nm&&has?`この下のボタンを押すと、お花と俳句が <b>${esc(nm)}</b> に送信されます。`:'1と2を選ぶと、この下のボタンで、お花と俳句が送信されます。'}</p>
