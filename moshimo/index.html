@@ -37,6 +37,17 @@ select{font:500 16px var(--sans);color:var(--ink);background:#F7FAFE;border:1px 
 .go:active{transform:translateY(2px);border-bottom-width:2px}
 .safe{font-size:12.5px;line-height:1.6;color:var(--muted);text-align:center;margin:12px 0 0}
 .err{color:#C0392B;font-size:14px;margin:8px 0 0;display:none}
+.st{background:rgba(255,255,255,.85);border-radius:14px;padding:12px;margin-bottom:10px}
+.st-h{font:900 16px var(--round);text-align:center;margin:0 0 8px;color:var(--pink-edge)}
+.st-r{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:8px 0;border-top:1px dashed var(--line)}
+.st-r:first-of-type{border-top:0}
+.st-n{font:700 14px var(--round);white-space:nowrap}
+.st-s{font-size:15px;color:#F2A20C;letter-spacing:1px;text-align:right}.st-s i{font-style:normal;color:#D8DEE8}
+.st-t{grid-column:1/-1;font-size:14.5px;line-height:1.6}
+.rg{background:#fff;border:2px solid #F6C1CF;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.rg-h{font:900 15px var(--round);margin:0 0 4px;color:var(--pink-edge)}
+.rg-q{font-size:16px;line-height:1.7;margin:0 0 12px}
+.rg-m{font:700 16px/1.7 var(--round);margin:0}
 #res{margin-top:20px;display:none}
 .rc{background:linear-gradient(180deg,#DDEBFB 0%,#FFF3F7 100%);border-radius:20px;padding:20px 16px 16px;border:1px solid #E7D9EA}
 .rc .ttl{font:900 19px/1.5 var(--round);text-align:center;margin:0 0 14px}
@@ -174,24 +185,58 @@ function life(Y,M,D,ccSel,eraSel,k){
     /south_asia|middle_east/.test(c.r), ['家族どうしで決めた相手と','家族どうしで決めた相手と'],
     Y20<1995, ['手紙をやりとりしていた人と'], Y20>=2012&&net, ['スマホのアプリで出会った人と']));
   var famS=single?P(['結婚はせず、自分の道を大切に生きます。','結婚はせず、友人たちとにぎやかに暮らします。','結婚はせず、仕事と旅を楽しみます。']):meet+ma+'歳で結婚し、'+(kids?'子ども'+kids+'人に恵まれます。':'ふたりで暮らします。');
-  // 転機
-  var turn=P(C(true,['40歳で小さなお店を開きます。','50代で学び直し、新しい資格をとります。','仕事で海外へ渡り、ちがう文化の中で暮らします。','大きな病気をのりこえ、毎日を大切にするようになります。','親の介護をしながら、家族の絆を深めます。','地域のまとめ役として、みんなに頼られます。','趣味の音楽で、町の人気者になります。','友人と始めた小さな仕事が、少しずつ大きく育ちます。','60歳をすぎて、はじめて飛行機に乗ります。','家の庭で育てた花が、近所の評判になります。','若い人たちに、自分の技を教えるようになります。','仕事を3回かえて、自分に合う道にたどりつきます。','災害で家を失いますが、町の人と力を合わせて立ち直ります。','古い家を自分の手で直し、家族の集まる場所にします。','動物を守る活動を、長く続けます。','料理の腕が評判になり、親戚の集まりの主役になります。','夢だった旅に出て、遠い国の海を見ます。'],
+  // ---- もしもステータス（占い：星座の元素・九星・数秘 ＋ 学校の年数 ＋ ひとりひとりのちがい） ----
+  var EL={'おひつじ座':'火','しし座':'火','いて座':'火','おうし座':'地','おとめ座':'地','やぎ座':'地','ふたご座':'風','てんびん座':'風','みずがめ座':'風','かに座':'水','さそり座':'水','うお座':'水'}[sz[2]];
+  var ksn=KY.indexOf(ks), sm=(function(){ var n=String(y)+M+d, s=0; for(var i=0;i<n.length;i++) s+=+n[i]; while(s>9&&s!==11&&s!==22){ var t=0; String(s).split('').forEach(function(ch){ t+=+ch; }); s=t; } return s; })();
+  var B={en:3,inc:3,pop:3,rel:3,luck:3,iq:3,sp:3,tal:3};
+  ({'火':['pop','luck'],'地':['inc','rel'],'風':['iq','en'],'水':['sp','rel']})[EL].forEach(function(k){ B[k]++; });
+  ({1:'sp',2:'rel',3:'tal',4:'en',5:'luck',6:'inc',7:'pop',8:'inc',9:'iq'})[ksn] && B[({1:'sp',2:'rel',3:'tal',4:'en',5:'luck',6:'inc',7:'pop',8:'inc',9:'iq'})[ksn]]++;
+  if(sm===7||sm===11||sm===22) B.sp++; if(sm===1||sm===8) B.inc++; if(sm===3||sm===5) B.pop++; if(sm===6||sm===2) B.rel++; if(sm===4||sm===9) B.iq++;
+  if(sch>=12) B.inc++; if(sch<4) B.inc--;
+  Object.keys(B).forEach(function(k){ var v=B[k]+Math.round(nrm(r)*.9); B[k]=Math.max(1,Math.min(5,v)); });
+  var TAL={'火':['人前で話す','スポーツ','人をまとめる','ダンス','冒険'],'地':['料理','手仕事','植物を育てる','お金のやりくり','ものづくり'],'風':['ことば','数字','新しい機械','外国語','旅'],'水':['歌','絵','人の心を聞く','動物と心を通わせる','祈り']}[EL];
+  var tal=pick(r,TAL);
+  var ADJ={'火':['明るくて','まっすぐで','情熱的で'],'地':['おだやかで','がまん強く','誠実で'],'風':['好奇心いっぱいで','さっぱりして','ユーモアがあって'],'水':['やさしくて','感受性が豊かで','思いやりがあって']}[EL];
+  var ADJ2=[null,'心の深い人','面倒見のいい人','行動力のある人','人なつっこい人','芯の強い人','正義感の強い人','愛される人','頼れる人','華のある人'][ksn];
+  var seikaku=pick(r,ADJ)+'、'+ADJ2;
+  function lv(v,h,m,l){ return P(v>=4?h:v>=3?m:l); }
+  var ST=[
+   ['🎭','性格',0,seikaku],
+   ['🌟','才能',B.tal,'「'+tal+'」'+lv(B.tal,['の才能は、まわりがおどろくほど。','で、人生がひらけます。'],['が好きで、一生の楽しみになります。','で、まわりを笑顔にします。'],['の芽は、晩年に花ひらきます。','は、こっそり続ける大切な趣味。'])],
+   ['🤝','出会い',B.en,lv(B.en,['人生を変える出会いが、何度もやってきます。','行く先々で、大切な友だちができます。'],['数は多くなくても、長く続く縁に恵まれます。','ここぞという時に、助けてくれる人が現れます。'],['出会いは少なめ。そのぶん一人ひとりを深く大切にします。','若いころは一人が多め。中年から縁がひろがります。'])],
+   ['💰','収入',B.inc,lv(B.inc,['その国の同世代の中で、とてもゆとりのある暮らし。','商売の才覚で、家族を豊かにします。'],['その国の平均くらい。困らない程度に、ちゃんと稼ぎます。','波はあっても、最後は安定します。'],['お金には苦労しますが、心は豊かです。','質素な暮らし。でも、ごはんはいつもみんなで。'])],
+   ['✨','人気度',B.pop,lv(B.pop,['町じゅうに名前が知られる人気者。','そこにいるだけで、場が明るくなります。'],['いつもまわりに、気の合う仲間がいます。','知る人ぞ知る、頼れる存在。'],['目立つのは苦手。でも、見ている人は見ています。','静かな人気。後から「あの人がいたから」と言われます。'])],
+   ['🏡','人間関係',B.rel,lv(B.rel,['家族とも友とも、あたたかい関係を一生保ちます。','けんかしても、すぐ仲直りできる名人。'],['ときどきぶつかりながら、絆を深めていきます。','近すぎず遠すぎず、ちょうどいい距離をつくります。'],['家族とはすれちがいも。でも晩年に心が通じます。','人づきあいは不器用。たった一人の理解者が支えです。'])],
+   ['🍀','運の良さ',B.luck,lv(B.luck,['ここぞという時に、いつも追い風が吹きます。','くじ運も、人の運も強い。'],['良いことも悪いことも、半分ずつ。','ピンチのあとに、必ずチャンスが来ます。'],['若いころは回り道が多め。でもその道で宝物を拾います。','運より努力で道をひらくタイプ。'])],
+   ['🧠','頭の良さ',B.iq,lv(B.iq,['一度聞いたことは忘れない、するどい頭。','むずかしい問題ほど燃える、考える人。'],['くらしの知恵がたくさん。困った人に、いい案を出せます。','こつこつ学んで、少しずつ賢くなる人。'],['勉強は苦手。でも、人の気持ちを読む頭はぴか一。','本より経験から学ぶ、体で覚えるタイプ。'])],
+   ['🔮','スピリチュアル能力',B.sp,lv(B.sp,['夢で、先のことを見ることがあります。','人の心の色が、なんとなく見えます。'],['直感がよく当たります。','ふしぎな偶然が、よく起こります。'],['目に見えないものより、目の前の人を信じる現実派。','控えめ。でも、祈る心はまっすぐです。'])]];
+  if(r()<.35) kid=P(['小さなころから「'+tal+'」の才能が光っていました。','「'+tal+'」に夢中になったのは、'+(5+Math.floor(r()*6))+'歳のころでした。']);
+  // 転機（ステータスが高いと、その転機が出やすい）
+  var turn=P(C(B.pop>=5,['町の人気者になり、だれからも声をかけられます。','町の人気者になり、だれからも声をかけられます。'],B.luck>=5,['思いがけない幸運で、家族の暮らしが一変します。','思いがけない幸運で、家族の暮らしが一変します。'],B.inc>=5,['始めた商売が当たり、家族に大きな家を建てます。','始めた商売が当たり、家族に大きな家を建てます。'],B.sp>=5,['人の悩みを聞く人として、遠くから訪ねてくる人もいます。','人の悩みを聞く人として、遠くから訪ねてくる人もいます。'],B.tal>=5,['「'+tal+'」の腕が認められ、町で知られる人になります。'],true,['40歳で小さなお店を開きます。','50代で学び直し、新しい資格をとります。','仕事で海外へ渡り、ちがう文化の中で暮らします。','大きな病気をのりこえ、毎日を大切にするようになります。','親の介護をしながら、家族の絆を深めます。','地域のまとめ役として、みんなに頼られます。','趣味の音楽で、町の人気者になります。','友人と始めた小さな仕事が、少しずつ大きく育ちます。','60歳をすぎて、はじめて飛行機に乗ります。','家の庭で育てた花が、近所の評判になります。','若い人たちに、自分の技を教えるようになります。','仕事を3回かえて、自分に合う道にたどりつきます。','災害で家を失いますが、町の人と力を合わせて立ち直ります。','古い家を自分の手で直し、家族の集まる場所にします。','動物を守る活動を、長く続けます。','料理の腕が評判になり、親戚の集まりの主役になります。','夢だった旅に出て、遠い国の海を見ます。'],
     rural, ['30代で都会へ移り、新しい暮らしを始めます。','一度は都会に出ますが、ふるさとにもどって親の畑をつぎます。'],
     !rich, ['しばらく遠い国へ働きに出て、家族に仕送りをします。'],
     kids>0, ['孫の誕生が、人生でいちばんの喜びになります。','子どもが家を出た日、ひさしぶりに夫婦で旅に出ます。'],
     (at(c.cell,y+40)||0)>50, ['遠くに住む家族とも、スマホで毎日顔を見て話します。']));
   // 一生
+  // 死ぬ時に後悔したこと（人は、やらなかったことを後悔する）→ いまのあなたへ、行動をうながすひと言
+  var regret=P(C(true,['好きな人に、自分の気持ちを伝えればよかった。','本当にやりたかった仕事に、思いきって挑戦すればよかった。','失敗をこわがらずに、自分の店を開けばよかった。','人の目を気にせず、行きたい場所へ行けばよかった。','もう一度、学校で学び直せばよかった。','夢を、だれかに話せばよかった。話していたら、手伝ってくれる人がいたかもしれない。','けんかした友だちに、自分から会いに行けばよかった。','「やってみたい」と思ったことを、「いつか」にしなければよかった。'],
+    B.tal<=4, ['「'+tal+'」を、もっと人に見せればよかった。','「'+tal+'」を、もっと人に見せればよかった。'],
+    turn.indexOf('飛行機')<0&&turn.indexOf('海外')<0&&turn.indexOf('旅')<0, ['一度でいいから、遠い国へ行ってみればよかった。'],
+    B.en<=2, ['人の輪の中へ、自分から飛びこめばよかった。'],
+    B.sp>=4, ['ふしぎな直感を、もっと信じて動けばよかった。']));
+  var msg=P(['いまのあなたは、まだ間に合います。やってみたいことを、今日ひとつだけ始めてみませんか。','後悔するのは、やったことより、やらなかったこと。小さな一歩でいいから、今週動いてみよう。','「いつか」は、待っていても来ません。その「いつか」を、今日の予定に入れてみて。','迷ったら、ワクワクするほうへ。それが、あなたの魂が選んだ道です。','失敗しても、それは物語の大切な1ページ。思いきって、扉をたたいてみよう。']);
+  if(regret.indexOf(tal)>=0&&r()<.6) msg='「'+tal+'」、いまのあなたも、もう一度はじめてみませんか。もしもの人生でできなかったことを、この人生で。';
   var lex=at(fem?c.lexf:c.lexm,y), base=lex+Math.max(1,(90-lex)*.45), L=Math.round(Math.max(single?45:ma+20,Math.min(101,base+nrm(r)*8)));
   var fort=pick(r,[sz[2]+'の「'+sz[3]+'」と、'+ks[0]+'の「'+ks[1]+'」をあわせ持ち、',ks[0]+'らしい「'+ks[1]+'」で、',sz[2]+'らしい「'+sz[3]+'」で、']);
   var end=P([L+'歳まで生きる一生です。',L+'歳まで、笑顔の多い人生を歩みます。',L+'歳まで、たくさんの人に愛されて生きます。',L+'歳まで、自分らしく生きぬきます。',L+'歳まで、まわりの人を照らしながら生きます。']);
-  return {cid:cid,y:y,n:c.n,used:used,lines:[['👶',born+kid],['🌱',sS+job+famS],['🌅',turn+fort+end]],lex:Math.round(lex)};
+  return {cid:cid,y:y,n:c.n,used:used,st:ST,regret:regret.replace(/「/g,'『').replace(/」/g,'』'),msg:msg,lines:[['👶',born+kid],['🌱',sS+job+famS],['🌅',turn+fort+end]],lex:Math.round(lex)};
 }
 var cur=null;
 function show(k){
   var Y=+by.value, M=+bm.value, D=+bd.value;
   if(!Y||!M||!D){ $('err').style.display='block'; return; } $('err').style.display='none';
   cur=life(Y,M,D,$('cc').value,era,k); saw(cur.used);
-  $('rc').innerHTML='<p class="ttl">もしも あなたが<br><b>'+cur.y+'年の'+cur.n+'</b>に生まれていたら</p>'+cur.lines.map(function(l){ return '<div class="ln"><span class="ic">'+l[0]+'</span><span>'+l[1]+'</span></div>'; }).join('')+'<p class="src">'+cur.y+'年に生まれた'+cur.n+'の人の平均寿命：約'+cur.lex+'歳'+(cur.y>2025?'（予測）':'')+'<br>（赤ちゃんの時に亡くなる人もふくめた平均です。大人になった人は、もっと長く生きることが多いです）</p>';
+  $('rc').innerHTML='<p class="ttl">もしも あなたが<br><b>'+cur.y+'年の'+cur.n+'</b>に<br>生まれていたら</p>'+cur.lines.map(function(l){ return '<div class="ln"><span class="ic">'+l[0]+'</span><span>'+l[1]+'</span></div>'; }).join('')+'<div class="st"><p class="st-h">もしもステータス</p>'+cur.st.map(function(x){ return '<div class="st-r"><span class="st-n">'+x[0]+' '+x[1]+'</span>'+(x[2]?'<span class="st-s">'+'★★★★★'.slice(0,x[2])+'<i>'+'★★★★★'.slice(x[2])+'</i></span>':'')+'<span class="st-t">'+x[3]+'</span></div>'; }).join('')+'</div>'+'<div class="rg"><p class="rg-h">🕯 最後に、心に残った後悔</p><p class="rg-q">「'+cur.regret+'」</p><p class="rg-h">💌 いまのあなたへ</p><p class="rg-m">'+cur.msg+'</p></div>'+'<p class="src">'+cur.y+'年に生まれた'+cur.n+'の人の平均寿命：約'+cur.lex+'歳'+(cur.y>2025?'（予測）':'')+'<br>（赤ちゃんの時に亡くなる人もふくめた平均です。大人になった人は、もっと長く生きることが多いです）</p>';
   $('res').style.display='block';
   $('res').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -201,12 +246,12 @@ $('agn').onclick=function(){ $('cc').value=''; era=0; [].forEach.call($('era').c
 // ---- シェア用の画像（1080×1350、この端末で描く） ----
 function wrap(x,s,w){ var out=[], line=''; for(var i=0;i<s.length;i++){ var t=line+s[i]; if(x.measureText(t).width>w&&line){ if('、。」）'.indexOf(s[i])>=0){ line=t; continue; } out.push(line); line=s[i]; } else line=t; } if(line) out.push(line); return out; }
 function card(){
-  var cv=document.createElement('canvas'), Wd=1080, H=1350; cv.width=Wd; cv.height=H; var x=cv.getContext('2d');
+  var cv=document.createElement('canvas'), Wd=1080, H=2400; cv.width=Wd; cv.height=H; var x=cv.getContext('2d');
   var g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#CFE3FA'); g.addColorStop(1,'#FFE6EE'); x.fillStyle=g; x.fillRect(0,0,Wd,H);
   var RF='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif';
   x.textAlign='center'; x.fillStyle='#E0577B'; x.font='900 40px '+RF; x.fillText('🔮 もしも診断',Wd/2,110);
   x.fillStyle='#22304D'; x.font='900 54px '+RF; x.fillText('もしも あなたが',Wd/2,200); x.fillText(cur.y+'年の'+cur.n+'に',Wd/2,275); x.fillText('生まれていたら',Wd/2,350);
-  var FS=44, LH, blocks, tot, ROOM=H-200-395; x.textAlign='left';
+  var FS=44, LH, blocks, tot, ROOM=1120-395; x.textAlign='left';
   for(;;){ LH=Math.round(FS*1.5); x.font='500 '+FS+'px '+RF;
     blocks=cur.lines.map(function(l){ var ls=wrap(x,l[1],800); return {ic:l[0],ls:ls,h:ls.length*LH+48}; });
     tot=blocks.reduce(function(a,b){ return a+b.h; },0)+26*(blocks.length-1); if(tot<=ROOM||FS<=30) break; FS-=2; }
@@ -215,6 +260,20 @@ function card(){
     x.fillStyle='rgba(255,255,255,.9)'; if(x.roundRect){ x.beginPath(); x.roundRect(56,yy,Wd-112,b.h,30); x.fill(); } else x.fillRect(56,yy,Wd-112,b.h);
     x.font='50px '+RF; x.fillStyle='#22304D'; x.fillText(b.ic,84,yy+76); x.font='500 '+FS+'px '+RF;
     b.ls.forEach(function(t,i){ x.fillText(t,166,yy+24+FS+i*LH); }); yy+=b.h+26; });
+  // もしもステータス
+  var sy=1150; x.fillStyle='rgba(255,255,255,.9)'; if(x.roundRect){ x.beginPath(); x.roundRect(56,sy,Wd-112,600,30); x.fill(); } else x.fillRect(56,sy,Wd-112,600);
+  x.textAlign='center'; x.fillStyle='#E0577B'; x.font='900 38px '+RF; x.fillText('もしもステータス',Wd/2,sy+60);
+  x.fillStyle='#22304D'; x.font='700 32px '+RF; x.fillText('🎭 '+cur.st[0][3],Wd/2,sy+120);
+  x.textAlign='left'; cur.st.slice(1).forEach(function(q,i){ var cx=96+(i%2)*460, cy=sy+200+Math.floor(i/2)*100;
+    x.fillStyle='#22304D'; x.font='700 30px '+RF; x.fillText(q[0]+' '+(q[1]==='スピリチュアル能力'?'スピリチュアル':q[1]),cx,cy);
+    x.font='34px '+RF; for(var j=0;j<5;j++){ x.fillStyle=j<q[2]?'#F2A20C':'#D8DEE8'; x.fillText('★',cx+j*40,cy+46); } });
+  // 後悔と、いまのあなたへ
+  var gy=1780; x.font='500 34px '+RF; var q1=wrap(x,'「'+cur.regret+'」',860); x.font='700 34px '+RF; var q2=wrap(x,cur.msg,860);
+  var gh=70+q1.length*52+70+q2.length*52+30; x.fillStyle='#fff'; if(x.roundRect){ x.beginPath(); x.roundRect(56,gy,Wd-112,gh,30); x.fill(); } else x.fillRect(56,gy,Wd-112,gh);
+  x.textAlign='left'; x.fillStyle='#E0577B'; x.font='900 32px '+RF; x.fillText('🕯 最後に、心に残った後悔',96,gy+56);
+  x.fillStyle='#22304D'; x.font='500 34px '+RF; q1.forEach(function(t,i){ x.fillText(t,96,gy+108+i*52); });
+  var my=gy+108+q1.length*52+20; x.fillStyle='#E0577B'; x.font='900 32px '+RF; x.fillText('💌 いまのあなたへ',96,my);
+  x.fillStyle='#22304D'; x.font='700 34px '+RF; q2.forEach(function(t,i){ x.fillText(t,96,my+52+i*52); });
   x.textAlign='center'; x.fillStyle='#5D6B85'; x.font='500 26px '+RF; x.fillText('あなたも生年月日で ためしてみてね',Wd/2,H-110);
   x.fillStyle='#E0577B'; x.font='900 34px '+RF; x.fillText('LIFE BOOK  lifebookworld.com',Wd/2,H-60);
   return cv;
