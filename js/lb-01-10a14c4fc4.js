@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.284';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.285';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -21274,7 +21274,7 @@ function flFriends(){ try{ return (typeof fbFriends==='function'?fbFriends():sto
 const FL_HK_MAX=50; let _flHkN='';
 function flHkList(){ const L=store.get('fl.hkeep',[]); return Array.isArray(L)?L.filter(h=>Array.isArray(h)&&h.length===3):[]; }
 function flHkListHTML(){ const L=flHkList(); if(!L.length) return ''; return `<div class="fl-hkk"><p class="fl-hkk-h">📒 保管した俳句（${L.length}）<span>押すと、すぐ上に入ります</span></p><ul>${L.map((h,i)=>`<li><button type="button" class="fl-hkuse" data-fl-hkuse="${i}">${h.map(x=>esc(x)).join('<br>')}</button><button type="button" class="fl-hkdel" data-lbcard-hk="${i}" aria-label="この俳句を色紙にする" title="色紙にする">🖼</button><button type="button" class="fl-hkdel" data-fl-hkdel="${i}" aria-label="この俳句を消す">🗑</button></li>`).join('')}</ul></div>`; }
-// v178.284 色紙を花束に添えて贈る：季節は o の最後の見えない1文字（ルールの変更なし）
+// v178.285 色紙を花束に添えて贈る：季節は o の最後の見えない1文字（ルールの変更なし）
 const FL_SK={ spring:'​', summer:'‌', autumn:'‍', winter:'⁠' }, FL_SKN={ spring:'🌸 春', summer:'🎐 夏', autumn:'🍁 秋', winter:'❄️ 冬' };
 function flSkOn(){ try{ const v=localStorage.getItem('fl.sk')||''; return FL_SK[v]?v:''; }catch(e){ return ''; } }
 function flSkEnc(occ){ const o=String(occ||'').replace(/[​‌‍⁠]/g,'').slice(0,19), k=flSkOn(); return k?o+FL_SK[k]:o; }

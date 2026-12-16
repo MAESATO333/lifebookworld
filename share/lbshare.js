@@ -56,8 +56,10 @@ async function make(el){ if(!el) throw new Error('none'); var t=el.tagName.toLow
   x.save(); if(flip){ x.translate(W,0); x.scale(-1,1); } x.drawImage(src,0,0,W,H); x.restore(); mark(x,W,H); return toBlob(cv); }
 function fileName(){ var d=new Date(), z=function(n){ return (n<10?'0':'')+n; }; return 'lifebook-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'.png'; }
 function packMany(blobs){ var P={ files:[], urls:[], names:[] }; var base=fileName().replace(/\.png$/,''); blobs.forEach(function(b,i){ var nm=base+'-'+(i+1)+'.png'; var f=null; try{ f=new File([b],nm,{ type:'image/png' }); }catch(e){} if(f) P.files.push(f); P.urls.push(URL.createObjectURL(b)); P.names.push(nm); });
-  P.url=P.urls[0]; P.name=P.names[0]; P.file=P.files[0]; P.blob=blobs[0]; try{ P.can=!!(P.files.length===blobs.length&&navigator.share&&navigator.canShare&&navigator.canShare({ files:P.files })); }catch(e){ P.can=false; } return P; }
-function pack(blob){ var name=fileName(), file=null; try{ file=new File([blob],name,{ type:'image/png' }); }catch(e){} var can=false; try{ can=!!(file&&navigator.share&&navigator.canShare&&navigator.canShare({ files:[file] })); }catch(e){} return { blob:blob, file:file, name:name, can:can, url:URL.createObjectURL(blob) }; }
+  P.url=P.urls[0]; P.name=P.names[0]; P.file=P.files[0]; P.blob=blobs[0]; try{ P.can=!!(PHONE&&P.files.length===blobs.length&&navigator.share&&navigator.canShare&&navigator.canShare({ files:P.files })); }catch(e){ P.can=false; } return P; }
+/* パソコン（Mac の Safari も）は共有メニューを使わず、写真を保存して その SNS のページへ飛ぶ。スマホ・タブレットだけ共有シート */
+var PHONE=(function(){ try{ var u=navigator.userAgent||''; return /Android|iPhone|iPad|iPod|Mobile/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1); }catch(e){ return false; } })();
+function pack(blob){ var name=fileName(), file=null; try{ file=new File([blob],name,{ type:'image/png' }); }catch(e){} var can=false; try{ can=!!(PHONE&&file&&navigator.share&&navigator.canShare&&navigator.canShare({ files:[file] })); }catch(e){} return { blob:blob, file:file, name:name, can:can, url:URL.createObjectURL(blob) }; }
 
 /* ---- 送る（ボタンを押したその時に、すぐ呼ぶ。携帯の決まりで、押してからすぐでないと共有の画面が開かない） ---- */
 function copyTxt(){ try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(TXT+' '+SITE).catch(function(){}); }catch(e){} }
