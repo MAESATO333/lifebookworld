@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.283';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.284';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -21243,7 +21243,7 @@ async function flSendAll(pk,occ,h,ids){ if(!flBulkOn()) return; const L=ids?flFr
   if(btn) btn.disabled=true;
   if(!flOn()){ lab('つないでいます…'); if(!(await fbWaitOn(12000))){ _flMsg='いまサーバーに つながっていません。少しまってから、もう一度押してね。'; flOpen(); return; } }
   const me=myId(), by=String(store.get(KEY_ME,'')||'').slice(0,20), day=flDay(), b=flCode(pk.items,pk.items.length===1&&pk.ves==='one'?'one':pk.ves,pk.wr).slice(0,200);
-  const o=String(occ||'').slice(0,20), hh=h.map(x=>String(x).slice(0,16)).join('／').slice(0,60);
+  const o=flSkEnc(occ), hh=h.map(x=>String(x).slice(0,16)).join('／').slice(0,60);
   let ok=0, ng=0, done=0; const okN=[], ngL=[];
   for(let i=0;i<L.length;i+=10){ await Promise.all(L.slice(i,i+10).map(async fr=>{
       const sent=store.get('fl.sent',{}), key=fr.id+'|'+day, n=(sent[key]||0)+1;
@@ -21274,6 +21274,12 @@ function flFriends(){ try{ return (typeof fbFriends==='function'?fbFriends():sto
 const FL_HK_MAX=50; let _flHkN='';
 function flHkList(){ const L=store.get('fl.hkeep',[]); return Array.isArray(L)?L.filter(h=>Array.isArray(h)&&h.length===3):[]; }
 function flHkListHTML(){ const L=flHkList(); if(!L.length) return ''; return `<div class="fl-hkk"><p class="fl-hkk-h">📒 保管した俳句（${L.length}）<span>押すと、すぐ上に入ります</span></p><ul>${L.map((h,i)=>`<li><button type="button" class="fl-hkuse" data-fl-hkuse="${i}">${h.map(x=>esc(x)).join('<br>')}</button><button type="button" class="fl-hkdel" data-lbcard-hk="${i}" aria-label="この俳句を色紙にする" title="色紙にする">🖼</button><button type="button" class="fl-hkdel" data-fl-hkdel="${i}" aria-label="この俳句を消す">🗑</button></li>`).join('')}</ul></div>`; }
+// v178.284 色紙を花束に添えて贈る：季節は o の最後の見えない1文字（ルールの変更なし）
+const FL_SK={ spring:'​', summer:'‌', autumn:'‍', winter:'⁠' }, FL_SKN={ spring:'🌸 春', summer:'🎐 夏', autumn:'🍁 秋', winter:'❄️ 冬' };
+function flSkOn(){ try{ const v=localStorage.getItem('fl.sk')||''; return FL_SK[v]?v:''; }catch(e){ return ''; } }
+function flSkEnc(occ){ const o=String(occ||'').replace(/[​‌‍⁠]/g,'').slice(0,19), k=flSkOn(); return k?o+FL_SK[k]:o; }
+function flSkDec(o){ o=String(o||''); let sk=''; Object.keys(FL_SK).forEach(k=>{ if(o.indexOf(FL_SK[k])>=0) sk=k; }); return { o:o.replace(/[​‌‍⁠]/g,''), sk }; }
+function flSkNoteHTML(){ const k=flSkOn(); return k?`<p class="fl-skn">🖼 この俳句を、色紙（${FL_SKN[k]}の絵）にして花束に添えます。<button type="button" class="linkish" data-fl-skoff="1">色紙を添えるのをやめる</button></p>`:''; }
 function flSendHTML(){ const pk=flPick(), has=pk.items.length>0;
   const fr=flFriends(); if(!_flH) _flH=flHaikuIdea(_flOcc); const m=_flH.map(flMora); const want=[5,7,5]; const adm=flBulkOn(); if(!adm) _flAll=false; const all=adm?flNamedAll():[]; const to=fr.find(f=>f.id===_flTo), nm=_flAll?`名前のある友だち 全員（${all.length}人）`:to?(to.by||'友だち')+'さん':'';
   return `<div class="fl-steps">
@@ -21285,7 +21291,7 @@ function flSendHTML(){ const pk=flPick(), has=pk.items.length>0;
   <section class="fl-st"><h4 class="fl-sth"><span class="fl-no">3</span>どんな日？ 俳句のメッセージ（5・7・5）</h4>
    <select id="flOcc" class="fl-stsel">${FL_OCC.map(o=>`<option${o===_flOcc?' selected':''}>${o}</option>`).join('')}</select>
    <div class="fl-hk">${[0,1,2].map(i=>`<div class="fl-hl"><input type="text" id="flH${i}" maxlength="16" value="${esc(_flH[i]||'')}" aria-label="${['はじめの5音','真ん中の7音','おわりの5音'][i]}"><span class="fl-mc ${m[i]===want[i]?'ok':''}">${m[i]==null?'読みで'+want[i]+'音':m[i]+'/'+want[i]+'音'}</span></div>`).join('')}</div>
-   <div class="fl-hkb"><button type="button" class="linkish" data-fl-idea="1">✨ ほかの俳句の例</button><button type="button" class="mp-btn fl-b2 fl-hksave" data-fl-hksave="1">📌 この俳句を保管する</button><button type="button" class="mp-btn fl-b2 fl-hksave" data-lbcard-hk="cur">🖼 色紙にする</button></div>${_flHkN?`<p class="fl-hkn" role="status">${esc(_flHkN)}</p>`:''}${flHkListHTML()}
+   <div class="fl-hkb"><button type="button" class="linkish" data-fl-idea="1">✨ ほかの俳句の例</button><button type="button" class="mp-btn fl-b2 fl-hksave" data-fl-hksave="1">📌 この俳句を保管する</button><button type="button" class="mp-btn fl-b2 fl-hksave" data-lbcard-hk="cur">🖼 色紙にする</button></div>${_flHkN?`<p class="fl-hkn" role="status">${esc(_flHkN)}</p>`:''}${flHkListHTML()}${flSkNoteHTML()}
    <p class="tiny muted">ひらがなで書くと、音の数を数えます。漢字は、読みで5・7・5になっていればOKです。</p></section>
   <section class="fl-st fl-st-go"><h4 class="fl-sth"><span class="fl-no">4</span>送信する</h4>
    <p class="fl-gonote">${nm&&has?`この下のボタンを押すと、お花と俳句が <b>${esc(nm)}</b> に送信されます。`:'1と2を選ぶと、この下のボタンで、お花と俳句が送信されます。'}</p>
@@ -21326,7 +21332,7 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`); }catch(_){}
 function flGotHTML(){ const got=store.get(KEY_FLGOT,[]); if(got.some(g=>!g.seen)){ got.forEach(g=>g.seen=1); store.set(KEY_FLGOT,got); }
   if(!got.length) return '<p class="tiny muted">まだ届いたお花はありません。友だちから花束や一輪のお花が届くと、ここに残ります。</p>';
-  return flGotCountHTML()+flPerHTML()+flBigPickHTML()+`<ul class="fl-got">${got.slice().reverse().map((g,i)=>{ const b=flDecode(g.b); const j=got.length-1-i; return `<li><div class="fl-got-art">${flArt(b.items,b.ves,'',b.wr)}</div><div><p class="fl-got-by"><b>${esc(g.by)}さん</b>から・${esc(g.o||'')}・<span class="fl-when">${esc(flWhen(g.t))}</span></p><p class="fl-haiku">${(g.h||'').split('／').map(esc).join('<br>')}</p><p class="tiny muted">${esc(flNames(b.items))}</p><div class="fl-act">${flStateBtn('roomgot',j,g)}${flStateBtn('shgot',j,g)}${flThxBtn(g)}<button type="button" class="mp-btn fl-b2 fl-phbtn lbfs" data-lbshare-got="li">🩵 友だちにシェア</button></div></div></li>`; }).join('')}</ul>`; }
+  return flGotCountHTML()+flPerHTML()+flBigPickHTML()+`<ul class="fl-got">${got.slice().reverse().map((g,i)=>{ const b=flDecode(g.b); const j=got.length-1-i; return `<li><div class="fl-got-art">${flArt(b.items,b.ves,'',b.wr)}</div><div><p class="fl-got-by"><b>${esc(g.by)}さん</b>から・${esc(g.o||'')}・<span class="fl-when">${esc(flWhen(g.t))}</span></p><p class="fl-haiku">${(g.h||'').split('／').map(esc).join('<br>')}</p><p class="tiny muted">${esc(flNames(b.items))}</p><div class="fl-act">${flStateBtn('roomgot',j,g)}${flStateBtn('shgot',j,g)}${flThxBtn(g)}${g.sk?`<button type="button" class="mp-btn fl-b2 fl-phbtn" data-lbcard-got="${j}">🖼 添えられた色紙を見る</button>`:''}<button type="button" class="mp-btn fl-b2 fl-phbtn lbfs" data-lbshare-got="li">🩵 友だちにシェア</button></div></div></li>`; }).join('')}</ul>`; }
 // v175.13: 届いたお花から、送ってくれた人に すぐお礼のお花を贈る
 function flGotFrom(g){ const m=/^(.+)_\d{8}_\d+$/.exec(String(g&&g.id||'')); if(!m) return null; return flFriends().find(f=>f.id===m[1])||null; }
 function flThxBtn(g){ const f=flGotFrom(g); if(!f) return ''; return `<button type="button" class="mp-btn fl-thx" data-fl-thx="${esc(f.id)}">💌 お礼のお花を贈る</button>`; }

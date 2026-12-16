@@ -1457,7 +1457,7 @@ async function flSend(to,pk,occ,h,bg){ const say=m=>{ _flMsg=m; if(bg){ try{ if(
   const sent=store.get('fl.sent',{}), key=fr.id+'|'+flDay(), n=(sent[key]||0)+1; if(n>3){ say(`${fr.by||'友だち'}さんには、今日はもう3回贈りました。また明日ね。`); return bg?'done':undefined; }
   const me=myId(), by=String(store.get(KEY_ME,'')||'').slice(0,20), id=me+'_'+flDay()+'_'+n; const b=flCode(pk.items,pk.items.length===1&&pk.ves==='one'?'one':pk.ves,pk.wr).slice(0,200);
   const btn=bg?null:document.querySelector('[data-fl-send]'); if(btn){ btn.disabled=true; btn.textContent='おくっています…'; }
-  try{ await Promise.race([FB.D.setDoc(FB.D.doc(FB.db,'ids',String(fr.id),'flower',id),{ from:me, by, b, o:String(occ||'').slice(0,20), h:h.map(x=>String(x).slice(0,16)).join('／').slice(0,60), t:Date.now() }),new Promise((_,rj)=>setTimeout(()=>rj({ code:'timeout' }),15000))]);
+  try{ await Promise.race([FB.D.setDoc(FB.D.doc(FB.db,'ids',String(fr.id),'flower',id),{ from:me, by, b, o:flSkEnc(occ), h:h.map(x=>String(x).slice(0,16)).join('／').slice(0,60), t:Date.now() }),new Promise((_,rj)=>setTimeout(()=>rj({ code:'timeout' }),15000))]);
     const keep={}; Object.keys(sent).filter(x=>x.endsWith(flDay())).forEach(x=>keep[x]=sent[x]); keep[key]=n; store.set('fl.sent',keep);
     try{ flBkAdd(pk.items,pk.items.length===1&&pk.ves==='one'?'one':pk.ves,true,pk.wr); }catch(_){}
     say(`${fr.by||'友だち'}さんに、お花と俳句を贈りました💐`); return 'done'; }
@@ -1471,10 +1471,10 @@ setInterval(async()=>{ if(_flQF||!flOn()) return; const q=store.get('fl.queue',[
   try{ const x=q[0]; const r=await flSend(x.to,x.pk,x.occ,x.h,true); if(r==='done'||Date.now()-(x.at||0)>3*864e5){ store.set('fl.queue',store.get('fl.queue',[]).slice(1)); } }catch(_){ } finally{ _flQF=false; } },8000);
 let _flL=false;
 function flListen(){ if(_flL||!flOn()||LBBK.wait('fl')) return; _flL=true; const { collection, onSnapshot, deleteDoc }=FB.D;
-  onSnapshot(collection(FB.db,'ids',myId(),'flower'),snap=>{ LBBK.ok('fl'); const got=[]; snap.forEach(d=>{ const x=d.data()||{}; if(typeof x.b!=='string') return; got.push({ id:d.id, by:String(x.by||'友だち').slice(0,20), b:String(x.b).slice(0,80), o:String(x.o||'').slice(0,20), h:String(x.h||'').slice(0,60), t:+x.t||Date.now() }); });
+  onSnapshot(collection(FB.db,'ids',myId(),'flower'),snap=>{ LBBK.ok('fl'); const got=[]; snap.forEach(d=>{ const x=d.data()||{}; if(typeof x.b!=='string') return; const sk0=flSkDec(x.o); got.push({ id:d.id, by:String(x.by||'友だち').slice(0,20), b:String(x.b).slice(0,80), o:sk0.o.slice(0,20), sk:sk0.sk, h:String(x.h||'').slice(0,60), t:+x.t||Date.now() }); });
     if(!got.length) return; const seen=store.get('fl.seenIds',[]); const nu=got.filter(g=>!seen.includes(g.id));
     if(nu.length){ store.set('fl.seenIds',seen.concat(nu.map(g=>g.id)).slice(-300)); const c=flGotCount(); nu.forEach(x=>{ if(flIsOne(x)) c.o++; else c.b++; }); store.set('fl.gotN',c); const L=store.get(KEY_FLGOT,[]).concat(nu).slice(-60); store.set(KEY_FLGOT,L); try{ flGotLogAdd(nu); }catch(_){}
-      try{ if(typeof pgToast==='function') pgToast(nu.length>1?`お花が${nu.length}つ届きました💐`:`${nu[0].by}さんから、お花と俳句が届きました💐`); }catch(_){}
+      try{ if(typeof pgToast==='function') pgToast(nu.length>1?`お花が${nu.length}つ届きました💐`:`${nu[0].by}さんから、お花と俳句${nu[0].sk?'の色紙':''}が届きました💐`); }catch(_){}
       try{ const dl=document.getElementById('flDlg'); if(dl&&!dl.hidden) flOpen(); else flRefreshTile(); }catch(_){} try{ if(typeof lbnRefresh==='function') lbnRefresh(); }catch(_){} }
     got.forEach(g=>{ try{ deleteDoc(FB.D.doc(FB.db,'ids',myId(),'flower',g.id)); }catch(_){} }); },()=>{ _flL=false; LBBK.ng('fl'); }); }
 setInterval(flListen,4000); setTimeout(flListen,1500);

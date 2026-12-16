@@ -1,4 +1,4 @@
-/* v178.282（MITSUさん 2026-12-16「8、10を進めて！」）＋v178.283 行きたい街の上空を飛ぶ・街を走る
+/* v178.282（MITSUさん 2026-12-16「8、10を進めて！」）＋v178.283 行きたい街の上空を飛ぶ・街を走る＋v178.284 色紙を花束に添えて贈る
    ・俳句の色紙カード：自分の俳句が、季節の絵つきの色紙になって、友だちにシェアできる
    ・旅の絵はがき：乗り物の写真が「〇〇より」の絵はがきになって、友だち（Higher Self）に送れる・シェアできる
    絵はすべてここで描く（画像ファイルなし）。押した時だけ読みこむ（share/lbshare.js の lbCardGo）。費用 0円。 */
@@ -66,16 +66,22 @@ function shell(cls,title){ close(); sheet(); var d=document.createElement('div')
 function shareSvg(d){ var sv=d.querySelector('.lbc-pv svg'); if(sv&&window.lbShare2) window.lbShare2.open(sv); }
 
 var hkSS=null, hkBy=false;
-function haiku(h,by){ h=Array.isArray(h)?h.map(function(t){ return String(t||'').trim().slice(0,16); }):[];
-  var d=shell('lbc-hk','🖼 俳句の色紙');
-  if(h.length<3||h.some(function(t){ return !t; })){ d.innerHTML='<div class="lbc-in"><h3 class="lbc-h">🖼 俳句の色紙</h3><p class="lbc-n">俳句を3行とも書いてから、「🖼 色紙にする」を押してね。</p><button type="button" class="lbc-x">← 戻る</button></div>'; return; }
+function haiku(h,by,opt){ opt=opt||{}; h=Array.isArray(h)?h.map(function(t){ return String(t||'').trim().slice(0,16); }):[];
+  var got=!!opt.got, T=got?'🖼 添えられた色紙':'🖼 俳句の色紙';
+  var d=shell('lbc-hk',T);
+  if(h.length<3||h.some(function(t){ return !t; })){ d.innerHTML='<div class="lbc-in"><h3 class="lbc-h">'+T+'</h3><p class="lbc-n">俳句を3行とも書いてから、「🖼 色紙にする」を押してね。</p><button type="button" class="lbc-x">← 戻る</button></div>'; return; }
   if(!hkSS) hkSS=seasonNow(); try{ hkBy=localStorage.getItem('lb.cardBy')==='1'; }catch(e){}
-  var draw=function(){ d.innerHTML='<div class="lbc-in"><h3 class="lbc-h">🖼 俳句の色紙</h3><div class="lbc-pv">'+shikishi(h,hkSS,hkBy?by:'')+'</div>'
-    +'<p class="lbc-l">季節の絵</p><div class="lbc-g">'+SS.map(function(s){ return '<button type="button" class="lbc-c'+(s[0]===hkSS?' on':'')+'" data-ss="'+s[0]+'">'+s[1]+'</button>'; }).join('')+'</div>'
-    +(by?'<label class="lbc-ck"><input type="checkbox" data-by="1"'+(hkBy?' checked':'')+'> 俳号（'+esc(Array.from(by).slice(0,10).join(''))+'）を入れる</label>':'')
-    +'<div class="lbc-b"><button type="button" class="lbc-go lbfs" data-go="share">🩵 友だちにシェア</button></div><button type="button" class="lbc-x">← 戻る</button></div>'; };
+  var ss=got&&PAPER[opt.ss]?opt.ss:hkSS, note='';
+  var draw=function(){ var useBy=got?by:(hkBy?by:''); d.innerHTML='<div class="lbc-in"><h3 class="lbc-h">'+T+'</h3>'+(got&&by?'<p class="lbc-n">'+esc(Array.from(by).slice(0,20).join(''))+'さんから、花束といっしょに届いた色紙です。</p>':'')+'<div class="lbc-pv">'+shikishi(h,ss,useBy)+'</div>'
+    +'<p class="lbc-l">季節の絵</p><div class="lbc-g">'+SS.map(function(s){ return '<button type="button" class="lbc-c'+(s[0]===ss?' on':'')+'" data-ss="'+s[0]+'">'+s[1]+'</button>'; }).join('')+'</div>'
+    +(!got&&by?'<label class="lbc-ck"><input type="checkbox" data-by="1"'+(hkBy?' checked':'')+'> 俳号（'+esc(Array.from(by).slice(0,10).join(''))+'）を入れる</label>':'')
+    +(opt.add?'<div class="lbc-b"><button type="button" class="lbc-go" data-go="add">💐 この色紙を花束に添える</button></div>':'')+'<div class="lbc-b'+(opt.add?' lbc-b1':'')+'"><button type="button" class="lbc-go lbfs" data-go="share">🩵 友だちにシェア</button></div>'
+    +(opt.add?'<p class="lbc-n">花束に添えると、贈った友だちに、この季節の絵の色紙が届きます（俳号はいつも入ります）。</p>':'')
+    +'<p class="lbc-n">'+esc(note)+'</p><button type="button" class="lbc-x">← 戻る</button></div>'; };
   draw();
-  d.addEventListener('click',function(e){ var s=e.target.closest('[data-ss]'); if(s){ hkSS=s.dataset.ss; draw(); return; } if(e.target.closest('[data-go="share"]')) shareSvg(d); });
+  d.addEventListener('click',function(e){ var s=e.target.closest('[data-ss]'); if(s){ ss=s.dataset.ss; if(!got) hkSS=ss; draw(); return; }
+    if(e.target.closest('[data-go="share"]')){ shareSvg(d); return; }
+    if(e.target.closest('[data-go="add"]')){ try{ localStorage.setItem('fl.sk',ss); }catch(_){} close(); try{ if(typeof flReadForm==='function') flReadForm(); if(typeof flOpen==='function') flOpen(); setTimeout(function(){ var n=document.querySelector('#flDlg .fl-skn'); if(n) n.scrollIntoView({ block:'center' }); },80); }catch(_){} } });
   d.addEventListener('change',function(e){ if(e.target.closest('[data-by]')){ hkBy=e.target.checked; try{ localStorage.setItem('lb.cardBy',hkBy?'1':'0'); }catch(_){} draw(); } }); }
 
 var pcM=0;
