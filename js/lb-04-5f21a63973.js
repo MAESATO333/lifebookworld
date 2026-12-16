@@ -1303,12 +1303,104 @@ function rvWxSVG(p){ if(!p) return ''; let g='';
   if(p.wx==='rain'){ for(let y=-40;y<240;y+=40) for(let i=0;i<14;i++){ const x=(i*27+y*1.3)%370; g+=rvLine(x,y+(i*11)%40,x-5,y+(i*11)%40+12,'#D0EBFF',1.2,' opacity=".75"'); } return `<g class="rv-rain">${g}</g>`; }
   if(p.wx==='snow'){ for(let y=-60;y<240;y+=60) for(let i=0;i<12;i++) g+=rvCirc((i*31+y)%360,y+(i*17)%60,i%3?1.6:2.4,'#FFFFFF',' opacity=".9"'); return `<g class="rv-snow">${g}</g>`; }
   return ''; }
+// ===== v178.271 景色を何百種類に（MITSUさん 2026-12-16「何百種類にしてほしい！なかなか同じ場面が来ないように」） =====
+// bg が 100 以上＝部品の組み合わせ（遠くの景色 × 近くの景色 × 土地の色）。番号が同じなら いつも同じ絵（アルバムも同じ）。絵は SVG で描くだけ（画像ファイルなし・0円）。
+const RVG_TH=[ // 土地の色：緑ゆたか・かわいた土地・岩の多い土地・南の島
+  { n:'lush', g:['#8CCB7E','#6FB76A'], f:['#9FB8D6','#7F9CC4'], t:['#4C9A3A','#69B04F'] },
+  { n:'dry', g:['#E9C98F','#D9B271'], f:['#C9A27A','#B88A5E'], t:['#8A9A3A','#A3B04F'] },
+  { n:'rock', g:['#B7B0A2','#A39C8E'], f:['#8E99A8','#7A8595'], t:['#5E7F5A','#7A9A6F'] },
+  { n:'trop', g:['#A6E07A','#7FD06A'], f:['#7FC8B0','#5FB39C'], t:['#2F9E44','#40C057'] } ];
+const RVG_N={ land:[16,13], water:[16,11], sky:[13,7] }; // [遠く, 近く]
+function rvgCount(w){ const n=RVG_N[w]; return n[0]*n[1]*RVG_TH.length; }
+function rvgPick(where){ const N=rvgCount(where), K='rv.bgSeen.'+where; let seen=[]; try{ seen=JSON.parse(localStorage.getItem(K)||'[]'); }catch(e){}
+  let c=0; for(let i=0;i<30;i++){ c=Math.floor(Math.random()*N); if(!seen.includes(c)) break; }
+  try{ localStorage.setItem(K,JSON.stringify(seen.concat([c]).slice(-Math.min(200,Math.floor(N*.6))))); }catch(e){} return 100+c; }
+function rvgRnd(seed){ let s=(seed*9301+49297)%233280||7; return ()=>{ s=(s*9301+49297)%233280; return s/233280; }; }
+function rvgLeaf(th){ const se=rvSeason(); return se==='spring'?['#F8BBD0','#F48FB1']:se==='autumn'?['#F59F00','#E8590C']:se==='winter'&&th.n!=='trop'?['#DEE6EE','#FFFFFF']:th.t; }
+function rvgFar(k,H,th,R,night){ const f=th.f, g=th.g; let s='';
+  switch(k){
+  case 0: s=`<path d="M0 ${H} Q60 ${H-40} 130 ${H-14} T260 ${H-20} T360 ${H-10} V${H}Z" fill="${g[1]}"/>`; break; // 丘
+  case 1: { let d=`M0 ${H}`; for(let x=0;x<=360;x+=60){ const h=40+R()*50; d+=` L${x+30} ${H-h} L${x+60} ${H}`; } s=`<path d="${d}Z" fill="${f[0]}"/>`; for(let x=0;x<360;x+=60){ } break; }
+  case 2: { for(let x=0;x<360;x+=70){ const h=50+R()*40; s+=`<path d="M${x} ${H} L${x+35} ${H-h} L${x+70} ${H}Z" fill="${f[1]}"/><path d="M${x+25} ${H-h+12} L${x+35} ${H-h} L${x+45} ${H-h+12} L${x+38} ${H-h+9} L${x+32} ${H-h+14}Z" fill="#FFFFFF"/>`; } break; } // 雪の山
+  case 3: s=`<path d="M100 ${H} L170 ${H-80} L190 ${H-80} L260 ${H}Z" fill="${f[0]}"/><path d="M160 ${H-66} L170 ${H-80} L190 ${H-80} L200 ${H-66} L190 ${H-70} L180 ${H-62} L170 ${H-70}Z" fill="#FFFFFF"/>`; break; // 1つの大きな山
+  case 4: for(let x=0;x<360;x+=24){ const h=20+R()*55; s+=rvRect(x,H-h,20,h,R()<.5?'#C9D6E6':'#B7C7DA',1); for(let y=H-h+5;y<H-4;y+=9) s+=rvRect(x+4,y,12,4,'#E7F0F8',1,' opacity=".8"'); } break; // ビルの街
+  case 5: for(let x=-10;x<370;x+=22) s+=rvCirc(x,H-8-R()*14,16+R()*8,th.t[R()<.5?0:1]); break; // 森
+  case 6: for(let x=0;x<370;x+=14){ const h=26+R()*20; s+=`<path d="M${x-8} ${H} L${x} ${H-h} L${x+8} ${H}Z" fill="${R()<.5?'#2B8A3E':'#2F9E44'}"/>`; } break; // 針葉樹の森
+  case 7: s=`<path d="M0 ${H} V${H-30} H60 V${H-50} H120 V${H-20} H200 V${H-60} H270 V${H-34} H360 V${H}Z" fill="#D9825B"/><path d="M0 ${H-30} H60 M120 ${H-20} H200 M270 ${H-34} H360" stroke="#B5623E" stroke-width="3"/>`; break; // 赤い岩の台地
+  case 8: s=`<path d="M0 ${H} Q60 ${H-36} 130 ${H-12} T250 ${H-22} T360 ${H-8} V${H}Z" fill="#F2C987"/><path d="M0 ${H} Q100 ${H-20} 200 ${H-6} T360 ${H-12} V${H}Z" fill="#E5B26A"/>`; break; // 砂の丘
+  case 9: for(let x=10;x<360;x+=80){ const h=20+R()*30; s+=`<path d="M${x} ${H} L${x+12} ${H-h} L${x+28} ${H-h*.7} L${x+40} ${H-h*.9} L${x+56} ${H}Z" fill="#E7F5FF"/>`; } break; // 氷
+  case 10: for(let x=20;x<360;x+=120){ s+=`<ellipse cx="${x+40}" cy="${H}" rx="50" ry="12" fill="#F1DFA8"/><path d="M${x} ${H} Q${x+40} ${H-34} ${x+80} ${H}Z" fill="${th.t[0]}"/>`; } break; // 島
+  case 11: for(let x=0;x<360;x+=40){ const h=14+R()*14; s+=rvRect(x+6,H-h,28,h,'#F1E3C8')+`<path d="M${x} ${H-h} L${x+20} ${H-h-12} L${x+40} ${H-h}Z" fill="#7A4B3A"/>`; } s+=rvRect(160,H-56,8,56,'#B5523E')+`<path d="M148 ${H-40} h32 l-6 -6 h-20Z M150 ${H-52} h28 l-6 -6 h-16Z" fill="#7A4B3A"/>`; break; // 塔のある古い町
+  case 12: for(let x=0;x<360;x+=26){ const h=18+R()*22; s+=rvRect(x,H-h,24,h,['#F3D9B1','#E9C2A6','#D8E2DC','#FFE5D9'][Math.floor(R()*4)])+`<path d="M${x-2} ${H-h} L${x+12} ${H-h-12} L${x+26} ${H-h}Z" fill="#C0504D"/>`; } s+=rvRect(250,H-70,14,70,'#CED4DA')+`<path d="M246 ${H-70} L257 ${H-90} L268 ${H-70}Z" fill="#868E96"/>`; break; // 教会の町
+  case 13: for(let x=30;x<360;x+=90){ s+=rvRect(x-1.5,H-70,3,70,'#F1F3F5')+`<g class="rv-spin" style="animation-duration:${4+R()*3}s"><path d="M${x} ${H-70} L${x-2} ${H-100} L${x+2} ${H-70}Z M${x} ${H-70} L${x+26} ${H-56} L${x+1} ${H-68}Z M${x} ${H-70} L${x-26} ${H-56} L${x-1} ${H-68}Z" fill="#F8F9FA"/></g>`; } break; // 風車（発電）
+  case 14: s=rvRect(40,H-70,8,70,'#E03131')+rvRect(300,H-70,8,70,'#E03131')+`<path d="M0 ${H-46} Q44 ${H-70} 44 ${H-70} Q174 ${H-10} 304 ${H-70} Q330 ${H-50} 360 ${H-46}" stroke="#E03131" stroke-width="2" fill="none"/>`+rvRect(0,H-24,360,4,'#868E96'); break; // 大きな橋
+  default: s=''; } // 15：何もない
+  return s; }
+function rvgMid(where,k,H,th,R,night){ let s=''; const lf=rvgLeaf(th);
+  if(where==='land') switch(k){
+    case 0: for(let x=10;x<360;x+=45) s+=rvRect(x+4,H-30,5,30,'#8D6E4E')+rvCirc(x+6,H-36,14,lf[0])+rvCirc(x-3,H-30,9,lf[1])+rvCirc(x+15,H-30,9,lf[1]); break;
+    case 1: for(let x=8;x<360;x+=30) s+=`<path d="M${x} ${H} L${x+9} ${H-34} L${x+18} ${H}Z" fill="#2F9E44"/>`; break;
+    case 2: for(let x=20;x<360;x+=70) s+=`<path d="M${x} ${H} q2 -24 0 -44" stroke="#8D6E4E" stroke-width="4" fill="none"/><path d="M${x} ${H-44} q-16 -2 -24 8 M${x} ${H-44} q14 -6 24 4 M${x} ${H-44} q-4 -14 -16 -16 M${x} ${H-44} q8 -12 20 -10" stroke="#2F9E44" stroke-width="5" fill="none" stroke-linecap="round"/>`; break;
+    case 3: for(let x=30;x<360;x+=80) s+=rvRect(x,H-30,6,30,'#40C057',3)+rvRect(x-8,H-22,8,4,'#40C057',2)+rvRect(x-8,H-30,4,10,'#40C057',2)+rvRect(x+6,H-18,8,4,'#40C057',2)+rvRect(x+10,H-26,4,10,'#40C057',2); break;
+    case 4: { const C=['#FF8787','#FFD43B','#74C0FC','#8CE99A','#F783AC','#FFA94D']; for(let x=6;x<360;x+=40){ const c=C[Math.floor(R()*6)]; s+=rvRect(x,H-22,26,22,c,1)+`<path d="M${x-3} ${H-22} L${x+13} ${H-34} L${x+29} ${H-22}Z" fill="#A9483F"/>`+rvRect(x+10,H-12,6,12,'#FFFFFF',1); } break; }
+    case 5: for(let x=0;x<360;x+=30) s+=rvRect(x,H-10,2,10,'#A47148')+rvRect(x,H-8,30,2,'#A47148'); break; // さく
+    case 6: for(let x=4;x<360;x+=12) s+=rvLine(x,H,x,H-8,'#2F9E44',1.4)+rvCirc(x,H-10,3,['#FF6B6B','#FFD43B','#F783AC','#FFFFFF','#9775FA'][Math.floor(R()*5)]); break; // 花
+    case 7: for(let x=20;x<360;x+=60) s+=`<path d="M${x} ${H} q6 -16 20 -14 q12 2 14 14Z" fill="#ADB5BD"/>`; break; // 岩
+    case 8: for(let x=4;x<360;x+=10) s+=rvRect(x,H-40-R()*10,3,50,'#69B04F',1)+rvLine(x+1,H-24,x+8,H-30,'#69B04F',1.2); break; // 竹
+    case 9: for(let x=20;x<360;x+=60) s+=rvRect(x,H-40,3,40,'#495057')+`<path d="M${x} ${H-40} h10" stroke="#495057" stroke-width="2"/>`+rvCirc(x+10,H-38,3,night?'#FFE066':'#F1F3F5'); break; // 街灯
+    case 10: for(let x=30;x<360;x+=90) s+=rvRect(x,H-50,3,50,'#8D6E4E')+rvRect(x-8,H-46,19,2,'#8D6E4E'); s+=`<path d="M0 ${H-44} Q60 ${H-38} 120 ${H-44} T240 ${H-44} T360 ${H-44}" stroke="#495057" stroke-width=".8" fill="none"/>`; break; // 電柱
+    case 11: for(let x=0;x<360;x+=40) s+=`<path d="M${x} ${H} q20 -10 40 0Z" fill="${th.t[1]}"/>`; break; // 草むら
+    default: s=''; }
+  if(where==='water') switch(k){
+    case 0: for(let x=40;x<360;x+=110) s+=`<path d="M${x} ${H-2} h18 l-3 4 h-12Z" fill="#FFFFFF"/><path d="M${x+9} ${H-3} V${H-22} L${x+18} ${H-5}Z" fill="#FFFFFF"/>`; break; // 遠くのヨット
+    case 1: s=rvRect(250,H-60,10,60,'#FFFFFF')+rvRect(250,H-48,10,8,'#E8504A')+rvRect(248,H-66,14,8,'#FFE9A8'); break; // 灯台
+    case 2: for(let x=30;x<360;x+=120) s+=`<path d="M${x} ${H-1} h30 l-4 5 h-22Z" fill="#E8590C"/>`+rvRect(x+10,H-8,8,7,'#FFFFFF'); break; // 漁船
+    case 3: for(let x=60;x<360;x+=100) s+=`<path d="M${x} ${H+2} q8 -14 18 -10 q10 4 12 10Z" fill="#868E96"/>`; break; // 岩
+    case 4: s=rvRect(270,H-6,90,6,'#A9876A'); for(let x=276;x<360;x+=18) s+=rvRect(x,H,4,12,'#8C6C52'); break; // 桟橋
+    case 5: for(let x=50;x<360;x+=90) s+=rvRect(x,H-6,6,8,R()<.5?'#E03131':'#FFD43B',2); break; // ブイ
+    case 6: s=`<path d="M200 ${H} h60 l-6 -8 h-46Z" fill="#495057" opacity=".7"/>`+rvRect(222,H-16,10,8,'#495057',0,' opacity=".7"'); break; // 遠くの大きな船
+    case 7: for(let x=20;x<360;x+=40) s+=`<path d="M${x} ${H-1} q10 -4 20 0" stroke="#FFFFFF" stroke-width="1.4" fill="none" opacity=".7"/>`; break; // 白い波
+    case 8: for(let x=30;x<360;x+=100) s+=rvRect(x,H-12,3,12,'#8C6C52')+`<path d="M${x-4} ${H-16} q5 -5 10 0" stroke="#495057" stroke-width="1.4" fill="none"/>`; break; // くいにカモメ
+    case 9: s=`<path d="M0 ${H} Q40 ${H-20} 80 ${H}Z" fill="${th.t[0]}"/>`+rvRect(0,H-2,90,3,'#F1DFA8'); break; // 手前の岬
+    default: s=''; }
+  if(where==='sky') switch(k){
+    case 0: s=rvCloud(80,70,1.3)+rvCloud(260,50,1)+rvCloud(330,110,.8); break;
+    case 1: for(let y=40;y<140;y+=30) s+=rvRect(R()*200,y,120+R()*80,5,'#FFFFFF',2.5,' opacity=".7"'); break; // うすい雲
+    case 2: for(let x=0;x<360;x+=60) s+=rvCirc(x+30,150,26,'#FFFFFF',' opacity=".9"'); break; // 低い雲
+    case 3: s=rvCloud(60,40,.6)+rvCloud(180,100,.7)+rvCloud(300,60,.5)+rvCloud(120,150,.6); break;
+    case 4: s=`<path d="M0 140 Q180 120 360 140" stroke="#FFFFFF" stroke-width="2" fill="none" opacity=".6"/>`; break; // 飛行機雲
+    case 5: s=rvCloud(200,90,1.8,.85); break; // 大きな雲
+    default: s=''; }
+  return s; }
+function rvGen(where,bg,night,part){ const c=bg-100, n=RVG_N[where]||RVG_N.land, NT=RVG_TH.length; const th=RVG_TH[c%NT], mi=Math.floor(c/NT)%n[1], fa=Math.floor(c/NT/n[1])%n[0]; const R=rvgRnd(c+1);
+  const H=where==='water'?170:where==='sky'?240:200; let far='', mid='';
+  if(where==='sky'){ // 下に見える地面（遠く）
+    const G=th.g; let g=`<path d="M0 240 V200 Q90 ${190-R()*10} 180 200 T360 198 V240Z" fill="${G[0]}"/>`;
+    if(fa===1) for(let x=0;x<360;x+=24) for(let y=204;y<240;y+=10) g+=rvRect(x,y,23,9,[G[0],G[1],'#D8F5A2','#FFEC99'][Math.floor(R()*4)]);
+    if(fa===2) g+=`<path d="M0 222 Q90 206 180 226 T360 214" stroke="#4DABF7" stroke-width="7" fill="none"/>`;
+    if(fa===3) g+=rvRect(0,200,360,40,'#4FA6DC');
+    if(fa===4) for(let x=0;x<360;x+=14) g+=rvRect(x,240-10-R()*20,12,40,'#BAC8FF',1);
+    if(fa===5) g+=`<path d="M0 240 L40 196 L80 226 L140 186 L200 232 L250 196 L310 228 L360 200 V240Z" fill="${th.f[0]}"/>`;
+    if(fa===6) g+=`<path d="M0 240 L60 200 L120 240 L180 196 L240 240 L300 204 L360 240Z" fill="#E7F5FF"/>`;
+    if(fa===7) for(let x=-10;x<370;x+=18) g+=rvCirc(x,214+R()*6,12,th.t[Math.floor(R()*2)]);
+    if(fa===8) g+=rvRect(0,206,360,34,'#F2C987');
+    if(fa===9) for(let x=0;x<360;x+=40) g+=rvRect(x,220,40,2,'#868E96')+rvRect(x+18,204,2,36,'#868E96');
+    if(fa===10) g+=rvRect(0,200,360,40,'#4FA6DC')+`<ellipse cx="200" cy="216" rx="60" ry="10" fill="${th.t[0]}"/>`;
+    if(fa===11) g+=rvRect(0,200,180,40,'#4FA6DC');
+    far=rvScroll(g,24+R()*10);
+  } else far=rvScroll(rvgFar(fa,H,th,R,night),50+R()*40);
+  mid=rvgMid(where,mi,H,th,R,night); if(mid) mid=rvScroll(mid,where==='sky'?10+R()*8:where==='water'?24+R()*10:12+R()*8);
+  let s='';
+  if(where==='land') s=rvRect(0,170,360,30,th.g[0])+far+(night?rvRect(0,100,360,100,'#0B1430',0,' opacity=".45"'):'')+mid;
+  else if(where==='water') s=part==='front'?mid:far+(night?rvRect(0,70,360,100,'#0B1430',0,' opacity=".45"'):'');
+  else s=far+(night?rvRect(0,190,360,50,'#0B1430',0,' opacity=".5"'):'')+mid;
+  return s; }
 function rvBg(where,bg,tod,p){ const sk=RV_SKY[tod]||RV_SKY.day, night=tod==='night', id=rvId('rvs'); let s=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk[0]}"/><stop offset="1" stop-color="${sk[1]}"/></linearGradient></defs><rect width="360" height="240" fill="url(#${id})"/>`;
   if(night){ for(let i=0;i<26;i++) s+=rvCirc((i*67)%360,(i*37)%120,i%3?.8:1.3,'#FFFFFF',` opacity="${.5+(i%4)*.12}" class="rv-tw" style="animation-delay:${(i%5)*.4}s"`); s+=rvCirc(300,40,13,'#FFF4C9')+rvCirc(306,36,11,sk[0]); }
   else s+=rvCirc(tod==='evening'?70:300,tod==='evening'?120:44,16,tod==='evening'?'#FFD27A':'#FFF2A8',' opacity=".95"');
   const win=night?'#FFE9A8':'#DDEBF7'; s+=rvSkyWx(p,night);
   if(where==='land'){
-    if(bg>=3) s+=rvMore('land',bg,night,p);
+    if(bg>=3) s+=rvMore('land',bg,night,p); if(bg>=100) s+=rvGen('land',bg,night);
     if(!night) s+=rvScroll(rvCloud(70,40,.7)+rvCloud(250,24,.55),50); /* v178.268 */
     if(bg===0){ let b=''; [[0,40,70],[44,30,96],[78,44,60],[126,34,84],[164,50,110],[218,36,74],[258,42,92],[304,30,64],[338,40,80]].forEach(([x,w,h],i)=>{ const c=night?['#3A4470','#46507E','#353E66'][i%3]:['#C9D6E6','#B7C7DA','#D6DFEA'][i%3]; b+=rvRect(x,200-h,w,h,c,2); for(let yy=200-h+8;yy<192;yy+=12) for(let xx=x+5;xx<x+w-6;xx+=10) b+=rvRect(xx,yy,5,6,win,1,' opacity=".85"'); });
       s+=rvScroll(b,40); let t=''; for(let x=10;x<360;x+=60) t+=rvRect(x+2,186,4,14,'#8A6A4E')+rvCirc(x+4,182,10,night?'#3E6B55':'#7FBF7A'); s+=rvScroll(t,14); }
@@ -1318,18 +1410,18 @@ function rvBg(where,bg,tod,p){ const sk=RV_SKY[tod]||RV_SKY.day, night=tod==='ni
       let h=`<path d="M0 200 Q60 150 140 176 T300 168 T360 176 V200 H0Z" fill="${night?'#2E4A3C':'#9DD28E'}"/>`; for(let x=8;x<360;x+=26) h+=rvCirc(x,192,2.2,['#F4A9A0','#F7D774','#FFFFFF'][x%3]); s+=rvScroll(h,26); }
     s+=rvRect(0,200,360,40,night?'#4A4F5E':'#8E949E')+rvRect(0,198,360,4,'#C9CDD3'); let dsh=''; for(let x=0;x<360;x+=36) dsh+=rvRect(x,220,20,3,'#FFFFFF',1.5,' opacity=".85"'); s+=rvScroll(dsh,1.6,'rv-fast'); }
   if(where==='sky'){
-    if(bg>=3) s+=rvMore('sky',bg,night,p);
+    if(bg>=3) s+=rvMore('sky',bg,night,p); if(bg>=100) s+=rvGen('sky',bg,night);
     if(bg===0){ let c=''; for(let x=0;x<360;x+=40) c+=rvCirc(x+20,232,30,'#FFFFFF',' opacity=".96"'); s+=rvScroll(c,22); }
     if(bg===1){ s+=rvRect(0,170,360,70,night?'#24365E':'#4FA6DC'); let i=`<ellipse cx="80" cy="200" rx="40" ry="8" fill="${night?'#2E4A3C':'#8CCB7E'}"/><ellipse cx="80" cy="198" rx="30" ry="5" fill="${night?'#3E5C48':'#A6DC8E'}"/><ellipse cx="260" cy="214" rx="22" ry="5" fill="#E9D9A6"/>`; s+=rvScroll(i,30); }
     if(bg===2){ let g=''; for(let x=0;x<360;x+=30) for(let y=178;y<240;y+=16) g+=rvRect(x+(y%32?15:0),y,28,14,['#A6DC8E','#C9E3A1','#9ACD8A','#E6D7A3'][(x/30+y)%4|0],2); for(let x=8;x<360;x+=44) g+=rvRect(x,182,10,10,night?'#FFE9A8':'#E8EEF5',1); s+=rvScroll(g,26); }
     let c=rvCloud(60,60,1)+rvCloud(200,30,.7)+rvCloud(300,90,.9); s+=rvScroll(c,10); }
   if(where==='water'){
-    if(bg>=3) s+=rvMore('water',bg,night,p);
+    if(bg>=3) s+=rvMore('water',bg,night,p); if(bg>=100) s+=rvGen('water',bg,night,'back');
     if(bg===0){ let b=''; [[20,26,40],[50,20,56],[74,30,34],[110,22,48],[300,24,44],[326,22,30]].forEach(([x,w,h])=>{ b+=rvRect(x,170-h,w,h,night?'#3A4470':'#C9D6E6',2); for(let yy=170-h+6;yy<166;yy+=10) b+=rvRect(x+4,yy,w-8,4,win,1,' opacity=".7"'); }); b+=rvRect(240,120,10,50,'#FFFFFF')+rvRect(240,132,10,8,'#E8504A')+rvRect(238,114,14,8,'#FFE9A8'); s+=rvScroll(b,34); } /* v178.268 MITSUさん「船で移動しているはず」→ 遠くの街も流れる */
     if(bg===1){ for(let i=0;i<3;i++) s+=`<path class="rv-gull" style="animation-delay:${i*.7}s" d="M${60+i*90} ${50+i*14} q6 -6 12 0 q6 -6 12 0" stroke="${night?'#DDE':'#55595F'}" stroke-width="1.6" fill="none"/>`; }
     if(bg===2){ s+=rvScroll(`<ellipse cx="280" cy="170" rx="70" ry="16" fill="#F1DFA8"/><path d="M230 170 Q280 120 330 170Z" fill="${night?'#2E4A3C':'#7FBF7A'}"/>`+rvLine(290,170,296,124,'#9B7553',3)+`<path d="M296 124 q-16 -2 -24 8 M296 124 q14 -6 24 4 M296 124 q-4 -14 -16 -16 M296 124 q8 -12 20 -10" stroke="#5FAF73" stroke-width="5" fill="none" stroke-linecap="round"/>`,30); }
     if(!night) s+=rvScroll(rvCloud(60,46,.7)+rvCloud(230,30,.55),60); /* v178.268 雲もゆっくり */
-    s+=rvRect(0,170,360,70,night?'#24365E':'#4FA6DC'); let w=''; for(let y=180;y<240;y+=14) for(let x=(y/14%2)*16;x<360;x+=34) w+=`<path d="M${x} ${y} q8 -4 16 0" stroke="#FFFFFF" stroke-width="1.6" fill="none" opacity=".55"/>`; s+=rvScroll(w,5); }
+    s+=rvRect(0,170,360,70,night?'#24365E':'#4FA6DC'); let w=''; for(let y=180;y<240;y+=14) for(let x=(y/14%2)*16;x<360;x+=34) w+=`<path d="M${x} ${y} q8 -4 16 0" stroke="#FFFFFF" stroke-width="1.6" fill="none" opacity=".55"/>`; s+=rvScroll(w,5); if(bg>=100) s+=rvGen('water',bg,night,'front'); }
   s+=rvEvSVG(where,p,night);
   return s; }
 // ===== Higher Self の姿（別の部品 hsavatar.js の hsFigure があれば描く） =====
@@ -1627,14 +1719,14 @@ function rvDetail(cid,tid){ const C=rvCat(cid), T=rvType(cid,tid); let ci=0; con
     const b=e.target.closest('[data-a="rent"]'); if(b&&!b.disabled&&RV_RENT_ON){ if(rvRides().length>=RV_MAX) return; const C0=rvCat(cid);
       rvModal(`<h2>${esc2(T.n)}を1週間借りますか？</h2>${rvCardSVG(cid,tid,ci)}<p class="rvx-p">色：${esc2((C0.cols[ci]||C0.cols[0])[0])}</p><p class="rvx-p"><b>借りたら1週間は、返すことも、ほかの乗り物にかえることもできません。</b>1週間たつと、自動でお店に返ります。</p><div class="rvh-btns"><button class="rv-btn rv-sub" type="button" data-n="1">やめる</button><button class="rv-btn" type="button" data-y="1">🔑 借りる</button></div>`,(e2,m2)=>{ if(e2.target.closest('[data-n]')) m2.remove(); if(e2.target.closest('[data-y]')){ const a=rvRides(); if(a.length>=RV_MAX){ m2.remove(); return; } const now=Date.now(); a.push({ cat:cid, type:tid, col:ci, start:now, end:now+RV_WEEK }); rvSet(K_RIDES,a); m2.remove(); m.remove(); rvRender(); rvToast(`🔑 ${T.n}を借りました（1週間）`); try{ if(window.lbrStat) window.lbrStat('rent',cid); if(window.lbrRidesSave) window.lbrRidesSave(); if(typeof fbPush==='function') setTimeout(fbPush,1500); }catch(_){} try{ rvQ('.rvx-own').scrollIntoView({ behavior:'smooth', block:'center' }); }catch(_){} } }); } }); }
 // 乗っている写真
-function rvShoot(r,saved,opt){ const me=rvMe(); const T=rvType(r.cat,r.type); let bg=saved?saved.bg||0:Math.floor(Math.random()*RV_BGN); let hsOn=saved?saved.hs!==0:1;
+function rvShoot(r,saved,opt){ const me=rvMe(); const T=rvType(r.cat,r.type); const wh00=rvCat(r.cat)?rvCat(r.cat).where:'land'; const rvPickBg=()=>Math.random()<.1?Math.floor(Math.random()*RV_BGN):rvgPick(wh00); let bg=saved?saved.bg||0:rvPickBg(); let hsOn=saved?saved.hs!==0:1;
   const base=saved?saved:Object.assign({ cat:r.cat, type:r.type, col:r.col, tod:rvTod(rvPlaceTz()), look:me?me.look:RV_GUEST, age:me?me.age:30, place:rvPlaceName(me), name:me?me.name:'' },opt||{});
   const ttl=base.scene==='takeoff'?'🛫 離陸！':base.scene==='landing'?'🛬 着陸！':base.scene==='hotel'?`${base.e||'🏨'} ${base.name}に泊まる`:base.scene==='meal'?`${base.e||'🍽️'} ${base.name}を食べる`:'';
   const who=rvRiders(T,base.look,base.age);
   const wh0=rvCat(r.cat)?rvCat(r.cat).where:'land'; let WE=saved?{ wx:saved.wx||'', ev:saved.ev||'' }:(base.scene==='hotel'||base.scene==='meal')?{ wx:'', ev:'' }:rvRoll(wh0,base.tod,base.scene); /* v178.270 */
   const trav=base.scene==='hotel'||base.scene==='meal';
   const html=()=>`<h2>${saved?'📷 ':'📸 '}${ttl?esc2(ttl):esc2(T.n)+(saved?'':'に乗って')}</h2><div class="rvx-stage">${rvPhotoSVG(Object.assign({},base,{ bg, hs:hsOn?1:0, still:saved?1:0 },WE))}</div><p class="rvx-cap">${rvEvTxt(WE)?`${rvEvTxt(WE)}<br>`:''}${base.place?`📍 ${esc2(base.place)}　`:''}${saved?saved.d:''}${who.note&&!saved&&!trav?`<br>${who.note}`:''}</p>${saved?'<div class="rvh-btns"><button class="rv-btn rv-sub lbfs" type="button" data-lbshare-q=".rvx-stage svg">🩵 友だちにシェア</button></div>':`<div class="rvh-btns">${trav?'':`<button class="rv-btn rv-sub" type="button" data-a="bg">🔄 場面をかえる</button>`}${rvHasHS()?`<button class="rv-btn rv-sub" type="button" data-a="hs">${hsOn?'✨ Higher Self を写さない':'✨ Higher Self も写す'}</button>`:''}<button class="rv-btn" type="button" data-a="snap">📸 写真をとる</button></div>`}`;
-  rvModal(html(),(e,m)=>{ const b=e.target.closest('[data-a]'); if(!b) return; if(b.dataset.a==='bg'||b.dataset.a==='hs'){ if(b.dataset.a==='bg'){ bg=(bg+1)%RV_BGN; WE=rvRoll(wh0,base.tod,base.scene); } else hsOn=!hsOn; m.querySelector('.rvx-mbox').innerHTML=`<button class="rvx-x" type="button" aria-label="戻る">← 戻る</button>`+html(); }
+  rvModal(html(),(e,m)=>{ const b=e.target.closest('[data-a]'); if(!b) return; if(b.dataset.a==='bg'||b.dataset.a==='hs'){ if(b.dataset.a==='bg'){ bg=rvPickBg(); WE=rvRoll(wh0,base.tod,base.scene); } else hsOn=!hsOn; m.querySelector('.rvx-mbox').innerHTML=`<button class="rvx-x" type="button" aria-label="戻る">← 戻る</button>`+html(); }
     if(b.dataset.a==='snap'){ rvFlash(); const al=rvGet(K_ALB,[]); al.unshift(Object.assign({},base,{ bg, hs:hsOn?1:0, d:rvToday(), at:Date.now() },WE)); rvSet(K_ALB,al.slice(0,40)); rvRender(); rvToast('📒 アルバムに保存しました'); try{ window.lbShotBar&&lbShotBar(()=>m.querySelector('.rvx-stage svg')); }catch(_){} } }); }
 // 飛行機で飛ぶ
 function rvFly(r){ const me=rvMe(); const T=rvType(r.cat,r.type); const from=rvWhere(me); if(!from){ rvToast('いまの場所の空港が見つかりませんでした'); return; }
