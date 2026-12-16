@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.287';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.288';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -1019,7 +1019,7 @@ const LIFE_CHOICES=[
         [[0,'{名}は住所録を閉じた。','窓の外で、夕方の鐘が鳴っていた。',-1]] ] },
     none:'ペンを持ったまま、何も書けずに夜が更けた。' },
 ];
-// ===== v178.287 とても難しい課題（正解のないジレンマ）=====
+// ===== v178.288 とても難しい課題（正解のないジレンマ）=====
 // MITSUさん 2026-12-16「人生の選択を、ものすごく難しい課題に対しての選択に。インスピレーションも難しい課題に対して」
 // 今いる人の人生は「これから来る場面」だけ（st.choice の '~12h…' の 12 歳から。hardPrep が一度だけつける）。新しい人生は '~0h'。それより前は、前の LIFE_CHOICES のまま（過去は書きかえない）。
 // word：インスピレーションで贈る光の言葉。子どもの場面は10歳から。どの道にも、あとで救われる流れを入れる。
@@ -10431,7 +10431,7 @@ function simulate(P, choice, FORCE){
   const L={ P, years:[], patterns:[], branches:[], otoLog:[], persons, pets:S.pets, choice:null, pending:null, beliefOrigins:[] };
   // 選択の記録：'~ABN…' ＝ 何度目の選択で何を選んだか。旧形式 'A'/'B'/'none' は大きな選択だけを指定し、小さな分かれ道は自動で決める（テスト用）
   const legacy=choice==='A'||choice==='B'||choice==='none';
-  const hcM=typeof choice==='string'?/^~(\d+)h/.exec(choice):null; /* v178.287 '~12h…'＝12歳から、とても難しい課題 */
+  const hcM=typeof choice==='string'?/^~(\d+)h/.exec(choice):null; /* v178.288 '~12h…'＝12歳から、とても難しい課題 */
   const picks=typeof choice==='string'&&choice[0]==='~'?choice.slice(hcM?hcM[0].length:1).split(''):[];
   let chosenK=0, pickI=0; L.choices=[]; L.choiceStr=typeof choice==='string'?choice:'';
   // インスピレーション：見ている人が一生に贈れる回数（2〜3回）。'~' の文字列の各文字は、迷う場面ごとに 'I'＝贈る '.'＝見守る（'F'＝必ず届く 'K'＝贈らない は振り返り用）
@@ -10463,7 +10463,7 @@ function simulate(P, choice, FORCE){
     return info.heard?info.other:lean;
   };
   const cr=new Rng(P.seed*101+3);
-  const HF=hcM?+hcM[1]:Infinity; /* v178.287 この歳からの場面は、とても難しい課題 */
+  const HF=hcM?+hcM[1]:Infinity; /* v178.288 この歳からの場面は、とても難しい課題 */
   const slots={}; for(const st of LIFE_STAGES){ const a0=(st.key==='child'&&HF<=7)?10:st.ages[0], a1=Math.min(st.ages[1],P.deathAge-1); if(a1<a0) continue; let a=cr.int(a0,a1); if(a===P.choiceAge) a=a<a1?a+1:(a>a0?a-1:-1); if(a>=0) slots[a]=st; }
   // 家族
   const father=person('father',P.father.name,{ label:'父', gender:'男性', dies:P.father.dies, rel:clamp(P.env.warmth+r.normal(0,.12)-P.env.conflict*.3,.05,.95) });
@@ -17118,7 +17118,7 @@ let sinceAge=null;    // この訪問で「新しい」とみなす境目
 function siteTopURL(){ try{ if(/(github\.io|lifebookworld\.com)$/.test(location.host)) return location.origin+location.pathname.replace(/[^/]*$/,''); }catch(e){} return 'https://lifebookworld.com/'; }
 let viewing=null;     // 過去の人生のレポートを読んでいる時 { seed, country, choice }
 
-// v178.287 とても難しい課題：今いる人の人生は、次の歳から（終わった場面は書きかえない）。新しい人生は最初から
+// v178.288 とても難しい課題：今いる人の人生は、次の歳から（終わった場面は書きかえない）。新しい人生は最初から
 function hardPrep(){ try{ if(typeof st==='undefined'||!st||typeof st.choice!=='string'||st.choice[0]!=='~'||/^~\d+h/.test(st.choice)) return;
   const P=makeBirth(st.seed,{country:st.country||null,force:st.force||null}); const born=st.birthTime||nowT(); const mpy=st.spd===3?msPerYear(P):(st.spd===2?mpy2(P):oldMpy(P));
   const hf=Math.max(0,Math.floor((nowT()-born)/mpy)+1); st.choice='~'+hf+'h'+st.choice.slice(1); try{ save(); }catch(e){} }catch(e){} }
@@ -21874,6 +21874,7 @@ try{ document.head.insertAdjacentHTML('beforeend',`<style>
 // v166: Life Home の上のほうに「✨ LIFE BOOKのニュース」。新しい機能・更新のお知らせ。
 // ゲームに入っているお知らせ（LBN_BUILTIN）＋ 管理者が Firebase の os/news に書いたお知らせ（{ n:[{ i, d:ミリ秒, t:題, b:説明 }] }）。新しい順に3つ、のこりは「これまでのお知らせ」。
 const LBN_BUILTIN=[
+  { i:'v178-aimitsu', d:Date.UTC(2026,11,16,7,0), au:'aimitsu', t:'🎧 AIミツさんの声（前里光秀研究所 ミニワークの復習より）', b:'前里光秀（まえさと みつひで）の声と話し方を学んだAIが、本人に代わってお話しします。体外離脱・ウォークインについて、1本約1分半の5本です。1本目から順番に聞いてください。' },
   { i:'v178-ikitai', d:Date.UTC(2026,11,16,2,56), t:'🗺️ 借りた乗り物で、行きたい街へ行けます', b:'レンタルの乗り物の「🗺️ 行きたい街へ」から、街ブラの128の街を選べます。\n\n✈️ 飛行機やヘリは、その街の上空を飛びます。\n🚗 車やバイクは、その街を走ります。\n⛵ 船は、海から街を見ます。\n\n「📸 写真をとる」で撮った写真は、「📮 絵はがきにする」で「〇〇より」の絵はがきになります。友だちの Higher Self に送ったり、シェアしたりできます。' },
   { i:'v178-ehagaki', d:Date.UTC(2026,11,16,2,51), t:'📮 乗り物の写真が「旅の絵はがき」になります', b:'📒 アルバムで乗り物の写真を大きく見て「📮 絵はがきにする」を押すと、「〇〇より」の絵はがきになります。切手と消印もつきます。\n\nひとことを10の中から選んで、「💌 Higher Self に送る」で友だちに届けたり、「🩵 友だちにシェア」で LINE などに出したりできます。' },
   { i:'v178-shikishi', d:Date.UTC(2026,11,16,2,50), t:'🖼 自分の俳句が「色紙」になります', b:'「💐 お花」の「贈る」で俳句を書いて「🖼 色紙にする」を押すと、縦書きの俳句の色紙になります。保管した俳句の 🖼 からも作れます。\n\n🌸 春・🎐 夏・🍁 秋・❄️ 冬の絵を選べます。俳号（Higher Self の名前）を入れるかどうかも選べます。\n\n「🩵 友だちにシェア」で、LINE や SNS に出せます。' },
@@ -21955,14 +21956,16 @@ function lbnUnreadOk(x,seen,now,since){ return !seen[x.i]&&x.d&&x.d>=since&&now-
 function lbnUnread(L,seen){ const now=Date.now(), since=lbnSince(); return L.filter(x=>lbnUnreadOk(x,seen,now,since)).length; }
 function lbnUnreadSet(el){ const c=el&&el.querySelector('.lbn-n'), n=lbnUnread(lbnList(),store.get(KEY_LBNSEEN,{})); if(!c) return; if(n){ c.textContent='未読'+n+'件'; } else c.remove(); }
 function lbnHTML(){ const L=lbnList(), me=lbnMine(), tz=lbnTease(); if(!L.length&&!me.length&&!tz) return ''; const seen=store.get(KEY_LBNSEEN,{}); const nNew=lbnUnread(L,seen);
-  const item=x=>`<details class="lbn-i" data-lbn="${esc(x.i)}"><summary>${!seen[x.i]?'<span class="lbn-new">NEW</span>':''}<span class="lbn-t">${esc(x.t)}</span><span class="lbn-d">${lbnDate(x.d)}</span></summary>${x.b?`<p>${esc(x.b).replace(/\n/g,'<br>')}</p>`:''}</details>`;
+  const item=x=>`<details class="lbn-i" data-lbn="${esc(x.i)}"><summary>${!seen[x.i]?'<span class="lbn-new">NEW</span>':''}<span class="lbn-t">${esc(x.t)}</span><span class="lbn-d">${lbnDate(x.d)}</span></summary>${x.b?`<p>${esc(x.b).replace(/\n/g,'<br>')}</p>`:''}${x.au?`<div class="lbn-au" data-au="${esc(x.au)}"></div>`:''}</details>`;
   const top=L.slice(0,3), past=L.slice(3);
   return `<section class="lbn" aria-label="LIFE BOOK ニュース"><h3 class="lbn-h">✨ LIFE BOOK ニュース${nNew?`<button type="button" class="lbn-n" aria-label="まだ読んでいないニュース">未読${nNew}件</button>`:''}</h3>${me.join('')}${tz?item(tz):''}${top.map(item).join('')}${past.length?`<details class="lbn-past"${_lbnOpen?' open':''}><summary>これまでのお知らせ（${past.length}）</summary>${past.map(item).join('')}</details>`:''}</section>`; }
+/* v178.288：お知らせに音声（au）がある時は、開いた時だけ aimitsu/player.js を読みこむ（2026-12-16 MITSUさん「LIFE BOOK新聞で出します」） */
+function lbnAu(d){ try{ const box=d.querySelector('.lbn-au'); if(!box||box.dataset.on) return; box.dataset.on='1'; const go=()=>{ try{ window.lbAimitsu&&window.lbAimitsu(box); }catch(e){} }; if(window.lbAimitsu) return go(); const sc=document.createElement('script'); sc.src='aimitsu/player.js?v='+LB_VER; sc.onload=go; document.head.appendChild(sc); }catch(e){} }
 function lbnPlace(){ try{ const app=document.getElementById('app'); if(!app||typeof page==='undefined'||page!=='home'||app.querySelector('.lbn')) return; const html=lbnHTML(); if(!html) return;
   const box=document.createElement('div'); box.innerHTML=html; const el=box.firstElementChild;
   const cid=app.querySelector('.hm-cid'), osm=app.querySelector('.osm'), hint=app.querySelector('.hm-hint'), home=app.querySelector('.home');
   if(cid) cid.after(el); else if(osm) osm.before(el); else if(hint) hint.before(el); else if(home) home.prepend(el); else return;
-  el.querySelectorAll('.lbn-i').forEach(d=>d.addEventListener('toggle',()=>{ if(!d.open) return; const s=store.get(KEY_LBNSEEN,{}); if(!s[d.dataset.lbn]){ s[d.dataset.lbn]=Date.now(); const ks=Object.keys(s); if(ks.length>80) delete s[ks[0]]; store.set(KEY_LBNSEEN,s); const n=d.querySelector('.lbn-new'); if(n) n.remove(); lbnUnreadSet(el); } }));
+  el.querySelectorAll('.lbn-i').forEach(d=>d.addEventListener('toggle',()=>{ if(!d.open) return; lbnAu(d); const s=store.get(KEY_LBNSEEN,{}); if(!s[d.dataset.lbn]){ s[d.dataset.lbn]=Date.now(); const ks=Object.keys(s); if(ks.length>80) delete s[ks[0]]; store.set(KEY_LBNSEEN,s); const n=d.querySelector('.lbn-new'); if(n) n.remove(); lbnUnreadSet(el); } }));
   const p=el.querySelector('.lbn-past'); if(p) p.addEventListener('toggle',()=>{ _lbnOpen=p.open; });
   const nb=el.querySelector('.lbn-n'); if(nb) nb.addEventListener('click',()=>{ try{ const s=store.get(KEY_LBNSEEN,{}), now=Date.now(); const x=lbnList().find(x=>lbnUnreadOk(x,s,now,lbnSince())); if(!x) return; const d=[...el.querySelectorAll('.lbn-i')].find(d=>d.dataset.lbn===x.i); if(!d) return; const pp=d.closest('.lbn-past'); if(pp) pp.open=true; d.open=true; d.scrollIntoView({block:'center',behavior:'smooth'}); }catch(_){} });
   try{ queueMicrotask(lbnMob); }catch(_){ setTimeout(lbnMob,0); }
