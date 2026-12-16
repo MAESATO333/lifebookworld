@@ -8,7 +8,7 @@ w = json.loads(json.loads('"' + m.group(1) + '"'))
 K = ['lexm', 'lexf', 'tfr', 'mar', 'schm', 'schf', 'ag', 'ind', 'svc', 'urb', 'cell', 'net']
 out = {}
 for cid, c in w.items():
-    o = {'n': c['n'], 'c': c.get('city') or [], 'i': c.get('inc', '')}
+    o = {'n': c['n'], 'c': c.get('city') or [], 'i': c.get('inc', ''), 'r': c.get('r6', '')}
     for k in K:
         v = c.get(k)
         if v: o[k] = [round(x) if k in ('ag', 'ind', 'svc', 'urb', 'cell', 'net') else round(x, 1) for x in v]
