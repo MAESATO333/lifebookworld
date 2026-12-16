@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.286';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.287';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -1019,6 +1019,318 @@ const LIFE_CHOICES=[
         [[0,'{名}は住所録を閉じた。','窓の外で、夕方の鐘が鳴っていた。',-1]] ] },
     none:'ペンを持ったまま、何も書けずに夜が更けた。' },
 ];
+// ===== v178.287 とても難しい課題（正解のないジレンマ）=====
+// MITSUさん 2026-12-16「人生の選択を、ものすごく難しい課題に対しての選択に。インスピレーションも難しい課題に対して」
+// 今いる人の人生は「これから来る場面」だけ（st.choice の '~12h…' の 12 歳から。hardPrep が一度だけつける）。新しい人生は '~0h'。それより前は、前の LIFE_CHOICES のまま（過去は書きかえない）。
+// word：インスピレーションで贈る光の言葉。子どもの場面は10歳から。どの道にも、あとで救われる流れを入れる。
+const HARD_CHOICES=[
+  // ---- 子どもの頃（10〜12歳）----
+  { id:'h_shun', stage:'child', link:['SILENCE','APPROVAL','OUTSIDER','TRUST_NONE'], cond:(P,S,o)=>o.age>=10 && !!o.school && !!o.friend,
+    prompt:'クラスで、{級友}が仲間はずれにされている。言い出したのは、{名}のいちばんの親友の{友人}だった。「{級友}と話したら、もう遊ばないからね」。かばえば、次にひとりになるのは{名}かもしれない。',
+    word:'ひとりぼっちの気持ちを、いちばん知っているのは誰？',
+    A:{ label:'{友人}に「もうやめよう」と言う', gain:'自分で正しいと思えること', lose:'{友人}との今までの仲と、クラスでの居場所', h:-2, grow:[['JUSTICE',.35]], weaken:['SILENCE'], rel:{ who:'friend', d:-.08 },
+      paths:[
+        [[0,'{名}は、休み時間に{友人}を呼び止めて「もうやめよう」と言った。{友人}は顔を赤くして、走って行ってしまった。','その日から、{名}はひとりで帰るようになった。',-4],[1,'{級友}が、{名}の隣に座るようになった。二人で、図書室の同じ本を読んだ。','ひとりではなかった。',4],[3,'{友人}が、ある日ぽつりと「あのとき、止めてくれてよかった」と言った。','',5]],
+        [[0,'{名}が「やめよう」と言うと、{友人}は少し黙ってから、「……{名}がそう言うなら」と言った。','言ってみるまで、分からないものだった。',5],[1,'三人で遊ぶ日が、少しずつ増えた。','',3]] ] },
+    B:{ label:'{友人}のそばにいる', gain:'{友人}との仲と、今の居場所', lose:'{級友}の味方になれたかもしれない機会', h:-2, grow:[['APPROVAL',.2],['SILENCE',.15]],
+      paths:[
+        [[0,'{名}は、{友人}の隣で笑っていた。{級友}がひとりで給食を食べているのが、目のはしに見えた。','笑い声が、自分のものではないみたいだった。',-4],[2,'{級友}が転校していった。お別れの会で、{名}は顔を上げられなかった。','',-4],[6,'大人になってから、{名}は困っている人を見ると、放っておけなくなっていた。','あの日の分まで、と思った。',3]],
+        [[0,'{名}は何も言えなかった。その代わり、放課後に{級友}の下駄箱へ、小さな手紙を入れた。「ほんとうは、話したい」','それが、そのときの{名}にできる精いっぱいだった。',-1],[1,'{級友}から、返事の手紙が来た。「ありがとう」とだけ書いてあった。','',3]] ] },
+    none:'どうしたらいいのか分からないまま、チャイムが鳴った。' },
+
+  { id:'h_tank', stage:'child', link:['SILENCE','PUNISH','SHAME','TRUST_NONE'], cond:(P,S,o)=>o.age>=10 && !!o.school,
+    prompt:'教室の水槽が割れて、メダカが何匹も死んでしまった。先生が「やった人は正直に名乗りなさい。名乗るまで、全員で居残りです」と言った。{名}は、{級友}がぶつかったのを見ていた。{級友}の家は、悪いことをするとひどく叱られると、前に聞いたことがある。',
+    word:'本当のことと、{級友}の心。どちらも守る道は、ないかな？',
+    A:{ label:'見たことを、先生に話す', gain:'本当のことを言えた自分', lose:'{級友}からの信頼', h:-2, grow:[['JUSTICE',.3]], weaken:['SILENCE'],
+      paths:[
+        [[0,'放課後、{名}はこっそり先生に話した。先生は「教えてくれてありがとう。あとは先生にまかせて」と言った。','胸が、ずっとどきどきしていた。',-2],[0,'次の日、{級友}がみんなの前で謝った。先生は、{級友}の家に自分で電話をかけてくれたらしい。','',3],[2,'{級友}が、ある日「あのとき、ほっとしたんだ」と言った。','',4]],
+        [[0,'{名}は、手を挙げて見たことを話した。{級友}が、泣きそうな顔で{名}を見た。','言ってしまった、と思った。',-5],[1,'{級友}とは、しばらく口をきかなかった。','',-2],[4,'中学で同じクラスになった{級友}が、「もう、気にしてないよ」と笑った。','',4]] ] },
+    B:{ label:'黙って、みんなと居残りをする', gain:'{級友}を守れた気持ち', lose:'うそをついていないという軽さ', h:-2, grow:[['SILENCE',.2],['KIND',.2]],
+      paths:[
+        [[0,'{名}は、何も言わなかった。居残りの教室で、{級友}がずっとうつむいていた。','誰も悪くない気がして、誰もが悪い気がした。',-3],[0,'帰り道、{級友}が「ありがとう」と小さく言った。','守れたのだろうか。分からなかった。',1]],
+        [[0,'{名}は黙っていた。次の日、{級友}が自分から先生に名乗り出た。','{級友}のほうが、ずっと勇気があった。',-2],[1,'{名}と{級友}は、新しいメダカを二人で世話する係になった。','',4]] ] },
+    none:'迷っているうちに、下校の時間になった。' },
+
+  { id:'h_savings', stage:'child', link:['MONEY_SCARCE','SACRIFICE','WORTH_COND','NOT_ENOUGH'], cond:(P,S,o)=>o.age>=10 && o.econ<=1 && !!((o.mother&&o.mother.alive)||(o.father&&o.father.alive)),
+    prompt:'一年かけて貯めたお金で、ずっとほしかった物を買いに行くはずの日。前の晩、{親}が台所で、請求書を見ながら何度もため息をついているのを見てしまった。「来月、どうしよう」という声が聞こえた。',
+    word:'{親}がほしいのは、お金？　それとも、{名}の笑顔？',
+    A:{ label:'貯めたお金を、{親}に渡す', gain:'家族の役に立てたという気持ち', lose:'一年ぶんの楽しみと、子どもらしいわがまま', h:-1, grow:[['SACRIFICE',.25],['KIND',.2]], rel:{ who:'parent', d:.05 },
+      paths:[
+        [[0,'{名}は、貯金箱を{親}の前に置いた。{親}は、しばらく何も言えずに、{名}を抱きしめた。','',4],[0,'「これは、{名}のお金だから」と、{親}は半分だけ受け取った。','',2],[5,'あの夜のことを、{親}は何年たっても人に話していた。','少し恥ずかしくて、少しうれしかった。',4]],
+        [[0,'{名}がお金を渡すと、{親}は「子どもが、そんな心配しなくていいの」と怒ったように言って、泣いた。','どうしたらよかったのか、分からなかった。',-3],[1,'次の誕生日、{親}が、あのときほしかった物を買ってきてくれた。','',6]] ] },
+    B:{ label:'予定どおり、ほしかった物を買う', gain:'自分で貯めて、自分で決めた喜び', lose:'家のために何かできたかもしれない機会', h:0, grow:[['CAN_DO',.2]],
+      paths:[
+        [[0,'{名}は、ほしかった物を買った。家に帰って、それを机の上にそっと置いた。','うれしいのに、なぜか胸がちくりとした。',1],[1,'{親}が「大事に使ってるね」と笑った。','その笑顔に、少しだけ救われた。',3]],
+        [[0,'{名}は、買い物に行った。けれど、店の前で、半分だけ使うことに決めた。','残りは、こっそり台所の缶に入れておいた。',2],[0,'缶のお金に気づいた{親}は、何も言わずに{名}の頭をなでた。','',4]] ] },
+    none:'決められないまま、貯金箱は机の引き出しの奥にしまわれた。' },
+
+  // ---- 思春期 ----
+  { id:'h_bruise', stage:'teen', link:['SILENCE','TRUST_NONE','NOT_SAFE','ABANDON'], cond:(P,S,o)=>!!o.friend,
+    prompt:'夜中、{友人}が家の前に立っていた。「家に帰りたくない。親には言わないで。言ったら、もう友だちじゃない」。腕には、新しいあざがあった。',
+    word:'守りたいのは、約束？　それとも、{友人}？',
+    A:{ label:'大人に知らせる', gain:'{友人}の安全', lose:'{友人}の信頼と、二人の友情', h:-4, grow:[['JUSTICE',.3],['TRUST',.2]], weaken:['SILENCE'], rel:{ who:'friend', d:-.1 },
+      paths:[
+        [[0,'{名}は、信頼できる先生に話した。次の週から、{友人}は学校の相談室に通うようになった。','{友人}は、{名}と目を合わせなかった。',-5],[1,'{友人}は、親戚の家で暮らすことになった。「裏切り者」という短い手紙が届いた。','それでも、あの腕のあざが増えないなら、と思った。',-4],[5,'大人になった{友人}から、連絡が来た。「あのとき、言ってくれて、ありがとう。ずっと言えなかった」','',9]],
+        [[0,'{名}は、自分の{親}に打ち明けた。{親}は、すぐに学校と相談の窓口に電話をかけた。','',-2],[0,'{友人}は「どうして」と泣いた。けれど、その夜は、{名}の家に泊まった。','',1],[2,'{友人}の家に、支えの手が入るようになった。{友人}は、前より少し笑うようになった。','',5]] ] },
+    B:{ label:'約束を守り、そばにいる', gain:'{友人}の信頼と、二人の友情', lose:'{友人}を守れる、今のうちの機会', h:-4, grow:[['SILENCE',.25],['KIND',.15]], rel:{ who:'friend', d:.08 },
+      paths:[
+        [[0,'{名}は、誰にも言わなかった。その夜、二人で公園のベンチに座り、明るくなるまで話した。','{友人}は、少しだけ笑った。',-1],[1,'{友人}のあざは、なくならなかった。{名}は、自分が何もできないことが苦しかった。','',-6],[2,'{友人}が、自分から先生に打ち明けた。「{名}がいたから、言えた」','',6]],
+        [[0,'{名}は、約束を守った。そのかわり、{友人}が来たらいつでも入れるように、窓の鍵を開けて眠るようになった。','',-2],[3,'{友人}が家を出て、遠くの町で働き始めたと聞いた。','守れたのか、守れなかったのか。答えは出なかった。',-2]] ] },
+    none:'どうしたらいいのか分からないまま、{友人}は「もう帰る」と言って、暗い道へ戻っていった。' },
+
+  { id:'h_shop', stage:'teen', link:['SACRIFICE','WORTH_COND','MONEY_SCARCE','ENMESH'], cond:(P,S,o)=>!!((o.mother&&o.mother.alive)||(o.father&&o.father.alive)),
+    prompt:'{親}が、家の仕事がもう立ちゆかないと打ち明けた。「卒業したら、手伝ってくれないか。お前がいれば、何とかなる」。けれど{名}には、遠くの学校で、どうしても学びたいことがあった。先生も「あなたなら行ける」と言ってくれていた。',
+    word:'あなたが生まれてきた理由は、どちらの道にある？',
+    A:{ label:'学びたい道へ進む', gain:'自分の夢と、自分で選んだ人生', lose:'困っている{親}を支える時間', h:-3, grow:[['CAN_DO',.3],['FREEDOM',.2]], rel:{ who:'parent', d:-.05 },
+      paths:[
+        [[0,'{名}は、遠くの学校へ行くと決めた。{親}は「そうか」とだけ言って、背を向けた。','その背中が、いつもより小さく見えた。',-5],[2,'学校で、思っていた以上のことを学んだ。','',5],[4,'{親}が、近所の人に{名}のことを自慢していると聞いた。','',6]],
+        [[0,'{名}は進学を選んだ。休みのたびに帰って、店を手伝った。','どちらも、手放したくなかった。',-2],[3,'家の仕事は、形を変えて何とか続いた。{親}は「お前が選んだ道で、よかった」と言った。','',6]] ] },
+    B:{ label:'家に残って、仕事を手伝う', gain:'家族を支えられること', lose:'学びたかったことへの道', h:-3, grow:[['SACRIFICE',.3],['BELONG',.2]], rel:{ who:'parent', d:.08 },
+      paths:[
+        [[0,'{名}は、進学をあきらめた。合格の知らせは、机の引き出しにしまった。','',-6],[2,'{名}の工夫で、家の仕事が少しずつ持ち直した。','{親}が、初めて{名}に「ありがとう」と頭を下げた。',4],[8,'{名}は、働きながら、夜の学校で学び始めた。','遅すぎることなんて、なかった。',6]],
+        [[0,'{名}は家に残った。毎日、朝早くから働いた。','友だちの話を聞くのが、つらい時期もあった。',-4],[5,'家の仕事は、{名}の代でまったく新しい形になった。','あの日の選択が、別の扉を開けていた。',5]] ] },
+    none:'答えを出せないまま、出願の締め切りが過ぎた。' },
+
+  { id:'h_coach', stage:'teen', link:['SILENCE','APPROVAL','NOT_SAFE','NO_WEAK'], cond:(P,S,o)=>!!o.school,
+    prompt:'部活の監督が、練習のたびに後輩を怒鳴り、たたいていた。大会はもうすぐで、{名}にとっては最後の大会だった。「言えば、大会に出られなくなる」と仲間は言う。後輩は、更衣室で声を殺して泣いていた。',
+    word:'三年後のあなたは、どちらを誇りに思う？',
+    A:{ label:'学校の大人に話す', gain:'後輩の安全と、恥じない自分', lose:'最後の大会と、仲間の信頼', h:-4, grow:[['JUSTICE',.35]], weaken:['SILENCE','APPROVAL'],
+      paths:[
+        [[0,'{名}は、校長室の扉をたたいた。監督は、その週から練習に来なくなった。','仲間の何人かは、{名}を責めた。',-5],[0,'大会への出場は、取り消しになった。','',-4],[3,'後輩から、手紙が届いた。「先輩のおかげで、続けられました」','',8]],
+        [[0,'{名}が話すと、学校はすぐに調べ始めた。大会には、別の先生の引率で出られることになった。','',2],[1,'その部の空気は、少しずつ明るくなった。','',4]] ] },
+    B:{ label:'大会が終わるまで、黙っている', gain:'最後の大会と、仲間とのつながり', lose:'後輩を、今すぐ守れる機会', h:-3, grow:[['SILENCE',.25],['APPROVAL',.15]],
+      paths:[
+        [[0,'{名}は、黙って練習を続けた。後輩がたたかれるたびに、目をそらした。','',-5],[0,'最後の大会が終わった日、{名}はやっと先生に話した。','遅かったのかもしれない。それでも、言えた。',1],[2,'その監督は、学校を去った。','後輩の顔を、まっすぐ見られなかった。',-2]],
+        [[0,'{名}は、何も言わなかった。けれど、練習のあと、いつも後輩と一緒に帰った。','それしか、できなかった。',-3],[4,'あのときの後輩と、街で偶然会った。「先輩が一緒に帰ってくれたから、やめずにすんだ」','',5]] ] },
+    none:'迷っているうちに、大会の日が来た。' },
+
+  { id:'h_newfamily', stage:'teen', link:['ABANDON','ENMESH','TRUST_NONE','OUTSIDER'], cond:(P,S,o)=>P.structure==='ひとり親' && !!((o.mother&&o.mother.alive)||(o.father&&o.father.alive)),
+    prompt:'{親}が、再婚したい人がいると打ち明けた。相手には、{名}と同じ年ごろの子どもがいる。{親}は、ここ何年か見たことがないほど、幸せそうな顔をしていた。けれど{名}には、まだ「新しい家族」を受け入れられる気がしなかった。',
+    word:'{親}の幸せと、あなたの心。どちらも大切にしていいんだよ。',
+    A:{ label:'「いいよ」と言う', gain:'{親}の幸せと、新しい家族の可能性', lose:'今までの、{親}と二人だけの暮らし', h:-2, grow:[['TRUST',.2],['BELONG',.2]], rel:{ who:'parent', d:.08 },
+      paths:[
+        [[0,'{名}は「いいよ」と言った。{親}は、泣きながら笑った。','{名}は、自分の部屋に戻ってから、少し泣いた。',-2],[1,'新しい家での暮らしは、ぎこちなかった。食卓で、誰も話さない夜もあった。','',-3],[4,'ある日、新しいきょうだいが、{名}の誕生日に手作りのカードをくれた。','家族は、少しずつ家族になっていくのだと知った。',6]] ] },
+    B:{ label:'「まだ無理」と正直に言う', gain:'自分の気持ちに、うそをつかないこと', lose:'{親}の、今の幸せそうな顔', h:-3, grow:[['FREEDOM',.2]], rel:{ who:'parent', d:-.04 },
+      paths:[
+        [[0,'{名}は「まだ、無理」と言った。{親}は、しばらく黙ってから「話してくれて、ありがとう」と言った。','',-1],[2,'{親}は、{名}が大人になるまで待つと決めた。','それが、ありがたくて、申し訳なかった。',-1],[5,'{名}のほうから、「もう、会ってもいいよ」と言った。','',5]] ] },
+    none:'何も言えないまま、話はそのままになった。' },
+
+  // ---- 若い頃 ----
+  { id:'h_follow', stage:'young', link:['ABANDON','WORTH_COND','NO_FAIL','ENMESH'], cond:(P,S,o)=>!!o.partner && !o.married,
+    prompt:'ずっと入りたかった会社から、内定が届いた。同じ週、{恋人}が遠い国で働くことが決まり、「一緒に来てほしい」と言った。行けば、内定は手放すことになる。断れば、{恋人}とは離れて暮らすことになる。',
+    word:'十年後、となりにいてほしいのは誰？　そのとき、あなたは何をしている？',
+    A:{ label:'{恋人}と一緒に行く', gain:'愛する人との暮らし', lose:'夢だった仕事への道', h:-3, grow:[['LOVED',.25],['FREEDOM',.15]], rel:{ who:'partner', d:.1 },
+      paths:[
+        [[0,'{名}は内定を断り、{恋人}と海を渡った。言葉の分からない町で、仕事を探す日々が始まった。','',-4],[2,'新しい町で、思いもよらない仕事に出会った。','',5],[5,'あのとき入りたかった会社の名前を、ふとニュースで見かけた。','惜しくなかったと言えば、うそになる。けれど、今の暮らしが好きだった。',1]],
+        [[0,'{名}は、{恋人}について行った。けれど、遠い町で、{名}はひとりで過ごす時間が増えた。','',-5],[2,'二人で話し合い、{名}は自分のやりたいことを、その町で一から始めた。','',4]] ] },
+    B:{ label:'内定を選び、ここに残る', gain:'夢だった仕事と、自分の足で立つ人生', lose:'{恋人}と同じ毎日を過ごす暮らし', h:-3, grow:[['CAN_DO',.3]], rel:{ who:'partner', d:-.1 },
+      paths:[
+        [[0,'{名}は、ここに残ると伝えた。空港で、{恋人}は最後まで手を振っていた。','',-6],[1,'画面ごしの会話が、少しずつ短くなっていった。','',-3],[3,'仕事で、大きな役目をまかされた。','あの日の選択を、初めて「よかった」と思えた。',5]],
+        [[0,'{名}は内定を選んだ。二人は、離れて暮らすことにした。','',-3],[2,'{恋人}が、仕事を終えて帰ってきた。「待っててくれて、ありがとう」','',8]] ] },
+    none:'答えを出せないまま、出発の日が来た。' },
+
+  { id:'h_guarantor', stage:'young', link:['MONEY_SCARCE','ENMESH','SACRIFICE','TRUST_NONE'], cond:(P,S,o)=>!!o.sib && o.sib.alive!==false,
+    prompt:'{兄弟}から、借金の保証人になってほしいと頼まれた。「店を始めるのに、どうしても必要なんだ。迷惑はかけない」。もし返せなくなれば、{名}がその全部を背負うことになる。断れば、{兄弟}の夢はここで終わるかもしれない。',
+    word:'信じることと、守ること。それは同じ？',
+    A:{ label:'保証人を引き受ける', gain:'{兄弟}の夢と、きょうだいの絆', lose:'自分の暮らしの安全', h:-2, grow:[['TRUST',.2],['SACRIFICE',.2]], rel:{ who:'sib', d:.08 },
+      paths:[
+        [[0,'{名}は、書類に名前を書いた。手が、少しふるえた。','',-2],[3,'{兄弟}の店は、なんとか軌道に乗った。','開店記念の日、{兄弟}は{名}の席をいちばん前に用意していた。',7]],
+        [[0,'{名}は引き受けた。','',-1],[2,'{兄弟}の店は、うまくいかなかった。返済の知らせが、{名}のもとに届くようになった。','',-8],[5,'{兄弟}は、何年もかけて、少しずつ{名}にお金を返した。最後の一回の日、二人で同じ店で食事をした。','',5]] ] },
+    B:{ label:'断る', gain:'自分の暮らしの安全', lose:'{兄弟}の信頼と、夢を応援する機会', h:-2, grow:[['MONEY_SCARCE',.15]], rel:{ who:'sib', d:-.12 },
+      paths:[
+        [[0,'{名}は「ごめん、それはできない」と言った。{兄弟}は、何も言わずに電話を切った。','',-5],[3,'{兄弟}は、別の方法で小さな店を始めた。','{名}は、客としてこっそり通った。',2],[6,'{兄弟}が「あのとき断ってくれて、かえって腹が決まった」と笑った。','',5]] ] },
+    none:'返事を引きのばしているうちに、{兄弟}は「もういい」と言った。' },
+
+  { id:'h_sales', stage:'young', link:['MONEY_DIRTY','APPROVAL','NO_FAIL','WORTH_COND'], cond:(P,S,o)=>!!o.job,
+    prompt:'やっと決まった仕事で、上司から、お年寄りに本当は必要のない高い契約を勧めるように言われた。成績のいい先輩は、みんなそうしている。断れば、{名}の評価は下がり、この仕事を続けられなくなるかもしれない。',
+    word:'あなたのおばあちゃんが、その契約をすすめられたら？',
+    A:{ label:'そのやり方には、従わない', gain:'自分を裏切らない働き方', lose:'仕事での評価と、続けられる安心', h:-3, grow:[['JUSTICE',.3]], weaken:['APPROVAL'],
+      paths:[
+        [[0,'{名}は、お年寄りに必要なものだけを勧めた。月末の成績表で、{名}の名前はいちばん下にあった。','',-4],[1,'{名}は、その仕事を辞めた。','',-3],[3,'次の職場で、{名}の正直さを買ってくれる人に出会った。','',6]],
+        [[0,'{名}は従わなかった。そのかわり、お客さんが何に困っているかを、ていねいに聞いた。','',0],[2,'{名}を指名するお客さんが、少しずつ増えた。','',5]] ] },
+    B:{ label:'言われたとおりにする', gain:'仕事での評価と、暮らしの安定', lose:'自分を信じる気持ち', h:-3, grow:[['MONEY_DIRTY',.25],['APPROVAL',.2]],
+      paths:[
+        [[0,'{名}は、言われたとおりに契約を取った。成績表で、{名}の名前が上がった。','うれしいはずなのに、うれしくなかった。',-4],[2,'契約したお年寄りの家族から、会社に苦情の電話が入った。','',-5],[3,'{名}は、自分から上司に「このやり方は、やめたい」と言った。','',4]] ] },
+    none:'迷っているうちに、その話は別の人に回された。' },
+
+  { id:'h_samelove', stage:'young', link:['APPROVAL','NOT_ENOUGH','SACRIFICE','SILENCE'], cond:(P,S,o)=>!!o.friend && !o.married && !o.partner,
+    prompt:'親友の{友人}が、ずっと好きだと話していた人から、{名}が告白された。本当は、{名}もその人のことが好きだった。応えれば、{友人}との友情は壊れるかもしれない。断れば、自分の気持ちにうそをつくことになる。',
+    word:'あなたの幸せを、いちばん喜んでくれるのは誰？',
+    A:{ label:'気持ちに応える', gain:'自分の気持ちに正直な恋', lose:'{友人}との今までどおりの友情', h:-2, grow:[['FREEDOM',.2]], rel:{ who:'friend', d:-.12 },
+      paths:[
+        [[0,'{名}は、自分から{友人}に話した。{友人}は「そっか」と言って、しばらく黙っていた。','',-4],[1,'{友人}から、半年連絡が来なかった。','',-3],[3,'{友人}が、新しい恋人を連れて現れた。「もう、平気だよ」','',5]] ] },
+    B:{ label:'{友人}のために、断る', gain:'{友人}との友情', lose:'自分の気持ちと、始まったかもしれない恋', h:-3, grow:[['SACRIFICE',.25],['SILENCE',.15]], rel:{ who:'friend', d:.04 },
+      paths:[
+        [[0,'{名}は、その人の告白を断った。理由は、言わなかった。','その夜、誰にも見られないように泣いた。',-5],[2,'あとで事情を知った{友人}が言った。「ばかだね。私のために、そんなことしないでよ」','',1],[4,'あの日の気持ちは、時間がたつと、やさしい思い出になった。','',2]] ] },
+    none:'返事をしないまま、その人は遠くの町へ引っ越していった。' },
+
+  // ---- 働きざかり ----
+  { id:'h_embezzle', stage:'adult', link:['JUSTICE','SILENCE','MONEY_DIRTY','PUNISH'], cond:(P,S,o)=>!!o.job,
+    prompt:'部下のひとりが、会社のお金を少しずつ使いこんでいたと分かった。病気の子どもの治療費のためだった。すでに、こっそり返し始めているという。報告すれば、その部下は仕事を失い、治療も続けられなくなるかもしれない。',
+    word:'規則は、誰のためにある？　あなたの優しさは、誰を守る？',
+    A:{ label:'会社に報告する', gain:'仕事への誠実さと、まわりからの信頼', lose:'その部下の暮らしと、子どもの治療', h:-4, grow:[['JUSTICE',.25]],
+      paths:[
+        [[0,'{名}は、上の人に報告した。その部下は、何も言わずに頭を下げて、会社を去った。','',-7],[1,'{名}は、匿名でその部下の子どもの治療の募金に、お金を送った。','',1],[4,'その部下から、年賀状が届いた。「子どもは元気です」とだけ書いてあった。','',6]],
+        [[0,'{名}が報告すると、会社はその部下を辞めさせず、返済の計画と、治療のための休みの制度を用意した。','そんな道があるとは、思っていなかった。',4],[2,'その部下は、前より懸命に働いた。','',3]] ] },
+    B:{ label:'自分の胸にしまう', gain:'その部下の暮らしと、子どもの治療', lose:'仕事に対して、うそのない自分', h:-3, grow:[['SILENCE',.2],['KIND',.2]],
+      paths:[
+        [[0,'{名}は、黙っていることにした。そのかわり、その部下に「全部返すまで、見ているから」と言った。','',-2],[2,'その部下は、最後の一円まで返した。','その日、二人は黙って握手をした。',5]],
+        [[0,'{名}は黙っていた。','',-2],[2,'別の人の調べで、使いこみが明るみに出た。{名}も「知っていたのか」と問われた。','',-7],[3,'その部下が、「あなたまで巻きこんで、すまなかった」と頭を下げに来た。','',2]] ] },
+    none:'決められないまま、月末の締めの日が来た。' },
+
+  { id:'h_hometown', stage:'adult', link:['SACRIFICE','ENMESH','WORTH_COND','ABANDON'], cond:(P,S,o)=>!!o.married && !!o.partner,
+    prompt:'{配偶者}の親が倒れ、{配偶者}が「故郷に帰って、そばにいたい」と言った。一緒に行けば、{名}は今の仕事も友だちも手放すことになる。残れば、家族は離れて暮らすことになる。',
+    word:'家族とは、同じ場所にいること？　同じ方を向いていること？',
+    A:{ label:'一緒に、{配偶者}の故郷へ移る', gain:'家族がそろう暮らし', lose:'自分の仕事と、慣れた町と友だち', h:-3, grow:[['SACRIFICE',.25],['BELONG',.2]], rel:{ who:'partner', d:.1 },
+      paths:[
+        [[0,'{名}は仕事を辞め、{配偶者}の故郷へ移った。知り合いのいない町で、最初の冬は長かった。','',-5],[2,'{配偶者}の親が、{名}の手を握って「来てくれて、ありがとう」と言った。','',5],[4,'その町で、{名}は新しい仕事と、新しい友だちを見つけた。','',4]] ] },
+    B:{ label:'ここに残り、{配偶者}が通う', gain:'自分の仕事と、今の暮らし', lose:'家族そろっての毎日', h:-3, grow:[['FREEDOM',.15]], rel:{ who:'partner', d:-.06 },
+      paths:[
+        [[0,'{配偶者}は、ひとりで故郷へ通う暮らしを始めた。','がらんとした部屋で、{名}はひとりで夕飯を食べた。',-4],[2,'{名}も休みのたびに{配偶者}の故郷へ行き、親の世話を手伝った。','',2],[4,'離れていた時間のあと、二人は前より話をするようになった。','',4]] ] },
+    none:'話し合いは、何度も平行線のまま終わった。' },
+
+  { id:'h_kidschool', stage:'adult', link:['NOT_SAFE','NO_FAIL','SACRIFICE','MONEY_SCARCE'], cond:(P,S,o)=>o.kids && o.kids.length>0 && o.age<=44,
+    prompt:'{子}が、学校でひどいいじめにあい、もう学校に行けないと泣いた。転校するには、引っ越しが必要で、{名}は仕事を変えなければならない。担任は「もう少し様子を見ましょう」と言う。',
+    word:'{子}が大人になったとき、この日をどう思い出してほしい？',
+    A:{ label:'仕事を変えて、引っ越す', gain:'{子}の安心と、新しい始まり', lose:'今の仕事と、積み上げてきたもの', h:-3, grow:[['SACRIFICE',.2],['LOVED',.2]], rel:{ who:'kid', d:.1 },
+      paths:[
+        [[0,'{名}は仕事を辞め、新しい町へ引っ越した。','{子}が、新しい学校の門の前で、{名}の手をぎゅっと握った。',-2],[1,'{子}に、新しい友だちができた。','その日の夕飯で、{子}は久しぶりによく笑った。',7],[3,'新しい仕事は、前より給料が少なかった。','けれど、後悔はなかった。',1]] ] },
+    B:{ label:'学校と話し合い、ここに残る', gain:'今の暮らしと仕事', lose:'{子}がすぐに安心できる場所', h:-3, grow:[['NO_WEAK',.15]],
+      paths:[
+        [[0,'{名}は、何度も学校へ足を運んだ。いじめた子の親とも、話し合いの場が持たれた。','',-3],[1,'{子}は、保健室から少しずつ教室に戻れるようになった。','',4]],
+        [[0,'{名}は残ることにした。{子}は、しばらく家で過ごした。','',-4],[1,'{子}は、近くのフリースクールに通い始めた。そこで、絵を描くことに夢中になった。','',5]] ] },
+    none:'迷っているうちに、季節がひとつ過ぎた。' },
+
+  { id:'h_witness', stage:'adult', link:['SILENCE','JUSTICE','APPROVAL','NOT_SAFE'], cond:(P,S,o)=>!!o.job,
+    prompt:'職場の{同僚}が、上司から毎日のようにひどい言葉を浴びせられていた。{同僚}が会社に訴え出ることになり、{名}に「見たことを話してほしい」と頼んできた。その上司は、{名}の昇進を決める人だった。',
+    word:'声をあげられない人の声になれるのは、いま誰？',
+    A:{ label:'見たことを証言する', gain:'{同僚}の救いと、恥じない自分', lose:'昇進と、上司との関係', h:-3, grow:[['JUSTICE',.3]], weaken:['SILENCE'],
+      paths:[
+        [[0,'{名}は、見たことをそのまま話した。上司は、{名}を会議に呼ばなくなった。','',-5],[1,'上司は、別の部署へ移された。{同僚}は、また笑って働けるようになった。','',5],[3,'昇進は、ほかの人より遅れた。','それでも、あの日の自分を誇りに思った。',2]] ] },
+    B:{ label:'「何も見ていない」と言う', gain:'昇進と、今の立場', lose:'{同僚}の信頼と、自分への誇り', h:-4, grow:[['SILENCE',.25],['APPROVAL',.2]],
+      paths:[
+        [[0,'{名}は「何も見ていない」と答えた。{同僚}は、静かに会社を辞めていった。','',-7],[2,'{名}は昇進した。新しい部屋の窓から、{同僚}の座っていた席が見えた。','',-3],[4,'{名}は、自分の部署でだけは、誰も怒鳴られないようにすると決めた。','',3]] ] },
+    none:'迷っているうちに、話し合いの日が過ぎた。' },
+
+  // ---- 人生の折り返し ----
+  { id:'h_lifesupport', stage:'mid', link:['ABANDON','NO_WEAK','SILENCE','GUILT'], cond:(P,S,o)=>!!o.sib && o.sib.alive!==false && !!((o.mother&&o.mother.alive)||(o.father&&o.father.alive)),
+    prompt:'{親}が倒れた。医師は「延命の治療をするかどうか、ご家族で決めてください」と言った。{親}は元気なころ、「管につながれてまで、生きたくない」と言っていた。{兄弟}は「一日でも長く生きてほしい」と泣いている。',
+    word:'{親}なら、いま何と言うだろう。',
+    A:{ label:'治療を続けてもらう', gain:'{親}と過ごせる、もう少しの時間', lose:'{親}が望んでいた最期', h:-4, grow:[['GUILT',.15]], rel:{ who:'sib', d:.06 },
+      paths:[
+        [[0,'{名}は、{兄弟}と並んで、治療を続けてほしいと医師に伝えた。','病室の機械の音が、夜じゅう聞こえていた。',-5],[0,'ある朝、{親}が目を開けて、{名}の手をかすかに握り返した。','',4],[2,'{名}と{兄弟}は、あの日のことを、時々二人だけで話した。','どちらの答えも、愛だった。',3]] ] },
+    B:{ label:'{親}の言葉どおり、穏やかに見送る', gain:'{親}が望んでいた、静かな最期', lose:'{兄弟}の気持ちと、もう少しの時間', h:-4, grow:[['TRUST',.15]], rel:{ who:'sib', d:-.1 },
+      paths:[
+        [[0,'{名}は、{親}が言っていた言葉を医師に伝え、苦しみをやわらげる治療に切りかえてもらった。{兄弟}は、病室を飛び出していった。','',-7],[0,'その夜、病室は静かだった。{名}は、{親}の手をずっとさすっていた。','',-2],[3,'{兄弟}が「あのとき、お前が決めてくれてよかったのかもしれない」と言った。','',5]] ] },
+    none:'家族の話し合いは、夜が明けてもまとまらなかった。' },
+
+  { id:'h_layoff', stage:'mid', link:['NO_WEAK','SACRIFICE','WORTH_COND','GUILT'], cond:(P,S,o)=>!!o.job,
+    prompt:'会社の業績が落ち、{名}は「部下十人のうち、三人を選んで辞めてもらうように」と言われた。全員の家の事情を、{名}は知っている。上の人に「自分が辞めるかわりに、二人は残してほしい」と言えば、それが通るかもしれない。',
+    word:'あなたが守りたい「働く」とは、どんなこと？',
+    A:{ label:'自分が辞めて、二人を残す', gain:'部下二人の暮らし', lose:'自分の仕事と、家族の安定', h:-4, grow:[['SACRIFICE',.3]], weaken:['NO_WEAK'],
+      paths:[
+        [[0,'{名}は、自分の辞表を出した。最後の日、部下たちが花束を用意していた。','',-2],[1,'次の仕事は、なかなか見つからなかった。','',-5],[3,'残った部下のひとりが、自分の会社を立ち上げ、{名}を誘いに来た。','',8]] ] },
+    B:{ label:'三人を選ぶ', gain:'自分の仕事と、家族の安定', lose:'三人の暮らしと、自分の心の平和', h:-4, grow:[['GUILT',.25]],
+      paths:[
+        [[0,'{名}は、三人の名前を書いた。ひとりずつ会議室に呼び、頭を下げた。','その夜、一睡もできなかった。',-7],[1,'{名}は、辞めた三人の次の仕事を探して、知り合いに頭を下げて回った。','',1],[3,'三人のうちのひとりから、「新しい仕事、楽しくやってます」と連絡が来た。','',4]] ] },
+    none:'決められないまま、上の人が三人を選んだ。' },
+
+  { id:'h_kidmarry', stage:'mid', link:['ENMESH','APPROVAL','ABANDON','WORTH_COND'], cond:(P,S,o)=>!!o.kid,
+    prompt:'{子}が、結婚したい人を連れてきた。けれど、親戚たちは口をそろえて反対した。「あの家とは、つき合えない」。{名}の{親}は「お前が止めなければ、もう家には来ない」と言う。',
+    word:'あなたが若かったころ、本当はどうしてほしかった？',
+    A:{ label:'{子}の選んだ道を守る', gain:'{子}の信頼と、{子}の幸せ', lose:'親戚や{親}とのつながり', h:-3, grow:[['TRUST',.2],['FREEDOM',.15]], rel:{ who:'kid', d:.12 },
+      paths:[
+        [[0,'{名}は親戚の前で「{子}が選んだ人を、わたしは信じる」と言った。','{親}は、席を立って帰っていった。',-5],[1,'{子}の結婚式で、{名}はいちばん前の席に座った。','',7],[4,'孫が生まれた知らせを聞いて、{親}が、自分から会いに来た。','',6]] ] },
+    B:{ label:'親戚の側について、考え直すように言う', gain:'親戚や{親}とのつながり', lose:'{子}の信頼', h:-4, grow:[['APPROVAL',.2]], rel:{ who:'kid', d:-.15 },
+      paths:[
+        [[0,'{名}は{子}に「考え直してほしい」と言った。{子}は、何も言わずに家を出ていった。','',-7],[2,'{子}から、短い手紙が届いた。「それでも、結婚します」','',-3],[5,'{名}は、{子}の家を訪ね、玄関で頭を下げた。「あのときは、ごめん」','',6]] ] },
+    none:'どちらの味方もできないまま、季節が過ぎた。' },
+
+  // ---- 晩年 ----
+  { id:'h_surgery', stage:'old', link:['NO_WEAK','NOT_SAFE','HELPLESS','ABANDON'], cond:(P,S,o)=>o.age<=80,
+    prompt:'医師から、大きな手術をすすめられた。うまくいけば、この先も元気に過ごせる。けれど体への負担は大きく、手術のあと、寝たきりになることもあると言われた。',
+    word:'あなたにとって、「よく生きる」とは、どういうこと？',
+    A:{ label:'手術を受ける', gain:'元気に過ごせる、この先の時間', lose:'今の、穏やかな暮らし', h:-2, grow:[['CAN_DO',.15]], weaken:['HELPLESS'],
+      paths:[
+        [[0,'手術の前の夜、{名}は家族ひとりひとりに電話をかけた。','',-2],[0,'手術は終わった。長いリハビリが始まった。','',-3],[1,'ある朝、{名}は杖なしで、庭まで歩けた。','',7]] ] },
+    B:{ label:'受けずに、今の暮らしを大切にする', gain:'自分らしい、穏やかな毎日', lose:'手術で得られたかもしれない時間', h:-1, grow:[['REST',.25]],
+      paths:[
+        [[0,'{名}は、手術を受けないと決めた。家族の何人かは、納得しなかった。','',-3],[0,'その分、{名}は毎日の散歩と、好きな人に会う時間を大事にした。','',4],[2,'孫が「ここに来ると、時間がゆっくりになる」と言った。','',5]] ] },
+    none:'決められないまま、次の診察の日が来た。' },
+
+  { id:'h_license', stage:'old', link:['NO_WEAK','HELPLESS','OUTSIDER','NOT_SAFE'], cond:(P,S,o)=>o.age>=68 && o.age<=85,
+    prompt:'車を運転していて、ブレーキを踏むのが一瞬おくれた。誰もけがはしなかった。家族は「免許を返してほしい」と言う。けれど、車がなければ、病院にも、買い物にも、友だちの家にも行けなくなる。',
+    word:'あなたの自由と、誰かの安全。どちらも守れる道はある？',
+    A:{ label:'免許を返す', gain:'誰も傷つけない安心', lose:'自分で、どこへでも行ける自由', h:-3, grow:[['TRUST',.15]], weaken:['NO_WEAK'],
+      paths:[
+        [[0,'{名}は、免許を返した。帰り道、バス停で長いあいだ待った。','',-4],[1,'近所の人が、買い物のついでに声をかけてくれるようになった。','',3],[2,'地域の送迎の車で、友だちの家に通う日ができた。','',4]] ] },
+    B:{ label:'もう少し、運転を続ける', gain:'自分の足で暮らす自由', lose:'家族の安心', h:-2, grow:[['FREEDOM',.2]],
+      paths:[
+        [[0,'{名}は、明るい昼間の近い道だけ、運転を続けると家族に約束した。','',-1],[1,'また、ひやりとすることがあった。','',-4],[1,'{名}は、自分から免許を返しに行った。「自分で決めたかったんだ」','',3]] ] },
+    none:'話し合いは、そのまま先のばしになった。' },
+
+  { id:'h_will', stage:'old', link:['WORTH_COND','ENMESH','GUILT','MONEY_SCARCE'], cond:(P,S,o)=>o.kids && o.kids.length>=2,
+    prompt:'遺言を書くことにした。何年も{名}の世話をしてくれた子と、遠くに住んで、ほとんど帰ってこない子がいる。世話をしてくれた子に多く残したい。けれどそれは、もう一人の子を、家族の中でひとりにしてしまうかもしれない。',
+    word:'あなたが本当に残したいのは、お金？　それとも、子どもたちの絆？',
+    A:{ label:'世話をしてくれた子に、多く残す', gain:'感謝の気持ちを、形にできること', lose:'きょうだいの仲が、こじれない保証', h:-2, grow:[['GRATEFUL',.2]],
+      paths:[
+        [[0,'{名}は、遺言に、世話をしてくれた子への感謝の言葉を、長く書き添えた。','',1],[1,'遠くの子が、その話を聞いて、電話口で黙りこんだ。','',-4],[2,'遠くの子が、久しぶりに帰ってきた。「ずっと、任せきりにしてごめん」','',6]] ] },
+    B:{ label:'みんなに、同じだけ残す', gain:'子どもたちが争わない形', lose:'世話をしてくれた子への、目に見えるお礼', h:-2, grow:[['BELONG',.15]],
+      paths:[
+        [[0,'{名}は、同じだけ分けると決め、そのかわり、世話をしてくれた子に長い手紙を書いた。','',1],[1,'世話をしてくれた子は、手紙を読んで、声をあげて泣いた。','',5]] ] },
+    none:'遺言は、書きかけのまま引き出しにしまわれた。' },
+];
+// 一生に一度の大きな選択に足す4つ（'~12h' の歳から）
+const HARD_BIG=[
+  { id:'testify', link:['SILENCE','TRUST_NONE','JUSTICE','ABANDON'], cond:(P,S,o)=>!!o.friend,
+    prompt:'雨の夜、親友の{友人}の車が、道を渡っていた人にぶつかるのを見てしまった。{友人}は「お願いだから、見なかったことにして」と言った。けがをした人の家族は、誰が悪かったのかを知りたがっている。見ていたのは、{名}だけだった。',
+    word:'あなたが、けがをした人の家族だったら？　そして、{友人}だったら？',
+    A:{ label:'見たことを、そのまま話す', gain:'けがをした人の家族への誠実さ', lose:'{友人}との友情', against:true, h:-5, base:3, life:0, flag:'testified', newBelief:'TRUST',
+      paths:[
+        [[0,'{名}は、警察に見たことを話した。{友人}は、法廷で一度も{名}を見なかった。','',-8],[2,'けがをした人の家族から、手紙が届いた。「本当のことを、ありがとうございました」','',4],[6,'罪をつぐなった{友人}から、電話が来た。「あのとき、逃げずにすんだのは、お前のおかげだった」','',8]],
+        [[0,'{名}は、{友人}に「一緒に行こう」と言った。二人で、警察の扉をくぐった。','{友人}の手は、ずっとふるえていた。',-4],[3,'{友人}は、けがをした人のところへ何度も謝りに行った。','友情は、形を変えて残った。',6]] ] },
+    B:{ label:'黙っている', gain:'{友人}との友情と、{友人}の人生', lose:'本当のことを言える自分', against:false, h:-4, base:-2, life:0,
+      paths:[
+        [[0,'{名}は「何も見ていない」と答えた。','その夜から、雨の音が苦手になった。',-6],[3,'{友人}とは、だんだん会わなくなった。同じ秘密を持つことが、二人には重すぎた。','',-5],[8,'{名}は、けがをした人の家族に、名前を伏せて手紙を書いた。','少しだけ、息ができるようになった。',2]] ] },
+    none:'迷っているうちに、事故は「見ていた人なし」として片づけられた。' },
+
+  { id:'eduorcare', link:['MONEY_SCARCE','SACRIFICE','WORTH_COND','NOT_ENOUGH'], cond:(P,S,o)=>o.kids.length>0 && ((o.mother&&o.mother.alive)||(o.father&&o.father.alive)),
+    prompt:'{子}が、遠い国の学校に受かった。ずっと夢見てきた学校だった。同じころ、{親}が家でひとりで暮らせなくなり、施設に入るお金が必要になった。貯めてきたお金では、どちらか一方しか払えない。',
+    word:'未来と、これまで。あなたは、どちらに今を捧げる？',
+    A:{ label:'{子}の夢のために使う', gain:'{子}の未来', lose:'{親}の安心できる暮らし', against:true, h:-4, base:3, life:0, flag:'kidfirst', newBelief:'CAN_DO',
+      paths:[
+        [[0,'{名}は、{子}を空港で見送った。その足で、{親}の家に寄り、夕飯を作った。','これからは、自分が通えばいい。そう決めた。',-3],[2,'{親}の世話と仕事の両方で、{名}はくたくたになった。','',-6],[4,'{子}が、遠い国から帰ってきて、{親}の手を握った。「ありがとう。{親}にも、ずっとお礼を言いたかった」','',8]] ] },
+    B:{ label:'{親}の暮らしのために使う', gain:'{親}の安心できる暮らし', lose:'{子}の夢への道', against:false, h:-4, base:-1, life:0,
+      paths:[
+        [[0,'{名}は、{子}に「ごめん」と頭を下げた。{子}は、しばらく部屋から出てこなかった。','',-8],[2,'{子}は、働きながら奨学金を探し、自分の力で遠い国の学校に入った。','',5],[5,'{子}が言った。「あのとき、お金がなかったから、自分で道を作れたんだと思う」','',5]] ] },
+    none:'決められないまま、入学の手続きの期限が過ぎた。' },
+
+  { id:'kidbully', link:['SILENCE','PUNISH','WORTH_COND','SHAME'], cond:(P,S,o)=>o.kids.length>0,
+    prompt:'学校から電話があった。{子}が、クラスの子をいじめている側だという。{子}は「みんなやってる。自分だけじゃない」と言い張る。相手の子は、学校に来られなくなっている。',
+    word:'{子}を本当に守るとは、どういうこと？',
+    A:{ label:'{子}と一緒に、相手の家へ謝りに行く', gain:'{子}がまっすぐ育つ道と、相手の家族への誠実さ', lose:'{子}の今の信頼と、家族の面子', against:true, h:-4, base:3, life:0, flag:'apologized', newBelief:'TRUST',
+      paths:[
+        [[0,'{名}は、嫌がる{子}の手を引いて、相手の家の玄関で頭を下げた。','帰り道、{子}は一言も話さなかった。',-6],[1,'{子}が、自分から相手の子に手紙を書いた。','',4],[8,'大人になった{子}が言った。「あのとき、一緒に謝ってくれたから、変われた」','',9]] ] },
+    B:{ label:'{子}の言い分を信じ、守る', gain:'{子}の今の信頼', lose:'{子}が自分の過ちと向き合う機会', against:false, h:-3, base:-2, life:0,
+      paths:[
+        [[0,'{名}は、学校に「うちの子だけが悪いのではない」と言った。','電話を切ったあと、胸がざわついた。',-3],[3,'{子}は、中学でも同じことをくり返した。','',-6],[6,'{名}は、{子}と初めて、本気で話し合った。','遅すぎることは、なかった。',4]] ] },
+    none:'どうしたらいいのか分からないまま、学年が変わった。' },
+
+  { id:'payday', link:['MONEY_SCARCE','SACRIFICE','TRUST_NONE','NO_FAIL'], cond:(P,S,o)=>!!S.job,
+    prompt:'長年勤めた会社が、つぶれかけている。社長が{名}たちを集め、「半年だけ、給料を待ってほしい。必ず立て直す」と頭を下げた。家族の暮らしは、ぎりぎりだった。よその会社から、いい条件の誘いも来ている。',
+    word:'恩と、家族の暮らし。あなたは、何に支えられてきた？',
+    A:{ label:'会社に残り、立て直しに賭ける', gain:'恩人と仲間への義理と、会社の未来', lose:'家族の、すぐの暮らしの安心', against:true, h:-4, base:3, life:0, flag:'stayed', newBelief:'TRUST',
+      paths:[
+        [[0,'{名}は残った。給料のない月、家族の食卓から一品が消えた。','',-5],[1,'会社は、少しずつ持ち直した。半年後、遅れていた給料が、全部払われた。','社長は、{名}の手を両手で握った。',8]],
+        [[0,'{名}は残った。けれど、立て直しはうまくいかなかった。','',-7],[2,'会社はなくなった。けれど、残った仲間たちで、小さな会社を作った。','',5]] ] },
+    B:{ label:'よその会社へ移る', gain:'家族の暮らしの安定', lose:'恩人と仲間との、長い年月のつながり', against:false, h:-3, base:-1, life:0,
+      paths:[
+        [[0,'{名}は、社長に辞めると伝えた。社長は「家族を大事にしろ」とだけ言った。','',-6],[2,'新しい会社で、{名}は懸命に働いた。','',2],[4,'前の会社が持ち直したと聞いて、{名}は社長に会いに行った。社長は、笑って迎えてくれた。','',6]] ] },
+    none:'迷っているうちに、会社の様子は一日ごとに変わっていった。' },
+];
+// 前からある大きな選択8つにも、贈る光の言葉をつける
+const HARD_BIG_WORDS={ care:'あとで「よかった」と思えるのは、どちらの自分？', lovefamily:'愛することと、育ててもらったこと。どちらも、あなたの一部。', friendtruth:'あなたが{友人}だったら、知りたい？', whistle:'恩を返すことと、誰かを守ること。どちらも、あなたらしさ。', donor:'あなたの命は、誰のもの？　そして、誰とつながっている？', dream:'最後の日に、あなたは何を思い出したい？', reconcile:'許すことは、相手のため？　それとも、あなたのため？', lend:'友情と、子どもの未来。どちらも、あなたの宝物。' };
+
 // ===== 国と時代に合わせた統計（大学進学・結婚・子どもの数・年収） =====
 // 大学進学率（その人が18歳になった年）：
 //   日本＝文部科学省「学校基本調査」（worldgen.js の JP_STAT）、
@@ -10119,13 +10431,16 @@ function simulate(P, choice, FORCE){
   const L={ P, years:[], patterns:[], branches:[], otoLog:[], persons, pets:S.pets, choice:null, pending:null, beliefOrigins:[] };
   // 選択の記録：'~ABN…' ＝ 何度目の選択で何を選んだか。旧形式 'A'/'B'/'none' は大きな選択だけを指定し、小さな分かれ道は自動で決める（テスト用）
   const legacy=choice==='A'||choice==='B'||choice==='none';
-  const picks=typeof choice==='string'&&choice[0]==='~'?choice.slice(1).split(''):[];
+  const hcM=typeof choice==='string'?/^~(\d+)h/.exec(choice):null; /* v178.287 '~12h…'＝12歳から、とても難しい課題 */
+  const picks=typeof choice==='string'&&choice[0]==='~'?choice.slice(hcM?hcM[0].length:1).split(''):[];
   let chosenK=0, pickI=0; L.choices=[]; L.choiceStr=typeof choice==='string'?choice:'';
   // インスピレーション：見ている人が一生に贈れる回数（2〜3回）。'~' の文字列の各文字は、迷う場面ごとに 'I'＝贈る '.'＝見守る（'F'＝必ず届く 'K'＝贈らない は振り返り用）
   L.inspMax=new Rng(P.seed*977+11).chance(.45)?3:2; L.inspUsed=0;
   const optScore=o=>!o?0:(o.against?2:0)+(o.weaken||[]).length+(o.grow||[]).filter(g=>BELIEFS[g[0]]&&BELIEFS[g[0]].kind==='pos').length-(o.grow||[]).filter(g=>BELIEFS[g[0]]&&BELIEFS[g[0]].kind==='neg').length;
   const INSP_HEARD=['ふと、誰かに呼ばれた気がした。{名}は、足を止めた。','胸の奥で、小さな声がした。「本当に、それでいいの？」','窓から差し込んだ光が、なぜか背中を押してくれた気がした。','夢の中で、なつかしい誰かが笑っていた。目が覚めると、迷いが消えていた。'];
   const INSP_NEAR=['一瞬、何かに呼ばれた気がして、{名}は振り返った。けれど、そこには誰もいなかった。','胸の奥で何かが小さく鳴った。{名}は首をかしげ、そのまま前を向いた。'];
+  const INSP_HEARD_W=['胸の奥で、小さな声がした。「{言葉}」{名}は、足を止めた。','ふと、誰かにそっと聞かれた気がした。「{言葉}」{名}は、もう一度考え直した。','夢の中で、なつかしい誰かが言った。「{言葉}」目が覚めると、心が決まっていた。','窓から差し込んだ光の中で、声が聞こえた気がした。「{言葉}」{名}は、深く息をした。'];
+  const INSP_NEAR_W=['一瞬、「{言葉}」という声が聞こえた気がした。{名}は振り返ったが、そのまま前を向いた。','「{言葉}」……胸の奥で何かが鳴った。けれど{名}は、首を振って歩き出した。'];
   const INSP_MISS=['その夜、風が窓を何度もたたいた。{名}は気づかないまま、眠りについた。','空のどこかから、光が降りてきていた。けれど、{名}の心には届かなかった。','誰かが、そっと名前を呼んでいた。考え事で頭がいっぱいの{名}には、聞こえなかった。'];
   // 本人の迷い（どちらに傾いているか）と、届きやすさを決め、文字を読んで最終的な選択を返す。undefined は「見ている人の判断待ち」
   const decide=(info,tpl,linked,age,add)=>{
@@ -10143,12 +10458,13 @@ function simulate(P, choice, FORCE){
     L.inspUsed++; info.sent=true;
     const hr=new Rng(P.seed*53+info.k*131+1); const roll=hr.next();
     info.heard=c==='F'||roll<hp; info.near=!info.heard&&roll<hp+.15; info.inspLeft=L.inspMax-L.inspUsed;
-    const pool0=info.heard?INSP_HEARD:info.near?INSP_NEAR:INSP_MISS; const ut=L._inspT||(L._inspT=new Set()); const pool=pool0.filter(x=>!ut.has(x)); const t=hr.pick(pool.length?pool:pool0); ut.add(t);
-    add({ kind:'insp', d:info.heard?2:0, text:fmt(t), feel:'' });
+    const useW=info.wordInsp&&info.word; const pool0=info.heard?(useW?INSP_HEARD_W:INSP_HEARD):info.near?(useW?INSP_NEAR_W:INSP_NEAR):INSP_MISS; const ut=L._inspT||(L._inspT=new Set()); const pool=pool0.filter(x=>!ut.has(x)); const t=hr.pick(pool.length?pool:pool0); ut.add(t);
+    add({ kind:'insp', d:info.heard?2:0, text:useW?fmt(t,{ 言葉:info.word }):fmt(t), feel:'' });
     return info.heard?info.other:lean;
   };
   const cr=new Rng(P.seed*101+3);
-  const slots={}; for(const st of LIFE_STAGES){ const a0=st.ages[0], a1=Math.min(st.ages[1],P.deathAge-1); if(a1<a0) continue; let a=cr.int(a0,a1); if(a===P.choiceAge) a=a<a1?a+1:(a>a0?a-1:-1); if(a>=0) slots[a]=st; }
+  const HF=hcM?+hcM[1]:Infinity; /* v178.287 この歳からの場面は、とても難しい課題 */
+  const slots={}; for(const st of LIFE_STAGES){ const a0=(st.key==='child'&&HF<=7)?10:st.ages[0], a1=Math.min(st.ages[1],P.deathAge-1); if(a1<a0) continue; let a=cr.int(a0,a1); if(a===P.choiceAge) a=a<a1?a+1:(a>a0?a-1:-1); if(a>=0) slots[a]=st; }
   // 家族
   const father=person('father',P.father.name,{ label:'父', gender:'男性', dies:P.father.dies, rel:clamp(P.env.warmth+r.normal(0,.12)-P.env.conflict*.3,.05,.95) });
   const mother=person('mother',P.mother.name,{ label:'母', gender:'女性', dies:P.mother.dies, rel:clamp(P.env.warmth+r.normal(0,.12),.05,.95) });
@@ -10401,13 +10717,13 @@ function simulate(P, choice, FORCE){
     const afterPick=(pk)=>{ S.rngNext=new Rng(P.seed*13+7+7919*(chosenK+1)+(pk==='A'?1:pk==='B'?2:3)); chosenK++; };
     if(age===P.choiceAge && age<deathAge){
       const strongest=Object.values(S.beliefs).filter(b=>BELIEFS[b.id].kind==='neg').sort((a,b)=>b.s-a.s);
-      const co={ friend, partner, sib:age>=SBF?sibNow():sib, kids, est:S.estrangedParent(), father, mother }; const ok=CHOICES.filter(c=>c.cond(P,S,co));
+      const co={ friend, partner, sib:age>=SBF?sibNow():sib, kids, est:S.estrangedParent(), father, mother }; const ok=(age>=HF?CHOICES.concat(HARD_BIG):CHOICES).filter(c=>c.cond(P,S,co)); if(age>=HF) ok.sort((x,y)=>nbHash('hc|'+P.seed+'|'+x.id)-nbHash('hc|'+P.seed+'|'+y.id)); /* 乱数を使わずに、人ごとに並びを変える */
       let tpl=null, linked=null;
       for(const b of strongest){ const t=ok.find(c=>c.link.includes(b.id)||c.link.includes(BELIEFS[b.id].parent)); if(t){ tpl=t; linked=b.id; break; } }
       if(!tpl) tpl=r.pick(ok.length?ok:CHOICES.filter(c=>c.id==='care'||c.id==='dream'));
       const est=S.estrangedParent(); const anyP=est||(mother.alive?mother:father); const cx={ 親: anyP?anyP.label:'親', 恋人: partner?partner.name:'恋人' };
       const info={ id:tpl.id, age, prompt:fmt(tpl.prompt,cx), A:fmt(tpl.A.label,cx), B:fmt(tpl.B.label,cx), Again:fmt(tpl.A.gain,cx), Alose:fmt(tpl.A.lose,cx), Bgain:fmt(tpl.B.gain,cx), Blose:fmt(tpl.B.lose,cx), linked, linkedText: linked?S.beliefs[linked].text:null };
-      info.big=true; info.k=chosenK; info.stage='一生に一度の選択';
+      info.big=true; info.k=chosenK; info.stage='一生に一度の選択'; info.hard=true; { const w=tpl.word||HARD_BIG_WORDS[tpl.id]; if(w) info.word=fmt(w,cx); } info.wordInsp=age>=HF;
       let pk=legacy?choice:decide(info,tpl,linked,age,add); if(FORCE&&FORCE[info.k]&&legacy) pk=FORCE[info.k];
       if(pk===undefined){ L.pending=info; pendingNow=true; }
       else {
@@ -10438,7 +10754,7 @@ function simulate(P, choice, FORCE){
       const o={ friend:friend&&friend.alive!==false?friend:null, partner, sib:sibNow(), kids, kid:kidAt||null, father, mother, est:S.estrangedParent(), exPartner:S.exPartner||null,
         school:S.schoolNow||null, married:!!S.married, job:!!S.job&&!S.retired, college:!!S.college, econ:P.econ, year:P.year+age, age };
       const usedC=new Set(L.choices.map(c=>c.id));
-      const ok=LIFE_CHOICES.filter(c=>c.stage===stg.key&&!usedC.has(c.id)&&c.cond(P,S,o));
+      const ok=(age>=HF?HARD_CHOICES:LIFE_CHOICES).filter(c=>c.stage===stg.key&&!usedC.has(c.id)&&c.cond(P,S,o));
       if(ok.length){
         const strongest=Object.values(S.beliefs).filter(b=>BELIEFS[b.id].kind==='neg').sort((a,b)=>b.s-a.s);
         let tpl=null, linked=null;
@@ -10447,7 +10763,7 @@ function simulate(P, choice, FORCE){
         const pp=(S.present('mother')||(mother.alive&&age>=18))?mother:father;
         const cx={ 親:pp?pp.label:'親', 級友:S.choiceMate||(S.choiceMate=(()=>{ const nm=cr.pick(fpool(cr.chance(.5)?'男性':'女性')); used.add(nm[0]); return nm[0]; })()), 子:o.kid?o.kid.name:'子ども', 兄弟:o.sib?`${o.sib.label}の${o.sib.name}`:'きょうだい',
           昔の人:o.est?o.est.label:(o.exPartner?`かつての${o.exPartner.label||'恋人'}の${o.exPartner.name}`:'昔の友だち') };
-        const info={ id:tpl.id, age, big:false, k:chosenK, stage:stg.name, prompt:fmt(tpl.prompt,cx), A:fmt(tpl.A.label,cx), B:fmt(tpl.B.label,cx), Again:fmt(tpl.A.gain,cx), Alose:fmt(tpl.A.lose,cx), Bgain:fmt(tpl.B.gain,cx), Blose:fmt(tpl.B.lose,cx), linked, linkedText:linked?S.beliefs[linked].text:null };
+        const info={ id:tpl.id, age, big:false, k:chosenK, stage:stg.name, hard:age>=HF, word:tpl.word?fmt(tpl.word,cx):'', wordInsp:age>=HF, prompt:fmt(tpl.prompt,cx), A:fmt(tpl.A.label,cx), B:fmt(tpl.B.label,cx), Again:fmt(tpl.A.gain,cx), Alose:fmt(tpl.A.lose,cx), Bgain:fmt(tpl.B.gain,cx), Blose:fmt(tpl.B.lose,cx), linked, linkedText:linked?S.beliefs[linked].text:null };
         let pk=legacy?(cr.chance(.5)?'A':'B'):decide(info,tpl,linked,age,add); if(FORCE&&FORCE[info.k]&&legacy) pk=FORCE[info.k];
         if(pk===undefined){ L.pending=info; pendingNow=true; }
         else {
@@ -16802,9 +17118,13 @@ let sinceAge=null;    // この訪問で「新しい」とみなす境目
 function siteTopURL(){ try{ if(/(github\.io|lifebookworld\.com)$/.test(location.host)) return location.origin+location.pathname.replace(/[^/]*$/,''); }catch(e){} return 'https://lifebookworld.com/'; }
 let viewing=null;     // 過去の人生のレポートを読んでいる時 { seed, country, choice }
 
+// v178.287 とても難しい課題：今いる人の人生は、次の歳から（終わった場面は書きかえない）。新しい人生は最初から
+function hardPrep(){ try{ if(typeof st==='undefined'||!st||typeof st.choice!=='string'||st.choice[0]!=='~'||/^~\d+h/.test(st.choice)) return;
+  const P=makeBirth(st.seed,{country:st.country||null,force:st.force||null}); const born=st.birthTime||nowT(); const mpy=st.spd===3?msPerYear(P):(st.spd===2?mpy2(P):oldMpy(P));
+  const hf=Math.max(0,Math.floor((nowT()-born)/mpy)+1); st.choice='~'+hf+'h'+st.choice.slice(1); try{ save(); }catch(e){} }catch(e){} }
 function load(){
   if(!st){ cur=null; return; }
-  const P=makeBirth(st.seed,{country:st.country||null,force:st.force||null}); sibPrep(P);
+  hardPrep(); const P=makeBirth(st.seed,{country:st.country||null,force:st.force||null}); sibPrep(P);
   const L=simulate(P, st.choice||undefined); if(typeof birthSitApply==='function'){ if(!st.bs&&st.bsNew){ st.bs=bsChoose(P,L); delete st.bsNew; save(); } birthSitApply(P,L,st.bs||null); } if(typeof momentsApply==='function') momentsApply(P,L); if(typeof mpLifeApply==='function') mpLifeApply(P,L); if(typeof petExtraApply==='function') petExtraApply(P,L); if(typeof fort2Apply==='function') fort2Apply(P,L); if(typeof petBreedApply==='function') petBreedApply(P,L); if(typeof siblingsApply==='function') siblingsApply(P,L); if(typeof dreamApply==='function') dreamApply(P,L); if(typeof friendMeet==='function') friendMeet(P,L);
   cur={P,L};
   // 速さを変えた前から続いている人生は、今の年齢を保ったまま新しい速さに切りかえる
@@ -16871,7 +17191,7 @@ function tiltCountry(){ const T=LB_BIRTH_TILT; if(!T||Date.now()>=T.until) retur
 function born(country,force){
   if(!country&&!force) country=tiltCountry();
   const seed=((Math.random()*2**31)>>>0)+2147483648+4294967296+8589934592; /* v178.232：+2^33＝算命学・数秘術・九星気学も効く人生のしるし（乱数の並びは同じ） */ // +2^32：乱数は前と同じ並び。2^32以上は「星と家系が強く効く」新しい人生のしるし
-  st={ spd:3, force:force||null, seed, country:country||null, birthTime:Date.now(), shift:0, choice:'~', pause:0, lastSeen:-1, stage:'life', bsNew:1 };
+  st={ spd:3, force:force||null, seed, country:country||null, birthTime:Date.now(), shift:0, choice:'~0h', pause:0, lastSeen:-1, stage:'life', bsNew:1 };
   save(); load(); sinceAge=-1; viewing=null; page='life'; render();
   window.scrollTo(0,0);
 }
@@ -17109,6 +17429,7 @@ function inspCardHTML(P,pd){
   const gl=(k)=>pd[k+'gain']?`<p class="gl"><span class="g">得るもの</span>${esc(pd[k+'gain'])}</p><p class="gl"><span class="l">失うもの</span>${esc(pd[k+'lose'])}</p>`:'';
   return `<section class="choice insp fade" id="inspCard" aria-live="polite">
     <div class="label">${esc(pd.stage)}　${pd.age}歳</div>
+    ${pd.hard?'<div class="hc-badge">とても難しい課題 ── 正解はありません</div>':''}
     <p class="prompt">${esc(pd.prompt)}</p>
     <p class="lean">${nm}の心は、いま<b>${esc(qt(pd.leanLabel))}</b>のほうへ傾いています。</p>
     <div class="insp-meta">
@@ -17117,10 +17438,10 @@ function inspCardHTML(P,pd){
       ${(()=>{ const ys=cur&&cur.L?cur.L.years.filter(y=>y.age<pd.age&&y.egs):[]; const n=ys.length?ys[ys.length-1].egs:null; return n?`<div><span class="k">感情</span><span class="v">${esc(egsName(n))}</span></div>`:''; })()}
     </div>
     <div class="opts2">
-      <div class="opt"><button class="btn send" type="button" data-insp="I">インスピレーションを贈る</button><p class="gl2">届けば、${nm}は${esc(qt(pd.otherLabel))}を選びます。届かなければ、光はひとつ消えて、${nm}はそのまま進みます。</p>${gl(o)}</div>
+      <div class="opt"><button class="btn send" type="button" data-insp="I">インスピレーションを贈る</button>${pd.word?`<p class="gl2 hc-word">✨ 贈る光の言葉：<b>「${esc(pd.word)}」</b></p>`:''}<p class="gl2">届けば、${nm}は${esc(qt(pd.otherLabel))}を選びます。届かなければ、光はひとつ消えて、${nm}はそのまま進みます。</p>${gl(o)}</div>
       <div class="opt"><button class="btn" type="button" data-insp=".">見守る</button><p class="gl2">${nm}は、自分で${esc(qt(pd.leanLabel))}を選びます。光は減りません。</p>${gl(l)}</div>
     </div>
-    <p class="tiny muted">光が届くかどうかは、そのときの${nm}の心次第です。現実の${lim}のうちに決めなければ、見守ったことになります。</p>
+    <p class="tiny muted">${pd.hard?'どちらを選んでも、得るものと失うものがあります。':''}光が届くかどうかは、そのときの${nm}の心次第です。現実の${lim}のうちに決めなければ、見守ったことになります。</p>
   </section>`;
 }
 function sendInsp(){
@@ -17250,8 +17571,8 @@ function reportHTML(P,L,isPast){
     const key=CH.find(c=>c.heard)||CH.find(c=>c.sent)||CH.find(c=>c.big&&c.pi!=null)||CH.find(c=>c.pi!=null);
     let altH='';
     if(key){
-      const str=L.choiceStr.slice(1).split(''); str[key.pi]=key.heard?'K':'F';
-      const L2=simulate(P,'~'+str.join('')+'.'.repeat(12)); const ka=key.age;
+      const pre=(/^~\d+h/.exec(L.choiceStr)||['~'])[0]; const str=L.choiceStr.slice(pre.length).split(''); str[key.pi]=key.heard?'K':'F';
+      const L2=simulate(P,pre+str.join('')+'.'.repeat(12)); const ka=key.age;
       const avg=(LL)=>{ const a=LL.years.filter(y=>y.age>ka); return a.length?Math.round(a.reduce((s,y)=>s+y.h,0)/a.length):null; };
       const ev2=[]; L2.years.filter(y=>y.age>=ka).forEach(y=>y.events.forEach(e=>{ if((e.big||e.kind==='consequence'||e.kind==='choice')&&e.kind!=='death'&&e.kind!=='insp') ev2.push({age:y.age,text:e.text}); }));
       const altLabel=key.heard?key.leanLabel:key.otherLabel;
@@ -17449,7 +17770,7 @@ function renderDev(){
     const P=cur.P; const pause=isLegacy()?(st.choice&&P.choiceAge!=null?((st.choiceAt-st.birthTime)-(P.choiceAge+.5)*c.mpy):0):(st.pause||0);
     st.shift+=st.birthTime+c.deathAt+Math.max(0,pause)-nowT()+1000; save(); render(); });
   on('devBorn',()=>{ const f=$('#devForce').value||null; born(['miyako','kagura','nishi'].includes(f)?'jp':($('#devCountry').value||null),f); });
-  on('devRestart',()=>{ st.birthTime=Date.now(); st.shift=0; st.choice='~'; st.pause=0; st.lastSeen=-1; st.stage='life'; sinceAge=-1; save(); load(); render(); });
+  on('devRestart',()=>{ st.birthTime=Date.now(); st.shift=0; st.choice='~0h'; st.pause=0; st.lastSeen=-1; st.stage='life'; sinceAge=-1; save(); load(); render(); });
   on('devRec',()=>{ devRec=!devRec; renderDev(); });
   on('devCopy',()=>{ const P=viewing?makeBirth(viewing.seed,{country:viewing.country||null,force:viewing.force||null}):cur.P; const L=viewing?simulate(P,viewing.choice||undefined):cur.L; try{ siblingsApply(P,L); }catch(_){} /* v178.254 famGate dev */ const txt=JSON.stringify(recordJSON(P,L),null,1);
     const done=()=>msg('コピーしました'); try{ navigator.clipboard.writeText(txt).then(done,()=>fallbackCopy(txt)); }catch(e){ fallbackCopy(txt); } });
