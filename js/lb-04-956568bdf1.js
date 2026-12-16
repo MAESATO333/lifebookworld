@@ -1501,6 +1501,14 @@ function rvTravelSVG(p){ const tod=p.tod||'day', night=tod==='night'; const look
     if(kid) s+=rvRect(286,176,40,8,'#8A5A3C',3)+`<g transform="translate(612 0) scale(-1 1)">${rvPerson(306,174,ad,{ pose:'sit', foot:[322,206], hand:[360,156] })}</g>`; }
   return s; }
 // 写真1枚。p:{ cat,type,col,bg,tod,look,age,place,still }
+// v178.283 行きたい街の上空を飛ぶ・街を走る（MITSUさん 2026-12-16）：街ブラの街の絵（mb-photo/<街>-<1〜3>.webp、もうサイトにある絵）を背景に使う。押した時だけ読む・0円
+const RV_CITY_OK=/^[a-z0-9_]{2,20}$/;
+function rvCityBg(where,id,n,tod){ n=Math.max(1,Math.min(3,+n||1)); const src=`mb-photo/${id}-${n}.webp`;
+  const sh=tod==='night'?'<rect width="360" height="240" fill="#0B1A3A" opacity=".42"/>':tod==='evening'?'<rect width="360" height="240" fill="#FF8A4C" opacity=".16"/>':tod==='morning'?'<rect width="360" height="240" fill="#FFD9B0" opacity=".12"/>':'';
+  if(where==='sky') return `<rect width="360" height="240" fill="#A0D8F5"/><image href="${src}" x="-290" y="-96" width="760" height="447" preserveAspectRatio="none"/><rect width="360" height="240" fill="#DDF2FF" opacity=".16"/>${sh}${rvCloud(40,30,1,.7)}${rvCloud(290,200,1.2,.6)}`;
+  const fg=where==='water'?`<rect y="186" width="360" height="54" fill="#4FA3D9"/><path d="M0 194 q15 -4 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke="#fff" stroke-width="2" opacity=".45"/><path d="M0 214 q20 -5 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#fff" stroke-width="2" opacity=".3"/>`
+    :`<rect y="180" width="360" height="16" fill="#8CC97A"/><rect y="194" width="360" height="46" fill="#6E727A"/><rect y="194" width="360" height="3" fill="#B9BDC4"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="${i*56+8}" y="216" width="30" height="4" rx="2" fill="#F4F4F0"/>`).join('')}`;
+  return `<rect width="360" height="240" fill="#A0D8F5"/>${where==='water'?`<image href="${src}" x="-130" y="-58" width="560" height="329" preserveAspectRatio="none"/>`:`<image href="${src}" x="-300" y="-40" width="760" height="447" preserveAspectRatio="none"/>`}${fg}${sh}`; }
 function rvPhotoSVG(p){ const C=rvCat(p.cat), T=rvType(p.cat,p.type); if(!C||!T) return '';
   const look=p.look||RV_GUEST, age=p.age??30; const who=p.noRider?{ R:null }:rvRiders(T,look,age); const extra=(p.cat==='bike'&&age<6&&(T.id==='city'||T.id==='ebike'))?{ cseat:1 }:{};
   const col=(C.cols[p.col]||C.cols[0])[1]; const f=T.f||C.draw; let v=''; try{ v=f(col,Object.assign({},T.o,extra,(p.scene==='takeoff'||p.scene==='landing')?{ gearDown:1, gear:1 }:{}),who.R); }catch(e){ v=''; }
@@ -1508,9 +1516,9 @@ function rvPhotoSVG(p){ const C=rvCat(p.cat), T=rvType(p.cat,p.type); if(!C||!T)
   const cls=`rv-photo${p.still?' rv-still':''}`;
   if(sc==='hotel'||sc==='meal') return `<svg class="${cls}" viewBox="0 0 360 240" role="img" aria-label="${sc==='hotel'?'ホテル':'食事'}の写真">${rvTravelSVG(p)}${hs}</svg>`;
   const ap=sc==='takeoff'||sc==='landing';
-  const where=C.where, tf=sc==='takeoff'?'translate(84 46) scale(1.05) rotate(-12 120 70)':sc==='landing'?'translate(36 100) scale(1.2) rotate(-3 120 70)':where==='land'?'translate(24 58) scale(1.3)':where==='sky'?'translate(24 27) scale(1.3)':'translate(24 52) scale(1.3)';
+  const where=C.where, tf=sc==='takeoff'?'translate(84 46) scale(1.05) rotate(-12 120 70)':sc==='landing'?'translate(36 100) scale(1.2) rotate(-3 120 70)':where==='land'?'translate(24 58) scale(1.3)':where==='sky'?(p.city?'translate(70 34) scale(.95)':'translate(24 27) scale(1.3)'):'translate(24 52) scale(1.3)';
   const bob=sc==='landing'?'':where==='water'?'rv-bob':where==='sky'?'rv-float':'rv-ride';
-  return `<svg class="${cls}" viewBox="0 0 360 240" role="img" aria-label="${T.n}に乗るChannel">${ap?rvAirportBg((p.bg||0)%3,p.tod||'day',p.code)+rvSkyWx({ wx:p.wx }):rvBg(where,p.bg||0,p.tod||'day',p)}${hs}<g transform="${tf}"><g class="${bob}">${v}</g></g>${rvWxSVG(p)}${where==='water'&&!ap?rvScroll(`<path d="M0 ${236} q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V240 H0Z" fill="#FFFFFF" opacity=".35"/>`,3):''}</svg>`; }
+  return `<svg class="${cls}" viewBox="0 0 360 240" role="img" aria-label="${T.n}に乗るChannel">${ap?rvAirportBg((p.bg||0)%3,p.tod||'day',p.code)+rvSkyWx({ wx:p.wx }):(p.city&&RV_CITY_OK.test(p.city)?rvCityBg(where,p.city,p.cn,p.tod||'day'):rvBg(where,p.bg||0,p.tod||'day',p))}${hs}<g transform="${tf}"><g class="${bob}">${v}</g></g>${rvWxSVG(p)}${where==='water'&&!ap?rvScroll(`<path d="M0 ${236} q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V240 H0Z" fill="#FFFFFF" opacity=".35"/>`,3):''}</svg>`; }
 // 乗り物だけの絵（カード用）
 function rvCardSVG(cid,tid,ci){ const C=rvCat(cid); const vb=C.where==='sky'?'0 10 240 120':C.where==='water'?'0 0 240 130':'4 30 232 100';
   return `<svg class="rv-card-art" viewBox="${vb}" aria-hidden="true">${C.where==='water'?rvRect(0,W,240,40,'#BFE4F7'):C.where==='land'?rvRect(0,G,240,10,'#E3E6EA'):''}${rvVehicle(cid,tid,ci,null)}</svg>`; }
@@ -1702,7 +1710,7 @@ let rvEl=null, rvTab='car';
 const rvQ=s=>rvEl&&rvEl.querySelector(s);
 function rvColName(r){ const C=rvCat(r.cat); return (C.cols[r.col]||C.cols[0])[0]; }
 function rvOwnHTML(){ const a=rvRides(); let h=a.map((r,i)=>{ const T=rvType(r.cat,r.type), C=rvCat(r.cat);
-  return `<div class="rvx-o">${rvCardSVG(r.cat,r.type,r.col)}<h3>${C.e} ${esc2(T.n)}</h3><p>${rvColName(r)}・${rvLeft(r)}（${new Date(r.end).getMonth()+1}月${new Date(r.end).getDate()}日まで）</p><div class="rvx-ob"><button class="rv-btn rv-sm" type="button" data-a="photo" data-i="${i}">📸 乗っている写真</button>${C.fly?`<button class="rv-btn rv-sm" type="button" data-a="fly" data-i="${i}">${C.id==='ufo'?'🛸 好きな街へ飛ぶ':'✈️ 空港から飛ぶ'}</button>`:''}<button class="rv-btn rv-sm" type="button" data-a="trav" data-i="${i}">🧳 旅を楽しむ</button></div></div>`; }).join('');
+  return `<div class="rvx-o">${rvCardSVG(r.cat,r.type,r.col)}<h3>${C.e} ${esc2(T.n)}</h3><p>${rvColName(r)}・${rvLeft(r)}（${new Date(r.end).getMonth()+1}月${new Date(r.end).getDate()}日まで）</p><div class="rvx-ob"><button class="rv-btn rv-sm" type="button" data-a="photo" data-i="${i}">📸 乗っている写真</button><button class="rv-btn rv-sm" type="button" data-lbcard-city="${i}">🗺️ 行きたい街へ</button>${C.fly?`<button class="rv-btn rv-sm" type="button" data-a="fly" data-i="${i}">${C.id==='ufo'?'🛸 好きな街へ飛ぶ':'✈️ 空港から飛ぶ'}</button>`:''}<button class="rv-btn rv-sm" type="button" data-a="trav" data-i="${i}">🧳 旅を楽しむ</button></div></div>`; }).join('');
   for(let i=a.length;i<RV_MAX;i++) h+=`<div class="rvx-emp">あいています<br>下から選んでね（1人1台）</div>`; return h; }
 function rvTypesHTML(){ const C=rvCat(rvTab); let g0=''; return C.types.map((T,i)=>{ let h=''; if(T.g&&T.g!==g0){ g0=T.g; h=`<p class="rvx-g">${esc2(T.g)}</p>`; } return h+`<button class="rvx-tc" type="button" data-t="${T.id}">${rvCardSVG(C.id,T.id,(i*3+3)%10)}<b>${esc2(T.n)}</b></button>`; }).join(''); }
 function rvAlbumHTML(){ const al=rvGet(K_ALB,[]).filter(x=>x&&rvType(x.cat,x.type)); if(!al.length) return '<p class="rvx-p">まだ写真がありません。借りた乗り物の「📸 乗っている写真」から撮ってみてね。</p>';
@@ -1894,6 +1902,7 @@ window.hsTripOpen=hsTripOpen;
 window.lbVehicles={ list:lbVList, g:lbVG, svg:lbVSvg, pick:lbVPick, rented:lbVRented, look:rvRandLook, person:(x,y,look,o)=>rvPerson(x,y,look,o||{}), GROUND:G, WATER:W };
 window.ridesOpen=ridesOpen;
 /* v178.267 MITSUさん「お店に入って、じゃなくて すぐ乗る！」：お店の前から、借りている乗り物にすぐ乗る（写真）・すぐ飛ぶ */
+window.lbRvBase=function(i){ try{ rvSweep(); const r=rvRides()[+i]; if(!r) return null; const me=rvMe(); return { cat:r.cat, type:r.type, col:r.col, look:me?me.look:RV_GUEST, age:me?me.age:30 }; }catch(e){ return null; } }; window.lbRvSave=function(rec){ const al=rvGet(K_ALB,[]); rec=Object.assign({},rec,{ d:rvToday(), at:Date.now() }); al.unshift(rec); rvSet(K_ALB,al.slice(0,40)); try{ rvRender(); }catch(e){} return rec; }; window.lbRvTod=rvTod;
 window.rvRideInfo=function(){ try{ rvSweep(); return rvRides().map(r=>{ const T=rvType(r.cat,r.type), C=rvCat(r.cat); return T&&C?{ n:T.n, e:C.e, fly:!!C.fly }:null; }).filter(Boolean); }catch(e){ return []; } };
 window.rvRideNow=function(i,kind){ try{ rvCss(); rvSweep(); const r=rvRides()[i|0]; if(!r) return false; if(kind==='fly'&&rvCat(r.cat).fly) rvFly(r); else rvShoot(r); return true; }catch(e){ try{ console.warn('[すぐ乗る]',e); }catch(_){} return false; } };
 window.lbRvDel=function(x){ const J=JSON.stringify(x); rvSet(K_ALB,rvGet(K_ALB,[]).filter(y=>JSON.stringify(y)!==J)); };
