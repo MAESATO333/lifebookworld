@@ -17,7 +17,8 @@ jobs:
         run: |
           mkdir -p _site
           git archive HEAD | tar -x -C _site
-          rm -rf _site/tools _site/CNAME _site/.github
+          rm -rf _site/tools _site/CNAME _site/.github _site/functions
+          # v178.288：functions/ は「小さなサーバー」（Cloudflare Pages Functions）。wrangler がここ（いまの場所）の functions/ を読んで一緒に送る
       - name: Deploy
         env:
           RAW: ${{ secrets.CLOUDFLARE_API_TOKEN }}

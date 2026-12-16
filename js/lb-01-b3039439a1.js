@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.287';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.288';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -22006,12 +22006,20 @@ function lbnMob(){ try{ if(!(window.matchMedia&&matchMedia('(max-width:640px)').
 (function(){ if(typeof render1!=='function') return; const _r=render1; render1=function(){ const r=_r.apply(this,arguments); lbnPlace(); return r; }; })();
 setTimeout(lbnPlace,0);
 // 管理者が書いたお知らせを、サーバー（os/news）から読む。ひらいたとき・20分以上たって画面にもどったとき
-async function lbnFetch(){ try{ if(typeof FB==='undefined'||!FB||!FB.db) return; }catch(e){ return; } if(Date.now()-_lbnAt<20*60000) return; _lbnAt=Date.now();
-  try{ const { doc, getDoc }=FB.D; const s=await getDoc(doc(FB.db,'os','news')); const n=s.exists()?(s.data().n||[]):[];
+// v178.288：Cloudflare の小さなサーバー「まとめ便」（/api/os）。お知らせ・Over Soul Message を、Firebase につながるのを待たずに読む。
+//  サーバーが止まっていたら null（その時は今までどおり Firestore から読む）。
+let _lbOsP=null;
+function lbOsGet(){ if(_lbOsP) return _lbOsP;
+  if(!window.fetch||!/(^|\.)lifebookworld\.com$|\.pages\.dev$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) return Promise.resolve(null);
+  _lbOsP=Promise.race([ fetch('/api/os?k=board,news').then(r=>r.ok?r.json():null).catch(()=>null), new Promise(r=>setTimeout(()=>r(null),6000)) ]);
+  _lbOsP.then(()=>setTimeout(()=>{ _lbOsP=null; },60000)); return _lbOsP; }
+async function lbnFetch(){ if(Date.now()-_lbnAt<20*60000) return; _lbnAt=Date.now();
+  try{ let n=null; const o=await lbOsGet(); if(o&&o.news&&typeof o.news==='object') n=o.news.n||[];
+    if(n===null){ let ok=false; try{ ok=typeof FB!=='undefined'&&FB&&FB.db; }catch(e){} if(!ok){ _lbnAt=0; return; } const { doc, getDoc }=FB.D; const s=await getDoc(doc(FB.db,'os','news')); n=s.exists()?(s.data().n||[]):[]; }
     const clean=(Array.isArray(n)?n:[]).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).slice(0,30).map(x=>({ i:'s'+String(x.i||x.d||''), t:String(x.t).slice(0,120), b:String(x.b||'').slice(0,1000), d:Number(x.d)||0 }));
     const before=JSON.stringify(store.get(KEY_LBN,[])); store.set(KEY_LBN,clean); if(before!==JSON.stringify(clean)){ const o=document.querySelector('#app .lbn'); if(o) o.remove(); lbnPlace(); }
   }catch(e){ _lbnAt=Date.now()-15*60000; } }
-(function(){ let n=0; const t=setInterval(()=>{ n++; let ok=false; try{ ok=typeof FB!=='undefined'&&FB&&FB.db; }catch(e){} if(ok){ clearInterval(t); lbnFetch(); } else if(n>60) clearInterval(t); },1000);
+(function(){ let n=0; const t=setInterval(()=>{ n++; let ok=false; try{ ok=typeof FB!=='undefined'&&FB&&FB.db; }catch(e){} if(ok){ clearInterval(t); lbnFetch(); } else if(n>60) clearInterval(t); },1000); setTimeout(lbnFetch,0); /* v178.288 まとめ便ならすぐ */
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) lbnFetch(); }); })();
 try{ document.head.insertAdjacentHTML('beforeend',`<style>
 .lbn{ margin:14px 0 4px; padding:12px 16px 10px; border-radius:18px; background:linear-gradient(135deg,#FFF6D8,#FFE9F2); border:2px solid #FFD27A; color:#4A3A2A; }

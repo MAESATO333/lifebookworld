@@ -397,12 +397,13 @@ function osmPlace(){ try{ const app=document.getElementById('app'); if(!app) ret
 (function(){ if(typeof render1!=='function') return; const _r=render1; render1=function(){ const r=_r.apply(this,arguments); osmPlace(); return r; }; })();
 setTimeout(osmPlace,0);
 // サーバーから読む（ひらいたとき・20分以上たって画面に戻ったとき）
-async function osmFetch(){ if(!FB||!FB.db) return; if(Date.now()-_osmAt<20*60000) return; _osmAt=Date.now();
-  try{ const { doc, getDoc }=FB.D; const s=await getDoc(doc(FB.db,'os','board')); const m=s.exists()?(s.data().m||[]):[];
+async function osmFetch(){ if(Date.now()-_osmAt<20*60000) return; _osmAt=Date.now();
+  try{ let m=null; const o=(typeof lbOsGet==='function')?await lbOsGet():null; if(o&&o.board&&typeof o.board==='object') m=o.board.m||[];
+    if(m===null){ let ok=false; try{ ok=typeof FB!=='undefined'&&FB&&FB.db; }catch(e){} if(!ok){ _osmAt=0; return; } const { doc, getDoc }=FB.D; const s=await getDoc(doc(FB.db,'os','board')); m=s.exists()?(s.data().m||[]):[]; }
     const clean=(Array.isArray(m)?m:[]).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).slice(0,30).map(x=>({ i:String(x.i||x.d||''), t:String(x.t).slice(0,1000), d:Number(x.d)||0 }));
     const before=JSON.stringify(osmList()); store.set(KEY_OSM,clean); if(before!==JSON.stringify(clean)) osmPlace();
   }catch(e){ _osmAt=Date.now()-15*60000; try{ console.warn('[osm] 読めませんでした',e&&e.code||e); }catch(_){} } }
-(function(){ let n=0; const t=setInterval(()=>{ n++; if(FB&&FB.db){ clearInterval(t); osmFetch(); } else if(n>60) clearInterval(t); },1000);
+(function(){ let n=0; const t=setInterval(()=>{ n++; if(FB&&FB.db){ clearInterval(t); osmFetch(); } else if(n>60) clearInterval(t); },1000); setTimeout(osmFetch,0); /* v178.288 まとめ便ならすぐ */
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) osmFetch(); }); })();
 (function(){ const s=document.createElement('style'); s.textContent=`
 .osm{ display:flex; gap:12px; align-items:center; margin:18px 0 4px; padding:14px 18px; border-radius:18px; background:linear-gradient(135deg,#F1EAFF,#FFE9F0); border:2px solid #CDB8F5; color:#3A2D55; }
