@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.289';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.290';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -16735,6 +16735,8 @@ function lbAlbFirst(){ try{
   requestAnimationFrame(()=>{ t0=Date.now(); sc(); setTimeout(()=>requestAnimationFrame(step),120); }); /* 最初の画面が出てから始める */
 }catch(e){ try{ window._lbYL=null; }catch(_){} } }
 function goLife(){ ART_NEW=true; viewing=null; page='life'; render(); window.scrollTo(0,0); }
+// v1216 速さ：上の「Life Record」ボタン・「続きを読む」などで開く時は、見える年から先に作り、残りはすぐあとに上から順に作る（中身は同じ）。
+function goLifeFast(){ try{ if(page!=='life'&&!viewing&&typeof lbAlbFirst==='function') lbAlbFirst(); }catch(_){} goLife(); }
 // v178.251 Life Record を開く時：画面の外の年は少しあとで作る。開いて0.35秒後から上から順に全部作り（約1〜2秒）、近づいた年（上下2500px）は先に作る。
 // 上の年が作られて高さが変わっても、見ている場所はずれない（その分だけ戻す）。暗い所が出ないよう、作り終わったら元のふつうのページ
 (function(){
@@ -16755,7 +16757,7 @@ function goLife(){ ART_NEW=true; viewing=null; page='life'; render(); window.scr
 function navSync(){ const n=document.getElementById('mastnav'); if(!n) return; const has=!!st;
   const onTop=!viewing&&(!st||page==='top'), onHome=!viewing&&st&&page==='home', onLife=!viewing&&st&&page!=='home'&&page!=='top';
   n.innerHTML=`<a class="nav-b" href="${typeof siteTopURL==='function'?siteTopURL():'./'}"><i class="ic ic-top" aria-hidden="true"></i>Gateway</a>${has?`<button type="button" class="nav-b ${onHome?'on':''}" data-nav="home" ${onHome?'aria-current="page"':''}><i class="ic ic-home" aria-hidden="true"></i>Life Home</button>`:''}${has?`<button type="button" class="nav-b ${onLife?'on':''}" data-nav="life" ${onLife?'aria-current="page"':''}><i class="ic ic-book" aria-hidden="true"></i>Life Record${(()=>{ const k=typeof meetBadgeCount==='function'?meetBadgeCount():0; return k?`<span class="mt-badge" aria-label="出会いのお知らせ ${k}件">${k}</span>`:''; })()}</button>`:''}`;
-  n.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>b.dataset.nav==='top'?goTop():b.dataset.nav==='home'?goHome():goLife()); }
+  n.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>b.dataset.nav==='top'?goTop():b.dataset.nav==='home'?goHome():goLifeFast()); }
 // 心のうつりかわり（幸せの度合い）を小さなグラフに
 function homeMoodSVG(L,age){ const ys=L.years.filter(y=>y.age<=age&&y.h!=null); if(ys.length<2) return '<p class="tiny muted">まだ、グラフにするほどの年月がたっていません。</p>';
   const W=320,H=90, mx=Math.max(1,ys[ys.length-1].age); const X=a=>8+(W-16)*a/mx, Y=h=>H-8-(H-16)*Math.max(0,Math.min(100,h))/100;
@@ -16916,7 +16918,7 @@ function homeHTML(){ if(!cur) return introHTML(); const c=clock(); const {P,L}=c
   </div>`; }
 function bindHome(){ bindFriend(); if(typeof bindPwa==='function') bindPwa(); if(typeof bindLoanShelf==='function') bindLoanShelf();
   const r=$('#hmRead'); if(r) r.onclick=goLife; const mv=$('#hmMove'); if(mv) mv.onclick=openMove;
-  document.querySelectorAll('[data-go="life"]').forEach(b=>b.onclick=goLife);
+  document.querySelectorAll('[data-go="life"]').forEach(b=>b.onclick=goLifeFast);
   const a=$('#hmAlbum'); if(a) a.onclick=()=>{ albumOpen=true; if(typeof lbAlbFirst==='function') lbAlbFirst(); goLife(); setTimeout(()=>{ const al=document.querySelector('.album'); if(al) al.scrollIntoView({ block:'start' }); },60); };
   const k=$('#hmKmap'); if(k) k.onclick=()=>{ st&&(page='home'); const tmp=document.createElement('div'); k.disabled=true; k.textContent='読み解いています…'; setTimeout(()=>{ tmp.innerHTML=kannenMapHTML(); k.closest('.hm-tile').appendChild(tmp); k.remove(); },30); };
   document.querySelectorAll('.hm-shelf-row [data-arc]').forEach(b=>b.onclick=()=>{ const a=store.get(KEY_ARC,[])[+b.dataset.arc]; viewing={ seed:a.seed, country:a.country, force:a.force||null, choice:a.choice, bs:a.bs||null }; render(); window.scrollTo(0,0); });
@@ -17785,7 +17787,7 @@ if(/[?&#]dev\b/.test(location.search+location.hash)||(()=>{ try{ return localSto
 // サイトのメニューから来たとき：play.html#birth / #home / #record / #friend（#gateway は #birth と同じ）
 function navFromHash(){ try{ const m=(location.hash||'').match(/^#(gateway|birth|home|record|friend)(?![=\w])/); if(!m) return; history.replaceState(null,'',location.pathname+location.search);
   const k=m[1]; if(k==='friend'){ if(typeof openFriend==='function') setTimeout(()=>openFriend(),200); return; }
-  if((k==='home'||k==='record')&&typeof st!=='undefined'&&st){ if(k==='home') goHome(); else goLife(); return; }
+  if((k==='home'||k==='record')&&typeof st!=='undefined'&&st){ if(k==='home') goHome(); else goLifeFast(); return; }
   if(typeof goTop==='function') goTop(); }catch(_){} }
 window.addEventListener('hashchange',navFromHash);
 function start(){ if(typeof inAppGuard==='function'&&inAppGuard()===true) return; load(); /* v178.168 速さ：読み込み中は、あとの描き直し（ファイルの終わり）を待つ。来なければ読み込み完了の時に描く */ if(document.readyState==='loading'&&!window.__lbNoDefer){ window.__lbRP=1; document.addEventListener('DOMContentLoaded',()=>{ if(window.__lbRP){ try{ render(); }catch(e){ console.error(e); } } }); } else try{ render(); }catch(e){ try{ console.error(e); localStorage.setItem('lb.lastErr',String(e&&e.stack||e).slice(0,600)); }catch(_){} } navFromHash(); if(typeof friendFromHash==='function') friendFromHash(); if(typeof loanFromHash==='function') loanFromHash(); if(typeof moveFromHash==='function') moveFromHash(); }
@@ -21990,7 +21992,7 @@ function wfHTML(){ const D=wfData(); if(!D) return ''; const {P,pick,mood}=D;
   return `<section class="wf" aria-label="この1週間の${esc(P.given)}"><h3 class="wf-h">⏱ この1週間の${esc(P.given)}<span class="wf-r">${rng}</span></h3><ul class="wf-l">${li}</ul>${mood?`<p class="wf-m">こころ：${esc(mood)}</p>`:''}<button type="button" class="wf-go linkish" data-go="life">Life Record で、詳しく読む</button></section>`; }
 function wfPlace(){ try{ const app=document.getElementById('app'); if(!app||typeof page==='undefined'||page!=='home'||app.querySelector('.wf')) return; const hero=app.querySelector('.hm-hero'); if(!hero) return; const html=wfHTML(); if(!html) return;
   const box=document.createElement('div'); box.innerHTML=html; const el=box.firstElementChild; hero.after(el);
-  const g=el.querySelector('.wf-go'); if(g) g.addEventListener('click',()=>{ try{ goLife(); }catch(_){} }); }catch(e){ try{ console.warn('[wf]',e); }catch(_){} } }
+  const g=el.querySelector('.wf-go'); if(g) g.addEventListener('click',()=>{ try{ goLifeFast(); }catch(_){} }); }catch(e){ try{ console.warn('[wf]',e); }catch(_){} } }
 (function(){ if(typeof render1!=='function') return; const _r=render1; render1=function(){ const r=_r.apply(this,arguments); wfPlace(); return r; }; })();
 setTimeout(wfPlace,0);
 try{ document.head.insertAdjacentHTML('beforeend',`<style>
@@ -22439,7 +22441,7 @@ function npPageHTML(){ window._npN=0; /* v178.251 */ let h=`<h3 class="gsz-h">�
   h+=can?`<div class="np-row"><button type="button" class="mp-btn" data-np="adopt">🐾 ペットをお迎えする</button></div>`:`<p class="tiny muted np-nt">※ 今のペットが亡くなるまで、ペットの変更はできません。</p>`;
   return h; }
 function npOpen(){ if(typeof gsZoomOpen==='function') gsZoomOpen(`<div class="np">${npPageHTML()}</div>`); npFill(); }
-function npFill(){ const L=[...document.querySelectorAll('#gsZoom .np-ph[data-npl]')]; let i=0; const step=()=>{ const t=performance.now(); while(i<L.length&&performance.now()-t<30){ const ph=L[i++]; if(!ph.isConnected) return; let a=''; try{ const id=ph.dataset.npl; const pose=typeof prPose==='function'?prPose({ k:ph.dataset.npk, s:id }):null; a=petPortraitSVG(id,'',pose); }catch(e){} ph.outerHTML=a; } if(i<L.length) setTimeout(step,16); }; if(L.length) setTimeout(step,30); }
+function npFill(){ const L=[...document.querySelectorAll('#gsZoom .np-ph[data-npl]')]; if(!L.length) return; const draw=ph=>{ if(!ph||!ph.isConnected||!ph.dataset.npl) return; let a=''; try{ const id=ph.dataset.npl; const pose=typeof prPose==='function'?prPose({ k:ph.dataset.npk, s:id }):null; a=petPortraitSVG(id,'',pose); }catch(e){} ph.removeAttribute('data-npl'); ph.outerHTML=a; }; /* v1216 速さ：見えている所と、その先（上下900px）は すぐ描く */ let io=null; const box=document.querySelector('#gsZoom .gsz-in'); try{ io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ try{ io.unobserve(e.target); }catch(_){} draw(e.target); } }); },{ root:box||null, rootMargin:'900px 0px' }); L.forEach(ph=>io.observe(ph)); }catch(_){ io=null; } /* 残りは あいている時間に1ぴきずつ（IntersectionObserver がない時は、今までどおり続けて描く） */ let i=0; const idle=window.requestIdleCallback?(f=>requestIdleCallback(f,{ timeout:400 })):(f=>setTimeout(f,60)); const step=()=>{ while(i<L.length&&(!L[i].isConnected||!L[i].dataset.npl)) i++; if(i>=L.length){ try{ io&&io.disconnect(); }catch(_){} return; } if(!L[0].isConnected&&!document.querySelector('#gsZoom .np-ph[data-npl]')){ try{ io&&io.disconnect(); }catch(_){} return; } const ph=L[i++]; try{ io&&io.unobserve(ph); }catch(_){} draw(ph); io?setTimeout(()=>idle(step),220):setTimeout(step,16); }; setTimeout(()=>idle(step),io?2500:30); }
 try{ document.head.insertAdjacentHTML('beforeend','<style>.np-ph{ display:block; height:110px; border-radius:10px; background:linear-gradient(135deg,#FFF3F8,#EEF6FF); }</style>'); }catch(e){}
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-np]'); if(!b) return; e.preventDefault(); e.stopPropagation();
   if(b.dataset.np==='open') npOpen(); else if(b.dataset.np==='adopt'){ try{ if(typeof gsZoomClose==='function') gsZoomClose(); else { const z=document.getElementById('gsZoom'); if(z) z.hidden=true; } }catch(_){} mpOpen('new'); } },true);
