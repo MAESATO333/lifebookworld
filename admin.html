@@ -304,7 +304,9 @@ document.addEventListener('click',e=>{ if(e.target&&e.target.id==='coSave') coSa
 // v178.216 同じ氏名の人生が2つ以上あれば、まとめて1つの一覧に入れる（ゲームの「どの人生を見守りますか？」に、まだ開いていない人生も並ぶ）
 // v178.281（2026-12-16 MITSUさん「塞ぐように動いて」）：置き場所は one2/{氏名のハッシュ}。一覧の鍵は人生の番号ではなく見分け札（氏名のハッシュ＋番号のハッシュ）。呼び名は入れない。
 const oneHex=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))).slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
-async function oneSeed(rows,os){ const { doc, setDoc }=D; const have={}, P={}; if(os) os.forEach(x=>{ const d=x.data()||{}; have[x.id]=d.L||{}; P[x.id]=d.p||''; });
+// v178.282（2026-12-16）：one → one2 に移した時に「前に選んだ人生」が消えて、選んだ人も「まだ選んでいない」に戻っていた → 古い one の p を見分け札にして one2 に引きつぐ
+async function oneSeed(rows,os,old){ const { doc, setDoc }=D; const have={}, P={}; if(os) os.forEach(x=>{ const d=x.data()||{}; have[x.id]=d.L||{}; P[x.id]=d.p||''; });
+  if(old) for(const x of old.docs||[]){ const d=x.data()||{}; if(!d.p||P[x.id]) continue; try{ const pt=await oneHex('lbone-t|'+x.id+'|'+String(d.p)); await setDoc(doc(db,'one2',x.id),{ p:pt, pt:+d.pt||Date.now() },{ merge:true }); P[x.id]=pt; }catch(e){} }
   const key=v=>String(v||'').normalize('NFKC').toLowerCase().replace(/[\s　・.。、,]+/g,'').slice(0,40);
   const G={}, out={}; rows.forEach(r=>{ const k=key(r.nm); if(k) (G[k]=G[k]||[]).push(r); });
   for(const k in G){ const h=await oneHex('lbone|'+k); const L=Object.assign({},have[h]||{}), add={}, T={};
@@ -314,16 +316,17 @@ async function oneSeed(rows,os){ const { doc, setDoc }=D; const have={}, P={}; i
     G[k].forEach(r=>{ const tk=T[r.id]; if(L[tk]) out[r.id]=P[h]?(P[h]===tk?'pick':'zz'):'wait'; }); }
   return out; }
 async function hlLoad(){ const { collection, getDocs }=D; const box=$('#hlList'), btn=$('#hlBtn'); btn.disabled=true; box.innerHTML='<p class="empty">読みこみ中…</p>';
-  try{ const [snap,rs,os]=await Promise.all([getDocs(collection(db,'hl')),getDocs(collection(db,'hlr')),getDocs(collection(db,'one2')).catch(()=>null)]); const NM={}; rs.forEach(x=>{ NM[x.id]=(x.data()||{}).nm||''; }); const ONE={}; /*v178.271 お休みの印は oneSeed が見分け札から決める*/
+  try{ const [snap,rs,os,oldOne]=await Promise.all([getDocs(collection(db,'hl')),getDocs(collection(db,'hlr')),getDocs(collection(db,'one2')).catch(()=>null),getDocs(collection(db,'one')).catch(()=>null)]); const NM={}; rs.forEach(x=>{ NM[x.id]=(x.data()||{}).nm||''; }); const ONE={}; /*v178.271 お休みの印は oneSeed が見分け札から決める*/
     const rows=[]; snap.forEach(x=>{ const d=x.data()||{}; const k=Array.isArray(d.k)?d.k:[]; if(k.some(Boolean)) rows.push({ id:x.id, by:d.by||'（名前なし）', nm:NM[x.id]||'', k, g:Array.isArray(d.g)?d.g:[], ok:d.ok===true, t:+d.t||0, one:ONE[x.id]||'' }); });
-    try{ const S=await oneSeed(rows,os); rows.forEach(r=>{ if(!r.one&&S[r.id]) r.one=S[r.id]; }); }catch(e){} /*v178.216 同じ氏名の人生を、管理ページから1つの一覧にまとめる*/
+    try{ const S=await oneSeed(rows,os,oldOne); rows.forEach(r=>{ if(!r.one&&S[r.id]) r.one=S[r.id]; }); }catch(e){} /*v178.216 同じ氏名の人生を、管理ページから1つの一覧にまとめる*/
     rows.sort((a,b)=>((a.one==='zz')-(b.one==='zz'))||(a.ok-b.ok)||(b.t-a.t));
     HLR=rows; hlDraw();
   }catch(e){ box.innerHTML='<p class="empty">読みこめませんでした（'+esc(e.code||e.message)+'）。ルール v195 を公開すると見られます。</p>'; }
   finally{ btn.disabled=false; } }
 /*2026-12-15 承認・取り消しの時は一覧を消さずに、その行だけ書きかえる（読みなおさない・並びも動かさない）*/
 let HLR=[];
-const hlCell=r=>r.ok?'✅ 承認ずみ<br><button class="btn" type="button" data-hlok="'+esc(r.id)+'" data-v="0" style="font-size:12px;padding:4px 10px;margin-top:4px">取り消す</button>':'<button class="btn" type="button" data-hlok="'+esc(r.id)+'" data-v="1" style="font-size:13px;padding:6px 12px">承認する</button>';
+const hlDelB=r=>r.one==='zz'?'<br><button class="btn" type="button" data-hldel="'+esc(r.id)+'" style="font-size:12px;padding:4px 10px;margin-top:6px;background:#fff;color:#c0392b;border:2px solid #f0c4c4">🗑 一覧から消す</button>':'';
+const hlCell=r=>(r.ok?'✅ 承認ずみ<br><button class="btn" type="button" data-hlok="'+esc(r.id)+'" data-v="0" style="font-size:12px;padding:4px 10px;margin-top:4px">取り消す</button>':'<button class="btn" type="button" data-hlok="'+esc(r.id)+'" data-v="1" style="font-size:13px;padding:6px 12px">承認する</button>')+hlDelB(r);
 const hlCount=()=>{ const wait=HLR.filter(r=>!r.ok&&r.one!=='zz').length; return '確認待ち '+wait+'人・承認ずみ '+(HLR.length-wait)+'人'; };
 function hlDraw(){ const box=$('#hlList'), rows=HLR;
     const what=r=>['上級ヒーリング 修了生','研究科 修了生','ワーク 現役生'].map((L,i)=>r.k[i]?L+(i<2?(r.g[i]?' '+r.g[i]+'期':''):' 研究科9期'):'').filter(Boolean).join('<br>');
@@ -332,7 +335,14 @@ async function hlOk(b){ const { doc, setDoc }=D; const id=b.dataset.hlok, v=b.da
   try{ await setDoc(doc(db,'hl',id),{ ok:v },{ merge:true });
     const r=HLR.find(x=>x.id===id); if(r) r.ok=v; const td=b.closest('td'); if(td&&r) td.innerHTML=hlCell(r)+'<br><small style="color:#2a8a4a">'+(v?'承認しました':'取り消しました')+'</small>'; const c=$('#hlCnt'); if(c) c.textContent=hlCount(); }
   catch(e){ b.disabled=false; b.textContent=t0; const td=b.closest('td'); if(td){ const m=document.createElement('small'); m.style.cssText='display:block;color:#c0392b'; m.textContent='できませんでした（'+(e.code||e.message)+'）もう一度押してください'; td.appendChild(m); } } }
-document.addEventListener('click',e=>{ if(e.target&&e.target.id==='hlBtn') hlLoad(); const b=e.target&&e.target.closest&&e.target.closest('[data-hlok]'); if(b) hlOk(b); });
+/*v178.282 選ばれなかった人生（お休み）の行だけ、一覧から消せる（hl と hlr を消す。人生そのもの・one2 の一覧は消さない）。2回押しで消す*/
+async function hlDel(b){ const { doc, deleteDoc }=D; const id=b.dataset.hldel; if(b.disabled) return;
+  if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='本当に消す（もう一度押す）'; setTimeout(()=>{ if(b.isConnected&&!b.disabled){ delete b.dataset.sure; b.textContent='🗑 一覧から消す'; } },6000); return; }
+  b.disabled=true; b.textContent='消しています…';
+  try{ await deleteDoc(doc(db,'hl',id)); try{ await deleteDoc(doc(db,'hlr',id)); }catch(e){}
+    HLR=HLR.filter(x=>x.id!==id); const tr=b.closest('tr'); if(tr) tr.remove(); const c=$('#hlCnt'); if(c) c.textContent=hlCount(); }
+  catch(e){ b.disabled=false; b.textContent='消せませんでした（'+(e.code||e.message)+'）'; } }
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='hlBtn') hlLoad(); const b=e.target&&e.target.closest&&e.target.closest('[data-hlok]'); if(b) hlOk(b); const d=e.target&&e.target.closest&&e.target.closest('[data-hldel]'); if(d) hlDel(d); });
 
 // ---- お問い合わせ（contact/{auto} = { nm, em, kind, body, at }） ----
 // ---- 🌱 活動のない人生（この7日間）：ボタンを押した時だけ ev を7日分読む ----

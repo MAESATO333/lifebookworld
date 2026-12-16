@@ -71,7 +71,7 @@ function lbWhenSeen(sel,fn){ setTimeout(()=>{ try{ const els=document.querySelec
   addEventListener('load',function(){ setTimeout(full,1200); }); setTimeout(full,6000); })();
 </script>
 <style id="lbLzCss">/* v178.188 まだ作っていない所も、暗い空白に見えないように */ .lb-lz{ background:linear-gradient(135deg,rgba(255,143,171,.10),rgba(140,170,255,.10)); border-radius:14px; }</style>
-<meta name="lifebook-version" content="v178.281">
+<meta name="lifebook-version" content="v178.282">
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "99eea3f91c524a44bc06e9484e68afdb"}'></script>
 <link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="LIFE BOOK"><meta property="og:title" content="LIFE BOOK"><meta property="og:description" content="世界のどこかに生まれる、ひとつの人生を見守るゲーム。人生のヒントが、ここにある。"><meta property="og:url" content="https://lifebookworld.com/play.html"><meta property="og:image" content="https://lifebookworld.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#FF8FAB"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
@@ -1044,7 +1044,7 @@ window.lbFrAsk=function(){ try{ var ua=navigator.userAgent||'';
 (function(){ try{ var h=location.hash||''; if(!/friend=/.test(h)||!window.lbFrAsk()) return; window.__lbFrPend=h; history.replaceState(null,'',location.pathname+location.search); }catch(e){} })();
 </script>
 <script src="data/lbdata-e7dfd6baca.js"></script>
-<script src="js/lb-01-f9db00dcfe.js" charset="utf-8" data-lbsplit="01"></script>
+<script src="js/lb-01-d7806f5547.js" charset="utf-8" data-lbsplit="01"></script>
 <script src="js/lb-02-f6687d803c.js" charset="utf-8" data-lbsplit="02"></script>
 <script src="js/lb-03-fb36b8427f.js" charset="utf-8" data-lbsplit="03"></script>
 <script src="js/lb-04-5f21a63973.js" charset="utf-8" data-lbsplit="04"></script>
@@ -1564,9 +1564,9 @@ const c=document.createElement('style'); c.textContent=`.frp-in{ text-align:left
 .frp-x{ display:block; margin:10px auto 0; font:inherit; font-size:14px; padding:8px 18px; border-radius:999px; border:1.5px solid #E3D3DA; background:#fff; color:#7A6A72; cursor:pointer; } .frd-who{ margin:6px 0 0; font-size:13px; line-height:1.7; padding:6px 10px; border-radius:10px; background:#F2F8FF; color:#2F4E6E; } .frp-paste{ margin:4px 0 8px; }`; document.head.appendChild(c);
 }catch(e){ try{ console.warn('[frPick]',e); }catch(_){} } })();
 </script>
-<script src="share/lbshare.js?v=v178.281" defer></script>
-<script src="alien/alien.js?v=v178.281" defer></script>
-<script src="season/season.js?v=v178.281" defer></script>
+<script src="share/lbshare.js?v=v178.282" defer></script>
+<script src="alien/alien.js?v=v178.282" defer></script>
+<script src="season/season.js?v=v178.282" defer></script>
 <script>
 /* v178.142（MITSUさん 2026-11-23「季節のイベント、すぐ実装してほしい」）：お正月・節分・ひな祭り・こどもの日・七夕・ハロウィン・クリスマスの期間だけ、
    Life Home に小さなお知らせ、空と街に飾り、ペットに季節の帽子。行事は Channel の生まれた国と家族の宗教で決まる（MITSUさん「生まれた地域に合わせて」）。絵と動きは season/season.js（別ファイル）。期間でない日は何もしない */
@@ -1816,12 +1816,16 @@ window.lbTry={ isReg, sleeping, daysLeft, t0, what:whatOpen };
 // ・選ばれなかった人生は「お休み」（時計が止まる・消さない）。お休みの画面から、選び直せる。
 // ・v178.216：管理ページで「一覧を見る」を押すと、同じ氏名の人生を one/{h} にまとめて入れる（ad:1。まだ開いていない人生も、選べる一覧に出る）
 // ・端末の記録 hitotsu.one = { at:止めた時, seed, p, pn, pd }
+// ・v178.282（2026-12-16 MITSUさん「必ず一つ選ばせるようにして！選ばないと、入れないようにして」）：
+//   ① 選ぶまで入れない：選ぶ画面が要る人生は端末に lb.oneNeed を残し、次に開いた時はすぐ（通信を待つ間も）選ぶ画面で止める。
+//   ② 開いて9秒後に1回だけ調べていた → 2.5秒後から、つながるまで5秒ごとに調べる（Firebase の準備が遅い端末で、30分出なかった）。
+//   ③ one → one2 に移した時に消えた「前に選んだ人生」を、古い one/{h} の p から引きつぐ（もう一度選ばせない）。
 // ・v178.281（2026-12-16 MITSUさん「塞ぐように動いて」）：one は氏名を知っている人ならだれでも読めて、人生の番号・呼び名・年齢・端末名が見えた。
 //   → 置き場所を one2/{氏名のハッシュ} に変え、一覧の鍵は人生の番号ではなく「番号から作った見分け札」（氏名のハッシュ＋番号のハッシュ、元にもどせない）。
 //   中身は Channel の名前・国・見守った時刻（日まで）・お休みの印だけ（呼び名・年齢・誕生日・端末名は入れない）。古い one はルールで代表者だけに。
 (function(){
 if(!/^https?:$/.test(location.protocol)) return;
-const OK='hitotsu.one', CK='lb.oneChk', DAY=864e5, LIVE=90*DAY;
+const OK='hitotsu.one', CK='lb.oneChk', NK='lb.oneNeed', DAY=864e5, LIVE=90*DAY;
 const G=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } };
 const S=(k,v)=>{ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
 const fbOk=()=>{ try{ return !!(typeof FB!=='undefined'&&FB&&FB.db&&FB.D&&FB.uid); }catch(e){ return false; } };
@@ -1837,6 +1841,21 @@ let _tk='';
 async function tok(h){ const id=me(); if(!id||!h) return ''; const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lbone-t|'+h+'|'+id)); return Array.from(new Uint8Array(b)).slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join(''); }
 async function hkey(){ let nm=''; try{ nm=hlSt().nm; }catch(x){} const k=typeof nmKey==='function'?nmKey(nm):''; if(!k||!(window.crypto&&crypto.subtle)) return '';
   const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lbone|'+k)); return Array.from(new Uint8Array(b)).slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join(''); }
+
+async function hx(t){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join(''); }
+function curSeed(){ try{ return String(st.seed); }catch(x){ return ''; } }
+function needOn(){ const n=G(NK); return !!(n&&n.seed&&n.seed===curSeed()); }
+function needSet(on){ if(on) S(NK,{ seed:curSeed(), at:Date.now() }); else S(NK,null); }
+// ---- 選ぶまで入れない：一覧を読みこむ間も止めておく画面 ----
+let _wT=0;
+function waitOpen(){ if(!needOn()||!hasLife()||stopped()) return; if(document.getElementById('oneSel')) return; addCss();
+  const s=document.createElement('div'); s.id='oneSel'; s.dataset.wait='1'; s.setAttribute('role','dialog'); s.setAttribute('aria-modal','true'); s.setAttribute('aria-label','どの人生を見守りますか');
+  s.innerHTML=`<div class="one-in"><div class="one-card"><h2>どの人生を見守りますか？</h2><p class="one-sub">一つだけ、選択して下さい。</p>
+  <p class="one-lead">同じお名前の人生が、ほかにもあります。<br>選ぶまで、先へは進めません。</p><p class="one-msg" id="oneMsg" role="status">一覧を読みこんでいます…</p>
+  <button type="button" class="one-go one-w" id="oneRl" hidden>もう一度 読みこむ</button></div></div>`;
+  document.body.appendChild(s); s.querySelector('#oneRl').onclick=()=>{ try{ location.reload(); }catch(x){} };
+  clearTimeout(_wT); _wT=setTimeout(()=>{ const w=document.getElementById('oneSel'); if(w&&w.dataset.wait){ const m=w.querySelector('#oneMsg'); if(m) m.textContent='一覧が読みこめません。通信のよい所で、もう一度 読みこんで下さい。'; const r=w.querySelector('#oneRl'); if(r) r.hidden=false; } },40000); }
+function waitClose(){ const w=document.getElementById('oneSel'); if(w&&w.dataset.wait) w.remove(); }
 
 // ---- 時計：お休みの間は止める ----
 if(typeof nowT==='function'){ const _n=nowT; nowT=function(){ const o=G(OK); if(o&&o.at&&typeof st!=='undefined'&&st&&String(st.seed)===String(o.seed)) return o.at+((st&&st.shift)||0); return _n.apply(this,arguments); }; }
@@ -1861,14 +1880,14 @@ const css=`#oneSel,#oneZz{ position:fixed; inset:0; z-index:2147482900; overflow
 .one-msg{ min-height:1.4em; font-size:13.5px; text-align:center; color:#d0457a; margin:8px 0 0; }
 .one-zz{ text-align:center; color:#fff; padding-top:30px; } .one-moon{ font-size:64px; line-height:1; }
 .one-zz h2{ font-size:21px; margin:12px 0 8px; line-height:1.5; } .one-zz p{ font-size:14.5px; line-height:1.8; margin:0 0 16px; opacity:.95; }
-.one-w{ background:#fff; color:#d0457a; border:2px solid #f6c9d8; box-shadow:0 3px 0 #ecd6df; }`;
+.one-w{ background:#fff; color:#d0457a; border:2px solid #f6c9d8; box-shadow:0 3px 0 #ecd6df; } #oneRl[hidden]{ display:none; }`;
 function addCss(){ if(document.getElementById('oneCss')) return; const c=document.createElement('style'); c.id='oneCss'; c.textContent=css; document.head.appendChild(c); }
 function ago(t){ const d=Math.floor((Date.now()-(+t||0))/DAY); return d<=0?'今日':d===1?'きのう':d+'日前'; }
 function bday(b){ if(!b) return ''; const d=new Date(b); return (d.getMonth()+1)+'月'+d.getDate()+'日'; }
 
 // ---- どの人生を見守りますか？ ----
 let _doc=null, _h='';
-function selOpen(L){ addCss(); if(document.getElementById('oneSel')) return; const m=_tk;
+function selOpen(L){ addCss(); waitClose(); if(document.getElementById('oneSel')) return; const m=_tk; needSet(true);
   const ids=Object.keys(L).sort((a,b)=>(a===m?-1:b===m?1:(+L[b].t||0)-(+L[a].t||0)));
   const s=document.createElement('div'); s.id='oneSel'; s.setAttribute('role','dialog'); s.setAttribute('aria-modal','true'); s.setAttribute('aria-label','どの人生を見守りますか');
   s.innerHTML=`<div class="one-in"><div class="one-card"><h2>どの人生を見守りますか？</h2><p class="one-sub">一つだけ、選択して下さい。</p>
@@ -1884,7 +1903,7 @@ async function pick(s){ const b=s.querySelector('[aria-pressed="true"]'), go=s.q
   try{ const ref=FB.D.doc(FB.db,COL,_h); const mi=info(); if(p!==m) mi.zz=1;
     await FB.D.setDoc(ref,{ w:m, p, pt:Date.now(), L:{ [m]:mi } },{ merge:true });
     const L=(_doc&&_doc.L)||{}; const x=L[p]||{};
-    s.remove();
+    s.remove(); needSet(false);
     if(p===m) wake(); else stop(p,x);
   }catch(err){ go.disabled=false; msg.textContent='いま選べませんでした。少しあとで、もう一度押して下さい。'; } }
 
@@ -1908,22 +1927,30 @@ function zzView(){ const on=stopped()&&hasLife(); let z=document.getElementById(
 
 // ---- 開いた時に調べる ----
 let _busy=false;
+let _ran=false;
 async function check(force){ if(_busy||!hasLife()||!fbOk()) return; if(typeof viewing!=='undefined'&&viewing) return;
-  const h=await hkey(); if(!h) return; const m=await tok(h); if(!m) return; _tk=m;
-  const c=G(CK)||{}; if(!force&&c.h===h&&Date.now()-(c.at||0)<3*36e5&&!c.need) return;
+  const h=await hkey(); if(!h){ _ran=true; needSet(false); waitClose(); return; } const m=await tok(h); if(!m) return; _tk=m;
+  const c=G(CK)||{}; if(!force&&c.h===h&&Date.now()-(c.at||0)<3*36e5&&!c.need&&!needOn()){ _ran=true; return; }
   _busy=true;
   try{ const ref=FB.D.doc(FB.db,COL,h); const d=await FB.D.getDoc(ref); let D=d.exists()?(d.data()||{}):{}; const L=Object.assign({},D.L||{});
     const mine=info(); if(stopped()) mine.zz=1;
     const old=L[m]; if(!old||Date.now()-(+old.t||0)>DAY/2||old.n!==mine.n||old.c!==mine.c||!!old.zz!==!!mine.zz){ await FB.D.setDoc(ref,{ w:m, L:{ [m]:mine } },{ merge:true }); }
+    _ran=true;
+    if(!D.p){ try{ const o=await FB.D.getDoc(FB.D.doc(FB.db,'one',h)); const O=o.exists()?(o.data()||{}):{}; /*v178.282 one→one2 で消えた「前に選んだ人生」を引きつぐ*/
+      if(O.p){ const pt=await hx('lbone-t|'+h+'|'+String(O.p)); const on=((O.L||{})[O.p]||{}).n; D.p=pt; if(on&&!(L[pt]&&L[pt].n)) L[pt]=Object.assign({ t:+((O.L||{})[O.p]||{}).t||0 },L[pt]||{},{ n:String(on).slice(0,40) });
+        if(pt!==m) mine.zz=1; try{ await FB.D.setDoc(ref,{ w:m, p:pt, pt:+O.pt||Date.now(), L:{ [m]:mine } },{ merge:true }); }catch(x){} } }catch(x){} }
     L[m]=mine; _h=h; _doc={ L, p:D.p };
     const live={}; for(const id in L){ if(id===m||Date.now()-(+L[id].t||0)<LIVE) live[id]=L[id]; }
     const n=Object.keys(live).length;
     if(force){ S(CK,{ h, at:Date.now(), need:1 }); selOpen(live); return; }
-    if(D.p&&live[D.p]){ if(D.p===m){ if(stopped()) wake(); S(CK,{ h, at:Date.now() }); } else { stop(D.p,live[D.p]); S(CK,{ h, at:Date.now() }); } return; }
+    if(D.p&&(live[D.p]||L[D.p]||D.p!==m)){ needSet(false); waitClose(); if(D.p===m){ if(stopped()) wake(); S(CK,{ h, at:Date.now() }); } else { stop(D.p,live[D.p]||L[D.p]||{}); S(CK,{ h, at:Date.now() }); } return; }
     if(n>1){ S(CK,{ h, at:Date.now(), need:1 }); selOpen(live); return; }
-    S(CK,{ h, at:Date.now() });
+    needSet(false); waitClose(); S(CK,{ h, at:Date.now() });
   }catch(err){ }finally{ _busy=false; } }
-setTimeout(()=>check(false),9000); setInterval(()=>{ if(!document.hidden) check(false); },30*60*1000);
+/*v178.282 つながるまで5秒ごと（最大10分）、そのあとは30分ごと*/
+(function loop(i){ setTimeout(async()=>{ try{ await check(false); }catch(x){} if(!_ran&&i<120) loop(i+1); },i?5000:2500); })(0);
+setInterval(()=>{ if(!document.hidden) check(false); },30*60*1000);
+setInterval(waitOpen,1500); setTimeout(waitOpen,300);
 setInterval(zzView,1500); setTimeout(zzView,600);
 window.lbOne={ check, stopped };
 })();
