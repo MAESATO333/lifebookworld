@@ -7,7 +7,7 @@
      スマホ → 携帯の「共有」の画面に写真をわたす（ここに LINE・Instagram・X・Facebook・Threads・TikTok など入っているアプリが並ぶ）＝いちばん早い
      パソコン → 写真を保存して、その SNS の投稿ページを開く（X・Facebook・Threads・LINE はリンクと文章を入れた投稿ページ、Instagram・TikTok はトップ／アップロードのページ） */
 (function(){ if(window.lbShare2) return;
-var SITE='https://lifebookworld.com/', TAG='#LIFEBOOK', TXT='LIFE BOOK で撮った写真です📷 '+TAG;
+var SITE='https://lifebookworld.com/', TAG='#LIFEBOOK', TXT=window.LB_SHARE_TXT||('LIFE BOOK で撮った写真です📷 '+TAG);
 var E=encodeURIComponent;
 // [名前, 色, パソコンで開くページ]
 var SNS=[['LINE','#06C755','https://social-plugins.line.me/lineit/share?url='+E(SITE)+'&text='+E(TXT)],
