@@ -12213,7 +12213,17 @@ function dailyTopHTML(P,L,age,c){ if(c.dead) return ''; const gs=growthSignHTML(
     ${T('hm-letter','今日のチャネリング日記',letterHTML(P,L,age))}
     ${T('hm-now',`いま、何してる？`,nowDoingHTML(P,L,age))}
     ${typeof urnTileHTML==='function'?urnTileHTML(P,c):''}
+    ${typeof asTileHTML==='function'?asTileHTML(P,c):''}
   </div>`; }
+// ===== 💞 ふたりの人生の相性（試作 v178.285、MITSUさん 2026-12-16）：入口のカードだけ。中身は aisho/aisho.js（押した時だけ読みこむ・サーバー代0円） =====
+function asTileHTML(P,c){ try{ const n=(store.get(KEY_FRIEND,[])||[]).length; return `<section class="hm-tile hm-urn hm-aisho"><h3>💞 ふたりの人生の相性</h3><div class="hm-body"><p class="urn-in">友だちの Channel と${esc(P.given||'')}を並べると、占いと人生の流れから「ふたりが出会ったら、こんな物語」が1ページの絵本になります。友だち・恋人・親子で、ためせます。</p><button type="button" class="urn-open" data-as-open="1">💞 ${n?'相性の物語を読む':'友だちとの物語を読む'}</button></div></section>`; }catch(e){ return ''; } }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-as-open]'); if(!b||!cur) return; e.preventDefault();
+  const go=()=>{ try{ window.LBAISHO.open(cur.P); }catch(err){ console.warn(err); } };
+  if(window.LBAISHO) return go(); if(b.dataset.busy) return; b.dataset.busy='1'; const t0=b.textContent; b.textContent='💞 ひらいています…';
+  const sc=document.createElement('script'); sc.src='aisho/aisho.js?v='+encodeURIComponent((document.querySelector('meta[name="lifebook-version"]')||{}).content||'');
+  sc.onload=()=>{ b.textContent=t0; delete b.dataset.busy; go(); };
+  sc.onerror=()=>{ b.textContent='通信のよい所で、もう一度押してください'; delete b.dataset.busy; sc.remove(); setTimeout(()=>{ b.textContent=t0; },3000); };
+  document.head.appendChild(sc); });
 // ===== 🔮 Channelの占い（v178.227、MITSUさん 2026-11-30・全部無料）：入口のカードだけ。本の中身は uranai/uranai.js（押した時だけ読みこむ・サーバー代0円） =====
 function urnTileHTML(P,c){ try{ const F=fortunePlan(P); const nm=esc(P.given||'');
   return `<section class="hm-tile hm-urn"><h3>🔮 Channelの占い</h3><div class="hm-body"><p class="urn-in">${nm}は<b>${esc(F.sun)}</b>、四柱推命の日主は<b>${esc(F.dayMaster)}</b>。星座占い・西洋占星術・四柱推命・算命学・数秘術・九星気学・音霊の7つの占いで読み解いた、${nm}だけの一冊「占い大辞典」が読めます。</p><button type="button" class="urn-open" data-urn-open="1">📖 占い大辞典を開く</button></div></section>`; }catch(e){ return ''; } }
