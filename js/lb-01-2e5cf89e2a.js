@@ -1,5 +1,5 @@
 
-/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.290';
+/* LIFE BOOK game version: v178.83 (2026-11-19) */ var LB_VER='v178.291';
 // ===== データ1：国・名前 =====
 // 試作版の仮データ。出生数の比率（w）、5歳未満の死亡（u5, 1000人あたり）、成人の平均寿命の目安（life）、
 // 家庭の経済状況の割合（econ: 苦しい/中間/裕福）、宗教（葬儀の形）の割合、きょうだいの数の目安（tfr）、
@@ -21543,11 +21543,19 @@ const FL_ADM_BK=[
  { n:'元気なビタミン', w:'がんばってね・元気だしてね', ves:'wrap', it:[[11,'y'],[10,'o'],[0,'y'],[22,'o'],[53,'y'],[181,'o'],[123,'y'],[192,'w'],[352,'e'],[346,'h'],[349,'G']] },
  { n:'青と紫のいやし', w:'おつかれさま・おだいじに', ves:'wrap', it:[[38,'b'],[49,'v'],[34,'b'],[183,'v'],[37,'l'],[201,'v'],[169,'a'],[43,'l'],[345,'e'],[353,'e'],[351,'g']] },
  { n:'白とグリーンの清らか', w:'はじめまして・大切な日に', ves:'wrap', it:[[307,'w'],[22,'w'],[99,'w'],[36,'g'],[49,'g'],[53,'g'],[198,'w'],[33,'w'],[354,'G'],[345,'e'],[344,'G']] } ];
+// v178.291 管理人（前里光秀）だけ：和の柄の包装紙の花束5つ（お花8＋枝・葉3）
+const FL_ADM_BKJ=[
+ { n:'紅白の寿', w:'お祝い・おめでとうの日に', wp:['asa','紅白'], rb:'ゴールド', it:[[25,'r'],[23,'w'],[54,'w'],[22,'r'],[32,'r'],[53,'w'],[27,'r'],[125,'w'],[347,'R'],[349,'G'],[351,'g']] },
+ { n:'桜のおもてなし', w:'ありがとう・はじめまして', wp:['sak','白に桜'], rb:'薄いピンク', it:[[28,'p'],[29,'p'],[22,'p'],[43,'p'],[32,'p'],[28,'w'],[125,'w'],[33,'w'],[345,'e'],[344,'G'],[350,'G']] },
+ { n:'藍と紫の凛', w:'感謝・大人のお祝いに', wp:['shi','藍'], rb:'ゴールド', it:[[31,'v'],[139,'b'],[84,'v'],[49,'w'],[52,'w'],[201,'v'],[77,'l'],[33,'w'],[349,'G'],[355,'g'],[351,'g']] },
+ { n:'金の吉祥', w:'長寿・特別な日に', wp:['uro','金と白'], rb:'赤', it:[[52,'y'],[25,'r'],[50,'r'],[53,'y'],[54,'y'],[69,'r'],[30,'y'],[303,'y'],[347,'R'],[346,'h'],[348,'G']] },
+ { n:'抹茶と白の静けさ', w:'おつかれさま・おだいじに', wp:['kik','抹茶'], rb:'生成り', it:[[23,'w'],[36,'g'],[49,'g'],[54,'g'],[25,'w'],[138,'w'],[53,'g'],[33,'w'],[352,'e'],[349,'h'],[350,'G']] } ];
+function flAdmWr(b){ return b.wp?[Math.max(0,FL_WP.findIndex(x=>x.p===b.wp[0]&&x.n===b.wp[1])),Math.max(0,FL_RB.findIndex(x=>x[0]===b.rb))]:undefined; }
 function flAdmOn(){ try{ return typeof hkIsAdm==='function'&&hkIsAdm(); }catch(_){ return false; } }
 function flBulkOn(){ try{ return typeof lbBulkOn==='function'&&lbBulkOn(); }catch(_){ return false; } }
 function flAdmItems(b){ return b.it.map(([f,c])=>({ f, c })).filter(x=>FL[x.f]&&FL[x.f].c.includes(x.c)); }
 function flAdmBkHTML(){ if(!flAdmOn()) return '';
-  return `<div class="fl-bkk fl-admbk"><p class="fl-bkk-h">👑 管理人の花束（5つ）<span>押すと、その花束がすぐ入ります。何回でも贈れます（管理人だけに見えます）</span></p><ul>${FL_ADM_BK.map((b,i)=>`<li><button type="button" class="fl-bkuse" data-fl-admbk="${i}" aria-label="${esc(b.n)}を使う">${flArt(flAdmItems(b),b.ves)}<span><b>${esc(b.n)}</b><br>${esc(b.w)}</span></button></li>`).join('')}</ul></div>`; }
+  return `<div class="fl-bkk fl-admbk"><p class="fl-bkk-h">👑 管理人の花束（5つ）<span>押すと、その花束がすぐ入ります。何回でも贈れます（管理人だけに見えます）</span></p><ul>${FL_ADM_BK.map((b,i)=>`<li><button type="button" class="fl-bkuse" data-fl-admbk="${i}" aria-label="${esc(b.n)}を使う">${flArt(flAdmItems(b),b.ves)}<span><b>${esc(b.n)}</b><br>${esc(b.w)}</span></button></li>`).join('')}</ul></div><div class="fl-bkk fl-admbk fl-admbkj"><p class="fl-bkk-h">👑 和の花束（5つ）<span>和の柄の包装紙です。押すと、その花束がすぐ入ります（管理人だけに見えます）</span></p><ul>${FL_ADM_BKJ.map((b,i)=>`<li><button type="button" class="fl-bkuse" data-fl-admbkj="${i}" aria-label="${esc(b.n)}を使う">${flArt(flAdmItems(b),'wrap','',flAdmWr(b))}<span><b>${esc(b.n)}</b><br>${esc(b.w)}</span></button></li>`).join('')}</ul></div>`; }
 // 管理人だけ：名前のある友だち全員（名前が空・「友だち」のまま・きょう3回贈った人はのぞく）
 let _flAll=false;
 function flNamedAll(){ const sent=store.get('fl.sent',{}), d=flDay(); return flFriends().filter(f=>{ const n=String(f.by||'').trim(); return n&&n!=='友だち'&&(sent[f.id+'|'+d]||0)<3; }); }
@@ -21574,7 +21582,7 @@ async function flSendAll(pk,occ,h,ids){ if(!flBulkOn()) return; const L=ids?flFr
         const s2=store.get('fl.sent',{}), keep={}; Object.keys(s2).filter(x=>x.endsWith(day)).forEach(x=>keep[x]=s2[x]); keep[key]=n; store.set('fl.sent',keep); ok++; okN.push(String(fr.by||'友だち')); }
       catch(e){ ng++; ngL.push({ id:String(fr.id), n:String(fr.by||'友だち'), w:admWhy(e&&(e.code||e.message)) }); } finally{ done++; lab(`おくっています… ${done}/${L.length}人`); } })); }
   if(ok){ try{ flBkAdd(pk.items,pk.items.length===1&&pk.ves==='one'?'one':pk.ves,true,pk.wr); }catch(_){} }
-  admLogAdd({ t:Date.now(), day, k:'flower', bk:(FL_ADM_BK.find(b=>flCode(flAdmItems(b),b.ves)===flCode(pk.items,pk.ves))||{}).n||'', ok:okN, ng:ngL });
+  admLogAdd({ t:Date.now(), day, k:'flower', bk:(FL_ADM_BK.find(b=>flCode(flAdmItems(b),b.ves)===flCode(pk.items,pk.ves))||FL_ADM_BKJ.find(b=>flCode(flAdmItems(b),'wrap',flAdmWr(b))===flCode(pk.items,pk.ves,pk.wr))||{}).n||'', ok:okN, ng:ngL });
   _flAll=false; _flMsg=`💌 ${ok}人に、お花と俳句を贈りました💐`+(ng?`（${ng}人には 届きませんでした。下の「📋 まとめて贈った記録」で、だれか見られます）`:''); flOpen(); }
 function flSelHTML(){ const pk=flPick(); const its=pk.items;
   return `<div class="fl-sel"><div class="fl-sel-art">${its.length?flArt(its,pk.ves,'',pk.wr):'<p class="tiny muted">下のリストから、お花と色を選んでね（12本まで）。🌿 枝・葉も5本まで 添えられます</p>'}</div><div class="fl-sel-r">
@@ -21689,6 +21697,7 @@ function flClick(e){ const t=e.target; const d=document.getElementById('flDlg');
   if(t.closest('[data-fl-idea]')){ _flH=flHaikuIdea(_flOcc,1); flOpen(); return; }
   if(t.closest('[data-fl-retry]')){ flReadForm(); const r=(store.get('adm.giveLog',[])||[]).find(x=>x&&x.k==='flower'); if(r&&r.ng&&r.ng.length&&flBulkOn()) flSendAll(flPick(),_flOcc,_flH,r.ng.map(x=>x.id)); return; }
   const aa=t.closest('[data-fl-all]'); if(aa){ flReadForm(); _flAll=aa.dataset.flAll==='1'&&flBulkOn(); flOpen(); return; }
+  const aj=t.closest('[data-fl-admbkj]'); if(aj){ if(_flTab==='send') flReadForm(); const b=FL_ADM_BKJ[+aj.dataset.flAdmbkj]; if(b&&flAdmOn()){ const w=flAdmWr(b); _flPick={ items:flAdmItems(b), ves:'wrap', wr:w }; _flWpCat=FL_WP[w[0]].p; flSavePick(); _flBkN=`👑「${b.n}」を入れました。`; } flOpen(); return; }
   const ab=t.closest('[data-fl-admbk]'); if(ab){ if(_flTab==='send') flReadForm(); const b=FL_ADM_BK[+ab.dataset.flAdmbk]; if(b&&flAdmOn()){ _flPick={ items:flAdmItems(b), ves:b.ves }; flSavePick(); _flBkN=`👑「${b.n}」を入れました。`; } flOpen(); return; }
   if(t.closest('[data-fl-bksave]')){ if(_flTab==='send') flReadForm(); const pk=flPick(); if(!pk.items.length) _flBkN='まず お花を選んでね。'; else _flBkN=flBkAdd(pk.items,pk.ves,false,pk.wr)?'📌 花束を保管しました。「📒 保管した花束」から、何回でも使えます。':'この花束は、もう保管しています（一番前にしました）。'; flOpen(); return; }
   const bu=t.closest('[data-fl-bkuse]'); if(bu){ if(_flTab==='send') flReadForm(); const v=flBkList()[+bu.dataset.flBkuse]; if(v){ _flPick={ items:v.items.map(x=>({ f:x.f, c:x.c })).filter(x=>FL[x.f]), ves:FL_VES[v.ves]?v.ves:'vase', wr:flWr(v.wr) }; flSavePick(); _flBkN='📒 保管した花束を入れました。'; } flOpen(); return; }
